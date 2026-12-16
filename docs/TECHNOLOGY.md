@@ -36,7 +36,7 @@ Checked on 2026-12-17 against PyPI, npm, nodejs.org and endoflife.date. Batches 
 
 ### Python libraries
 
-All are the latest stable release.
+All were the latest stable release when locked. `uv.lock` is the authority for exact versions.
 
 | Purpose | Versions |
 |---|---|
@@ -62,10 +62,13 @@ All are the latest stable release.
 | Frontend set resolves with TypeScript 6 and ESLint | Pass |
 | API client generated and type-checked with TypeScript 6.0.3 | Pass |
 | API client generated with TypeScript 7.0.2 | **Fail:** the generator crashes |
-| Python packages installed and imported | Not done; Batch 1 |
+| Python packages installed and imported on 3.14.11, Windows | Pass |
+| LightGBM model trained, saved, reloaded and explained by SHAP | Pass |
+| Same checks in a fresh clone, from the lockfile alone | Pass |
+| Same checks on Linux, in CI | Pass |
 | Full frontend build | Not done; Batch 12 |
 
-These checks ran in a temporary folder. Nothing was installed in the project or system-wide.
+The resolution and TypeScript checks ran in a temporary folder.
 
 ## Compatibility notes
 
@@ -84,9 +87,12 @@ These checks ran in a temporary folder. Nothing was installed in the project or 
 | Reproducibility | `uv.lock` covers Windows and Linux. CI uses `uv sync --locked` |
 | VS Code | `.vscode/settings.json` points to `.venv/Scripts/python.exe` |
 | Claude Code | Runs Python only through `uv run`, as set in `CLAUDE.md` |
-| Proof | A test fails if the running interpreter is not the project's 3.14 |
+| Claude Code guard | `.claude/settings.json` blocks `pip install`, so packages can only arrive through uv |
+| Proof | A test fails if the running interpreter is not the project's pinned version |
 
 `scripts/check_repo.py` uses only the standard library, so it also runs before the environment exists.
+
+On Windows, run `uv python install` from a normal terminal, not from inside a packaged desktop app. Such an app can keep new AppData folders to itself, and VS Code would then not find the interpreter.
 
 Node.js works the same way: `devEngines.runtime` in `frontend/package.json` pins the version, and pnpm downloads it for the project. pnpm's documentation does not mention Windows for this feature, so Batch 12 tests it first.
 

@@ -1,6 +1,6 @@
 # Architecture
 
-Status: proposed, awaiting approval. Nothing below is built yet.
+Status: direction approved on 2026-12-17. Only the toolchain and `config.py` exist so far.
 
 ## Shape
 
@@ -61,7 +61,7 @@ artifacts/     models and manifests, ignored by Git
 docs/  scripts/
 ```
 
-Dependencies run one way: `api -> db, analytics, features, models`. The `data`, `features`, `models`, `explain` and `analytics` modules never import `api` or `db`.
+Dependencies run one way: `api -> db, analytics, features, models`. The `data`, `features`, `models`, `explain` and `analytics` modules never import `api` or `db`. The order is enforced by import-linter in `pyproject.toml`: `api`, `db`, `analytics`, `explain`, `models`, `features`, `data`, `config`, each importing only from those after it.
 
 ## Database outline
 

@@ -9,7 +9,7 @@ Status and next batch: the top of `docs/PROGRESS.md`.
 - Never invent defect categories, signal meanings, stations, product identities or real costs. SECOM features are anonymised.
 - SECOM is semiconductor data. Never present it as aerospace data, and keep its CC BY 4.0 credit visible.
 - Use the best current stable technology. Installed versions never limit the project, and nothing is downgraded to suit them. Follow `docs/TECHNOLOGY.md` in every batch.
-- Python is the project's own: run it through `uv run`, never the system Python. Pin everything in lockfiles. (From Batch 1.)
+- Python is the project's own: run it through `uv run`, never the system Python. Pin everything in lockfiles.
 - Never promise model accuracy. Only 104 parts failed. Never quote a metric without its interval.
 - Label synthetic data "Synthetic" and financial output "Simulated", in the UI, API and docs.
 - Rangsons Aerospace is industry context only. Never imply endorsement, or access to its data.
@@ -33,7 +33,9 @@ Status and next batch: the top of `docs/PROGRESS.md`.
 
 ## Checks
 
-- `python scripts/check_repo.py`
+- Everything CI runs: `uv run python scripts/check.py`
+- While working: `uv run pytest tests/<file>`, `uv run ruff check --fix .`
+- Add a library: `uv add <name>`, then update `docs/TECHNOLOGY.md`. Never use pip.
 
 ## Where things are
 

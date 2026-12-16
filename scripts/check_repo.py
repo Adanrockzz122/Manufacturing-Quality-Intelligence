@@ -83,7 +83,9 @@ def check_files(files: list[str]) -> list[str]:
             text = full.read_text(encoding="utf-8")
         except UnicodeDecodeError:
             continue
-        problems += [f"possible {kind} in {name}" for kind, rx in SECRETS.items() if rx.search(text)]
+        problems += [
+            f"possible {kind} in {name}" for kind, rx in SECRETS.items() if rx.search(text)
+        ]
         if path.suffix == ".md":
             problems += [
                 f"broken link in {name}: {target}"
@@ -96,7 +98,7 @@ def check_files(files: list[str]) -> list[str]:
 def check_roadmap(text: str) -> list[str]:
     """Each batch section must carry every planning field, in a consistent form."""
     parts = re.split(r"^## (Batch \d+)\b.*$", text, flags=re.M)
-    batches = dict(zip(parts[1::2], parts[2::2]))
+    batches = dict(zip(parts[1::2], parts[2::2], strict=True))
     problems = [] if batches else ["roadmap has no batch sections"]
     for name, body in batches.items():
         missing = [f for f in BATCH_FIELDS if f"**{f}:**" not in body]
