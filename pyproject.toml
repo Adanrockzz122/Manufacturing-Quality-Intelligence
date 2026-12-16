@@ -74,13 +74,16 @@ root_package = "mqi"
 name = "Modules only import downwards"
 type = "layers"
 containers = ["mqi"]
-layers = ["(api)", "(db)", "(analytics)", "(explain)", "(models)", "(features)", "data", "config"]
+layers = ["(api)", "(db)", "analytics", "(explain)", "(models)", "(features)", "data", "config"]
 
 [dependency-groups]
 dev = [
     "httpx>=0.29.0",
     "import-linter>=2.17",
+    "ipykernel>=7.4.0",
+    "matplotlib>=3.11.2",
     "mypy>=2.5.0",
+    "nbconvert>=7.18.0",
     "pandas-stubs>=3.1.2.261202",
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
