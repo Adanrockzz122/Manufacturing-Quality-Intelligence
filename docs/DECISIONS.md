@@ -40,7 +40,9 @@ An earlier draft chose 3.12, the oldest version the libraries accept. That versi
 
 ## D-005: Trail-Code
 
-Already installed (0.30.5, current) and used in two other projects. It is wired with `--no-global`, so nothing in `~/.claude` changes and other projects are unaffected. Measurements and limits are in [WORKFLOW.md](WORKFLOW.md#trail-code). Review after Batch 3, when there is enough code to judge it. Remove it if it costs more than it saves.
+Already installed (0.30.5, current) and used in two other projects. It is wired with `--no-global`, so nothing in `~/.claude` changes and other projects are unaffected. Measurements and limits are in [WORKFLOW.md](WORKFLOW.md#trail-code).
+
+**Review after Batch 3: keep it.** In three plain-language questions about the data code, Trail listed the right function among its top three results each time, for about 280 tokens per answer. Reading the data modules in full would cost about 3,900. With the session-start cost of about 1,560 tokens, it pays for itself after one or two lookups that avoid a full read. Its searches still do not cover documents.
 
 ## D-006: No Repomix or Graphify
 
