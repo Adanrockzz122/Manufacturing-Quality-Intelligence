@@ -29,6 +29,48 @@ It confirms the required documents exist, internal links resolve, every roadmap 
 4. Feature selection must run inside each fold. On pure noise, the pipeline must score at chance.
 5. Features for one part must be identical whether computed alone or in a batch.
 
+## Model evaluation
+
+### What 104 failures allow
+
+Calculated before seeing the data, using the Hanley-McNeil approximation and assuming failures are spread evenly over time:
+
+| Scored on | Failures | 95% interval around an AUC of 0.70 |
+|---|---|---|
+| All parts | 104 | about ±0.06 |
+| Final holdout, the latest 20% | about 21 | about ±0.13 |
+| One fold of ten | about 10 | about ±0.19 |
+
+So a single split proves little, and models closer than a few hundredths cannot be told apart.
+
+### Protocol
+
+1. **Set aside** the latest 20% or so as the final holdout. Fix the date from failure counts alone.
+2. **Compare models** on the rest with repeated stratified cross-validation: 5 folds, 10 repeats, the same splits for every model.
+3. **Nest the choices.** Imputation, scaling, selection, resampling, tuning, calibration and thresholds are all fitted inside the training folds.
+4. **Check later production** with expanding time windows. A model that only works on shuffled data fails here.
+5. **Score the holdout once**, for the chosen model and the baselines together.
+
+### Reporting
+
+- PR-AUC, ROC-AUC, MCC, balanced error rate, Brier score, and recall at a 10% and 20% inspection budget.
+- Bootstrap intervals that resample parts. Repeats reuse the same parts, so 50 fold scores are never treated as 50 independent results.
+- Model differences use paired comparisons that correct for overlapping training sets.
+- A permutation test: the whole pipeline is rerun with shuffled labels to show what chance looks like.
+- Baselines: no-skill, logistic regression, and random forest.
+
+### Decision points
+
+**After Batch 5, feasibility.** If no baseline can be told apart from shuffled labels, stop and discuss before investing in complex models.
+
+**After Batch 7, go or no-go.** Set now, so results cannot move the bar. Go requires all of:
+
+1. The lower end of the PR-AUC interval is above the failure rate, and the permutation test gives p < 0.01.
+2. At a 20% inspection budget, the lower end of the recall interval is above 20%, which random inspection would achieve.
+3. The expanding-window results point the same way.
+
+A complex model must also beat logistic regression beyond the uncertainty, or logistic regression is used. The holdout is reported as a consistency check, since it is too small to decide alone.
+
 ## Rules
 
 - Unit tests use the synthetic fixture. A separate CI job runs the pipeline on SECOM, downloaded once, checked by checksum and cached.

@@ -8,12 +8,15 @@ Status and next batch: the top of `docs/PROGRESS.md`.
 - Work on one approved batch at a time. Never start the next one without the user's go-ahead.
 - Never invent defect categories, signal meanings, stations, product identities or real costs. SECOM features are anonymised.
 - SECOM is semiconductor data. Never present it as aerospace data, and keep its CC BY 4.0 credit visible.
-- Only 104 parts failed. Never quote a metric without its interval.
+- Use the best current stable technology. Installed versions never limit the project, and nothing is downgraded to suit them. Follow `docs/TECHNOLOGY.md` in every batch.
+- Python is the project's own: run it through `uv run`, never the system Python. Pin everything in lockfiles. (From Batch 1.)
+- Never promise model accuracy. Only 104 parts failed. Never quote a metric without its interval.
 - Label synthetic data "Synthetic" and financial output "Simulated", in the UI, API and docs.
 - Rangsons Aerospace is industry context only. Never imply endorsement, or access to its data.
 - Never commit data files, models, secrets or `.env`.
 - Report a test as passed only if it ran. Report incomplete work as incomplete.
-- Ask before pushing, changing remotes or visibility, or installing anything system-wide.
+- Ask before pushing, changing remotes or visibility, rewriting commits, or installing anything system-wide.
+- Commit with the GitHub no-reply address set in this repository's Git config, never a personal email.
 
 ## Starting a batch
 
@@ -38,9 +41,10 @@ Open these on demand, not up front:
 
 - Scope: `docs/PROJECT_SPEC.md`
 - Stack and module boundaries: `docs/ARCHITECTURE.md`
+- Versions, compatibility, hardware and upgrade policy: `docs/TECHNOLOGY.md`
 - Dataset facts, limits and credit: `docs/DATA_DICTIONARY.md`
 - Visual design: `docs/DESIGN.md`
-- Test strategy: `docs/TESTING.md`
+- Test strategy and model evaluation: `docs/TESTING.md`
 - Git, Trail and context workflow: `docs/WORKFLOW.md`
 
 ## Compact instructions

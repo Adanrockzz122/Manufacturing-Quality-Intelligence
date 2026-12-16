@@ -27,7 +27,8 @@ Predicts which manufactured parts are likely to fail quality control, ranks them
 | [Design](docs/DESIGN.md) | Visual identity and interaction |
 | [Roadmap](docs/IMPLEMENTATION_ROADMAP.md) | Batches 0 to 17 |
 | [Decisions](docs/DECISIONS.md) | What was chosen and why |
-| [Testing](docs/TESTING.md) | Test strategy |
+| [Testing](docs/TESTING.md) | Test strategy and model evaluation |
+| [Technology](docs/TECHNOLOGY.md) | Versions, compatibility and upgrade policy |
 | [Workflow](docs/WORKFLOW.md) | Git, Trail-Code and Claude Code |
 
 ## Check the repository
