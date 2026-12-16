@@ -1,7 +1,7 @@
 # Progress
 
-**Current state:** Batch 2 complete.
-**Next batch:** Batch 3, Data validation.
+**Current state:** Batch 3 complete.
+**Next batch:** Batch 4, Exploratory data analysis.
 
 ## Waiting on the owner
 
@@ -154,3 +154,25 @@ Details are in [DATA_DICTIONARY.md](DATA_DICTIONARY.md).
 
 - If UCI repackages the archive, the checksum will no longer match and the download will stop until someone reviews it. This is deliberate.
 - The checks behind the row-alignment and time-only figures were one-off analyses. Batches 4 and 5 rebuild what they need as tested code.
+
+---
+
+## Batch 3: Data validation (2026-12-17)
+
+**Implemented**
+
+- Every build is validated before the table is written. Errors stop the build with a non-zero exit code.
+- Four rules raise errors and five raise only warnings. They are listed in [DATA_DICTIONARY.md](DATA_DICTIONARY.md#validation).
+- Trail-Code was reviewed and kept (D-005).
+
+**Finding:** SECOM passes with no errors and four warnings. The last few parts are less complete than the rest.
+
+**Files changed:** `src/mqi/data/{schema,validate,__main__}.py`, `tests/`, and documentation.
+
+| Test | Result |
+|---|---|
+| Full check, 73 tests, with a corrupted table for every rule | Pass |
+| Facts about the real data, 5 tests | Pass |
+| CI | See the pull request for `batch/03-data-validation` |
+
+**Known limitation:** the thresholds for warnings (20%, 50%, one day) are judgements, not values from SECOM's authors.
