@@ -37,7 +37,9 @@ def synthetic_parts(n_parts: int = 400, seed: int = 0) -> pd.DataFrame:
     identity = pd.DataFrame(
         {
             PART_ID: np.arange(1, n_parts + 1, dtype="int32"),
-            TESTED_AT: pd.Timestamp("2000-01-01") + pd.to_timedelta(minutes, unit="min"),
+            TESTED_AT: (pd.Timestamp("2000-01-01") + pd.to_timedelta(minutes, unit="min")).astype(
+                "datetime64[us]"
+            ),
             FAILED: failed,
         }
     )
