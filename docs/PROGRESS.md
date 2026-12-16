@@ -1,12 +1,11 @@
 # Progress
 
-**Current state:** Batch 2 complete locally, on `batch/02-data-acquisition`. Not pushed, so its CI has not run.
-**Next batch:** Batch 3, Data validation. Not yet approved.
+**Current state:** Batch 2 complete.
+**Next batch:** Batch 3, Data validation.
 
 ## Waiting on the owner
 
-1. Approve pushing the Batch 2 branch and opening its pull request.
-2. Decide on D-012, the evaluation changes, before Batch 5.
+1. D-012, the evaluation changes. Nothing is evaluated on the real data until this is decided.
 
 ---
 
@@ -147,7 +146,7 @@ Details are in [DATA_DICTIONARY.md](DATA_DICTIONARY.md).
 | Table rebuilt from nothing with a fresh download | Pass |
 | Two downloads a few seconds apart | Identical |
 | Data files ignored by Git | Pass |
-| CI, including the new real-data job | **Not run** |
+| CI | See the pull request for `batch/02-data-acquisition` |
 
 **Commits:** `7dfd635`, `bfc23af`, `3ee5c1d`, `696c1c4`, and the documentation commit after them. Batch 1 ended with `5c8b0f3`, merged as `b2aa7ce`.
 

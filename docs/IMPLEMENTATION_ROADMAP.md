@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-Batches run in order, one at a time, each after the owner approves it. A batch that grows beyond its scope is split, not stretched.
+Batches run in order, one at a time, without pausing for approval between them. The exceptions are the approval boundaries in [WORKFLOW.md](WORKFLOW.md#autonomy) and the decision points below. A batch that grows beyond its scope is split, not stretched.
 
 | Stage | Batches | Outcome |
 |---|---|---|
