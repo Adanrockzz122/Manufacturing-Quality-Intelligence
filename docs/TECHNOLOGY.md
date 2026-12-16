@@ -44,6 +44,7 @@ All were the latest stable release when locked. `uv.lock` is the authority for e
 | Machine learning | scikit-learn 1.10.0, LightGBM 4.7.0, SHAP 0.54.1 |
 | API and database | FastAPI 0.168.1, Pydantic 2.14.4, Uvicorn 0.58.0, SQLAlchemy 2.1.10, Alembic 1.20.1, psycopg 3.3.10 |
 | Quality | Ruff 0.17.7, mypy 2.5.0, pytest 9.2.0 |
+| Analysis (development only) | matplotlib 3.11.2, ipykernel 7.4.0, nbconvert 7.18.0 |
 
 ### Frontend libraries
 
