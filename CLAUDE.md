@@ -34,6 +34,7 @@ Status and next batch: the top of `docs/PROGRESS.md`.
 ## Checks
 
 - Everything CI runs: `uv run python scripts/check.py`
+- Rebuild the dataset: `uv run python -m mqi.data`. Check facts about it: `uv run pytest -m secom`
 - While working: `uv run pytest tests/<file>`, `uv run ruff check --fix .`
 - Add a library: `uv add <name>`, then update `docs/TECHNOLOGY.md`. Never use pip.
 

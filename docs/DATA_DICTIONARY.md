@@ -1,34 +1,65 @@
 # Data dictionary
 
-Status: researched from the UCI page on 2026-12-17. The data has **not** been downloaded, so nothing here is measured yet. Batch 2 replaces these figures with measured ones.
+Status: measured from the downloaded files on 2026-12-17 (Batch 2). `uv run pytest -m secom` checks the main figures against the real data.
 
 ## Dataset
 
 [SECOM](https://archive.ics.uci.edu/dataset/179/secom), UCI Machine Learning Repository, donated 2008. Sensor and process measurements from a semiconductor production line, with the result of in-house line testing.
 
-| Item | Value reported by UCI |
-|---|---|
-| Examples | 1,567, each a single production entity ("part" in this project) |
-| Features | 591, real-valued, anonymised |
-| Failures | 104 (6.6%) |
-| Labels | -1 = pass, 1 = fail |
-| Time | One date and time per part, for the test point |
-| Missing values | Yes, written as `NaN`, varying by feature |
-| Licence | CC BY 4.0 |
-| Download | 1.9 MB zip |
+| Item | Measured | Note |
+|---|---|---|
+| Parts | 1,567 | Matches UCI |
+| Signals | **590** | UCI says 591. The files hold 590 measurements, so UCI probably counts one column from the labels file |
+| Failures | 104 (6.6%) | Matches UCI |
+| Period | 19 July to 17 October 2008 | Dates are day-first: `19/07/2008` allows no other reading |
+| Order | Already in time order | 33 parts share a timestamp with the part before |
+| Licence | CC BY 4.0 | |
 
-| File | Contents |
+| File in the archive | Contents |
 |---|---|
 | `secom.data` | Space-separated measurements, one part per line, no header |
-| `secom_labels.data` | Label and timestamp per part |
+| `secom_labels.data` | Label (-1 pass, 1 fail) and timestamp per part |
 | `secom.names` | Description |
 
-### To confirm in Batch 2
+### Build it
 
-- The exact column count. UCI says 591, but some users of the data report 590; the timestamp or label may be counted.
-- The timestamp format, especially whether the day comes first, and the period covered.
-- That rows in the two files align. They share no identifier, only their order.
-- Constant, duplicate and mostly empty columns.
+```powershell
+uv run python -m mqi.data
+```
+
+This downloads the archive, rejects it unless its SHA-256 matches the one pinned in `src/mqi/data/acquire.py`, and writes `data/interim/parts.parquet`. If UCI is unavailable, pass a copy with `--from-file secom.zip`.
+
+### Failures over time
+
+Failures are far more common early in the period.
+
+| Parts, in time order | Failures | Rate |
+|---|---|---|
+| First third (523) | 61 | 11.7% |
+| Second third (522) | 16 | 3.1% |
+| Last third (522) | 27 | 5.2% |
+
+Knowing only that earlier parts fail more gives an AUC of 0.64, without using a single measurement. Any signal that merely drifts over time could therefore look predictive on shuffled data. D-012 in [DECISIONS.md](DECISIONS.md) deals with this.
+
+### Signal quality
+
+| Property | Signals |
+|---|---|
+| Constant, so carry no information | 116 |
+| Some values missing | 538 |
+| More than 50% missing | 28 |
+| More than 80% missing | 8 |
+| Exact duplicates among signals that vary | 0 |
+
+Overall 4.5% of values are missing, and no part is complete. Nothing has been removed: that is decided in Batch 6.
+
+### Do the rows of the two files line up?
+
+They share no identifier, so this cannot be proved. The evidence supports it:
+
+- Both files have 1,567 rows.
+- Links between signals and failures are strongest with the files as given, compared with shifting one file by 1 to 30 rows either way. Only the first 75% of parts were used, to leave the later ones unseen.
+- A second test, comparing changes between neighbouring parts with the time between them, was inconclusive.
 
 ### Names used in this project
 
@@ -41,7 +72,8 @@ Status: researched from the UCI page on 2026-12-17. The data has **not** been do
 
 ## Limits
 
-- **104 failures is few.** Every metric carries wide uncertainty, and a time-ordered holdout may contain only about 20 failures. Results are always shown with intervals.
+- **104 failures is few.** Every metric carries wide uncertainty, and the latest 20% of parts contain only 17 failures. Results are always shown with intervals.
+- **The failure rate is not stable.** It fell by about three quarters between the first and second thirds. The files do not say why.
 - **No line, station, machine, product or defect type.** None may be implied, including from the order of the columns.
 - **Semiconductors, not aerospace.** The methods carry over to other precision manufacturing. The findings do not.
 - Reference point: UCI lists simple baselines with 40 selected features and 10-fold cross-validation, at a balanced error rate of 33.5% to 40.1%, where 50% is chance. The signal is real but weak.
@@ -56,7 +88,7 @@ State any changes made to the data, such as renamed columns. Raw files stay out 
 
 ## Synthetic fixture
 
-A small generated dataset with a planted signal, used only in automated tests. Nothing about model quality is ever based on it.
+`mqi.data.synthetic` generates parts with the same layout and known planted properties: one predictive signal, one that only drifts, and constant, sparse and duplicate ones. It is used only in automated tests. Nothing about model quality is ever based on it.
 
 ## Dataset considered and not used
 

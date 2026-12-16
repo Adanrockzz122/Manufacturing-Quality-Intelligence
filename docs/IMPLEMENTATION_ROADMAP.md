@@ -92,7 +92,7 @@ Batches run in order, one at a time, each after the owner approves it. A batch t
 - **Tests:** Statistics checked against hand-calculated cases; pure noise yields almost no discoveries; notebooks run top to bottom.
 - **Acceptance:** Each finding states its evidence, uncertainty and effect on modelling.
 - **Commits:** `feat: add signal statistics` · `docs: record exploratory findings`
-- **Risks:** Finding patterns by chance among 591 signals: control false discoveries. Looking at the holdout: fix the split date from failure counts alone, then explore only the earlier period.
+- **Risks:** Finding patterns by chance among 590 signals: control false discoveries. Looking at the holdout: fix the split date from failure counts alone, then explore only the earlier period.
 - **Done when:** The findings are reviewed, and the split date for Batch 5 is justified.
 
 ## Batch 5: Evaluation protocol and baselines
@@ -236,7 +236,7 @@ Batches run in order, one at a time, each after the owner approves it. A batch t
 - **Tests:** Playwright journey from Overview to a signal; empty, error and loading states; axe.
 - **Acceptance:** A shared URL restores the same view; uncertain differences are visibly marked.
 - **Commits:** `feat: implement production overview` · `feat: implement signal explorer`
-- **Risks:** Users inventing meanings for signals: state that names are column positions. 591 ticks on a phone: the strip scrolls, and search offers another route.
+- **Risks:** Users inventing meanings for signals: state that names are column positions. 590 ticks on a phone: the strip scrolls, and search offers another route.
 - **Done when:** Both screens work at desktop, tablet and phone widths.
 
 ## Batch 14: Inspection queue and Part detail
