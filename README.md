@@ -6,15 +6,17 @@ Predicts which manufactured parts are likely to fail quality control, ranks them
 
 ## What it will do
 
-- Score parts for failure risk, using models evaluated on a time-ordered holdout.
-- Show failure patterns by production line and station.
+- Score parts for failure risk, using models evaluated on later production than they were trained on.
+- Show which process signals differ between passed and failed parts, and how they shift over time.
 - Explain predictions with SHAP.
 - Rank parts for a limited inspection capacity.
 - Simulate the financial effect of an inspection policy from assumptions you enter.
 
 ## Data
 
-The primary dataset is [Bosch Production Line Performance](https://www.kaggle.com/competitions/bosch-production-line-performance). Its rules forbid redistribution, so this repository contains no Bosch data. Its features are anonymised: the project does not identify specific defects, processes or products. See the [data dictionary](docs/DATA_DICTIONARY.md).
+[SECOM](https://archive.ics.uci.edu/dataset/179/secom): 1,567 parts from a semiconductor production line, 104 of which failed testing. The measurements are anonymised, so the project does not identify specific defects, machines or products. It is not aerospace data. See the [data dictionary](docs/DATA_DICTIONARY.md).
+
+> McCann, M. & Johnston, A. (2008). SECOM [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C54305. Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Documentation
 
@@ -36,4 +38,4 @@ python scripts/check_repo.py
 
 ## Independence
 
-This is an independent portfolio project, informed by publicly available information about aerospace precision manufacturing. It is not affiliated with, commissioned by or endorsed by Bosch, Kaggle or Rangsons Aerospace.
+This is an independent portfolio project, informed by publicly available information about aerospace precision manufacturing. It is not affiliated with, commissioned by or endorsed by the SECOM authors, UCI or Rangsons Aerospace.

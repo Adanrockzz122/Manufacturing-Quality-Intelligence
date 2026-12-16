@@ -7,9 +7,9 @@ Status: proposed, awaiting approval. Nothing below is built yet.
 An offline pipeline trains and scores. A thin API serves the stored results to a web app.
 
 ```text
-raw CSV -> Parquet -> validation -> features -> train / evaluate -> model artifact
+raw files -> Parquet -> validation -> features -> train / evaluate -> model artifact
                                                                         |
-                                              score holdout + SHAP <----+
+                                              score parts + SHAP <----+
                                                         |
                                                    PostgreSQL -> FastAPI -> React
 ```
@@ -22,20 +22,19 @@ Parts are scored in batch because the dataset is historical. Precomputing predic
 |---|---|---|---|
 | Language | Python 3.12, TypeScript | Required by current ML libraries; typed UI | Python 3.11 (installed, too old) |
 | Environment | uv, npm | One lockfile each | pip-tools, Poetry |
-| Data | Polars, Parquet | Streams files larger than this machine's 16 GB of RAM | pandas (memory); DuckDB (a second engine; revisit only if Polars struggles) |
-| Validation | Pandera | Schemas as code, supports Polars | Great Expectations (heavy) |
-| Baselines | scikit-learn logistic regression, random forest | Honest reference points | |
-| Main model | LightGBM | Handles missing values natively, quick on CPU | |
-| Challenger | XGBoost | Independent check; can use the RTX 3050 | Deep learning (sparse tables, little gain) |
-| Tuning | Optuna, small budget | Reproducible search | |
-| Explanations | SHAP TreeExplainer | Exact for tree models | LIME |
+| Data | pandas, Parquet | The data fits easily in memory, and the ML libraries accept it directly | Polars, DuckDB (no size problem to solve) |
+| Validation | Pandera | Schemas as code | Great Expectations (heavy) |
+| Simple models | scikit-learn regularised logistic regression, random forest | Often hard to beat on small data | |
+| Complex candidate | LightGBM, shallow | Handles missing values natively | XGBoost (duplicate), deep learning (far too little data) |
+| Tuning | Small fixed grids inside the folds | A long search would fit noise | Optuna |
+| Explanations | SHAP | Exact for linear and tree models | LIME |
 | Run tracking | JSON manifest per run | Reviewable, no server | MLflow (revisit if runs get hard to compare) |
 | API | FastAPI, Pydantic | Generates the OpenAPI contract | Django |
 | Database | PostgreSQL 17, SQLAlchemy, Alembic | Filtering, sorting and paging for the queue | SQLite |
 | Frontend | React, Vite, TypeScript | | Next.js (no server rendering needed) |
 | Data in UI | TanStack Query, Table and Router | Large tables; filters kept in the URL | Redux |
 | Styling | Tailwind with our own tokens, Radix primitives | Accessible behaviour without a template's look | MUI, Ant Design |
-| Charts | Apache ECharts | Canvas speed, heatmaps, zooming | Recharts (slow on dense data), visx (more to build) |
+| Charts | Apache ECharts | Dense strips, heatmaps and zooming | Recharts (slow on dense marks), visx (more to build) |
 | Quality | Ruff, mypy, pytest, Vitest, Playwright | | |
 | Delivery | Docker Compose, GitHub Actions | One command to run | Kubernetes, microservices, Celery |
 
@@ -51,7 +50,7 @@ src/mqi/
   features/    feature definitions shared by training and serving          Batch 6
   models/      training, calibration, evaluation, manifests                Batch 5, 7
   explain/     SHAP                                                        Batch 8
-  analytics/   station statistics, trends, drift, queue, simulator         Batch 9
+  analytics/   signal statistics, trends, drift, queue, simulator          Batch 9
   db/          tables, migrations, loader                                  Batch 10
   api/         FastAPI routes and response models                          Batch 11
 tests/         mirrors src/mqi                                             Batch 1
@@ -68,19 +67,19 @@ Dependencies run one way: `api -> db, analytics, features, models`. The `data`, 
 
 | Table | Holds |
 |---|---|
-| `model_run` | Manifest summary, metrics, active flag, data source (`bosch` or `synthetic`) |
-| `part_score` | Part, relative time, calibrated risk, rank, actual result |
+| `model_run` | Manifest summary, metrics, active flag |
+| `part_score` | Part, test time, calibrated risk, rank, actual result, which fold scored it |
+| `part_signal` | Each part's measured values, for the part and signal screens |
 | `part_explanation` | Top contributions per scored part |
-| `station_stat` | Volume, failures, rate and interval, per station and period |
+| `signal_stat` | Distribution, missing rate and pass/fail difference, per signal and period |
 | `drift_stat` | Drift per feature group and period |
 | `scenario` | Saved simulator assumptions |
 
-Only the holdout is loaded, not the full feature matrix.
+Risk is stored only for parts the scoring model was not trained on: each fold's later window, plus the holdout. Parts in the first training window have no score, and the interface says so.
 
 ## Constraints on this machine
 
-- About 1.18 million rows by 968 numeric columns is roughly 4.6 GB as float32, with about 5 GB of RAM free during the audit. Process by column group, train on selected features, and close other applications for heavy runs.
-- 93 GB of disk is free. Raw, extracted and Parquet data should need about 25 GB.
+- SECOM is a few megabytes, so memory, disk and GPU are not constraints.
 - Docker Desktop already uses WSL2. Development itself runs natively on Windows; no separate Linux distribution is needed.
 
 ## Security
