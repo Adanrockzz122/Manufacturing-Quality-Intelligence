@@ -1,11 +1,11 @@
 # Progress
 
-**Current state:** Batch 5 is partly complete. The evaluation code is built and tested on synthetic data. It has not been run on SECOM.
-**Next:** finish Batch 5 once D-012 is decided. Batches 6 onwards depend on its results.
+**Current state:** Batch 5 complete. The feasibility check passed, with modest skill.
+**Next:** Batch 6, Feature engineering, then Batch 7 and the go or no-go decision.
 
 ## Waiting on the owner
 
-1. **D-012: how to evaluate models**, given that most failures happened early. The recommendation and the numbers behind it are in [DECISIONS.md](DECISIONS.md).
+Nothing at the moment.
 
 ---
 
@@ -245,3 +245,22 @@ A full-size rehearsal on synthetic data gave the no-skill model a p-value of 0.0
 The test now shuffles which part has which signals and leaves the results in their folds. The no-skill model gets exactly 1, and 40 runs on pure noise average 0.50. No result on SECOM was affected, because none exists yet.
 
 The rehearsal also confirmed that a run reproduces exactly from its manifest.
+
+---
+
+## Batch 5, part B: First results on real data (2026-12-17)
+
+**Implemented:** the approved D-012 changes: a time-only baseline, ROC-AUC within periods, shuffling within periods, a 25% holdout and two later windows.
+
+**Results:** in [MODEL_CARD.md](MODEL_CARD.md). The random forest shows modest skill beyond chance and timing. The logistic regression does not. The holdout has not been scored.
+
+| Test | Result |
+|---|---|
+| Full check, 134 tests | Pass |
+| Real-data suite, 6 tests | Pass |
+| A model that only recognises dates | Good overall score, no skill within periods, as intended |
+| Results came from a committed, unmodified version of the code | Pass, `2602658` |
+| Time-only result rerun from its manifest | Identical |
+| CI | See the pull request for `batch/05b-baselines` |
+
+**Known limitation:** later-production results rest on 22 failures, too few to confirm or rule out skill.
