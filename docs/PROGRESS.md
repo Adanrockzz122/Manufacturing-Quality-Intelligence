@@ -235,5 +235,13 @@ Batch 5 was split because its results depend on D-012. Part A contains everythin
 
 **Known limitations**
 
-- The random forest is slow: about 3 seconds per fit for 100 trees, and the protocol needs about 1,300 fits. It was reduced from 300 trees for this reason.
+- The random forest is slow, so it was reduced from 300 trees to 100. The full protocol for all three baselines takes about 14 minutes on this machine.
 - The permutation test shuffles results across the whole period. If D-012 is approved, shuffling within periods would be the stricter version.
+
+### Correction: permutation test (2026-12-17)
+
+A full-size rehearsal on synthetic data gave the no-skill model a p-value of 0.010, which is impossible for a model that ignores the signals. Shuffling the results had unbalanced the folds, so the scores expected by chance came out too low and every model looked too significant.
+
+The test now shuffles which part has which signals and leaves the results in their folds. The no-skill model gets exactly 1, and 40 runs on pure noise average 0.50. No result on SECOM was affected, because none exists yet.
+
+The rehearsal also confirmed that a run reproduces exactly from its manifest.
