@@ -10,6 +10,7 @@ authors = [{ name = "Mohammed adan" }]
 dependencies = [
     "alembic>=1.20.1",
     "fastapi>=0.168.1",
+    "joblib>=1.6.0",
     "lightgbm>=4.7.0",
     "numpy>=2.5.5",
     "pandas>=3.1.2",
@@ -51,7 +52,7 @@ strict = true
 warn_unreachable = true
 
 [[tool.mypy.overrides]]
-module = ["lightgbm.*", "shap.*", "sklearn.*", "scipy.*", "pyarrow.*"]
+module = ["joblib.*", "lightgbm.*", "shap.*", "sklearn.*", "scipy.*", "pyarrow.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
@@ -74,7 +75,7 @@ root_package = "mqi"
 name = "Modules only import downwards"
 type = "layers"
 containers = ["mqi"]
-layers = ["(api)", "(db)", "analytics", "(explain)", "(models)", "(features)", "data", "config"]
+layers = ["(api)", "(db)", "analytics", "(explain)", "models", "(features)", "data", "config"]
 
 [dependency-groups]
 dev = [
