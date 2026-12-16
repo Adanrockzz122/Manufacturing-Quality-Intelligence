@@ -86,6 +86,8 @@ Batch 2 found that 61 of the 104 failures fall in the first third of the parts. 
 1. Add a time-only baseline, and require any model to beat it.
 2. Report results within time periods as well as overall.
 3. Give the expanding-window results more weight if the two methods disagree.
+4. Use two expanding windows, training first on the earliest 40% of development parts. With a 25% holdout, each window then contains 11 failures. Three windows would leave one with 4, and five would leave one with 2.
+5. In the permutation test, shuffle results within time periods, so that chance includes the effect of time.
 
 **The planned holdout is smaller than assumed.**
 
@@ -95,4 +97,8 @@ Batch 2 found that 61 of the 104 failures fall in the first third of the parts. 
 | **Latest 25% (recommended)** | 392 | 24 | 80 | about ±0.12 |
 | Latest 30% | 471 | 26 | 78 | about ±0.12 |
 
-The 25% split starts on 29 September 2008. It gains seven failures over 20%, while going to 30% adds only two. Batch 4 confirms the date.
+The 25% split starts on 29 September 2008. It gains seven failures over 20%, while going to 30% adds only two. 
+
+**Batch 4 supports these changes.** Of 19 signals that look related to failure when time is ignored, only 6 still do when parts are compared within the same period. Shuffled validation alone would reward the other 13. See [EDA_FINDINGS.md](EDA_FINDINGS.md).
+
+**If approved,** the remaining work is a small addition to the evaluation code (the time-only baseline, results by period and the stricter shuffling), then the first run on real data.
