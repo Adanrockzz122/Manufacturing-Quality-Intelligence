@@ -4,6 +4,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -26,12 +27,16 @@ def lint(project: Path) -> subprocess.CompletedProcess[str]:
 
 
 def make_package(project: Path, data_source: str) -> None:
-    for module, source in {"api": "", "data": data_source}.items():
+    """Create an empty module for every layer in the contract, with an import in `data`."""
+    settings = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    contract = settings["tool"]["importlinter"]["contracts"][0]
+    for layer in contract["layers"]:
+        module = layer.strip("()")
         folder = project / "mqi" / module
         folder.mkdir(parents=True)
+        source = data_source if module == "data" else ""
         (folder / "__init__.py").write_text(source, encoding="utf-8")
     (project / "mqi" / "__init__.py").touch()
-    (project / "mqi" / "config.py").touch()
 
 
 def test_allowed_import_passes(tmp_path: Path) -> None:
