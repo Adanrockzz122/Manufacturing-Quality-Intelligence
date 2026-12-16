@@ -1,6 +1,6 @@
 # Architecture
 
-Status: direction approved on 2026-12-17. Only the toolchain and `config.py` exist so far.
+Status: direction approved on 2026-12-17. The toolchain, `config.py` and data acquisition exist so far.
 
 ## Shape
 
