@@ -57,7 +57,7 @@ ignore_missing_imports = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["scripts"]
-addopts = ["--strict-markers", "--strict-config", "--cov=mqi", "--cov-report=term-missing:skip-covered"]
+addopts = ["--strict-markers", "--strict-config"]
 xfail_strict = true
 
 [tool.coverage.run]

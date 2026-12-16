@@ -16,7 +16,7 @@ CHECKS = {
     "format": ["ruff", "format", "--check", "."],
     "types": ["mypy"],
     "boundaries": ["lint-imports"],
-    "tests": ["pytest", "-q"],
+    "tests": ["pytest", "-q", "--cov=mqi", "--cov-report=term-missing:skip-covered"],
 }
 
 
