@@ -20,6 +20,6 @@ jobs:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-python@v7.1.0
         with:
-          python-version: "3.12"
+          python-version: "3.14"
       - run: python scripts/check_repo.py
 # Batch 1 adds the Python lint, type and test job. Batch 12 adds the frontend job.

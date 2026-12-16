@@ -6,11 +6,11 @@ kaggle.json
 *.pem
 *.key
 
-# Data: Kaggle competition rules forbid redistribution (docs/DATA_DICTIONARY.md)
+# Data: downloaded and verified by the pipeline (docs/DATA_DICTIONARY.md)
 /data/*
 !/data/README.md
 *.csv
-*.csv.zip
+*.data
 *.parquet
 *.duckdb
 
