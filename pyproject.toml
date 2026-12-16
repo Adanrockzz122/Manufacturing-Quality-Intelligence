@@ -1,0 +1,87 @@
+[project]
+name = "mqi"
+version = "0.1.0"
+description = "Predicts and explains quality-control failures on production lines."
+readme = "README.md"
+requires-python = ">=3.14,<3.15"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Mohammed adan" }]
+dependencies = [
+    "alembic>=1.20.1",
+    "fastapi>=0.168.1",
+    "lightgbm>=4.7.0",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "pandera[pandas]>=0.36.0",
+    "psycopg[binary]>=3.3.10",
+    "pyarrow>=26.0.1",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "scikit-learn>=1.10.0",
+    "scipy>=1.18.1",
+    "shap>=0.54.1",
+    "sqlalchemy>=2.1.10",
+    "uvicorn>=0.58.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.16,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv]
+required-version = ">=0.13.16,<0.14"
+python-preference = "only-managed"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["A", "ARG", "B", "C4", "E", "F", "I", "N", "NPY", "PD", "PT", "PTH", "RET", "RUF", "SIM", "UP", "W"]
+
+[tool.ruff.lint.per-file-ignores]
+# Uppercase X for a feature matrix is standard in machine learning.
+"src/mqi/{features,models,explain}/**" = ["N803", "N806"]
+# PD011 mistakes SHAP's `.values` for the pandas one.
+"tests/**" = ["N803", "N806", "PD011"]
+
+[tool.mypy]
+files = ["src", "tests", "scripts"]
+strict = true
+warn_unreachable = true
+
+[[tool.mypy.overrides]]
+module = ["lightgbm.*", "shap.*", "sklearn.*", "scipy.*", "pyarrow.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["scripts"]
+addopts = ["--strict-markers", "--strict-config"]
+xfail_strict = true
+
+[tool.coverage.run]
+branch = true
+
+# Module boundaries from docs/ARCHITECTURE.md: a module may import only from those below it.
+# Parentheses mark modules that do not exist yet. Remove them as each module is added.
+[tool.importlinter]
+root_package = "mqi"
+
+[[tool.importlinter.contracts]]
+name = "Modules only import downwards"
+type = "layers"
+containers = ["mqi"]
+layers = ["(api)", "(db)", "(analytics)", "(explain)", "(models)", "(features)", "(data)", "config"]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "import-linter>=2.17",
+    "mypy>=2.5.0",
+    "pandas-stubs>=3.1.2.261202",
+    "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.7",
+]

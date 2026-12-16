@@ -13,13 +13,22 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  repo-hygiene:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+  checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-python@v7.1.0
+      # Actions are pinned to commits because tags can be moved.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          python-version: "3.14"
-      - run: python scripts/check_repo.py
-# Batch 1 adds the Python lint, type and test job. Batch 12 adds the frontend job.
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.16"
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run --locked python scripts/check.py
+# Batch 12 adds the frontend job.
