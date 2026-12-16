@@ -1,11 +1,11 @@
 # Progress
 
-**Current state:** Batch 4 complete.
-**Next batch:** Batch 5, Evaluation protocol and baselines. The code can be built; running it on the real data waits for D-012.
+**Current state:** Batch 5 is partly complete. The evaluation code is built and tested on synthetic data. It has not been run on SECOM.
+**Next:** finish Batch 5 once D-012 is decided. Batches 6 onwards depend on its results.
 
 ## Waiting on the owner
 
-1. D-012, the evaluation changes. Nothing is evaluated on the real data until this is decided.
+1. **D-012: how to evaluate models**, given that most failures happened early. The recommendation and the numbers behind it are in [DECISIONS.md](DECISIONS.md).
 
 ---
 
@@ -205,3 +205,35 @@ Details are in [DATA_DICTIONARY.md](DATA_DICTIONARY.md).
 - The last two checks in the table were one-off runs. A smaller version of the first is in the test suite.
 - The analysis runs signal by signal. Combinations of signals are left to the models.
 - ipykernel and nbconvert were added instead of JupyterLab, because VS Code already opens notebooks.
+
+---
+
+## Batch 5, part A: Evaluation code (2026-12-17)
+
+Batch 5 was split because its results depend on D-012. Part A contains everything that does not.
+
+**Implemented**
+
+- Splits: a holdout that never divides parts tested at the same moment, repeated stratified folds, and expanding time windows.
+- Measures with bootstrap intervals, a corrected comparison between models, and a permutation test.
+- Baselines: no skill, logistic regression and random forest. Every step that learns from data is fitted inside the training fold.
+- A manifest per run, and a command that reruns it and checks that the results are identical.
+- The holdout share, the number of windows and the first training share must be given explicitly. There are no defaults to apply by accident.
+
+**Not done, and waiting on D-012:** the time-only baseline, results by period, any run on SECOM, the model card and the feasibility report.
+
+**Files changed:** `src/mqi/models/`, `tests/`, `pyproject.toml`, `uv.lock`, and documentation.
+
+| Test | Result |
+|---|---|
+| Full check, 128 tests | Pass |
+| Real-data suite, 6 tests | Pass |
+| All five leakage tests | Pass |
+| Selecting signals before splitting, on purpose | Caught: noise then scores an AUC above 0.7 |
+| Measures compared with scikit-learn | Match |
+| CI | See the pull request for `batch/05a-evaluation-code` |
+
+**Known limitations**
+
+- The random forest is slow: about 3 seconds per fit for 100 trees, and the protocol needs about 1,300 fits. It was reduced from 300 trees for this reason.
+- The permutation test shuffles results across the whole period. If D-012 is approved, shuffling within periods would be the stricter version.

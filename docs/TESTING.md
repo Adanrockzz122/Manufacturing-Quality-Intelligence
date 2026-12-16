@@ -27,6 +27,8 @@ The hygiene check confirms the required documents exist, internal links resolve,
 
 ## Leakage tests
 
+All five are in place, in `tests/test_split.py` and `tests/test_evaluate.py`. One more test makes the mistake in number 4 on purpose, and confirms that pure noise then scores far above chance.
+
 1. Shuffling the labels must drop performance to chance.
 2. Every training timestamp must precede every holdout timestamp.
 3. No feature may depend on the label, neighbouring rows or `part_id`.
@@ -56,6 +58,20 @@ D-012 in [DECISIONS.md](DECISIONS.md) proposes changes to this protocol, because
 3. **Nest the choices.** Imputation, scaling, selection, resampling, tuning, calibration and thresholds are all fitted inside the training folds.
 4. **Check later production** with expanding time windows. A model that only works on shuffled data fails here.
 5. **Score the holdout once**, for the chosen model and the baselines together.
+
+### Running it
+
+The code is in `mqi.models`, and writes one manifest per model to `artifacts/runs/`:
+
+```powershell
+uv run python -m mqi.models --holdout-share SHARE --windows N --first-train-share SHARE
+```
+
+No option has a default, because all three are decisions (D-012). The command has been run on synthetic data only. To confirm that a result reproduces:
+
+```powershell
+uv run python -m mqi.models --reproduce artifacts/runs/logistic_regression.json
+```
 
 ### Reporting
 

@@ -97,6 +97,8 @@ Batches run in order, one at a time, without pausing for approval between them. 
 
 ## Batch 5: Evaluation protocol and baselines
 
+Split in two. Part A, the evaluation code, is built. Part B, the time-only baseline and the run on real data, waits for D-012.
+
 - **Objective:** Fix how models are judged before building a good one.
 - **Functionality:** Repeated stratified and time-ordered splits; metrics with intervals; baselines; permutation test; run manifests; feasibility report.
 - **Implementation:** The protocol in TESTING.md, run in parallel on the CPU. Splits are saved so every later model uses the same ones.
