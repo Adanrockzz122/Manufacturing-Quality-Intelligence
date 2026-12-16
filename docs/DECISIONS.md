@@ -14,7 +14,7 @@ One entry per decision. Newest last. Change a decision by adding an entry that s
 | D-008 | Compare models with repeated stratified validation; check them on later production | Accepted (owner, 2026-12-17) |
 | D-009 | Simplify the stack for a small dataset | Accepted (owner, 2026-12-17) |
 | D-010 | Best current stable technology, never limited by what is installed | Accepted (owner, 2026-12-17) |
-| D-011 | GitHub: public, `Manufacturing-Quality-Intelligence`, no-reply commit email | Accepted (owner); publishing still needs approval |
+| D-011 | GitHub: public, `Manufacturing-Quality-Intelligence`, no-reply commit email | Accepted (owner); published 2026-12-17 |
 
 ## D-002: One package, one frontend
 
@@ -70,6 +70,6 @@ The owner's standing requirement. The policy, selected versions and evidence are
 
 ## D-011: GitHub
 
-The repository will be public. SECOM's CC BY 4.0 licence allows this with credit, which the README gives, and no data files are committed. Our own code is under the MIT licence, which does not cover SECOM.
+The repository is public. SECOM's CC BY 4.0 licence allows this with credit, which the README gives, and no data files are committed. Our own code is under the MIT licence, which does not cover SECOM.
 
 Commits use the account's GitHub no-reply address. It was confirmed from commits that GitHub itself signed for the account, not worked out from the username.
