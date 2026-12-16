@@ -2,7 +2,7 @@
 
 Predicts which manufactured parts are likely to fail quality control, ranks them for inspection, and explains each prediction.
 
-> **Status: the data pipeline and [exploratory analysis](docs/EDA_FINDINGS.md) are complete, and the model evaluation code is built. No model has been evaluated on the real data yet.** See [progress](docs/PROGRESS.md).
+> **Status: the data pipeline and [exploratory analysis](docs/EDA_FINDINGS.md) are complete, and [baseline models](docs/MODEL_CARD.md) have been evaluated. They show modest skill. No final model has been chosen yet.** See [progress](docs/PROGRESS.md).
 
 ## What it will do
 
@@ -28,6 +28,7 @@ Predicts which manufactured parts are likely to fail quality control, ranks them
 | [Roadmap](docs/IMPLEMENTATION_ROADMAP.md) | Batches 0 to 17 |
 | [Decisions](docs/DECISIONS.md) | What was chosen and why |
 | [Testing](docs/TESTING.md) | Test strategy and model evaluation |
+| [Model card](docs/MODEL_CARD.md) | Results, with their uncertainty and limits |
 | [Technology](docs/TECHNOLOGY.md) | Versions, compatibility and upgrade policy |
 | [Workflow](docs/WORKFLOW.md) | Git, Trail-Code and Claude Code |
 

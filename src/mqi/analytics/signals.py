@@ -33,11 +33,6 @@ def failure_rates(parts: pd.DataFrame, by: pd.Series) -> pd.DataFrame:
     return counts.assign(rate=counts["failures"] / counts["parts"], low=low, high=high)
 
 
-def time_blocks(n_parts: int, n_blocks: int) -> np.ndarray:
-    """Label parts, already in time order, with equally sized consecutive blocks."""
-    return np.arange(n_parts) * n_blocks // n_parts
-
-
 def varying_signals(parts: pd.DataFrame) -> list[str]:
     """Signals with at least two different values."""
     distinct = parts[SIGNALS].nunique()
