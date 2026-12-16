@@ -1,0 +1,44 @@
+# Secrets
+.env
+.env.*
+!.env.example
+kaggle.json
+*.pem
+*.key
+
+# Data: Kaggle competition rules forbid redistribution (docs/DATA_DICTIONARY.md)
+/data/*
+!/data/README.md
+*.csv
+*.csv.zip
+*.parquet
+*.duckdb
+
+# Trained models and run outputs
+/artifacts/
+*.joblib
+*.pkl
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# Frontend
+node_modules/
+dist/
+*.tsbuildinfo
+playwright-report/
+test-results/
+
+# Local tools
+.claude/settings.local.json
+.DS_Store
+Thumbs.db
