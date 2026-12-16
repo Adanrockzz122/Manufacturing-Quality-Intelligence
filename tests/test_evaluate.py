@@ -15,11 +15,10 @@ from mqi.models import __main__ as command
 from mqi.models.baselines import baselines
 from mqi.models.evaluate import best_threshold, evaluate, permutation_p
 from mqi.models.manifest import Manifest, Protocol
-from mqi.models.metrics import mcc
+from mqi.models.metrics import Estimate, mcc
 from mqi.models.split import repeated_stratified
-from mqi.models.train import assess
+from mqi.models.train import advantage, assess, inputs_for
 
-DECISIONS = ["--holdout-share", "0.2", "--windows", "2", "--first-train-share", "0.5"]
 SMALL = Protocol(
     holdout_share=0.2,
     windows=2,
@@ -151,6 +150,46 @@ def test_permutation_test_is_fair_on_noise(parts: pd.DataFrame, logistic: Pipeli
     assert 0.25 < np.mean(p_values) < 0.75
 
 
+def early_failures(parts: pd.DataFrame) -> pd.DataFrame:
+    """Failures depend only on time, and S002 follows time. No signal has real skill."""
+    failed = np.zeros(len(parts), dtype=bool)
+    failed[np.random.default_rng(0).choice(130, size=40, replace=False)] = True
+    noise = np.random.default_rng(1).normal(size=len(parts))
+    return parts.assign(failed=failed, S001=noise)
+
+
+def test_recognising_the_date_is_not_skill(parts: pd.DataFrame, logistic: Pipeline) -> None:
+    """The trap that D-012 exists for: good overall scores, nothing within periods."""
+    X, failed = arrays(early_failures(parts))
+    splits = repeated_stratified(failed, 5, 1, 0)
+    metrics = evaluate(logistic, X, failed, splits, seed=0, resamples=50).metrics
+    assert metrics["roc_auc"].low > 0.6
+    assert metrics["roc_auc_within_periods"].low < 0.55
+    assert permutation_p(logistic, X, failed, splits[0], permutations=19, seed=0) > 0.05
+
+
+def test_time_only_baseline_learns_the_date(parts: pd.DataFrame) -> None:
+    table = early_failures(parts).iloc[:200]
+    model = baselines(0)["time_only"]
+    X = inputs_for("time_only", table)
+    assert X.shape == (200, 1)
+    failed = table[FAILED].to_numpy()
+    result = evaluate(model, X, failed, repeated_stratified(failed, 5, 1, 0), seed=0, resamples=20)
+    assert result.metrics["roc_auc"].value > 0.6
+
+
+def test_advantage_over_time_alone(parts: pd.DataFrame) -> None:
+    models = baselines(0)
+    signal, time = (
+        assess(n, models[n], parts, SMALL) for n in ("logistic_regression", "time_only")
+    )
+    assert advantage(signal, over=time).value > 0.1
+    assert advantage(time, over=time) == Estimate(0, 0, 0)
+    other = assess("time_only", models["time_only"], synthetic_parts(400, seed=9), SMALL)
+    with pytest.raises(ValueError, match="same data"):
+        advantage(signal, over=other)
+
+
 def test_model_without_skill_is_never_significant(parts: pd.DataFrame) -> None:
     """It ignores the signals, so shuffling them cannot change its score."""
     X, failed = arrays(parts)
@@ -189,12 +228,6 @@ def test_command_writes_a_manifest_that_reproduces(
     assert (
         command.main(
             [
-                "--holdout-share",
-                "0.2",
-                "--windows",
-                "2",
-                "--first-train-share",
-                "0.5",
                 "--jobs",
                 "1",
             ]
@@ -217,18 +250,11 @@ def test_command_writes_a_manifest_that_reproduces(
 def test_reproducing_on_other_data_is_refused(
     project: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    command.main([*DECISIONS, "--jobs", "1"])
+    command.main(["--jobs", "1"])
     write_table(synthetic_parts(400, seed=3), parts_path(project / "data"))
     path = project / "artifacts" / "runs" / "no_skill.json"
     assert command.main(["--reproduce", str(path)]) == 1
     assert "not the data used" in capsys.readouterr().err
-
-
-@pytest.mark.usefixtures("project")
-def test_undecided_protocol_is_refused(capsys: pytest.CaptureFixture[str]) -> None:
-    with pytest.raises(SystemExit):
-        command.main(["--holdout-share", "0.2"])
-    assert "are required" in capsys.readouterr().err
 
 
 def test_missing_data_is_explained(
@@ -236,5 +262,5 @@ def test_missing_data_is_explained(
 ) -> None:
     monkeypatch.chdir(tmp_path)
     monkeypatch.delenv("MQI_DATA_DIR", raising=False)
-    assert command.main(DECISIONS) == 1
+    assert command.main([]) == 1
     assert "python -m mqi.data" in capsys.readouterr().err

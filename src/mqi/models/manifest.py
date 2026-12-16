@@ -20,13 +20,12 @@ LIBRARIES = ("numpy", "pandas", "scikit-learn", "scipy", "lightgbm")
 class Protocol:
     """Choices that define an evaluation.
 
-    The first three have no default on purpose: they are decisions about the data,
-    recorded in docs/DECISIONS.md, not details of the code.
+    The first three were decided from the data before any model was judged (D-012).
     """
 
-    holdout_share: float
-    windows: int
-    first_train_share: float
+    holdout_share: float = 0.25
+    windows: int = 2
+    first_train_share: float = 0.4
     folds: int = 5
     repeats: int = 10
     resamples: int = 1000
@@ -43,6 +42,7 @@ class Manifest:
     stratified: dict[str, Estimate]
     later_production: dict[str, Estimate]
     permutation_p: float
+    fold_pr_auc: tuple[float, ...]
 
     def save(self, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -54,6 +54,7 @@ class Manifest:
         content["protocol"] = Protocol(**content["protocol"])
         for part in ("stratified", "later_production"):
             content[part] = {name: Estimate(**value) for name, value in content[part].items()}
+        content["fold_pr_auc"] = tuple(content["fold_pr_auc"])
         return cls(**content)
 
 

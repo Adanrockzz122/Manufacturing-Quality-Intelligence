@@ -33,6 +33,23 @@ def roc_auc(failed: Array, score: Array) -> float:
     return float(wins / (n_failed * (len(failed) - n_failed)))
 
 
+def roc_auc_within(failed: Array, score: Array, periods: Array) -> float:
+    """ROC-AUC comparing parts only with others from the same period.
+
+    Knowing when a part was made earns almost nothing here. Periods with one outcome
+    offer no comparison and are left out.
+    """
+    wins = pairs = 0.0
+    for period in np.unique(periods):
+        chosen = periods == period
+        n_failed = int(failed[chosen].sum())
+        n_pairs = n_failed * (int(chosen.sum()) - n_failed)
+        if n_pairs:
+            wins += n_pairs * roc_auc(failed[chosen], score[chosen])
+            pairs += n_pairs
+    return wins / pairs if pairs else 0.5
+
+
 def pr_auc(failed: Array, score: Array) -> float:
     """Average precision. A model with no skill scores the failure rate."""
     order = np.argsort(-score, kind="stable")
@@ -92,10 +109,16 @@ DECISION_METRICS: dict[str, Callable[[Array, Array], float]] = {
 
 
 def estimate_all(
-    failed: Array, scores: Array, decisions: Array, *, resamples: int, seed: int
+    failed: Array,
+    scores: Array,
+    decisions: Array,
+    periods: Array,
+    *,
+    resamples: int,
+    seed: int,
 ) -> dict[str, Estimate]:
     """Every measure with a 95% bootstrap interval."""
-    point = _measure(failed, scores, decisions)
+    point = _measure(failed, scores, decisions, periods)
     rng = np.random.default_rng(seed)
     draws: dict[str, list[float]] = {name: [] for name in point}
     while len(draws["pr_auc"]) < resamples:
@@ -103,7 +126,7 @@ def estimate_all(
         if failed[chosen].all() or not failed[chosen].any():
             continue
         for name, value in _measure(
-            failed[chosen], scores[:, chosen], decisions[:, chosen]
+            failed[chosen], scores[:, chosen], decisions[:, chosen], periods[chosen]
         ).items():
             draws[name].append(value)
     return {
@@ -112,11 +135,13 @@ def estimate_all(
     }
 
 
-def _measure(failed: Array, scores: Array, decisions: Array) -> dict[str, float]:
+def _measure(failed: Array, scores: Array, decisions: Array, periods: Array) -> dict[str, float]:
     measured = {
         name: float(np.mean([metric(failed, row) for row in scores]))
         for name, metric in SCORE_METRICS.items()
     }
+    within = [roc_auc_within(failed, row, periods) for row in scores]
+    measured["roc_auc_within_periods"] = float(np.mean(within))
     measured |= {
         name: float(np.mean([metric(failed, row) for row in decisions]))
         for name, metric in DECISION_METRICS.items()

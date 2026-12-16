@@ -9,12 +9,12 @@ from mqi.analytics.signals import (
     drift,
     failure_rates,
     missingness,
-    time_blocks,
     varying_signals,
     wilson_interval,
 )
 from mqi.data import synthetic
 from mqi.data.columns import FAILED, SIGNALS
+from mqi.data.periods import time_blocks
 from mqi.data.synthetic import synthetic_parts
 
 

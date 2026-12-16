@@ -7,6 +7,7 @@ from joblib import Parallel, delayed
 from sklearn.base import BaseEstimator, clone
 from sklearn.model_selection import StratifiedKFold, cross_val_predict
 
+from mqi.data.periods import time_blocks
 from mqi.models.metrics import Estimate, estimate_all, pr_auc
 from mqi.models.split import Fold, Repeat
 
@@ -59,7 +60,14 @@ def evaluate(
         fold_pr_auc=np.array(
             [pr_auc(failed[test], s) for (_, (_, test)), (s, _) in zip(folds, results, strict=True)]
         ),
-        metrics=estimate_all(failed[scored], scores, decisions, resamples=resamples, seed=seed),
+        metrics=estimate_all(
+            failed[scored],
+            scores,
+            decisions,
+            time_blocks(len(failed))[scored],
+            resamples=resamples,
+            seed=seed,
+        ),
     )
 
 
@@ -73,19 +81,32 @@ def permutation_p(
     seed: int,
     n_jobs: int = 1,
 ) -> float:
-    """Chance of a PR-AUC this high if the signals had nothing to do with failure.
+    """Chance of a PR-AUC this high if the signals only reflected when a part was made.
 
-    The whole pipeline is refitted each time after shuffling which part has which signals.
+    The whole pipeline is refitted each time after shuffling which part has which signals,
+    among parts from the same period. What the signals reveal about time therefore counts
+    as chance, not as skill.
+
     Results stay with their folds. Shuffling them instead would unbalance the folds, lower
     the scores expected by chance, and make every model look more significant than it is.
     """
     rng = np.random.default_rng(seed)
-    orders = [np.arange(len(X)), *(rng.permutation(len(X)) for _ in range(permutations))]
+    periods = time_blocks(len(X))
+    orders = [np.arange(len(X)), *(_shuffle_within(periods, rng) for _ in range(permutations))]
     values = Parallel(n_jobs=n_jobs)(
         delayed(_pr_auc_of)(model, X, order, failed, repeat) for order in orders
     )
     actual, chance = values[0], np.array(values[1:])
     return float((1 + (chance >= actual).sum()) / (1 + permutations))
+
+
+def _shuffle_within(periods: np.ndarray, rng: np.random.Generator) -> np.ndarray:
+    """A random order of parts in which each stays inside its own period."""
+    order = np.arange(len(periods))
+    for period in np.unique(periods):
+        members = np.flatnonzero(periods == period)
+        order[members] = rng.permutation(members)
+    return order
 
 
 def _fit_fold(
