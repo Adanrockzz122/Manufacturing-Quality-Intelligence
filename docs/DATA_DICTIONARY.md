@@ -27,7 +27,7 @@ Status: measured from the downloaded files on 2026-12-17 (Batch 2). `uv run pyte
 uv run python -m mqi.data
 ```
 
-This downloads the archive, rejects it unless its SHA-256 matches the one pinned in `src/mqi/data/acquire.py`, and writes `data/interim/parts.parquet`. If UCI is unavailable, pass a copy with `--from-file secom.zip`.
+This downloads the archive, rejects it unless its SHA-256 matches the one pinned in `src/mqi/data/acquire.py`, validates the table, and writes `data/interim/parts.parquet`. If UCI is unavailable, pass a copy with `--from-file secom.zip`.
 
 ### Failures over time
 
@@ -52,6 +52,27 @@ Knowing only that earlier parts fail more gives an AUC of 0.64, without using a 
 | Exact duplicates among signals that vary | 0 |
 
 Overall 4.5% of values are missing, and no part is complete. Nothing has been removed: that is decided in Batch 6.
+
+### Validation
+
+Every build is checked before the table is written. An error stops the build. A warning is reported and left for a person to judge, because the signals are anonymised and what looks odd may be normal.
+
+| Severity | Rule |
+|---|---|
+| Error | Columns, order and types match the contract; `part_id` is unique; times and results are present; no infinite values |
+| Error | Both passed and failed parts exist |
+| Error | Parts are in time order, since row order is what links the two source files |
+| Error | Every part has at least one measurement |
+| Warning | Parts missing more than 20% of their measurements |
+| Warning | Gaps of more than a day between parts |
+| Warning | Signals that are constant, empty, mostly empty, or exact copies |
+
+SECOM passes with no errors and four warnings:
+
+- 3 parts lack more than 20% of their measurements. All are among the last six parts, so the end of the data may be less complete.
+- 7 gaps of more than a day, the longest 49 hours. The reason is unknown.
+- 116 signals never change.
+- 28 signals are missing for more than half of the parts.
 
 ### Do the rows of the two files line up?
 

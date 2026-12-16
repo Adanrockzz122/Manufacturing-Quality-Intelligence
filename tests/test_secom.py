@@ -11,6 +11,7 @@ import pytest
 from mqi.config import Settings
 from mqi.data.columns import COLUMNS, FAILED, SIGNALS, TESTED_AT
 from mqi.data.convert import parts_path
+from mqi.data.validate import validate
 
 pytestmark = pytest.mark.secom
 
@@ -47,3 +48,14 @@ def test_missing_and_unusable_signals(parts: pd.DataFrame) -> None:
     assert (signals.nunique() == 1).sum() == 116
     varying = signals.loc[:, signals.nunique() > 1]
     assert not varying.T.duplicated().any()
+
+
+def test_validation_passes_with_known_warnings(parts: pd.DataFrame) -> None:
+    report = validate(parts)
+    assert report.ok
+    assert {f.rule: len(f.affected) for f in report.findings} == {
+        "sparse parts": 3,
+        "long gaps": 7,
+        "constant signals": 116,
+        "mostly empty signals": 28,
+    }
