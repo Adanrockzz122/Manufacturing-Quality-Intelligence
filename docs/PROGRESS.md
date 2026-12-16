@@ -9,6 +9,7 @@
 2. Decide how to use the Bosch data (D-003).
 3. GitHub: repository name, visibility, and which email commits should show.
 4. Approve installing uv and Python 3.12 for this user.
+5. Choose a permanent folder with a short path.
 
 ---
 
@@ -45,13 +46,14 @@
 | Installed Trail matches the published npm package | Identical |
 | Trail leaves user-level Claude settings unchanged | Pass, compared before and after |
 | Trail query, callers, status and 5 hooks on Windows | Pass |
-| Trail save and recall of a lesson | TRAILNOTE |
+| Trail save and recall of a lesson | Pass, once the files were tracked by Git |
 | CI on GitHub | **Not run** |
 
 **Commits:** see `git log`. A commit cannot contain its own hash, so each batch's hashes are recorded by the next one.
 
 **Known limitations**
 
+- The repository currently sits in a very long folder path (215 characters). Git commits failed until `core.longpaths` was set for this repository. Windows allows long paths on this machine, but some Node.js and Python build tools do not. Use a short path before Batch 1 installs anything.
 - CI has not run, because nothing has been pushed.
 - Docker Desktop was not started, so containers are untested.
 - Trail's hooks were run by hand. They load by themselves only in a new Claude Code session opened in this folder.
