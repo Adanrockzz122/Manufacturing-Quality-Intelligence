@@ -15,6 +15,7 @@ One entry per decision. Newest last. Change a decision by adding an entry that s
 | D-009 | Simplify the stack for a small dataset | Accepted (owner, 2026-12-17) |
 | D-010 | Best current stable technology, never limited by what is installed | Accepted (owner, 2026-12-17) |
 | D-011 | GitHub: public, `Manufacturing-Quality-Intelligence`, no-reply commit email | Accepted (owner); published 2026-12-17 |
+| D-012 | Adjust the evaluation for the falling failure rate | **Proposed**; needed before Batch 5 |
 
 ## D-002: One package, one frontend
 
@@ -73,3 +74,23 @@ The owner's standing requirement. The policy, selected versions and evidence are
 The repository is public. SECOM's CC BY 4.0 licence allows this with credit, which the README gives, and no data files are committed. Our own code is under the MIT licence, which does not cover SECOM.
 
 Commits use the account's GitHub no-reply address. It was confirmed from commits that GitHub itself signed for the account, not worked out from the username.
+
+## D-012: Evaluation and the falling failure rate
+
+Batch 2 found that 61 of the 104 failures fall in the first third of the parts. This affects the plan in two ways.
+
+**Shuffled validation can reward the calendar.** Being early is itself predictive (AUC 0.64), so a model could score well by recognising when a part was made. Proposed changes:
+
+1. Add a time-only baseline, and require any model to beat it.
+2. Report results within time periods as well as overall.
+3. Give the expanding-window results more weight if the two methods disagree.
+
+**The planned holdout is smaller than assumed.**
+
+| Holdout | Parts | Failures in it | Failures left for development | 95% interval around an AUC of 0.70 |
+|---|---|---|---|---|
+| Latest 20% | 314 | 17 | 87 | about ±0.14 |
+| **Latest 25% (recommended)** | 392 | 24 | 80 | about ±0.12 |
+| Latest 30% | 471 | 26 | 78 | about ±0.12 |
+
+The 25% split starts on 29 September 2008. It gains seven failures over 20%, while going to 30% adds only two. Batch 4 confirms the date.

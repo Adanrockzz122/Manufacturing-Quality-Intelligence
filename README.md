@@ -2,7 +2,7 @@
 
 Predicts which manufactured parts are likely to fail quality control, ranks them for inspection, and explains each prediction.
 
-> **Status: the development toolchain is ready. No application features yet.** See [progress](docs/PROGRESS.md).
+> **Status: the verified data pipeline is ready. No models or application features yet.** See [progress](docs/PROGRESS.md).
 
 ## What it will do
 
@@ -47,6 +47,12 @@ Run every check:
 
 ```powershell
 uv run python scripts/check.py
+```
+
+Download and prepare the dataset:
+
+```powershell
+uv run python -m mqi.data
 ```
 
 ## Licence

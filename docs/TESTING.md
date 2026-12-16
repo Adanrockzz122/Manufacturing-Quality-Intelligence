@@ -6,6 +6,7 @@
 |---|---|
 | Everything CI runs | `uv run python scripts/check.py` |
 | One test file | `uv run pytest tests/test_config.py` |
+| Facts about the real data | `uv run pytest -m secom`, after `uv run python -m mqi.data` |
 
 The full run covers repository hygiene, lint, formatting, types, module boundaries and tests. Pre-commit runs all of these except boundaries and tests on each commit.
 
@@ -36,17 +37,19 @@ The hygiene check confirms the required documents exist, internal links resolve,
 
 ### What 104 failures allow
 
-Calculated before seeing the data, using the Hanley-McNeil approximation and assuming failures are spread evenly over time:
+Calculated with the Hanley-McNeil approximation. The holdout row uses the count measured in Batch 2:
 
 | Scored on | Failures | 95% interval around an AUC of 0.70 |
 |---|---|---|
 | All parts | 104 | about ±0.06 |
-| Final holdout, the latest 20% | about 21 | about ±0.13 |
+| Final holdout, the latest 20% | 17 | about ±0.14 |
 | One fold of ten | about 10 | about ±0.19 |
 
 So a single split proves little, and models closer than a few hundredths cannot be told apart.
 
 ### Protocol
+
+D-012 in [DECISIONS.md](DECISIONS.md) proposes changes to this protocol, because failures were much more common early on.
 
 1. **Set aside** the latest 20% or so as the final holdout. Fix the date from failure counts alone.
 2. **Compare models** on the rest with repeated stratified cross-validation: 5 folds, 10 repeats, the same splits for every model.
@@ -76,6 +79,8 @@ A complex model must also beat logistic regression beyond the uncertainty, or lo
 
 ## Rules
 
-- Unit tests use the synthetic fixture. A separate CI job runs the pipeline on SECOM, downloaded once, checked by checksum and cached.
+- Unit tests use the synthetic fixture and never the network. A separate CI job runs the pipeline on SECOM, downloaded once, checked by checksum and cached.
+- Tests that need the real data fail when it is missing, so they cannot be skipped unnoticed.
+- Warnings are errors in tests.
 - Coverage target: 85% on `features`, `models` and `analytics`. No target elsewhere.
 - A bug fix starts with a failing test.

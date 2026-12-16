@@ -1,11 +1,11 @@
 # Progress
 
-**Current state:** Batch 1 complete. The repository is public, and CI passes on Windows and Linux.
-**Next batch:** Batch 2, Data acquisition. Not yet approved.
+**Current state:** Batch 2 complete.
+**Next batch:** Batch 3, Data validation.
 
 ## Waiting on the owner
 
-1. Approve Batch 2, including the 1.9 MB SECOM download.
+1. D-012, the evaluation changes. Nothing is evaluated on the real data until this is decided.
 
 ---
 
@@ -114,3 +114,43 @@
 
 - The Ruff extension is not installed in VS Code. It is recommended when the folder opens. Until then, formatting happens on commit.
 - The libraries for later batches, such as FastAPI, are installed and import correctly, but are otherwise untested.
+
+---
+
+## Batch 2: Data acquisition (2026-12-17)
+
+**Implemented**
+
+- One command, `uv run python -m mqi.data`, downloads SECOM, verifies it and writes a typed parts table.
+- The archive is refused unless it matches a pinned checksum. A local copy can be used if UCI is unavailable.
+- Malformed source files are rejected with a clear message.
+- A synthetic generator with known planted properties, for tests.
+- A CI job that runs the pipeline on the real data.
+
+**Main findings**
+
+- There are 590 signals, not 591, and 116 of them never change.
+- 61 of the 104 failures fall in the first third of the parts. Time alone predicts failure with an AUC of 0.64, so the evaluation plan needs adjusting (D-012).
+- Row alignment between the two files is supported by evidence but cannot be proved.
+
+Details are in [DATA_DICTIONARY.md](DATA_DICTIONARY.md).
+
+**Files changed:** `src/mqi/data/`, `tests/`, `pyproject.toml`, `.github/workflows/ci.yml`, and documentation.
+
+### Tests performed
+
+| Test | Result |
+|---|---|
+| Full check, 56 tests | Pass |
+| Facts about the real data, 4 tests | Pass |
+| Table rebuilt from nothing with a fresh download | Pass |
+| Two downloads a few seconds apart | Identical |
+| Data files ignored by Git | Pass |
+| CI | See the pull request for `batch/02-data-acquisition` |
+
+**Commits:** `7dfd635`, `bfc23af`, `3ee5c1d`, `696c1c4`, and the documentation commit after them. Batch 1 ended with `5c8b0f3`, merged as `b2aa7ce`.
+
+**Known limitations**
+
+- If UCI repackages the archive, the checksum will no longer match and the download will stop until someone reviews it. This is deliberate.
+- The checks behind the row-alignment and time-only figures were one-off analyses. Batches 4 and 5 rebuild what they need as tested code.

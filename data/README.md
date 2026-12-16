@@ -2,10 +2,10 @@
 
 Everything here except this file is git-ignored. Never force-add data.
 
-| Directory (created by the pipeline in Batch 2) | Contents |
+| Directory (created by `uv run python -m mqi.data`) | Contents |
 |---|---|
 | `raw/` | Files exactly as downloaded, never edited |
-| `interim/` | Typed Parquet conversions |
+| `interim/` | `parts.parquet`, the typed parts table |
 | `processed/` | Feature tables and split assignments |
 
 Source, credit and schema: [docs/DATA_DICTIONARY.md](../docs/DATA_DICTIONARY.md).
