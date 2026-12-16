@@ -1,14 +1,12 @@
 # Progress
 
-**Current state:** Batch 0 complete locally. The dataset is now SECOM (D-003), and the plan has been revised to match.
-**Next batch:** Batch 1, Toolchain and quality gates. Not yet approved.
+**Current state:** Batch 1 complete locally, on `batch/01-toolchain`. CI has not run, because nothing has been pushed.
+**Next batch:** Batch 2, Data acquisition. Not yet approved.
 
 ## Waiting on the owner
 
-1. Approve Batch 1. This includes installing uv and its own Python 3.14 for this user.
-2. Approve rewriting the email on the first four commits.
-3. Later, approve creating the public GitHub repository and the first push.
-4. Choose a licence for the code. MIT is recommended.
+1. Approve creating the public GitHub repository and pushing, so CI can run. Batch 1 is fully done only when CI is green on a pull request.
+2. Then approve Batch 2, including the 1.9 MB SECOM download.
 
 ---
 
@@ -62,7 +60,7 @@
 
 **Environment:** the project moved to a permanent folder with a short path. Git history was restored, the long-path setting was removed, and Trail was set up again. Its hooks were then seen running by themselves.
 
-**Batch 0 commits:** `5b64614`, `0febf3f`, `811052e`.
+**Batch 0 commits:** `19f45cc`, `5018591`, `9f4fc2e`.
 
 **Not done:** SECOM has not been downloaded.
 
@@ -74,6 +72,44 @@
 
 **Git:** this repository now commits with the GitHub no-reply address. The first four commits still carry the personal address. A trial rewrite on a copy kept every file, date, author name and message the same.
 
-**Previous revision's commit:** `0a36658`.
+**Previous revision's commit:** `516422e`.
 
 **Not done:** Batch 1 has not started. Nothing is installed, downloaded or pushed.
+
+---
+
+## Batch 1: Toolchain and quality gates (2026-12-17)
+
+**Implemented**
+
+- uv 0.13.16 and Python 3.14.11 for this user. The system Python 3.11.0 is unchanged.
+- Locked environment, settings module, one check command, pre-commit hooks, VS Code setup, CI on Windows and Linux, MIT licence.
+- Enforced module boundaries, and a block on `pip install` for Claude Code.
+
+**Repository changes before the batch**
+
+- Backed up everything to a bundle outside the project, and proved it restores.
+- Rewrote four commit emails to the GitHub no-reply address. Files, dates, names and messages are identical. Commit IDs in this file were updated to match.
+- Merged `docs/switch-to-secom` into `main` and kept the branch. `a4cab18` is the technology standard commit, `6fa3660` the merge.
+
+**Files changed:** `pyproject.toml`, `uv.lock`, `.python-version`, `LICENSE`, `.env.example`, `.pre-commit-config.yaml`, `.vscode/`, `.claude/settings.json`, `.github/workflows/ci.yml`, `src/mqi/`, `tests/`, `scripts/`, and documentation.
+
+### Tests performed
+
+| Test | Result |
+|---|---|
+| Full check: hygiene, lint, format, types, boundaries, 36 tests | Pass |
+| Same check in a fresh clone | Pass |
+| Planted lint, type, test and boundary errors | All caught |
+| Outdated lockfile | Rejected |
+| Project interpreter used from a normal terminal | Pass |
+| Trail hook kept in `.claude/settings.json` | Pass |
+| CI on GitHub, and any run on Linux | **Not run** |
+| VS Code showing the project interpreter | **Not checked by eye**; the setting and file are in place |
+
+**Commits:** `300a314`, `ec64a8f`, `9334f29`, `df4625b`, and the documentation commit after them.
+
+**Known limitations**
+
+- The Ruff extension is not installed in VS Code. It is recommended when the folder opens. Until then, formatting happens on commit.
+- The libraries for later batches, such as FastAPI, are installed and import correctly, but are otherwise untested.
