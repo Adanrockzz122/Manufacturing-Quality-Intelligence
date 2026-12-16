@@ -134,15 +134,30 @@ def test_parallel_runs_give_identical_results(parts: pd.DataFrame, logistic: Pip
     assert one.metrics == two.metrics
 
 
-def test_permutation_test_separates_signal_from_noise(
-    parts: pd.DataFrame, logistic: Pipeline
-) -> None:
+def test_permutation_test_finds_the_planted_signal(parts: pd.DataFrame, logistic: Pipeline) -> None:
     X, failed = arrays(parts)
     split = repeated_stratified(failed, 3, 1, 0)[0]
     assert permutation_p(logistic, X, failed, split, permutations=19, seed=0) == 0.05
-    noise = np.random.default_rng(3).permutation(failed)
-    split = repeated_stratified(noise, 3, 1, 0)[0]
-    assert permutation_p(logistic, X, noise, split, permutations=19, seed=0) > 0.05
+
+
+def test_permutation_test_is_fair_on_noise(parts: pd.DataFrame, logistic: Pipeline) -> None:
+    """Any single noise run can look significant, so check the average over ten."""
+    X, failed = arrays(parts)
+    p_values = []
+    for seed in range(10):
+        noise = np.random.default_rng(seed).permutation(failed)
+        split = repeated_stratified(noise, 3, 1, seed)[0]
+        p_values.append(permutation_p(logistic, X, noise, split, permutations=19, seed=seed))
+    assert 0.25 < np.mean(p_values) < 0.75
+
+
+def test_model_without_skill_is_never_significant(parts: pd.DataFrame) -> None:
+    """It ignores the signals, so shuffling them cannot change its score."""
+    X, failed = arrays(parts)
+    # Uneven folds: 40 failures do not divide equally by 3.
+    split = repeated_stratified(failed, 3, 1, 0)[0]
+    model = baselines(seed=0)["no_skill"]
+    assert permutation_p(model, X, failed, split, permutations=19, seed=0) == 1
 
 
 def test_overlapping_test_parts_are_rejected(parts: pd.DataFrame, logistic: Pipeline) -> None:
