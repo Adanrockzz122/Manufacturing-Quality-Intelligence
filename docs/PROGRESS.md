@@ -1,12 +1,11 @@
 # Progress
 
-**Current state:** Batch 1 complete locally, on `batch/01-toolchain`. CI has not run, because nothing has been pushed.
+**Current state:** Batch 1 complete. The repository is public, and CI passes on Windows and Linux.
 **Next batch:** Batch 2, Data acquisition. Not yet approved.
 
 ## Waiting on the owner
 
-1. Approve creating the public GitHub repository and pushing, so CI can run. Batch 1 is fully done only when CI is green on a pull request.
-2. Then approve Batch 2, including the 1.9 MB SECOM download.
+1. Approve Batch 2, including the 1.9 MB SECOM download.
 
 ---
 
@@ -104,10 +103,12 @@
 | Outdated lockfile | Rejected |
 | Project interpreter used from a normal terminal | Pass |
 | Trail hook kept in `.claude/settings.json` | Pass |
-| CI on GitHub, and any run on Linux | **Not run** |
+| CI on GitHub, Windows and Linux ([pull request 1](https://github.com/Adanrockzz122/Manufacturing-Quality-Intelligence/pull/1)) | Pass, 36 tests on each |
+| Fresh clone of the public repository | Pass |
+| Publication audit of every commit: secrets, data, binaries, emails | Pass |
 | VS Code showing the project interpreter | **Not checked by eye**; the setting and file are in place |
 
-**Commits:** `300a314`, `ec64a8f`, `9334f29`, `df4625b`, and the documentation commit after them.
+**Commits:** `300a314`, `ec64a8f`, `9334f29`, `df4625b`, `95a8703`, and the publication update after them.
 
 **Known limitations**
 

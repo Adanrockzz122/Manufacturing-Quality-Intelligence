@@ -65,7 +65,7 @@ All were the latest stable release when locked. `uv.lock` is the authority for e
 | Python packages installed and imported on 3.14.11, Windows | Pass |
 | LightGBM model trained, saved, reloaded and explained by SHAP | Pass |
 | Same checks in a fresh clone, from the lockfile alone | Pass |
-| Same checks on Linux | Not run; CI does this after the first push |
+| Same checks on Linux, in CI | Pass |
 | Full frontend build | Not done; Batch 12 |
 
 The resolution and TypeScript checks ran in a temporary folder.
