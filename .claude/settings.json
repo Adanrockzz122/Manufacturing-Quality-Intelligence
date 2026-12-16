@@ -11,5 +11,15 @@
         ]
       }
     ]
+  },
+  "permissions": {
+    "deny": [
+      "Bash(pip install:*)",
+      "Bash(python -m pip:*)",
+      "Bash(py -m pip:*)",
+      "PowerShell(pip install:*)",
+      "PowerShell(python -m pip:*)",
+      "PowerShell(py -m pip:*)"
+    ]
   }
 }
