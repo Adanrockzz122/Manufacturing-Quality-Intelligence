@@ -37,6 +37,10 @@ Predicts which manufactured parts are likely to fail quality control, ranks them
 python scripts/check_repo.py
 ```
 
+## Licence
+
+The code in this repository is under the [MIT Licence](LICENSE). It does not cover the SECOM dataset, which stays under CC BY 4.0 and belongs to its authors. Credit is given under [Data](#data).
+
 ## Independence
 
 This is an independent portfolio project, informed by publicly available information about aerospace precision manufacturing. It is not affiliated with, commissioned by or endorsed by the SECOM authors, UCI or Rangsons Aerospace.
