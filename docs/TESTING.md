@@ -13,7 +13,7 @@ It confirms the required documents exist, internal links resolve, every roadmap 
 | Layer | Tool | Covers | From |
 |---|---|---|---|
 | Unit | pytest | Transformations, metrics, simulator arithmetic | Batch 1 |
-| Data contract | Pandera | Column names, types, ranges, unique `Id` | Batch 3 |
+| Data contract | Pandera | Column names, types, ranges, row alignment | Batch 3 |
 | Leakage | pytest | See below | Batch 5 |
 | Model behaviour | pytest | Reproducibility, beats baseline on planted signal | Batch 5 |
 | API | pytest, httpx | Contracts, errors, paging | Batch 11 |
@@ -25,11 +25,12 @@ It confirms the required documents exist, internal links resolve, every roadmap 
 
 1. Shuffling the labels must drop performance to chance.
 2. Every training timestamp must precede every holdout timestamp.
-3. No feature may depend on `Response`, neighbouring rows or `Id`.
-4. Features for one part must be identical whether computed alone or in a batch.
+3. No feature may depend on the label, neighbouring rows or `part_id`.
+4. Feature selection must run inside each fold. On pure noise, the pipeline must score at chance.
+5. Features for one part must be identical whether computed alone or in a batch.
 
 ## Rules
 
-- CI uses synthetic data only. Tests that need Bosch data are marked `local_data` and skipped in CI, and their results are recorded by hand in [PROGRESS.md](PROGRESS.md).
+- Unit tests use the synthetic fixture. A separate CI job runs the pipeline on SECOM, downloaded once, checked by checksum and cached.
 - Coverage target: 85% on `features`, `models` and `analytics`. No target elsewhere.
 - A bug fix starts with a failing test.

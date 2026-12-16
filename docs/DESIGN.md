@@ -6,15 +6,15 @@ Status: proposal. No interface has been built. Contrast ratios below were calcul
 
 The interface should feel like a precision inspection record: calm, exact and dense where density helps. Colour is reserved for risk, so anything coloured deserves attention.
 
-## Signature element: the line strip
+## Signature element: the signal strip
 
-Four horizontal tracks, L0 to L3, with a tick for each station. The same component is:
+One thin vertical tick per signal, in the order they appear in the source file. The same component is:
 
-- **Navigation:** select a station to filter the page.
-- **A heat strip:** failure rate or volume per station.
-- **A route:** on a part's page, the stations that part visited.
+- **A fingerprint:** on a part's page, each tick darkens with how far that part sits from the usual range of passed parts. Two parts can be compared at a glance.
+- **An overview:** across all parts, ticks show which signals differ most between passed and failed parts.
+- **Navigation:** select a tick to open that signal.
 
-It comes straight from the data's own structure, so it stays meaningful without inventing station names.
+Missing measurements show as gaps, so missingness is visible instead of hidden. The order is the file's order only. The interface must not suggest that neighbouring signals are physically related.
 
 ## Colour
 
@@ -33,7 +33,7 @@ Risk ramp, low to high: `#F3E3C3` `#E5B567` `#C9792B` `#96401A` `#5E1F12`. Light
 
 ## Typography
 
-- IBM Plex Sans for the interface, IBM Plex Mono for identifiers such as `L3_S36_F3939`. Both are open source and self-hosted.
+- IBM Plex Sans for the interface, IBM Plex Mono for identifiers such as `S060`. Both are open source and self-hosted.
 - Sizes: 12, 13, 14, 16, 20, 28. Tables use 13 with tabular figures.
 - Spacing on a 4 px grid. Table rows are 36 px, or 28 px in compact mode.
 
@@ -45,10 +45,10 @@ Risk ramp, low to high: `#F3E3C3` `#E5B567` `#C9792B` `#96401A` `#5E1F12`. Light
 
 | Screen | First thing shown |
 |---|---|
-| Overview | Failure rate trend, and the stations furthest from the norm |
-| Line explorer | Line strip, then the selected station's history |
+| Overview | Failure rate trend, and the signals that shifted most |
+| Signal explorer | Signal strip, then the selected signal for passed and failed parts over time |
 | Inspection queue | Ranked parts, with a capacity slider showing expected catches |
-| Part detail | Risk, route and top contributions |
+| Part detail | Risk, fingerprint and top contributions |
 | Model | Precision-recall curve, calibration, drift |
 | Policy simulator | Assumptions beside the result, marked "Simulated" |
 
@@ -58,7 +58,7 @@ Risk ramp, low to high: `#F3E3C3` `#E5B567` `#C9792B` `#96401A` `#5E1F12`. Light
 - Tooltips define terms such as "calibrated risk" in one sentence.
 - Loading keeps the layout still. Empty states say why and offer the next step. Errors say what to do.
 - Motion lasts 120 to 200 ms, only to show change, and respects `prefers-reduced-motion`.
-- A persistent label shows whether the data is Bosch (local) or Synthetic.
+- An About panel credits SECOM and states that it is semiconductor data.
 
 ## Systems studied as references
 

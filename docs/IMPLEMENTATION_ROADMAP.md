@@ -11,7 +11,7 @@ Batches run in order, one at a time, each after the owner approves it. A batch t
 | Product | 12-15 | Six complete screens |
 | Delivery | 16-17 | Runs anywhere, documented |
 
-**Go or no-go after Batch 7.** If the model does not clearly beat the baselines, stop and agree how to reposition the product before building the interface.
+**Go or no-go after Batch 7.** With 104 failures, the model may not clearly beat the baselines. If so, agree how to position the product, for example around signal monitoring, before building the interface.
 
 **Every batch also requires:** all checks passing, the diff reviewed, `PROGRESS.md` updated, and no unapproved scope. These are not repeated below.
 
@@ -44,126 +44,126 @@ Batches run in order, one at a time, each after the owner approves it. A batch t
 - **Tests:** Config loading; import boundaries; a deliberately failing lint, type and test each caught.
 - **Acceptance:** A fresh clone passes with `uv sync` and one check command; CI is green on GitHub.
 - **Commits:** `build: add uv project and lockfile` · `ci: add lint, type and test jobs`
-- **Risks:** Compiled packages failing on Windows: confirm LightGBM, XGBoost and SHAP import here, before anything depends on them.
+- **Risks:** Compiled packages failing on Windows: confirm LightGBM and SHAP import here, before anything depends on them.
 - **Done when:** CI is green on a real pull request, and the key libraries import on this machine.
 
-## Batch 2: Data acquisition and synthetic data
+## Batch 2: Data acquisition
 
-- **Objective:** Get trustworthy local data, plus a publishable stand-in.
-- **Functionality:** Download, verify and convert the Bosch files; generate Bosch-shaped synthetic data.
-- **Implementation:** Kaggle CLI using the owner's own token; checksums; Polars streaming CSV to typed Parquet, partitioned by line; a seeded synthetic generator with a small planted signal.
-- **Files:** `src/mqi/data/{acquire,convert,synthetic,columns}.py`, `data/` subdirectories, updated `docs/DATA_DICTIONARY.md`.
-- **Dependencies:** Batch 1; decision D-003; the owner signs in to Kaggle and accepts the rules personally.
+- **Objective:** Get SECOM onto the machine in a verified, typed form.
+- **Functionality:** Download, checksum, parse and join the two source files; record the measured facts; generate a synthetic test fixture.
+- **Implementation:** Direct download from UCI with a pinned checksum; explicit day-first or month-first decision based on evidence; positional join with row-count check; typed Parquet; seeded fixture with a planted signal.
+- **Files:** `src/mqi/data/{acquire,convert,synthetic,columns}.py`, `docs/DATA_DICTIONARY.md`.
+- **Dependencies:** Batch 1; owner approval for the 1.9 MB download.
 - **Database:** None.
 - **API:** None.
 - **Frontend:** None.
-- **Tests:** Column-name parser; conversion round trip; generator is deterministic and matches the contract; memory ceiling on a large synthetic file.
-- **Acceptance:** Row counts match between CSV and Parquet; conversion peaks under 8 GB; measured counts replace the reported ones.
-- **Commits:** `feat: add column naming contract` · `feat: add synthetic data generator` · `feat: ingest Bosch files to Parquet`
-- **Risks:** Licence (D-003). Memory: convert in column groups. Wide-CSV streaming: fall back to DuckDB for this step if Polars fails.
-- **Done when:** Both datasets load through the same interface, and `git status` shows no data.
+- **Tests:** Parsing, including `NaN`; altered download rejected; mismatched row counts rejected; fixture is deterministic.
+- **Acceptance:** One command rebuilds the Parquet file from nothing; every item under "To confirm" in the data dictionary is answered.
+- **Commits:** `feat: add verified SECOM download` · `feat: convert source files to typed Parquet` · `test: add synthetic fixture`
+- **Risks:** The files share no identifier: check that timestamps and counts are consistent with aligned rows. UCI unavailable: keep the checksum so any copy can be verified.
+- **Done when:** Measured figures replace the reported ones, and `git status` shows no data files.
 
 ## Batch 3: Data validation
 
 - **Objective:** Detect bad data before it reaches a model.
-- **Functionality:** Schema, range, uniqueness and cross-file checks, with a readable report.
-- **Implementation:** Pandera schemas; checks that `Id` aligns across files, dates map to features, and `Response` is binary; severities of error and warning; duplicate and constant-column detection.
+- **Functionality:** Schema, range, completeness and timestamp checks, with a readable report.
+- **Implementation:** Pandera schemas; severities of error and warning; detection of constant, duplicate and mostly empty signals; the report lists them, and removal is decided in Batch 6.
 - **Files:** `src/mqi/data/{schema,validate}.py`, `docs/DATA_DICTIONARY.md`.
 - **Dependencies:** Batch 2.
 - **Database:** None.
 - **API:** None.
 - **Frontend:** None.
-- **Tests:** One corrupted synthetic file per rule, each caught with the right message.
-- **Acceptance:** Bosch data passes, or each exception is documented; a run ends with a non-zero exit code on error.
+- **Tests:** One corrupted fixture per rule, each caught with the right message.
+- **Acceptance:** SECOM passes, or each exception is documented; a run ends with a non-zero exit code on error.
 - **Commits:** `feat: establish project data validation` · `docs: record measured dataset profile`
 - **Risks:** Over-strict rules on anonymised data: use warnings where the meaning is unknown.
-- **Done when:** The report is produced for both datasets. Trail's usefulness is reviewed (D-005).
+- **Done when:** The report is produced and reviewed. Trail's usefulness is reviewed (D-005).
 
 ## Batch 4: Exploratory data analysis
 
 - **Objective:** Learn what the data can and cannot support.
-- **Functionality:** Failure rate over time, by line and station; missingness; route patterns; duplicate parts; time-unit evidence.
-- **Implementation:** Reusable analysis functions called by short notebooks; Wilson intervals on rates; multiple-comparison caution across 51 stations.
-- **Files:** `src/mqi/analytics/stations.py`, `notebooks/`, `docs/EDA_FINDINGS.md`.
+- **Functionality:** Failure rate over time; signal distributions and shifts; missingness patterns; correlated groups.
+- **Implementation:** Reusable functions called by short notebooks; Wilson intervals on rates; false-discovery control across all signals; effect sizes beside p-values.
+- **Files:** `src/mqi/analytics/signals.py`, `notebooks/`, `docs/EDA_FINDINGS.md`.
 - **Dependencies:** Batch 3; matplotlib, JupyterLab.
 - **Database:** None.
 - **API:** None.
-- **Frontend:** None; the findings shape the Overview and Line explorer.
-- **Tests:** Statistics checked against hand-calculated synthetic cases; notebooks run top to bottom.
-- **Acceptance:** Each finding states its evidence, uncertainty and effect on modelling. Notebook outputs contain no row-level data.
-- **Commits:** `feat: add station failure statistics` · `docs: record exploratory findings`
-- **Risks:** Reading patterns into small stations: show counts and intervals. Looking at the holdout: explore the training period only.
-- **Done when:** The findings document is reviewed, and the split date for Batch 5 is justified.
+- **Frontend:** None; the findings shape the Overview and Signal explorer.
+- **Tests:** Statistics checked against hand-calculated cases; pure noise yields almost no discoveries; notebooks run top to bottom.
+- **Acceptance:** Each finding states its evidence, uncertainty and effect on modelling.
+- **Commits:** `feat: add signal statistics` · `docs: record exploratory findings`
+- **Risks:** Finding patterns by chance among 591 signals: control false discoveries. Looking at the holdout: fix the split date from failure counts alone, then explore only the earlier period.
+- **Done when:** The findings are reviewed, and the split date for Batch 5 is justified.
 
 ## Batch 5: Evaluation protocol and baselines
 
 - **Objective:** Fix how models are judged before building a good one.
-- **Functionality:** Time-ordered split; metrics; three baselines; run manifests.
-- **Implementation:** Expanding-window folds plus an untouched final holdout; MCC, PR-AUC, recall and precision at an inspection budget, Brier score; block bootstrap intervals; baselines are the prior, historical station failure rate, and logistic regression; random forest on a subsample.
+- **Functionality:** Time-ordered splits; metrics with intervals; baselines; run manifests.
+- **Implementation:** Expanding-window folds plus a final untouched holdout; PR-AUC, MCC, balanced error rate, recall and precision at an inspection budget, Brier score; bootstrap intervals; baselines are no-skill, logistic regression and random forest; repeated stratified 10-fold reported only for comparison with UCI.
 - **Files:** `src/mqi/models/{split,metrics,baselines,manifest,train}.py`, `docs/MODEL_CARD.md`.
 - **Dependencies:** Batch 4; scikit-learn.
 - **Database:** None.
 - **API:** None.
 - **Frontend:** None.
-- **Tests:** All four leakage tests in TESTING.md; metrics checked against known values; same seed gives the same result.
-- **Acceptance:** One command reproduces each baseline from its manifest; shuffled labels score at chance.
+- **Tests:** All leakage tests in TESTING.md; metrics checked against known values; the same seed gives the same result.
+- **Acceptance:** One command reproduces each baseline from its manifest; shuffled labels score at chance; every metric has an interval.
 - **Commits:** `feat: add time-ordered splits and metrics` · `feat: add baseline classification models`
-- **Risks:** Failure rate shifting over time: report per fold. Parts with no timestamps: define and document their handling.
+- **Risks:** Too few failures in some windows: set the number of folds from the failure counts. A baseline far better than UCI's published results suggests leakage: investigate before celebrating.
 - **Done when:** The baseline table is in the model card, and the holdout has not been scored.
 
 ## Batch 6: Feature engineering
 
-- **Objective:** Turn sparse measurements into useful, legitimate signals.
-- **Functionality:** Route, timing, missingness and summary features; encoded categoricals; documented exclusions.
-- **Implementation:** Polars expressions, one definition used for training and serving; per-station presence, time in line, gaps between stations, per-line aggregates, hashed categoricals; selection inside folds.
+- **Objective:** Reduce noisy signals to a small, stable set.
+- **Functionality:** Removal of unusable signals; imputation; missingness indicators; scaling; selection; optional grouping of correlated signals.
+- **Implementation:** scikit-learn pipeline steps fitted inside each fold and shared by training and serving; selection stability measured across resamples.
 - **Files:** `src/mqi/features/`, `docs/FEATURES.md`.
 - **Dependencies:** Batch 5.
 - **Database:** None.
 - **API:** None.
-- **Frontend:** None; names feed the explanation screens.
-- **Tests:** Single part equals batch; no forbidden inputs; null handling; a bounded-memory run.
-- **Acceptance:** Ablation table shows each group's contribution across folds; groups that add nothing are removed.
+- **Frontend:** None; signal names feed the explanation screens.
+- **Tests:** One part equals a batch; nothing is fitted on validation data; all-missing and constant signals handled.
+- **Acceptance:** An ablation table shows whether each step helps beyond the uncertainty; steps that do not are removed.
 - **Commits:** `feat: implement quality feature engineering` · `feat: add fold-safe feature selection`
-- **Risks:** Leakage through time windows: use only information available before the part finishes. Memory: select before joining.
-- **Done when:** The feature table builds from one command, and the ablation is recorded.
+- **Risks:** Selection leaking across folds: the noise test above catches it. Unstable selection: report how often each signal is chosen.
+- **Done when:** The pipeline builds from one command, and the ablation is recorded.
 
 ## Batch 7: Advanced models and imbalance
 
-- **Objective:** Build the strongest honest model.
-- **Functionality:** LightGBM and XGBoost; imbalance comparison; tuning; calibration; threshold policy; final selection.
-- **Implementation:** Compare class weights, negative undersampling and no adjustment (SMOTE is excluded: interpolating sparse routes creates impossible parts); Optuna with a fixed budget; calibration on a separate time slice; thresholds set by inspection capacity.
-- **Files:** `src/mqi/models/{boosting,imbalance,tune,calibrate,registry}.py`, `docs/MODEL_CARD.md`.
-- **Dependencies:** Batch 6; LightGBM, XGBoost, Optuna.
+- **Objective:** Choose the best model the evidence supports.
+- **Functionality:** LightGBM candidate; imbalance comparison; small grids; calibration; threshold policy; final selection.
+- **Implementation:** Shallow, strongly regularised trees; compare class weights, undersampling and no adjustment, with SMOTE tested only inside folds; nested validation; sigmoid calibration, because isotonic needs more failures; threshold set by inspection capacity; the simplest model within one standard error wins.
+- **Files:** `src/mqi/models/{boosting,imbalance,calibrate,registry}.py`, `docs/MODEL_CARD.md`.
+- **Dependencies:** Batch 6; LightGBM.
 - **Database:** None.
 - **API:** None.
 - **Frontend:** None.
-- **Tests:** Save and load gives identical predictions; calibration improves the Brier score on synthetic data; checksum rejected when altered.
+- **Tests:** Save and load gives identical predictions; an altered model file is rejected; resampling never touches validation folds.
 - **Acceptance:** The holdout is scored once; results have intervals and are compared with every baseline, whatever the outcome.
-- **Commits:** `feat: add gradient boosting models` · `feat: compare imbalance strategies` · `feat: calibrate risk scores`
-- **Risks:** Overfitting through tuning: limit trials and keep the holdout closed. Weak signal: report it plainly.
-- **Done when:** One model is registered with a manifest and a completed model card.
+- **Commits:** `feat: add gradient boosting candidate` · `feat: compare imbalance strategies` · `feat: calibrate risk scores`
+- **Risks:** Differences between models smaller than the uncertainty are likely: say so and choose the simpler one. Calibration on few failures is rough: show the interval.
+- **Done when:** One model is registered with a manifest and a completed model card, and the go or no-go decision is made.
 
 ## Batch 8: SHAP explainability
 
 - **Objective:** Show why the model flags a part.
-- **Functionality:** Global importance, per-part contributions, station-level roll-ups, stability check.
-- **Implementation:** TreeExplainer on the uncalibrated booster output; contributions summed by station; explain the flagged parts and a fixed background sample, not every row.
+- **Functionality:** Global importance, per-part contributions, stability check.
+- **Implementation:** The SHAP explainer that matches the chosen model, linear or tree; explains the model's raw score before calibration; correlated signals grouped where needed.
 - **Files:** `src/mqi/explain/`, `docs/MODEL_CARD.md`.
 - **Dependencies:** Batch 7; SHAP.
 - **Database:** None.
 - **API:** None.
 - **Frontend:** Defines the contribution data the Part detail screen uses.
-- **Tests:** Contributions plus base value equal the model output; planted synthetic signals rank first; results repeat.
-- **Acceptance:** Top features are stable across folds, or the instability is reported.
+- **Tests:** Contributions plus base value equal the model output; planted signals rank first; results repeat.
+- **Acceptance:** Top signals are compared across folds, and instability is reported.
 - **Commits:** `feat: implement SHAP explainability`
-- **Risks:** Users reading SHAP as cause: fixed wording and a caveat. Correlated features share credit: show station totals. Scores are explained in log-odds, not probability: label it.
-- **Done when:** Explanations export for every queued part.
+- **Risks:** Users reading SHAP as cause: fixed wording and a caveat. Unstable rankings on small data: show how consistent each signal is. Raw scores are not probabilities: label them.
+- **Done when:** Explanations export for every scored part.
 
 ## Batch 9: Quality analytics, prioritisation and simulation
 
 - **Objective:** Turn predictions into decisions.
-- **Functionality:** Trends, unusual stations, inspection queue, drift monitoring and the financial simulator.
-- **Implementation:** Pure functions over Parquet; queue ranked by calibrated risk with expected catches at each capacity; population stability index and rolling metrics over the replayed holdout; simulator with user-entered unit cost, inspection cost and escape cost, and a sensitivity range.
+- **Functionality:** Trends, shifting signals, inspection queue, drift monitoring and the financial simulator.
+- **Implementation:** Pure functions over Parquet; queue ranked by calibrated risk with expected catches at each capacity; population stability index and rolling metrics, replaying the timeline in order; simulator with user-entered unit cost, inspection cost and escape cost, and a sensitivity range.
 - **Files:** `src/mqi/analytics/{trends,queue,drift,simulate}.py`.
 - **Dependencies:** Batch 8.
 - **Database:** None.
@@ -172,7 +172,7 @@ Batches run in order, one at a time, each after the owner approves it. A batch t
 - **Tests:** Simulator arithmetic by hand-worked cases; zero and extreme inputs; injected drift is detected and stable data is not.
 - **Acceptance:** No default currency amount is presented as real; every simulator result carries `simulated: true` and its assumptions.
 - **Commits:** `feat: add quality trends and drift statistics` · `feat: add inspection queue` · `feat: add simulated cost model`
-- **Risks:** Invented costs: defaults are round placeholders that the user must confirm. Delayed labels: say that live monitoring would lag.
+- **Risks:** Few failures make simulated benefits uncertain: carry the interval through to the result. Invented costs: defaults are round placeholders that the user must confirm. Delayed labels: say that live monitoring would lag.
 - **Done when:** Every number the interface needs can be produced from the command line.
 
 ## Batch 10: Database and loading
@@ -182,77 +182,77 @@ Batches run in order, one at a time, each after the owner approves it. A batch t
 - **Implementation:** SQLAlchemy models; Alembic migrations; bulk load with COPY in one transaction; indexes matched to the queue's filters.
 - **Files:** `src/mqi/db/`, `migrations/`, `deploy/compose.yaml`.
 - **Dependencies:** Batch 9; Docker Desktop running.
-- **Database:** Creates `model_run`, `part_score`, `part_explanation`, `station_stat`, `drift_stat`, `scenario`.
+- **Database:** Creates `model_run`, `part_score`, `part_signal`, `part_explanation`, `signal_stat`, `drift_stat`, `scenario`.
 - **API:** None.
 - **Frontend:** None.
 - **Tests:** Migrate up and down on real PostgreSQL in CI; loading twice does not duplicate; a failed load leaves nothing behind.
-- **Acceptance:** The holdout loads in under five minutes; the main queue query takes under 100 ms locally.
+- **Acceptance:** A full load takes under one minute; the main queue query takes under 100 ms locally.
 - **Commits:** `feat: add database schema and migrations` · `feat: add results loader`
-- **Risks:** Docker's memory use alongside training: do not run both at once.
-- **Done when:** One command starts the database and loads either dataset.
+- **Risks:** Docker Desktop has not been tested on this machine: check it first.
+- **Done when:** One command starts the database and loads SECOM.
 
 ## Batch 11: Quality analytics API
 
 - **Objective:** Give the interface a stable, documented contract.
 - **Functionality:** Read endpoints for every screen, one scoring endpoint, simulator endpoint.
-- **Implementation:** FastAPI with typed responses; cursor paging; one error format; every response names its data source; health checks; structured logs.
+- **Implementation:** FastAPI with typed responses; paging; one error format; health checks; structured logs.
 - **Files:** `src/mqi/api/`, `docs/openapi.json`.
 - **Dependencies:** Batch 10.
 - **Database:** Read only, except `scenario`.
-- **API:** `GET /overview`, `/stations`, `/stations/{id}`, `/parts`, `/parts/{id}`, `/model`, `/drift`; `POST /score`, `/simulate`, `/scenarios`.
+- **API:** `GET /overview`, `/signals`, `/signals/{id}`, `/parts`, `/parts/{id}`, `/model`, `/drift`; `POST /score`, `/simulate`, `/scenarios`.
 - **Frontend:** Generates the TypeScript client types.
 - **Tests:** Contract, validation, paging, not-found and error cases; `/score` matches the stored batch score.
-- **Acceptance:** 95th percentile under 300 ms locally on the full holdout; the committed OpenAPI file matches the code.
+- **Acceptance:** 95th percentile under 300 ms locally; the committed OpenAPI file matches the code.
 - **Commits:** `feat: build quality analytics API` · `feat: add scoring and simulation endpoints`
 - **Risks:** Serving drifting from training: the matching test above. No login: document it as a local or demo deployment only.
-- **Done when:** The API runs against both datasets with complete documentation.
+- **Done when:** The API runs against SECOM with complete documentation.
 
 ## Batch 12: Design system and application shell
 
 - **Objective:** Establish the visual identity before any screen.
-- **Functionality:** Tokens, typography, light and dark themes, navigation, tables, filters, chart theme, line strip, all states.
+- **Functionality:** Tokens, typography, light and dark themes, navigation, tables, filters, chart theme, signal strip, all states.
 - **Implementation:** Vite, React and TypeScript; Tailwind tokens from DESIGN.md; Radix primitives; one ECharts theme; generated API client; a component gallery page.
 - **Files:** `frontend/`, `.claude/rules/frontend.md`, updated `docs/DESIGN.md`.
 - **Dependencies:** Batch 11; Node.js 24 (present).
 - **Database:** None.
 - **API:** None, beyond fixes found while generating the client.
-- **Frontend:** App shell, component gallery, line strip.
+- **Frontend:** App shell, component gallery, signal strip, About panel with the SECOM credit.
 - **Tests:** Component logic and states; axe on the gallery; keyboard checks; screenshots at three widths in both themes.
 - **Acceptance:** The owner approves the look from the running gallery; no serious accessibility violations.
-- **Commits:** `feat: add design tokens and app shell` · `feat: add data table and filters` · `feat: add line strip and chart theme`
+- **Commits:** `feat: add design tokens and app shell` · `feat: add data table and filters` · `feat: add signal strip and chart theme`
 - **Risks:** Polishing without end: one review round, then refine in real screens. TypeScript 7 tool support: pin an earlier version if a tool lags.
 - **Done when:** The owner has approved the visual direction.
 
-## Batch 13: Overview and Line explorer
+## Batch 13: Overview and Signal explorer
 
-- **Objective:** Answer where and when failures concentrate.
+- **Objective:** Answer when failures rose, and which signals differ.
 - **Functionality:** Two complete screens with linked filters.
-- **Implementation:** URL-held filters; trend with intervals; station comparison with counts; strip selection drives the page.
-- **Files:** `frontend/src/features/{overview,lines}/`, `frontend/e2e/`.
+- **Implementation:** URL-held filters; trend with intervals; signals ranked by pass/fail difference and by shift over time; strip selection drives the page.
+- **Files:** `frontend/src/features/{overview,signals}/`, `frontend/e2e/`.
 - **Dependencies:** Batch 12.
 - **Database:** Indexes only, if measured as needed.
 - **API:** Small additions only if a screen proves a gap.
-- **Frontend:** Overview, Line explorer.
-- **Tests:** Playwright journey from Overview to a station; empty, error and loading states; axe.
-- **Acceptance:** A shared URL restores the same view; small samples are visibly marked.
-- **Commits:** `feat: implement production overview` · `feat: implement line explorer`
-- **Risks:** Misleading rates at low volume: always show counts and intervals.
-- **Done when:** Both screens work with both datasets at desktop, tablet and phone widths.
+- **Frontend:** Overview, Signal explorer.
+- **Tests:** Playwright journey from Overview to a signal; empty, error and loading states; axe.
+- **Acceptance:** A shared URL restores the same view; uncertain differences are visibly marked.
+- **Commits:** `feat: implement production overview` · `feat: implement signal explorer`
+- **Risks:** Users inventing meanings for signals: state that names are column positions. 591 ticks on a phone: the strip scrolls, and search offers another route.
+- **Done when:** Both screens work at desktop, tablet and phone widths.
 
 ## Batch 14: Inspection queue and Part detail
 
 - **Objective:** Support the main job: choosing what to inspect, and why.
 - **Functionality:** Ranked queue with capacity control; explained part; export of the current list.
-- **Implementation:** Virtualised table with server paging; contributions chart with a text equivalent; route shown on the line strip.
+- **Implementation:** Table with server paging; contributions chart with a text equivalent; the part's fingerprint on the signal strip.
 - **Files:** `frontend/src/features/{queue,part}/`.
 - **Dependencies:** Batch 13.
 - **Database:** None.
-- **API:** Export endpoint, if approved during the batch.
+- **API:** CSV export of the queue.
 - **Frontend:** Inspection queue, Part detail.
 - **Tests:** Journey from queue to part and back with place kept; keyboard-only run; screen-reader names for the chart.
-- **Acceptance:** Three clicks from Overview to an explained part; export is blocked or warned for Bosch data.
+- **Acceptance:** Three clicks from Overview to an explained part; exports carry the SECOM credit; parts without a score are explained.
 - **Commits:** `feat: implement inspection queue` · `feat: implement part explanation view`
-- **Risks:** Export breaching the data rules: allow it for synthetic data only, unless the owner decides otherwise.
+- **Risks:** Real results already known for these historical parts: keep them hidden until the user chooses to reveal them, so the queue reads like real use.
 - **Done when:** A first-time user completes the task without help.
 
 ## Batch 15: Model and Policy simulator
@@ -275,23 +275,23 @@ Batches run in order, one at a time, each after the owner approves it. A batch t
 
 - **Objective:** Run the whole product with one command.
 - **Functionality:** End-to-end hardening; production containers; release pipeline; optional public demo.
-- **Implementation:** Multi-stage images running as a non-root user; Compose with health checks; synthetic data seeded by default; image build and scan in CI; tagged releases.
+- **Implementation:** Multi-stage images running as a non-root user; Compose with health checks; SECOM downloaded and loaded on first start; image build and scan in CI; tagged releases.
 - **Files:** `deploy/`, `.github/workflows/release.yml`, `docs/RUNBOOK.md`.
 - **Dependencies:** Batch 15; a hosting decision if a public demo is wanted.
 - **Database:** Migrations run on start.
 - **API:** Security headers, rate limit on `/score`.
 - **Frontend:** Performance budget and bundle splitting.
 - **Tests:** Full Playwright suite against the containers; start from empty; restart keeps data; dependency audit.
-- **Acceptance:** A clean machine with Docker reaches a working demo in under ten minutes; no Bosch data in any image.
+- **Acceptance:** A clean machine with Docker reaches a working demo in under ten minutes; the SECOM credit is visible.
 - **Commits:** `build: add production images` · `ci: add container build and scan` · `test: run end-to-end suite in CI`
-- **Risks:** Bosch data baked into an image: build from synthetic data only, and test for it. Hosting cost: decide before deploying.
+- **Risks:** UCI unavailable at first start: give a clear message and accept a local copy. Hosting cost: decide before deploying.
 - **Done when:** The documented start command works from a fresh clone.
 
 ## Batch 17: Documentation, demo and portfolio
 
 - **Objective:** Present the work clearly and honestly.
 - **Functionality:** Finished README, case study, model card, guided demo, screenshots.
-- **Implementation:** Every number traced to a manifest; a five-minute demo script on synthetic data; limitations given their own section.
+- **Implementation:** Every number traced to a manifest; a five-minute demo script; limitations given their own section.
 - **Files:** `README.md`, `docs/CASE_STUDY.md`, `docs/DEMO.md`, `docs/images/`.
 - **Dependencies:** Batch 16.
 - **Database:** None.
