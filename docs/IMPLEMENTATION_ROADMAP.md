@@ -85,7 +85,7 @@ Batches run in order, one at a time, without pausing for approval between them. 
 - **Functionality:** Failure rate over time; signal distributions and shifts; missingness patterns; correlated groups.
 - **Implementation:** Reusable functions called by short notebooks; Wilson intervals on rates; false-discovery control across all signals; effect sizes beside p-values.
 - **Files:** `src/mqi/analytics/signals.py`, `notebooks/`, `docs/EDA_FINDINGS.md`.
-- **Dependencies:** Batch 3; matplotlib, JupyterLab.
+- **Dependencies:** Batch 3; matplotlib, ipykernel, nbconvert.
 - **Database:** None.
 - **API:** None.
 - **Frontend:** None; the findings shape the Overview and Signal explorer.

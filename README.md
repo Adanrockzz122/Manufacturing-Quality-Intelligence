@@ -2,7 +2,7 @@
 
 Predicts which manufactured parts are likely to fail quality control, ranks them for inspection, and explains each prediction.
 
-> **Status: the verified data pipeline is ready. No models or application features yet.** See [progress](docs/PROGRESS.md).
+> **Status: the data pipeline and [exploratory analysis](docs/EDA_FINDINGS.md) are complete. No models or application features yet.** See [progress](docs/PROGRESS.md).
 
 ## What it will do
 

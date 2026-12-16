@@ -1,7 +1,7 @@
 # Progress
 
-**Current state:** Batch 3 complete.
-**Next batch:** Batch 4, Exploratory data analysis.
+**Current state:** Batch 4 complete.
+**Next batch:** Batch 5, Evaluation protocol and baselines. The code can be built; running it on the real data waits for D-012.
 
 ## Waiting on the owner
 
@@ -176,3 +176,32 @@ Details are in [DATA_DICTIONARY.md](DATA_DICTIONARY.md).
 | CI | See the pull request for `batch/03-data-validation` |
 
 **Known limitation:** the thresholds for warnings (20%, 50%, one day) are judgements, not values from SECOM's authors.
+
+---
+
+## Batch 4: Exploratory data analysis (2026-12-17)
+
+**Implemented**
+
+- Tested statistics for failure rates, signal comparisons with and without allowing for time, drift, missing values and redundant signals.
+- A notebook that runs from top to bottom, also in CI, and two charts.
+
+**Findings:** see [EDA_FINDINGS.md](EDA_FINDINGS.md). Most links between signals and failure are caused by time. Eight signals keep a modest link within time periods, and they amount to about four separate ones.
+
+**Holdout protection:** only the earliest 70% of parts were explored, so every option in D-012 stays open.
+
+**Files changed:** `src/mqi/analytics/`, `notebooks/`, `docs/EDA_FINDINGS.md`, `docs/images/`, `tests/`, `pyproject.toml`, `uv.lock`.
+
+| Test | Result |
+|---|---|
+| Full check, 88 tests | Pass |
+| Real-data suite, 6 tests, including the notebook | Pass |
+| False finds on shuffled synthetic data, 150 runs | 7% ignoring time, 5% within periods; target 5% |
+| Real results shuffled within periods, 200 runs | Never as many finds as observed |
+| CI | See the pull request for `batch/04-exploration` |
+
+**Known limitations**
+
+- The last two checks in the table were one-off runs. A smaller version of the first is in the test suite.
+- The analysis runs signal by signal. Combinations of signals are left to the models.
+- ipykernel and nbconvert were added instead of JupyterLab, because VS Code already opens notebooks.
