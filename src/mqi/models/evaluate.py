@@ -75,12 +75,14 @@ def permutation_p(
 ) -> float:
     """Chance of a PR-AUC this high if the signals had nothing to do with failure.
 
-    The whole pipeline is refitted on shuffled results each time.
+    The whole pipeline is refitted each time after shuffling which part has which signals.
+    Results stay with their folds. Shuffling them instead would unbalance the folds, lower
+    the scores expected by chance, and make every model look more significant than it is.
     """
     rng = np.random.default_rng(seed)
-    labels = [failed, *(rng.permutation(failed) for _ in range(permutations))]
+    orders = [np.arange(len(X)), *(rng.permutation(len(X)) for _ in range(permutations))]
     values = Parallel(n_jobs=n_jobs)(
-        delayed(_pr_auc_of)(model, X, shuffled, repeat) for shuffled in labels
+        delayed(_pr_auc_of)(model, X, order, failed, repeat) for order in orders
     )
     actual, chance = values[0], np.array(values[1:])
     return float((1 + (chance >= actual).sum()) / (1 + permutations))
@@ -114,9 +116,13 @@ def best_threshold(failed: np.ndarray, score: np.ndarray) -> float:
     return float(ranked[last_of_tie][best]) if correlation[best] > 0 else float("inf")
 
 
-def _pr_auc_of(model: BaseEstimator, X: np.ndarray, failed: np.ndarray, repeat: Repeat) -> float:
+def _pr_auc_of(
+    model: BaseEstimator, X: np.ndarray, order: np.ndarray, failed: np.ndarray, repeat: Repeat
+) -> float:
+    """Score the model after giving each part the signals of the part in the same place of order."""
     scores = np.empty(len(failed))
     for train, test in repeat:
-        scores[test] = clone(model).fit(X[train], failed[train]).predict_proba(X[test])[:, 1]
+        fitted = clone(model).fit(X[order[train]], failed[train])
+        scores[test] = fitted.predict_proba(X[order[test]])[:, 1]
     tested = np.concatenate([test for _, test in repeat])
     return pr_auc(failed[tested], scores[tested])
