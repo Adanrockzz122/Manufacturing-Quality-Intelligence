@@ -31,4 +31,24 @@ jobs:
           enable-cache: true
       - run: uv sync --locked
       - run: uv run --locked python scripts/check.py
+
+  secom:
+    name: real data
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.16"
+          enable-cache: true
+      # UCI is contacted only when the pinned checksum changes. The archive is verified either way.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: data/raw
+          key: secom-${{ hashFiles('src/mqi/data/acquire.py') }}
+      - run: uv run --locked python -m mqi.data
+      - run: uv run --locked pytest -m secom
 # Batch 12 adds the frontend job.
