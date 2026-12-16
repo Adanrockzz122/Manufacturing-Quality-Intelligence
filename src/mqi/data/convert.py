@@ -70,7 +70,7 @@ def _read_measurements(content: bytes) -> pd.DataFrame:
 def _read_labels(content: bytes) -> pd.DataFrame:
     try:
         frame = pd.read_csv(io.BytesIO(content), sep=" ", header=None, names=["label", "time"])
-        tested_at = pd.to_datetime(frame["time"], format=TIMESTAMP_FORMAT)
+        tested_at = pd.to_datetime(frame["time"], format=TIMESTAMP_FORMAT).astype("datetime64[us]")
     except ValueError as error:
         raise ConvertError(f"{LABELS_FILE} could not be read: {error}") from error
     if tested_at.isna().any():

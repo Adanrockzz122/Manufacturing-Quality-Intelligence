@@ -1,4 +1,6 @@
-"""Build the parts table from nothing.
+"""Build the parts table from nothing, and check it.
+
+The table is written only if validation finds no errors.
 
 Usage: uv run python -m mqi.data [--from-file secom.zip]
 """
@@ -11,6 +13,7 @@ from mqi.config import Settings
 from mqi.data.acquire import AcquireError, acquire
 from mqi.data.columns import FAILED, TESTED_AT
 from mqi.data.convert import ConvertError, parts_path, read_archive, write_table
+from mqi.data.validate import validate
 
 
 def main(arguments: list[str] | None = None) -> int:
@@ -23,6 +26,10 @@ def main(arguments: list[str] | None = None) -> int:
         table = read_archive(archive)
     except (AcquireError, ConvertError) as error:
         print(f"error: {error}", file=sys.stderr)
+        return 1
+    report = validate(table)
+    print(report)
+    if not report.ok:
         return 1
     path = parts_path(settings.data_dir)
     write_table(table, path)

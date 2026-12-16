@@ -35,3 +35,15 @@ def test_failure_is_reported_without_a_table(
     assert command.main([]) == 1
     assert "error: no network" in capsys.readouterr().err
     assert not data_dir.exists()
+
+
+def test_table_with_errors_is_not_written(
+    data_dir: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(command, "acquire", lambda raw, _copy: raw / "secom.zip")
+    monkeypatch.setattr(
+        command, "read_archive", lambda _archive: synthetic_parts(100).assign(failed=False)
+    )
+    assert command.main([]) == 1
+    assert "Validation FAILED" in capsys.readouterr().out
+    assert not data_dir.exists()
