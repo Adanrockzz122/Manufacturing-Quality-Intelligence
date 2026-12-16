@@ -25,11 +25,12 @@ REQUIRED = [
     "docs/PROGRESS.md",
     "docs/DATA_DICTIONARY.md",
     "docs/TESTING.md",
+    "docs/TECHNOLOGY.md",
     "docs/WORKFLOW.md",
 ]
 
 FORBIDDEN_NAMES = {"kaggle.json", ".env"}
-FORBIDDEN_SUFFIXES = {".csv", ".parquet", ".duckdb", ".pkl", ".joblib", ".pem", ".key"}
+FORBIDDEN_SUFFIXES = {".csv", ".data", ".parquet", ".duckdb", ".pkl", ".joblib", ".pem", ".key"}
 
 SECRETS = {
     "GitHub token": re.compile(r"\b(?:gh[opsu]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{40,})"),
