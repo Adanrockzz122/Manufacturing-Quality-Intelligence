@@ -44,33 +44,34 @@ Calculated with the Hanley-McNeil approximation. The holdout row uses the count 
 | Scored on | Failures | 95% interval around an AUC of 0.70 |
 |---|---|---|
 | All parts | 104 | about ±0.06 |
-| Final holdout, the latest 20% | 17 | about ±0.14 |
+| Final holdout, the latest 25% | 24 | about ±0.12 |
 | One fold of ten | about 10 | about ±0.19 |
 
 So a single split proves little, and models closer than a few hundredths cannot be told apart.
 
 ### Protocol
 
-D-012 in [DECISIONS.md](DECISIONS.md) proposes changes to this protocol, because failures were much more common early on.
+The reasons for the choices below are D-008 and D-012 in [DECISIONS.md](DECISIONS.md).
 
-1. **Set aside** the latest 20% or so as the final holdout. Fix the date from failure counts alone.
+1. **Set aside** the latest 25% of parts as the final holdout.
 2. **Compare models** on the rest with repeated stratified cross-validation: 5 folds, 10 repeats, the same splits for every model.
 3. **Nest the choices.** Imputation, scaling, selection, resampling, tuning, calibration and thresholds are all fitted inside the training folds.
-4. **Check later production** with expanding time windows. A model that only works on shuffled data fails here.
-5. **Score the holdout once**, for the chosen model and the baselines together.
+4. **Check later production** with two expanding windows, training first on the earliest 40%. If this disagrees with step 2, it carries more weight.
+5. **Separate skill from timing.** Every model must beat a baseline that knows only the date. Results are also given within eight time periods.
+6. **Score the holdout once**, for the chosen model and the baselines together.
 
 ### Running it
 
 The code is in `mqi.models`, and writes one manifest per model to `artifacts/runs/`:
 
 ```powershell
-uv run python -m mqi.models --holdout-share SHARE --windows N --first-train-share SHARE
+uv run python -m mqi.models
 ```
 
-No option has a default, because all three are decisions (D-012). The command has been run on synthetic data only. To confirm that a result reproduces:
+Results are in [MODEL_CARD.md](MODEL_CARD.md). To confirm that a result reproduces:
 
 ```powershell
-uv run python -m mqi.models --reproduce artifacts/runs/logistic_regression.json
+uv run python -m mqi.models --reproduce docs/results/baselines/logistic_regression.json
 ```
 
 ### Reporting
@@ -78,18 +79,19 @@ uv run python -m mqi.models --reproduce artifacts/runs/logistic_regression.json
 - PR-AUC, ROC-AUC, MCC, balanced error rate, Brier score, and recall at a 10% and 20% inspection budget.
 - Bootstrap intervals that resample parts. Repeats reuse the same parts, so 50 fold scores are never treated as 50 independent results.
 - Model differences use paired comparisons that correct for overlapping training sets.
-- A permutation test: the whole pipeline is rerun with shuffled labels to show what chance looks like.
-- Baselines: no-skill, logistic regression, and random forest.
+- A permutation test: the whole pipeline is rerun after shuffling signals between parts of the same period, to show what chance and timing alone would give.
+- Baselines: no skill, time only, logistic regression, and random forest.
 
 ### Decision points
 
-**After Batch 5, feasibility.** If no baseline can be told apart from shuffled labels, stop and discuss before investing in complex models.
+**After Batch 5, feasibility.** If no baseline can be told apart from shuffled signals, stop and discuss before investing in complex models. **Passed:** the random forest can.
 
 **After Batch 7, go or no-go.** Set now, so results cannot move the bar. Go requires all of:
 
 1. The lower end of the PR-AUC interval is above the failure rate, and the permutation test gives p < 0.01.
 2. At a 20% inspection budget, the lower end of the recall interval is above 20%, which random inspection would achieve.
 3. The expanding-window results point the same way.
+4. The lower end of the PR-AUC advantage over the time-only baseline is above zero (D-012).
 
 A complex model must also beat logistic regression beyond the uncertainty, or logistic regression is used. The holdout is reported as a consistency check, since it is too small to decide alone.
 
