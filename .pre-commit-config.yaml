@@ -1,0 +1,27 @@
+# Runs on each commit, with the tool versions from uv.lock.
+# Set up once per clone: uv run pre-commit install
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: uv run --locked ruff check --fix
+        language: system
+        types_or: [python, pyi]
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --locked ruff format
+        language: system
+        types_or: [python, pyi]
+      - id: mypy
+        name: mypy
+        entry: uv run --locked mypy
+        language: system
+        types: [python]
+        pass_filenames: false
+      - id: repository
+        name: repository hygiene
+        entry: uv run --locked python scripts/check_repo.py
+        language: system
+        always_run: true
+        pass_filenames: false
