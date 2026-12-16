@@ -5,9 +5,10 @@
 
 ## Waiting on the owner
 
-1. Approve the revised stack, design direction and roadmap.
-2. GitHub: repository name, visibility, and which email commits should show.
-3. Approve installing uv and Python 3.12 for this user.
+1. Approve Batch 1. This includes installing uv and its own Python 3.14 for this user.
+2. Approve rewriting the email on the first four commits.
+3. Later, approve creating the public GitHub repository and the first push.
+4. Choose a licence for the code. MIT is recommended.
 
 ---
 
@@ -25,8 +26,8 @@
 | Disk | 93 GB free | Enough |
 | Git | 2.53.0 | Ready |
 | GitHub CLI | 2.105.0, signed in | Ready. Token lacks the `workflow` scope |
-| Python | 3.11.0 | **Too old**; 3.12 needed |
-| Node.js, npm | 24.14.1, 11.11.0 | Ready |
+| Python | 3.11.0 | Left alone; the project gets its own 3.14 |
+| Node.js, npm | 24.14.1, 11.11.0 | Left alone; the project gets its own Node.js 26 LTS |
 | Docker, Compose | 29.9.3, 5.7.0 | Installed, not running. Needed from Batch 10 |
 | VS Code | 1.150.0, with Python, Containers and Claude Code extensions | Ready |
 | Claude Code | 2.1.322 | Ready |
@@ -64,3 +65,15 @@
 **Batch 0 commits:** `5b64614`, `0febf3f`, `811052e`.
 
 **Not done:** SECOM has not been downloaded.
+
+### Revision: technology standard and evaluation protocol (2026-12-17)
+
+**Changed:** added TECHNOLOGY.md and the standing rules in `CLAUDE.md`; moved from Python 3.12 to 3.14, PostgreSQL 17 to 18, npm to pnpm, and TypeScript to a tested 6.0.3; made repeated stratified validation the basis for comparing models; fixed the go or no-go criteria in advance; recorded the GitHub decisions.
+
+**Tested in a temporary folder:** dependency resolution on four Python versions and two platforms, and API client generation on TypeScript 6 (pass) and 7 (fail).
+
+**Git:** this repository now commits with the GitHub no-reply address. The first four commits still carry the personal address. A trial rewrite on a copy kept every file, date, author name and message the same.
+
+**Previous revision's commit:** `0a36658`.
+
+**Not done:** Batch 1 has not started. Nothing is installed, downloaded or pushed.

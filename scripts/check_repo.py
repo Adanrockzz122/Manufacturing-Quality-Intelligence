@@ -25,6 +25,7 @@ REQUIRED = [
     "docs/PROGRESS.md",
     "docs/DATA_DICTIONARY.md",
     "docs/TESTING.md",
+    "docs/TECHNOLOGY.md",
     "docs/WORKFLOW.md",
 ]
 

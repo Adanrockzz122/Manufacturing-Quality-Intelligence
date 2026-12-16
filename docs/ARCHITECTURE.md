@@ -20,8 +20,8 @@ Parts are scored in batch because the dataset is historical. Precomputing predic
 
 | Area | Choice | Why | Not chosen |
 |---|---|---|---|
-| Language | Python 3.12, TypeScript | Required by current ML libraries; typed UI | Python 3.11 (installed, too old) |
-| Environment | uv, npm | One lockfile each | pip-tools, Poetry |
+| Language | Python 3.14, TypeScript 6 | Current and fully supported by our libraries | Python 3.11 (installed, too old) |
+| Environment | uv, pnpm | Project-owned runtimes, one lockfile each | Poetry; npm (cannot supply Node.js itself) |
 | Data | pandas, Parquet | The data fits easily in memory, and the ML libraries accept it directly | Polars, DuckDB (no size problem to solve) |
 | Validation | Pandera | Schemas as code | Great Expectations (heavy) |
 | Simple models | scikit-learn regularised logistic regression, random forest | Often hard to beat on small data | |
@@ -30,7 +30,7 @@ Parts are scored in batch because the dataset is historical. Precomputing predic
 | Explanations | SHAP | Exact for linear and tree models | LIME |
 | Run tracking | JSON manifest per run | Reviewable, no server | MLflow (revisit if runs get hard to compare) |
 | API | FastAPI, Pydantic | Generates the OpenAPI contract | Django |
-| Database | PostgreSQL 17, SQLAlchemy, Alembic | Filtering, sorting and paging for the queue | SQLite |
+| Database | PostgreSQL 18, SQLAlchemy, Alembic | Filtering, sorting and paging for the queue | SQLite |
 | Frontend | React, Vite, TypeScript | | Next.js (no server rendering needed) |
 | Data in UI | TanStack Query, Table and Router | Large tables; filters kept in the URL | Redux |
 | Styling | Tailwind with our own tokens, Radix primitives | Accessible behaviour without a template's look | MUI, Ant Design |
@@ -38,7 +38,7 @@ Parts are scored in batch because the dataset is historical. Precomputing predic
 | Quality | Ruff, mypy, pytest, Vitest, Playwright | | |
 | Delivery | Docker Compose, GitHub Actions | One command to run | Kubernetes, microservices, Celery |
 
-Exact versions are fixed by the lockfiles created in Batch 1 and Batch 12.
+Exact versions, with reasons and evidence, are in [TECHNOLOGY.md](TECHNOLOGY.md).
 
 ## Layout
 
@@ -79,7 +79,7 @@ Risk is stored only for parts the scoring model was not trained on: each fold's 
 
 ## Constraints on this machine
 
-- SECOM is a few megabytes, so memory, disk and GPU are not constraints.
+- SECOM is a few megabytes, so memory, disk and GPU are not constraints. Hardware use is covered in [TECHNOLOGY.md](TECHNOLOGY.md#hardware).
 - Docker Desktop already uses WSL2. Development itself runs natively on Windows; no separate Linux distribution is needed.
 
 ## Security

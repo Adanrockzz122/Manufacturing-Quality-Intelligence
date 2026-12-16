@@ -11,9 +11,9 @@ Batches run in order, one at a time, each after the owner approves it. A batch t
 | Product | 12-15 | Six complete screens |
 | Delivery | 16-17 | Runs anywhere, documented |
 
-**Go or no-go after Batch 7.** With 104 failures, the model may not clearly beat the baselines. If so, agree how to position the product, for example around signal monitoring, before building the interface.
+**Feasibility check after Batch 5, go or no-go after Batch 7.** The criteria are fixed in [TESTING.md](TESTING.md#decision-points). With 104 failures, the model may not clearly beat the baselines. If so, agree how to position the product, for example around signal monitoring, before building the interface.
 
-**Every batch also requires:** all checks passing, the diff reviewed, `PROGRESS.md` updated, and no unapproved scope. These are not repeated below.
+**Every batch also requires:** following [TECHNOLOGY.md](TECHNOLOGY.md) for any dependency, all checks passing, the diff reviewed, `PROGRESS.md` updated, and no unapproved scope. These are not repeated below.
 
 ## Batch 0: Environment and repository setup
 
@@ -33,24 +33,24 @@ Batches run in order, one at a time, each after the owner approves it. A batch t
 
 ## Batch 1: Toolchain and quality gates
 
-- **Objective:** Make every later change automatically checked.
-- **Functionality:** Reproducible Python environment; lint, type and test commands; pre-commit hooks; CI for Python.
-- **Implementation:** uv with Python 3.12 and a committed lockfile; Ruff, mypy (strict on `src/mqi`), pytest with coverage; settings read from the environment; an import-boundary test for the rules in ARCHITECTURE.md.
-- **Files:** `pyproject.toml`, `uv.lock`, `.python-version`, `.pre-commit-config.yaml`, `.env.example`, `src/mqi/__init__.py`, `src/mqi/config.py`, `tests/`.
-- **Dependencies:** Owner approval to install uv (per user, no administrator rights) and to create the GitHub repository.
+- **Objective:** Make every later change reproducible and automatically checked.
+- **Functionality:** Project-owned Python environment; lint, type and test commands; pre-commit hooks; editor setup; CI for Python.
+- **Implementation:** Recheck releases against TECHNOLOGY.md; install uv for this user; uv-managed Python 3.14 with `only-managed`; committed lockfile; Ruff, mypy (strict on `src/mqi`), pytest with coverage; settings read from the environment; an import-boundary test for the rules in ARCHITECTURE.md.
+- **Files:** `pyproject.toml`, `uv.lock`, `.python-version`, `.vscode/settings.json`, `.pre-commit-config.yaml`, `.env.example`, `LICENSE`, `src/mqi/__init__.py`, `src/mqi/config.py`, `tests/`, `docs/TECHNOLOGY.md`.
+- **Dependencies:** Owner approval of this batch, and separately of the commit email rewrite and of publishing to GitHub.
 - **Database:** None.
 - **API:** None.
 - **Frontend:** None.
-- **Tests:** Config loading; import boundaries; a deliberately failing lint, type and test each caught.
-- **Acceptance:** A fresh clone passes with `uv sync` and one check command; CI is green on GitHub.
+- **Tests:** The interpreter is the project's own; every main library imports; a tiny model trains, saves, reloads and is explained by SHAP; import boundaries; a deliberately failing lint, type and test each caught.
+- **Acceptance:** A fresh clone passes with `uv sync --locked` and one check command; VS Code and Claude Code use `.venv`; the system Python is unchanged; CI is green on Windows and Linux.
 - **Commits:** `build: add uv project and lockfile` · `ci: add lint, type and test jobs`
-- **Risks:** Compiled packages failing on Windows: confirm LightGBM and SHAP import here, before anything depends on them.
-- **Done when:** CI is green on a real pull request, and the key libraries import on this machine.
+- **Risks:** A set that resolves but does not run: the tiny-model test covers it. If a library fails on 3.14, try the alternatives in TECHNOLOGY.md before changing Python.
+- **Done when:** CI is green on a real pull request, and TECHNOLOGY.md records the install results.
 
 ## Batch 2: Data acquisition
 
 - **Objective:** Get SECOM onto the machine in a verified, typed form.
-- **Functionality:** Download, checksum, parse and join the two source files; record the measured facts; generate a synthetic test fixture.
+- **Functionality:** Download, checksum, parse and join the two source files; inspect the actual data and record the measured facts, including how failures are spread over time; generate a synthetic test fixture.
 - **Implementation:** Direct download from UCI with a pinned checksum; explicit day-first or month-first decision based on evidence; positional join with row-count check; typed Parquet; seeded fixture with a planted signal.
 - **Files:** `src/mqi/data/{acquire,convert,synthetic,columns}.py`, `docs/DATA_DICTIONARY.md`.
 - **Dependencies:** Batch 1; owner approval for the 1.9 MB download.
@@ -98,8 +98,8 @@ Batches run in order, one at a time, each after the owner approves it. A batch t
 ## Batch 5: Evaluation protocol and baselines
 
 - **Objective:** Fix how models are judged before building a good one.
-- **Functionality:** Time-ordered splits; metrics with intervals; baselines; run manifests.
-- **Implementation:** Expanding-window folds plus a final untouched holdout; PR-AUC, MCC, balanced error rate, recall and precision at an inspection budget, Brier score; bootstrap intervals; baselines are no-skill, logistic regression and random forest; repeated stratified 10-fold reported only for comparison with UCI.
+- **Functionality:** Repeated stratified and time-ordered splits; metrics with intervals; baselines; permutation test; run manifests; feasibility report.
+- **Implementation:** The protocol in TESTING.md, run in parallel on the CPU. Splits are saved so every later model uses the same ones.
 - **Files:** `src/mqi/models/{split,metrics,baselines,manifest,train}.py`, `docs/MODEL_CARD.md`.
 - **Dependencies:** Batch 4; scikit-learn.
 - **Database:** None.
@@ -107,9 +107,9 @@ Batches run in order, one at a time, each after the owner approves it. A batch t
 - **Frontend:** None.
 - **Tests:** All leakage tests in TESTING.md; metrics checked against known values; the same seed gives the same result.
 - **Acceptance:** One command reproduces each baseline from its manifest; shuffled labels score at chance; every metric has an interval.
-- **Commits:** `feat: add time-ordered splits and metrics` · `feat: add baseline classification models`
-- **Risks:** Too few failures in some windows: set the number of folds from the failure counts. A baseline far better than UCI's published results suggests leakage: investigate before celebrating.
-- **Done when:** The baseline table is in the model card, and the holdout has not been scored.
+- **Commits:** `feat: add evaluation splits and metrics` · `feat: add baseline classification models`
+- **Risks:** Too few failures in some time windows: set the number of windows from the failure counts. A baseline far better than UCI's published results suggests leakage: investigate before celebrating.
+- **Done when:** The baseline table is in the model card, the holdout has not been scored, and the owner has seen the feasibility result.
 
 ## Batch 6: Feature engineering
 
@@ -130,7 +130,7 @@ Batches run in order, one at a time, each after the owner approves it. A batch t
 ## Batch 7: Advanced models and imbalance
 
 - **Objective:** Choose the best model the evidence supports.
-- **Functionality:** LightGBM candidate; imbalance comparison; small grids; calibration; threshold policy; final selection.
+- **Functionality:** LightGBM candidate; optional TabPFN comparison on the GPU, if approved; imbalance comparison; small grids; calibration; threshold policy; final selection.
 - **Implementation:** Shallow, strongly regularised trees; compare class weights, undersampling and no adjustment, with SMOTE tested only inside folds; nested validation; sigmoid calibration, because isotonic needs more failures; threshold set by inspection capacity; the simplest model within one standard error wins.
 - **Files:** `src/mqi/models/{boosting,imbalance,calibrate,registry}.py`, `docs/MODEL_CARD.md`.
 - **Dependencies:** Batch 6; LightGBM.
@@ -211,16 +211,16 @@ Batches run in order, one at a time, each after the owner approves it. A batch t
 
 - **Objective:** Establish the visual identity before any screen.
 - **Functionality:** Tokens, typography, light and dark themes, navigation, tables, filters, chart theme, signal strip, all states.
-- **Implementation:** Vite, React and TypeScript; Tailwind tokens from DESIGN.md; Radix primitives; one ECharts theme; generated API client; a component gallery page.
-- **Files:** `frontend/`, `.claude/rules/frontend.md`, updated `docs/DESIGN.md`.
-- **Dependencies:** Batch 11; Node.js 24 (present).
+- **Implementation:** Recheck releases against TECHNOLOGY.md, including TypeScript 7; project-pinned Node.js LTS through pnpm; Vite, React and TypeScript; Tailwind tokens from DESIGN.md; Radix primitives; one ECharts theme; generated API client; a component gallery page.
+- **Files:** `frontend/`, `frontend/pnpm-lock.yaml`, `.claude/rules/frontend.md`, updated `docs/DESIGN.md` and `docs/TECHNOLOGY.md`.
+- **Dependencies:** Batch 11; Node.js 26 LTS and pnpm 12, both project-managed.
 - **Database:** None.
 - **API:** None, beyond fixes found while generating the client.
 - **Frontend:** App shell, component gallery, signal strip, About panel with the SECOM credit.
 - **Tests:** Component logic and states; axe on the gallery; keyboard checks; screenshots at three widths in both themes.
 - **Acceptance:** The owner approves the look from the running gallery; no serious accessibility violations.
 - **Commits:** `feat: add design tokens and app shell` · `feat: add data table and filters` · `feat: add signal strip and chart theme`
-- **Risks:** Polishing without end: one review round, then refine in real screens. TypeScript 7 tool support: pin an earlier version if a tool lags.
+- **Risks:** Polishing without end: one review round, then refine in real screens. pnpm's Node.js download failing on Windows: use another per-project version manager, not the global Node.js.
 - **Done when:** The owner has approved the visual direction.
 
 ## Batch 13: Overview and Signal explorer
