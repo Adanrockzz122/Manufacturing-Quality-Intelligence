@@ -1,10 +1,8 @@
 """Evaluate the baseline models on the development parts.
 
 Usage:
-  uv run python -m mqi.models --holdout-share SHARE --windows N --first-train-share SHARE
+  uv run python -m mqi.models
   uv run python -m mqi.models --reproduce artifacts/runs/logistic_regression.json
-
-The first form has no default values: all three are recorded decisions.
 """
 
 import argparse
@@ -16,16 +14,13 @@ import pandas as pd
 
 from mqi.config import Settings
 from mqi.data.convert import parts_path
-from mqi.models.baselines import baselines
+from mqi.models.baselines import TIME_ONLY, baselines
 from mqi.models.manifest import Manifest, Protocol, describe_data
-from mqi.models.train import assess
+from mqi.models.train import advantage, assess
 
 
 def main(arguments: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="mqi.models", description="Evaluate baseline models.")
-    parser.add_argument("--holdout-share", type=float)
-    parser.add_argument("--windows", type=int)
-    parser.add_argument("--first-train-share", type=float)
     parser.add_argument("--reproduce", type=Path, help="rerun the model in this manifest")
     # Using every logical core was measured to be slower than using half of them.
     half = max(1, (os.cpu_count() or 1) // 2)
@@ -41,18 +36,22 @@ def main(arguments: list[str] | None = None) -> int:
 
     if options.reproduce:
         return _reproduce(Manifest.load(options.reproduce), parts, options.jobs)
-    decisions = (options.holdout_share, options.windows, options.first_train_share)
-    if None in decisions:
-        parser.error("--holdout-share, --windows and --first-train-share are required")
-    protocol = Protocol(*decisions, seed=settings.random_seed)
+    protocol = Protocol(seed=settings.random_seed)
+    manifests: dict[str, Manifest] = {}
     for name, model in baselines(protocol.seed).items():
         manifest = assess(name, model, parts, protocol, options.jobs)
         manifest.save(settings.artifacts_dir / "runs" / f"{name}.json")
-        print(f"\n{name} (permutation p = {manifest.permutation_p:.3f})")
-        for metric, value in manifest.stratified.items():
-            later = manifest.later_production[metric]
-            print(f"  {metric:<15} {value!s:<26} later production {later}")
+        manifests[name] = manifest
+        _show(manifest, manifests.get(TIME_ONLY))
     return 0
+
+
+def _show(manifest: Manifest, time_only: Manifest | None) -> None:
+    print(f"\n{manifest.model} (permutation p = {manifest.permutation_p:.3f})")
+    for metric, value in manifest.stratified.items():
+        print(f"  {metric:<23} {value!s:<26} later production {manifest.later_production[metric]}")
+    if time_only and manifest.model != TIME_ONLY:
+        print(f"  PR-AUC above time alone {advantage(manifest, over=time_only)}", flush=True)
 
 
 def _reproduce(original: Manifest, parts: pd.DataFrame, jobs: int) -> int:
@@ -66,6 +65,7 @@ def _reproduce(original: Manifest, parts: pd.DataFrame, jobs: int) -> int:
         again.stratified == original.stratified
         and again.later_production == original.later_production
         and again.permutation_p == original.permutation_p
+        and again.fold_pr_auc == original.fold_pr_auc
     )
     print(f"{original.model}: {'identical results' if same else 'RESULTS DIFFER'}")
     return 0 if same else 1
