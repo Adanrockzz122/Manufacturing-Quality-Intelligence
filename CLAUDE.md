@@ -1,0 +1,46 @@
+# Manufacturing Quality Intelligence
+
+Predicts and explains quality-control failures on production lines. Independent portfolio project.
+Status and next batch: the top of `docs/PROGRESS.md`.
+
+## Rules that always apply
+
+- Work on one approved batch at a time. Never start the next one without the user's go-ahead.
+- Never invent defect categories, station meanings, product identities or real costs. Bosch features are anonymised.
+- Label synthetic data "Synthetic" and financial output "Simulated", in the UI, API and docs.
+- Rangsons Aerospace is industry context only. Never imply endorsement, or access to its data.
+- Never commit data, models, secrets or `.env`. Kaggle rules forbid redistributing the Bosch data.
+- Report a test as passed only if it ran. Report incomplete work as incomplete.
+- Ask before pushing, changing remotes or visibility, or installing anything system-wide.
+
+## Starting a batch
+
+1. Read the top entry of `docs/PROGRESS.md` and only that batch's section of `docs/IMPLEMENTATION_ROADMAP.md`.
+2. Run `trail ask "<topic>"` for earlier learnings and code. Open files only where the answer points.
+3. Branch from `main`: `batch/NN-short-name`.
+
+## Finishing a batch
+
+1. Run the checks below and read the full `git diff`.
+2. Update `docs/PROGRESS.md`. Add to `docs/DECISIONS.md` only if a decision was made.
+3. Save non-obvious lessons with `trail note`. Decisions belong in `docs/DECISIONS.md`, not in both.
+4. Make logical Conventional Commits, report exact results, then stop.
+
+## Checks
+
+- `python scripts/check_repo.py`
+
+## Where things are
+
+Open these on demand, not up front:
+
+- Scope: `docs/PROJECT_SPEC.md`
+- Stack and module boundaries: `docs/ARCHITECTURE.md`
+- Dataset facts and licence limits: `docs/DATA_DICTIONARY.md`
+- Visual design: `docs/DESIGN.md`
+- Test strategy: `docs/TESTING.md`
+- Git, Trail and context workflow: `docs/WORKFLOW.md`
+
+## Compact instructions
+
+Keep: current batch, files changed, failing tests, undecided questions. Drop: file listings and passing output.
