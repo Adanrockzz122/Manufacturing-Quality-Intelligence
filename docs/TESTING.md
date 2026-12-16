@@ -4,9 +4,12 @@
 
 | Check | Command |
 |---|---|
-| Repository hygiene | `python scripts/check_repo.py` |
+| Everything CI runs | `uv run python scripts/check.py` |
+| One test file | `uv run pytest tests/test_config.py` |
 
-It confirms the required documents exist, internal links resolve, every roadmap batch is complete, and no data, oversized files or recognisable secrets would be committed. Its secret patterns are a safety net, not a full scanner.
+The full run covers repository hygiene, lint, formatting, types, module boundaries and tests. Pre-commit runs all of these except boundaries and tests on each commit.
+
+The hygiene check confirms the required documents exist, internal links resolve, every roadmap batch is complete, and no data, oversized files or recognisable secrets would be committed. Its secret patterns are a safety net, not a full scanner.
 
 ## Planned layers
 

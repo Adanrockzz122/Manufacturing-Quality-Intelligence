@@ -2,7 +2,7 @@
 
 Predicts which manufactured parts are likely to fail quality control, ranks them for inspection, and explains each prediction.
 
-> **Status: planning complete, no application code yet.** See [progress](docs/PROGRESS.md).
+> **Status: the development toolchain is ready. No application features yet.** See [progress](docs/PROGRESS.md).
 
 ## What it will do
 
@@ -31,10 +31,22 @@ Predicts which manufactured parts are likely to fail quality control, ranks them
 | [Technology](docs/TECHNOLOGY.md) | Versions, compatibility and upgrade policy |
 | [Workflow](docs/WORKFLOW.md) | Git, Trail-Code and Claude Code |
 
-## Check the repository
+## Set up
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) 0.13.16 or a later 0.13 release. It downloads the right Python for this project and leaves any other Python alone.
 
 ```powershell
-python scripts/check_repo.py
+uv sync --locked
+```
+
+```powershell
+uv run pre-commit install
+```
+
+Run every check:
+
+```powershell
+uv run python scripts/check.py
 ```
 
 ## Licence

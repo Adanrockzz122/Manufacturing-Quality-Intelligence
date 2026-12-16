@@ -36,7 +36,7 @@ Batches run in order, one at a time, each after the owner approves it. A batch t
 - **Objective:** Make every later change reproducible and automatically checked.
 - **Functionality:** Project-owned Python environment; lint, type and test commands; pre-commit hooks; editor setup; CI for Python.
 - **Implementation:** Recheck releases against TECHNOLOGY.md; install uv for this user; uv-managed Python 3.14 with `only-managed`; committed lockfile; Ruff, mypy (strict on `src/mqi`), pytest with coverage; settings read from the environment; an import-boundary test for the rules in ARCHITECTURE.md.
-- **Files:** `pyproject.toml`, `uv.lock`, `.python-version`, `.vscode/settings.json`, `.pre-commit-config.yaml`, `.env.example`, `LICENSE`, `src/mqi/__init__.py`, `src/mqi/config.py`, `tests/`, `docs/TECHNOLOGY.md`.
+- **Files:** `pyproject.toml`, `uv.lock`, `.python-version`, `.vscode/`, `scripts/check.py`, `.pre-commit-config.yaml`, `.env.example`, `LICENSE`, `src/mqi/__init__.py`, `src/mqi/config.py`, `tests/`, `docs/TECHNOLOGY.md`.
 - **Dependencies:** Owner approval of this batch, and separately of the commit email rewrite and of publishing to GitHub.
 - **Database:** None.
 - **API:** None.
