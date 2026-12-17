@@ -1,12 +1,7 @@
 # Progress
 
-**Current state:** every batch on the roadmap is built, the whole project has been audited, and the owner has approved the release of version 1.0.0.
-**Next:** nothing is planned.
-
-## Waiting on the owner
-
-1. **Publish the release.** Pushing the tag `v1.0.0` runs every check and drafts a release on GitHub. Only the owner publishes it.
-2. **The repository's description on GitHub** still says the project "predicts and explains" failures.
+**Current state:** every batch on the roadmap is built, the whole project has been audited, and [version 1.0.0](https://github.com/Adanrockzz122/Manufacturing-Quality-Intelligence/releases/tag/v1.0.0) is published.
+**Next:** nothing is planned, and nothing is waiting on the owner.
 
 ---
 
@@ -650,3 +645,5 @@ Nothing about the model, its criteria, its evaluation or its holdout result chan
 **Changed:** the version in both packages. The API had its own copy of the version, which the release check did not cover. It now reads the package's version.
 
 No result, model or evaluation changed.
+
+**Published:** by the owner's decision, after every check passed on the pull request, on `main` and on the tag. It was the first real run of the release workflow. The repository's description on GitHub no longer says that the project predicts failures.
