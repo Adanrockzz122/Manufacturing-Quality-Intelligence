@@ -115,8 +115,9 @@ def compare_calibration(
 ) -> dict[str, Any]:
     """Judge the calibrated model on the folds already used for the plain one.
 
-    The shuffle test is not repeated. The rule for calibration does not use it, and a
-    sigmoid keeps the order of scores, so it cannot add skill.
+    The shuffle test is not repeated, because the rule for calibration does not use it. Its
+    result therefore describes the plain model. Each sigmoid keeps the order of scores, but
+    calibration also averages five fitted models, so the ranking of parts does change.
     """
     X, failed, _ = _development(parts, protocol)
     shuffled = repeated_stratified(failed, protocol.folds, protocol.repeats, protocol.seed)

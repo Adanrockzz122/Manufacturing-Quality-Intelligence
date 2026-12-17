@@ -54,7 +54,7 @@ def read_inputs(settings: Settings) -> Inputs:
             model=model,
             explanations=_read_json(artifacts / "runs" / "explanations.json"),
             holdout=_read_json(artifacts / "runs" / "holdout.json"),
-            development=_read_json(artifacts / "runs" / f"candidate_{model['chosen']}.json"),
+            development=development_results(artifacts / "runs", model),
         )
     except FileNotFoundError as error:
         raise LoadError(f"missing file: {error.filename or error}") from error
@@ -67,6 +67,27 @@ def read_inputs(settings: Settings) -> Inputs:
         if getattr(inputs, name)["data"] != current:
             raise LoadError(f"the {name} file was made from different data than the parts table")
     return inputs
+
+
+def development_results(runs: Path, model: dict[str, Any]) -> dict[str, Any]:
+    """Development results of the very model that was scored on the holdout.
+
+    Calibration averages several fitted models, which changes their ranking of parts. The
+    results before calibration therefore describe another model.
+    """
+    plain = _read_json(runs / f"candidate_{model['chosen']}.json")
+    if not model["calibrated"]:
+        return plain
+    final = _read_json(runs / "calibration.json")
+    if final["data"] != plain["data"] or final["model"] != model["chosen"]:
+        raise LoadError("the calibration file belongs to another model or other data")
+    return {
+        "data": final["data"],
+        "stratified": final["stratified"],
+        "later_production": final["later_production"],
+        # Only run before calibration. See docs/MODEL_CARD.md.
+        "permutation_p": plain["permutation_p"],
+    }
 
 
 def load(engine: Engine, inputs: Inputs) -> dict[str, int]:
