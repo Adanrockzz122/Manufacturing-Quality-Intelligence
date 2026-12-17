@@ -86,7 +86,7 @@ jobs:
   frontend:
     name: frontend
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: frontend
@@ -102,7 +102,7 @@ jobs:
       - name: API client matches docs/openapi.json
         run: pnpm api && git diff --exit-code -- src/api/client
       - run: pnpm check
-      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
       - run: pnpm e2e
 
   product:
@@ -124,10 +124,13 @@ jobs:
           package_json_file: frontend/package.json
       - run: pnpm install --frozen-lockfile
         working-directory: frontend
-      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
         working-directory: frontend
       - name: Browser tests against the running product
-        run: pnpm e2e
+        run: pnpm e2e --project chromium
+        working-directory: frontend
+      - name: The real data in Firefox and WebKit
+        run: pnpm e2e product --project firefox --project webkit
         working-directory: frontend
       - name: A restart keeps everything and prepares nothing again
         run: |
