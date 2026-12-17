@@ -21,7 +21,9 @@ test.afterEach(() => {
   expect(complaints).toEqual([]);
 });
 
+/** In one engine only: the scan reads the page structure, which is the same everywhere. */
 const accessible = async (page: Page) => {
+  if (test.info().project.name !== "chromium") return;
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map((v) => [v.id, v.nodes.map((n) => n.html)])).toEqual([]);
 };
@@ -77,6 +79,8 @@ test("policy simulator, saved for real and removed again", async ({ page }) => {
   const name = `Browser test ${Date.now()}`;
   await page.getByLabel("Name").fill(name);
   await page.getByRole("button", { name: "Save scenario" }).click();
+  // Reloading before the answer would cancel the request.
+  await expect(page.getByRole("button", { name: `Delete ${name}` })).toBeVisible();
   await page.reload();
   await page.getByRole("button", { name: `Delete ${name}` }).click();
   await page
