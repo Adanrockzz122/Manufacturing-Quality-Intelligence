@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Production lines record hundreds of measurements per part, but failures are rare and the cause is seldom obvious. This application monitors the process: when failure rates moved, which measurements shifted, and which of them differ between passed and failed parts.
+Production lines record hundreds of measurements per part, but failures are rare and the cause is seldom obvious. This application monitors the process: when failure rates moved, which measurements shifted, and which of them differed between passed and failed parts.
 
 It also scores parts for failure risk. The model showed no skill on later production, so scores are labelled experimental and always appear beside that result. See [D-013](DECISIONS.md).
 
@@ -17,7 +17,7 @@ The data is [SECOM](DATA_DICTIONARY.md): real semiconductor production data. The
 | User | Question | Screen |
 |---|---|---|
 | Production manager | When did failures rise, and what changed? | Overview |
-| Process engineer | Which signals shifted, and which differ in failed parts? | Signal explorer |
+| Process engineer | Which signals shifted, which differed in failed parts, and did that last? | Signal explorer |
 | Quality engineer | How would the model rank these parts? (experimental) | Inspection queue |
 | Quality engineer | Why did this part get its score? (experimental) | Part detail |
 | Data scientist | Can I trust this model, and is it drifting? | Model |
@@ -53,10 +53,10 @@ The data is [SECOM](DATA_DICTIONARY.md): real semiconductor production data. The
 
 ## Success criteria
 
-- Every quoted metric can be reproduced from a run manifest with one command.
+- Every quoted metric comes from a stored record that names the commit, the data and the library versions. [RUNBOOK.md](RUNBOOK.md#results) says how to run each again.
 - The chosen model beats the no-skill baseline on PR-AUC and MCC, with intervals shown. A complex model is used only if it clearly beats logistic regression. If nothing does, the project reports that.
 - A first-time user can go from Overview to the signals that shifted in a period in two clicks, and to an explained part in three.
-- No screen shows a risk score without the holdout result beside it.
+- No screen shows a risk score without the holdout result beside it, or a difference in failed parts without saying whether it lasted.
 - The SECOM credit and licence appear in the README and the app.
 
 No target score is set in advance. With 104 failures and a weak signal, modest scores are expected (see [DATA_DICTIONARY.md](DATA_DICTIONARY.md)).

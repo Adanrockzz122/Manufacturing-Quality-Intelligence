@@ -112,8 +112,9 @@ function Loaded({ model }: { model: ModelDetail }) {
                 their intervals are wide: they cannot prove the model useless either.
               </p>
               <p>
-                With the signals shuffled between parts, a result as good as the one in development
-                came up with probability {fixed(model.shuffle_p, 3)}.
+                Before it was calibrated, the model was also tested with its signals shuffled
+                between parts. A result as good as the real one had probability{" "}
+                {fixed(model.shuffle_p, 3)}.
               </p>
             </Notes>
           </div>

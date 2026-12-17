@@ -17,6 +17,14 @@ CHECKS = {
     "types": ["mypy"],
     "boundaries": ["lint-imports"],
     "tests": ["pytest", "-q", "--cov=mqi", "--cov-report=term-missing:skip-covered"],
+    # The target in docs/TESTING.md, for the code that produces findings.
+    "coverage": [
+        "coverage",
+        "report",
+        "--include=src/mqi/features/*,src/mqi/models/*,src/mqi/analytics/*",
+        "--fail-under=85",
+        "--format=total",
+    ],
 }
 
 

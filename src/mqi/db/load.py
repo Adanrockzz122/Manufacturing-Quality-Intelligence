@@ -11,6 +11,7 @@ from psycopg import Connection as PostgresConnection
 from psycopg import sql
 from sqlalchemy import Connection, Engine, insert, text
 
+from mqi.analytics.robustness import MAIN_RUN
 from mqi.config import Settings
 from mqi.data.columns import FAILED, PART_ID, SIGNALS, TESTED_AT
 from mqi.data.convert import parts_path
@@ -35,6 +36,7 @@ class Inputs:
     explanations: dict[str, Any]
     holdout: dict[str, Any]
     development: dict[str, Any]
+    robustness: dict[str, Any]
 
 
 def read_inputs(settings: Settings) -> Inputs:
@@ -54,7 +56,8 @@ def read_inputs(settings: Settings) -> Inputs:
             model=model,
             explanations=_read_json(artifacts / "runs" / "explanations.json"),
             holdout=_read_json(artifacts / "runs" / "holdout.json"),
-            development=_read_json(artifacts / "runs" / f"candidate_{model['chosen']}.json"),
+            development=development_results(artifacts / "runs", model),
+            robustness=_read_json(artifacts / "runs" / "robustness.json"),
         )
     except FileNotFoundError as error:
         raise LoadError(f"missing file: {error.filename or error}") from error
@@ -63,10 +66,31 @@ def read_inputs(settings: Settings) -> Inputs:
     if missing:
         raise LoadError(f"missing analytics tables: {sorted(missing)}")
     current = describe_data(parts, inputs.model["data"]["development_parts"])
-    for name in ("model", "explanations", "holdout", "development"):
+    for name in ("model", "explanations", "holdout", "development", "robustness"):
         if getattr(inputs, name)["data"] != current:
             raise LoadError(f"the {name} file was made from different data than the parts table")
     return inputs
+
+
+def development_results(runs: Path, model: dict[str, Any]) -> dict[str, Any]:
+    """Development results of the very model that was scored on the holdout.
+
+    Calibration averages several fitted models, which changes their ranking of parts. The
+    results before calibration therefore describe another model.
+    """
+    plain = _read_json(runs / f"candidate_{model['chosen']}.json")
+    if not model["calibrated"]:
+        return plain
+    final = _read_json(runs / "calibration.json")
+    if final["data"] != plain["data"] or final["model"] != model["chosen"]:
+        raise LoadError("the calibration file belongs to another model or other data")
+    return {
+        "data": final["data"],
+        "stratified": final["stratified"],
+        "later_production": final["later_production"],
+        # Only run before calibration. See docs/MODEL_CARD.md.
+        "permutation_p": plain["permutation_p"],
+    }
 
 
 def load(engine: Engine, inputs: Inputs) -> dict[str, int]:
@@ -129,6 +153,10 @@ def _model_run(inputs: Inputs) -> dict[str, Any]:
                 name: inputs.development[name]
                 for name in ("stratified", "later_production", "permutation_p")
             },
+            "links_check": inputs.robustness["links"],
+            "shifts_expected": [
+                row for row in inputs.robustness["shifts"] if row["run"] == MAIN_RUN
+            ],
             "explanation_scale": inputs.explanations["scale"],
             "explanation_folds": inputs.explanations["folds"],
             "signals_ever_in_top_10": inputs.explanations["ever_in_top_10"],

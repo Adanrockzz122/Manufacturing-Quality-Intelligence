@@ -11,7 +11,7 @@ The interface should feel like a precision inspection record: calm, exact and de
 One thin vertical tick per signal, in the order they appear in the source file. The same component is:
 
 - **A fingerprint:** on a part's page, each tick darkens with how far that part sits from the usual range of passed parts. Two parts can be compared at a glance.
-- **An overview:** across all parts, ticks show which signals differ most between passed and failed parts.
+- **An overview:** across all parts, ticks show which signals shifted, or which differed between passed and failed parts.
 - **Navigation:** select a tick to open that signal.
 
 Height repeats what colour says, so the strip also works without colour. When a screen is too narrow to give each signal two pixels, the strip folds into rows instead of scrolling.

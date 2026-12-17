@@ -1,0 +1,294 @@
+{
+  "data": {
+    "sha256": "91ea870ec70f8c7616bdd4e0e50b42717a0241f49584eba531b210fce6011adc",
+    "parts": 1567,
+    "development_parts": 1175,
+    "development_failures": 80
+  },
+  "environment": {
+    "commit": "9c944c732559ce740d9e0b0f43571a2c3cbb4585",
+    "uncommitted_changes": "no",
+    "python": "3.14.11",
+    "system": "Windows",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.10.0",
+    "scipy": "1.18.1",
+    "lightgbm": "4.7.0"
+  },
+  "settings": {
+    "permutations": 10000,
+    "redraws": 400,
+    "resamples": 2000,
+    "seed": 42
+  },
+  "links": {
+    "signals": 8,
+    "parts": 471,
+    "failures": 26,
+    "average_effect": 0.5060200353849613,
+    "average_effect_low": 0.43992882273035083,
+    "average_effect_high": 0.5758404389907755,
+    "p": 0.43995600439956006,
+    "chance_95th_percentile": 0.5632242608227261,
+    "effects": {
+      "S022": 0.5683614330874605,
+      "S060": 0.4765741660416624,
+      "S198": 0.47560118649450334,
+      "S206": 0.5240288785735039,
+      "S334": 0.4765234900235813,
+      "S342": 0.5132230623179886,
+      "S470": 0.4854661180143109,
+      "S478": 0.5283819485266793
+    }
+  },
+  "shifts": [
+    {
+      "period": 1,
+      "run": 14,
+      "over_threshold": 217,
+      "expected": 16.0,
+      "expected_low": 4.0,
+      "expected_high": 79.04999999999995,
+      "p": 0.0024937655860349127,
+      "signals_beyond_runs": 212
+    },
+    {
+      "period": 2,
+      "run": 14,
+      "over_threshold": 152,
+      "expected": 8.0,
+      "expected_low": 1.0,
+      "expected_high": 32.02499999999998,
+      "p": 0.0024937655860349127,
+      "signals_beyond_runs": 149
+    },
+    {
+      "period": 3,
+      "run": 14,
+      "over_threshold": 147,
+      "expected": 8.0,
+      "expected_low": 1.0,
+      "expected_high": 30.0,
+      "p": 0.0024937655860349127,
+      "signals_beyond_runs": 145
+    },
+    {
+      "period": 4,
+      "run": 14,
+      "over_threshold": 209,
+      "expected": 7.0,
+      "expected_low": 0.0,
+      "expected_high": 33.049999999999955,
+      "p": 0.0024937655860349127,
+      "signals_beyond_runs": 207
+    },
+    {
+      "period": 5,
+      "run": 14,
+      "over_threshold": 199,
+      "expected": 6.0,
+      "expected_low": 0.0,
+      "expected_high": 34.049999999999955,
+      "p": 0.0024937655860349127,
+      "signals_beyond_runs": 196
+    },
+    {
+      "period": 6,
+      "run": 14,
+      "over_threshold": 206,
+      "expected": 5.0,
+      "expected_low": 0.0,
+      "expected_high": 31.024999999999977,
+      "p": 0.0024937655860349127,
+      "signals_beyond_runs": 204
+    },
+    {
+      "period": 7,
+      "run": 14,
+      "over_threshold": 264,
+      "expected": 7.0,
+      "expected_low": 0.0,
+      "expected_high": 47.0,
+      "p": 0.0024937655860349127,
+      "signals_beyond_runs": 263
+    },
+    {
+      "period": 1,
+      "run": 28,
+      "over_threshold": 217,
+      "expected": 31.0,
+      "expected_low": 11.0,
+      "expected_high": 135.07499999999993,
+      "p": 0.0024937655860349127,
+      "signals_beyond_runs": 203
+    },
+    {
+      "period": 2,
+      "run": 28,
+      "over_threshold": 152,
+      "expected": 20.0,
+      "expected_low": 5.975000000000001,
+      "expected_high": 72.02499999999998,
+      "p": 0.0024937655860349127,
+      "signals_beyond_runs": 136
+    },
+    {
+      "period": 3,
+      "run": 28,
+      "over_threshold": 147,
+      "expected": 19.0,
+      "expected_low": 3.9750000000000014,
+      "expected_high": 70.0,
+      "p": 0.0024937655860349127,
+      "signals_beyond_runs": 133
+    },
+    {
+      "period": 4,
+      "run": 28,
+      "over_threshold": 209,
+      "expected": 19.5,
+      "expected_low": 4.0,
+      "expected_high": 71.02499999999998,
+      "p": 0.0024937655860349127,
+      "signals_beyond_runs": 187
+    },
+    {
+      "period": 5,
+      "run": 28,
+      "over_threshold": 199,
+      "expected": 20.0,
+      "expected_low": 5.975000000000001,
+      "expected_high": 84.02499999999998,
+      "p": 0.0024937655860349127,
+      "signals_beyond_runs": 187
+    },
+    {
+      "period": 6,
+      "run": 28,
+      "over_threshold": 206,
+      "expected": 17.0,
+      "expected_low": 3.0,
+      "expected_high": 79.09999999999991,
+      "p": 0.0024937655860349127,
+      "signals_beyond_runs": 199
+    },
+    {
+      "period": 7,
+      "run": 28,
+      "over_threshold": 264,
+      "expected": 24.0,
+      "expected_low": 4.975000000000001,
+      "expected_high": 95.04999999999995,
+      "p": 0.0024937655860349127,
+      "signals_beyond_runs": 246
+    },
+    {
+      "period": 1,
+      "run": 49,
+      "over_threshold": 217,
+      "expected": 53.0,
+      "expected_low": 23.85000000000001,
+      "expected_high": 210.0,
+      "p": 0.014962593516209476,
+      "signals_beyond_runs": 153
+    },
+    {
+      "period": 2,
+      "run": 49,
+      "over_threshold": 152,
+      "expected": 36.0,
+      "expected_low": 12.0,
+      "expected_high": 106.0,
+      "p": 0.004987531172069825,
+      "signals_beyond_runs": 111
+    },
+    {
+      "period": 3,
+      "run": 49,
+      "over_threshold": 147,
+      "expected": 40.0,
+      "expected_low": 11.0,
+      "expected_high": 109.0,
+      "p": 0.004987531172069825,
+      "signals_beyond_runs": 100
+    },
+    {
+      "period": 4,
+      "run": 49,
+      "over_threshold": 209,
+      "expected": 50.0,
+      "expected_low": 12.975000000000001,
+      "expected_high": 133.0,
+      "p": 0.0024937655860349127,
+      "signals_beyond_runs": 166
+    },
+    {
+      "period": 5,
+      "run": 49,
+      "over_threshold": 199,
+      "expected": 45.0,
+      "expected_low": 12.0,
+      "expected_high": 136.0,
+      "p": 0.0024937655860349127,
+      "signals_beyond_runs": 156
+    },
+    {
+      "period": 6,
+      "run": 49,
+      "over_threshold": 206,
+      "expected": 44.0,
+      "expected_low": 13.0,
+      "expected_high": 130.0,
+      "p": 0.0024937655860349127,
+      "signals_beyond_runs": 172
+    },
+    {
+      "period": 7,
+      "run": 49,
+      "over_threshold": 264,
+      "expected": 54.0,
+      "expected_low": 18.0,
+      "expected_high": 150.04999999999995,
+      "p": 0.0024937655860349127,
+      "signals_beyond_runs": 213
+    }
+  ],
+  "values_alone": [
+    {
+      "period": 1,
+      "shifted": 217,
+      "in_values_alone": 176
+    },
+    {
+      "period": 2,
+      "shifted": 152,
+      "in_values_alone": 142
+    },
+    {
+      "period": 3,
+      "shifted": 147,
+      "in_values_alone": 139
+    },
+    {
+      "period": 4,
+      "shifted": 209,
+      "in_values_alone": 182
+    },
+    {
+      "period": 5,
+      "shifted": 199,
+      "in_values_alone": 183
+    },
+    {
+      "period": 6,
+      "shifted": 206,
+      "in_values_alone": 190
+    },
+    {
+      "period": 7,
+      "shifted": 264,
+      "in_values_alone": 204
+    }
+  ]
+}

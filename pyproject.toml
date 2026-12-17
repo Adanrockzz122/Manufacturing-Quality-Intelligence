@@ -1,7 +1,7 @@
 [project]
 name = "mqi"
 version = "0.1.0"
-description = "Monitors how a production process drifts and which signals move with quality failures."
+description = "Monitors how a production process changes over time, and says how far each finding can be trusted."
 readme = "README.md"
 requires-python = ">=3.14,<3.15"
 license = "MIT"

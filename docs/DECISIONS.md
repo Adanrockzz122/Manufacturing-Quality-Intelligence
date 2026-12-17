@@ -18,6 +18,7 @@ One entry per decision. Newest last. Change a decision by adding an entry that s
 | D-012 | Adjust the evaluation for the falling failure rate | Accepted (owner, 2026-12-17) |
 | D-013 | How to position the product after the holdout result | Accepted (owner, 2026-12-17): option A, process monitoring |
 | D-014 | Run on one computer only, with no public demo | Accepted (owner, 2026-12-17) |
+| D-015 | Differences in failed parts are shown as history, not as links | Accepted; follows from a check fixed beforehand |
 
 ## D-002: One package, one frontend
 
@@ -139,3 +140,13 @@ The product is delivered as something anyone can run on their own computer, not 
 | Only `localhost` is answered | Without a login, a web page elsewhere could otherwise reach the app through the visitor's browser | |
 
 To publish a demo later, decide who may write, add limits for each visitor, and serve it over HTTPS under an allowed name.
+
+## D-015: Differences that did not last
+
+The product used to present 14 signals as "linked to failure". A check planned and committed before it was run asked whether the signals found in the earliest parts still differed in the parts made after them. They did not: an average AUC of 0.506 (0.440 to 0.576).
+
+1. The screens say "differed in failed parts", and always add that this did not last.
+2. The signals stay visible. Hiding them would hide the failed check as well.
+3. D-013 stands. It rests on the shifts, which passed a harder test of their own in the same audit.
+
+The evaluation of the model, its criteria and its results are unchanged.

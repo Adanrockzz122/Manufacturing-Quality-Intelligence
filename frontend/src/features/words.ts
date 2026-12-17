@@ -1,9 +1,9 @@
 /** Sentences built from results. Kept together so that the wording rules in docs/PROJECT_SPEC.md
  * are easy to check: association, never cause. */
 
-import type { PeriodRate, Signal } from "../api/client";
+import type { Interval, LinksCheck, PeriodRate, Signal } from "../api/client";
 import type { Steps } from "../strip/layout";
-import { fixed, percent } from "../lib/format";
+import { count, fixed, percent } from "../lib/format";
 
 export function headline(periods: readonly PeriodRate[]): string {
   const rates = periods.map((p) => p.rate);
@@ -38,4 +38,32 @@ export function describeSpread(distance: number): string {
   const size = fixed(Math.abs(distance), 1);
   if (size === "0.0") return "at the usual level";
   return `${size} ${size === "1.0" ? "spread" : "spreads"} ${distance < 0 ? "below" : "above"} usual`;
+}
+
+/** Whether differences found in earlier parts were still there in later ones. Shown wherever
+ * such differences are (D-015). */
+export function linksLasted({ held, signals, parts, effect }: LinksCheck): string {
+  const measured =
+    `an average AUC of ${fixed(effect.value, 3)} (${fixed(effect.low, 3)} to ` +
+    `${fixed(effect.high, 3)}), where 0.5 is no difference`;
+  return held
+    ? `The ${count(signals)} signals found first, in earlier parts, still differed in the ` +
+        `${count(parts)} parts made after them: ${measured}.`
+    : `This did not last. The ${count(signals)} signals found first, in earlier parts, showed no ` +
+        `clear difference in the ${count(parts)} parts made after them: ${measured}. ` +
+        "Read these as history, not as warning signs.";
+}
+
+/** How many shifts to expect anyway, because neighbouring parts are alike. */
+export function shiftsExpected(shifted: number, { value, low, high }: Interval): string {
+  const usual = `${count(Math.round(value))} (${count(Math.round(low))} to ${count(Math.round(high))})`;
+  return (
+    "Neighbouring parts are alike, so some shifts are always expected. Scattered stretches of " +
+    `the same total length had ${usual}. ` +
+    (shifted > high
+      ? "This period stands out."
+      : shifted < low
+        ? "This period changed less than that."
+        : "This period does not stand out.")
+  );
 }

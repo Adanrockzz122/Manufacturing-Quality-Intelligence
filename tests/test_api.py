@@ -62,6 +62,15 @@ def test_overview(client: TestClient) -> None:
     assert [shift["period"] for shift in body["shifts"]] == list(range(1, 8))
 
 
+def test_links_come_with_whether_they_lasted(client: TestClient) -> None:
+    for path in ("/overview", "/signals"):
+        check = get(client, path)["links_check"]
+        assert check["held"] is False
+        assert check["effect"] == {"value": 0.51, "low": 0.45, "high": 0.57}
+    assert get(client, "/periods/0/shifts")["expected"] is None
+    assert get(client, "/periods/3/shifts")["expected"] == {"value": 20, "low": 5, "high": 90}
+
+
 def test_shifts_of_one_period_agree_with_the_count(client: TestClient) -> None:
     drift = get(client, "/drift")
     for shift in drift["shifts"]:

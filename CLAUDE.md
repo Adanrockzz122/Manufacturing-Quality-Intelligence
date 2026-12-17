@@ -1,6 +1,6 @@
 # Manufacturing Quality Intelligence
 
-Monitors how a production process drifts and which signals move with quality failures. Independent portfolio project.
+Monitors how a production process changes over time, and says how far each finding can be trusted. Independent portfolio project.
 Status and next batch: the top of `docs/PROGRESS.md`.
 
 ## Rules that always apply
@@ -12,6 +12,7 @@ Status and next batch: the top of `docs/PROGRESS.md`.
 - Use the best current stable technology. Installed versions never limit the project, and nothing is downgraded to suit them. Follow `docs/TECHNOLOGY.md` in every batch.
 - Python is the project's own: run it through `uv run`, never the system Python. Node.js too: use `pnpm` in `frontend/`, never npm. Pin everything in lockfiles.
 - The product leads with process monitoring (D-013). Risk scores are experimental and always shown beside the holdout result.
+- Differences in failed parts are shown as history: always say that they did not last (D-015).
 - Never promise model accuracy. Only 104 parts failed. Never quote a metric without its interval.
 - Label synthetic data "Synthetic" and financial output "Simulated", in the UI, API and docs.
 - Rangsons Aerospace is industry context only. Never imply endorsement, or access to its data.

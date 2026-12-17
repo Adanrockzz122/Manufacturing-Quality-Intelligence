@@ -225,15 +225,7 @@ def project(parts: pd.DataFrame, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 def test_command_writes_a_manifest_that_reproduces(
     project: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    assert (
-        command.main(
-            [
-                "--jobs",
-                "1",
-            ]
-        )
-        == 0
-    )
+    assert command.main(["--jobs", "1"]) == 0
     assert "permutation p" in capsys.readouterr().out
     path = project / "artifacts" / "runs" / "logistic_regression.json"
     assert Manifest.load(path).protocol == SMALL
@@ -245,6 +237,23 @@ def test_command_writes_a_manifest_that_reproduces(
     path.write_text(json.dumps(content), encoding="utf-8")
     assert command.main(["--reproduce", str(path), "--jobs", "1"]) == 1
     assert "RESULTS DIFFER" in capsys.readouterr().out
+
+
+def test_candidates_are_reproduced_as_candidates(
+    project: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Baselines and candidates share names, but are different models."""
+    assert command.main(["--jobs", "1"]) == 0
+    runs = project / "artifacts" / "runs"
+    path = runs / "candidate_logistic_regression.json"
+    (runs / "logistic_regression.json").rename(path)
+    other = {"logistic_regression": baselines(0)["no_skill"]}
+    monkeypatch.setattr(command, "candidates", lambda _seed: other)
+    assert command.main(["--reproduce", str(path), "--jobs", "1"]) == 1
+    same = {"logistic_regression": baselines(0)["logistic_regression"]}
+    monkeypatch.setattr(command, "candidates", lambda _seed: same)
+    assert command.main(["--reproduce", str(path), "--jobs", "1"]) == 0
+    assert "identical results" in capsys.readouterr().out
 
 
 def test_reproducing_on_other_data_is_refused(
