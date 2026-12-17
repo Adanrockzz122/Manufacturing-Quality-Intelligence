@@ -121,6 +121,8 @@ How the holdout will be read, written before it was scored. It uses the chosen m
 
 A complex model must also beat logistic regression beyond the uncertainty, or logistic regression is used. The holdout is reported as a consistency check, since it is too small to decide alone.
 
+**Result:** LightGBM met all of these, some narrowly. The holdout was inconclusive, and at chance in practice. See [MODEL_CARD.md](MODEL_CARD.md) and D-013.
+
 ## Rules
 
 - Unit tests use the synthetic fixture and never the network. A separate CI job runs the pipeline on SECOM, downloaded once, checked by checksum and cached.

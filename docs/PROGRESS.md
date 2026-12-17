@@ -1,11 +1,11 @@
 # Progress
 
-**Current state:** Batch 6 complete.
-**Next:** Batch 7, Advanced models and imbalance, ending with the go or no-go decision.
+**Current state:** Batch 7 complete. The chosen model met the go criteria narrowly, then showed no skill on the final holdout.
+**Next:** Batches 8 to 11, which are needed whatever is decided. Batch 12, the interface, waits for D-013.
 
 ## Waiting on the owner
 
-Nothing at the moment.
+1. **D-013: how to position the product.** The recommendation is to lead with process monitoring and keep the risk scores as a clearly marked experiment. See [DECISIONS.md](DECISIONS.md).
 
 ---
 
@@ -282,3 +282,38 @@ The rehearsal also confirmed that a run reproduces exactly from its manifest.
 | CI | See the pull request for `batch/06-features` |
 
 **Known limitation:** steps were tested one at a time, and effects below about 0.05 in PR-AUC are invisible with 80 failures.
+
+---
+
+## Batch 7: Advanced models and imbalance (2026-12-17)
+
+**Implemented:** three candidates, four ways of handling rare failures, a selection rule in code, sigmoid calibration, a model store that refuses altered files, and a holdout stage that runs once.
+
+**Results,** in full in [MODEL_CARD.md](MODEL_CARD.md):
+
+| Stage | Result | Commit that produced it |
+|---|---|---|
+| Rare failures | No method helped enough to adopt | `04ff4b7` |
+| Candidates | LightGBM is the only one to meet every criterion, two of them by less than 0.01 | `04ff4b7` |
+| Calibration | Adopted by its rule | `59197c7` |
+| Holdout | ROC-AUC 0.539 (0.425 to 0.650). Read as inconclusive; no skill seen | `b4c4c16` |
+
+**Go or no-go:** *go* by the letter of the criteria. The holdout casts doubt on leading with failure prediction, so the positioning is put to the owner as D-013.
+
+| Test | Result |
+|---|---|
+| Full check, 159 tests | Pass |
+| Real-data suite, 6 tests | Pass |
+| A second holdout run | Refused |
+| Holdout results cannot change the fitted model | Pass |
+| CI | See the pull request for `batch/07-model-selection` |
+
+**Corrections made along the way**
+
+- What "clearly contradicts" means for the holdout was undefined. It was defined and committed before the holdout was scored.
+- The rule that a complex model must clearly beat logistic regression was missing from the code. It has been added, and the choice is unchanged.
+
+**Known limitations**
+
+- Risks are overestimated for later production: 8.9% predicted against 3.1% actual.
+- The holdout has been used. Any further change to the model cannot be confirmed with SECOM data.

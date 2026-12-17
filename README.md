@@ -2,7 +2,7 @@
 
 Predicts which manufactured parts are likely to fail quality control, ranks them for inspection, and explains each prediction.
 
-> **Status: the data pipeline and [exploratory analysis](docs/EDA_FINDINGS.md) are complete, and [baseline models](docs/MODEL_CARD.md) have been evaluated. They show modest skill. No final model has been chosen yet.** See [progress](docs/PROGRESS.md).
+> **Status: data pipeline, analysis and model selection are complete. No interface yet.** The chosen model showed modest skill in validation and **none on the final holdout**, so it should not be read as a working failure predictor. See the [model card](docs/MODEL_CARD.md) and [progress](docs/PROGRESS.md).
 
 ## What it will do
 
