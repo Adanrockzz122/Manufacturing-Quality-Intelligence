@@ -1,0 +1,139 @@
+import { readFile } from "node:fs/promises";
+
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+import { fakeApi } from "./fake-api";
+
+test.beforeEach(async ({ page }) => {
+  await fakeApi(page);
+  page.on("pageerror", (error) => {
+    throw error;
+  });
+});
+
+const SCREENS = [
+  "drift",
+  "parts",
+  "data",
+  "report/5",
+  "glossary",
+  "parts/12",
+  "changes",
+  "changes/1",
+];
+for (const theme of ["light", "dark"] as const) {
+  for (const [size, width] of Object.entries({ phone: 375, desktop: 1440 })) {
+    test(`${theme}, ${size}: exploring screens are accessible and fit`, async ({
+      page,
+      browserName,
+    }, info) => {
+      test.slow();
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+      await page.setViewportSize({ width, height: 900 });
+      for (const name of SCREENS) {
+        await page.goto(`/${name}`);
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        await expect(page.getByText(/^Loading/)).toHaveCount(0);
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(overflow, name).toBe(0);
+        if (browserName !== "chromium") continue;
+        const { violations } = await new AxeBuilder({ page }).analyze();
+        expect(violations.map((v) => [name, v.id, v.nodes.map((n) => n.html)])).toEqual([]);
+        const file = `${theme}-${size}-${name.replace("/", "-")}.png`;
+        await page.screenshot({ path: info.outputPath(file), fullPage: true });
+      }
+    });
+  }
+}
+
+test("the drift map works from the keyboard and is read aloud", async ({ page }) => {
+  await page.goto("/drift?signal=S001&period=3");
+  const map = page.getByRole("slider", { name: "Shift of every signal in every period" });
+  await expect(map).toHaveAttribute("aria-valuetext", /^S001, period 3, /);
+  await map.press("ArrowRight");
+  await map.press("ArrowDown");
+  await expect(map).toHaveAttribute("aria-valuetext", /^S002, period 4, /);
+  await expect(page).toHaveURL(/signal=S002/);
+  await page.getByRole("link", { name: "Open S002" }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "S002" })).toBeVisible();
+});
+
+test("an event leads to its signals, and claims no cause", async ({ page }) => {
+  await page.goto("/overview");
+  await page.getByRole("link", { name: "Around 23 Apr" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Around 23 Apr" })).toBeVisible();
+  await expect(page.getByText(/That these signals are connected/)).toBeVisible();
+  await page.getByRole("link", { name: "S060" }).click();
+  await expect(page.getByText(/Changed around 23 Apr \(21 Apr to 28 Apr\)/)).toBeVisible();
+  await page.goto("/changes/999");
+  await expect(page.getByRole("alert")).toContainText("Nothing at");
+});
+
+test("any part can be found, and results stay hidden until asked for", async ({ page }) => {
+  await page.goto("/parts");
+  await expect(page.getByRole("link", { name: "1", exact: true })).toBeVisible();
+  await expect(page.getByRole("columnheader", { name: "Testing found" })).toHaveCount(0);
+  await page.getByRole("radio", { name: "Failed" }).click();
+  await expect(page.getByRole("columnheader", { name: "Testing found" })).toBeVisible();
+  await page.getByLabel("Part number").fill("12");
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Part 12" })).toBeVisible();
+  await page.getByRole("radio", { name: "Over the whole record" }).click();
+  await expect(page.getByText(/Nobody could have known it at the time/)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("heading", { level: 1, name: "Parts" })).toBeVisible();
+});
+
+test("a signal says what repeats it, steps on, and can be pinned", async ({ page }) => {
+  await page.goto("/signals?signal=S060&sort=signal&descending=false");
+  await expect(page.getByText(/Moves with S300 and S301/)).toBeVisible();
+  await page.getByRole("button", { name: "Pin to compare" }).click();
+  await expect(page.getByRole("heading", { name: "Pinned signals" })).toBeVisible();
+  await page.keyboard.press("j");
+  await expect(page.getByRole("heading", { level: 2, name: "S061" })).toBeVisible();
+  await page.getByRole("radio", { name: "Part order" }).click();
+  await expect(page).toHaveURL(/axis=order/);
+  await page.getByRole("link", { name: /^Part 301, / }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Part 301" })).toBeVisible();
+});
+
+test("numbers leave with their source", async ({ page }) => {
+  await page.goto("/overview");
+  await page.getByRole("button", { name: "Save Failure rate by period" }).click();
+  const saved = page.waitForEvent("download");
+  await page.getByRole("menuitem", { name: "Download numbers (CSV)" }).click();
+  const file = await readFile(await (await saved).path(), "utf8");
+  expect(file).toMatch(/^# Failure rate by period\..*\n# Manufacturing.*\n# McCann/);
+  expect(file).toContain("Period 1,");
+  await page.getByRole("button", { name: "Save Failure rate by period" }).click();
+  const picture = page.waitForEvent("download");
+  await page.getByRole("menuitem", { name: "Download picture (PNG)" }).click();
+  expect((await picture).suggestedFilename()).toBe("failure-rate-by-period.png");
+});
+
+test("the first start shows how far it has come, then opens by itself", async ({ page }) => {
+  let done = false;
+  await page.route("**/api/progress", (route) =>
+    route.fulfill({
+      json: { step: 3, steps: 5, title: "Scoring and explaining parts", done, failed: false },
+    }),
+  );
+  await page.goto("/overview");
+  await expect(page.getByText("Step 3 of 5: Scoring and explaining parts")).toBeVisible();
+  done = true;
+  await expect(page.getByRole("heading", { level: 1, name: "Overview" })).toBeVisible();
+});
+
+test("the tour starts only when asked, and can be left", async ({ page }) => {
+  await page.goto("/overview");
+  await expect(page.getByRole("complementary", { name: "Tour" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Take the tour" }).click();
+  for (let step = 0; step < 4; step++)
+    await page.getByRole("button", { name: "Next" }).last().click();
+  await expect(page.getByText("5 of 5")).toBeVisible();
+  await page.getByRole("button", { name: "End tour" }).click();
+  await expect(page.getByRole("complementary", { name: "Tour" })).toHaveCount(0);
+});

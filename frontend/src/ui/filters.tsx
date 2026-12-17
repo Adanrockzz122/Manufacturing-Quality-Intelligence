@@ -199,3 +199,23 @@ export function RangeField({
     </div>
   );
 }
+
+export function DateField({ label, value, onChange }: Field<string>) {
+  const id = useId();
+  return (
+    <div>
+      <label htmlFor={id} className={LABEL}>
+        {label}
+      </label>
+      <input
+        id={id}
+        type="date"
+        value={value}
+        onChange={(event) => {
+          onChange(event.target.value);
+        }}
+        className="h-8 rounded-sm border border-control bg-surface px-2 text-sm"
+      />
+    </div>
+  );
+}

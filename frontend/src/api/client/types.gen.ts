@@ -5,6 +5,76 @@ export type ClientOptions = {
 };
 
 /**
+ * About
+ *
+ * What a figure rests on, so that it can be quoted with its source.
+ */
+export type About = {
+    /**
+     * Version
+     */
+    version: string;
+    /**
+     * Commit
+     *
+     * The code that scored the published model
+     */
+    commit: string;
+    /**
+     * Data Sha256
+     */
+    data_sha256: string;
+    /**
+     * Parts
+     */
+    parts: number;
+    /**
+     * Credit
+     */
+    credit: string;
+};
+
+/**
+ * Agreement
+ */
+export type Agreement = {
+    /**
+     * States
+     */
+    states: number;
+    /**
+     * Agreement
+     *
+     * 1 if two halves of the signals give the same states
+     */
+    agreement: number;
+};
+
+/**
+ * Alarm
+ */
+export type Alarm = {
+    /**
+     * Direction
+     */
+    direction: 'up' | 'down';
+    /**
+     * Part
+     */
+    part: number;
+    /**
+     * Date
+     */
+    date: string;
+    /**
+     * Usual
+     *
+     * The rate it had learned as usual
+     */
+    usual: number;
+};
+
+/**
  * CalibrationGroup
  */
 export type CalibrationGroup = {
@@ -70,6 +140,72 @@ export type Caution = {
 };
 
 /**
+ * DataQuality
+ */
+export type DataQuality = {
+    /**
+     * Parts
+     */
+    parts: number;
+    /**
+     * Signals
+     */
+    signals: number;
+    /**
+     * Missing Share
+     */
+    missing_share: number;
+    /**
+     * Ok
+     */
+    ok: boolean;
+    /**
+     * Findings
+     */
+    findings: Array<Finding>;
+    /**
+     * Gaps
+     */
+    gaps: Array<Gap>;
+    /**
+     * Days
+     */
+    days: Array<DayCount>;
+};
+
+/**
+ * DatedChange
+ */
+export type DatedChange = {
+    /**
+     * Part
+     */
+    part: number;
+    /**
+     * Kind
+     */
+    kind: 'readings' | 'measuring';
+    /**
+     * Signals
+     */
+    signals: number;
+};
+
+/**
+ * DayCount
+ */
+export type DayCount = {
+    /**
+     * Day
+     */
+    day: string;
+    /**
+     * Parts
+     */
+    parts: number;
+};
+
+/**
  * Deviation
  */
 export type Deviation = {
@@ -101,6 +237,56 @@ export type Drift = {
      * Shifts
      */
     shifts: Array<Shift>;
+};
+
+/**
+ * DriftMap
+ */
+export type DriftMap = {
+    /**
+     * Threshold
+     */
+    threshold: number;
+    /**
+     * Signals
+     */
+    signals: Array<DriftRow>;
+};
+
+/**
+ * DriftRow
+ *
+ * One signal in every period. The first period has nothing to compare with.
+ */
+export type DriftRow = {
+    /**
+     * Signal
+     */
+    signal: string;
+    /**
+     * Median
+     */
+    median: Array<number | null>;
+    /**
+     * Missing
+     */
+    missing: Array<number>;
+    /**
+     * Shift Index
+     */
+    shift_index: Array<number | null>;
+    /**
+     * Shifted
+     */
+    shifted: Array<boolean>;
+    /**
+     * Readings Shifted
+     */
+    readings_shifted: Array<boolean>;
+    /**
+     * Measuring Changed
+     */
+    measuring_changed: Array<boolean>;
 };
 
 /**
@@ -149,6 +335,83 @@ export type ErrorResponse = {
 };
 
 /**
+ * Event
+ */
+export type Event = {
+    /**
+     * Event
+     */
+    event: number;
+    /**
+     * Part
+     */
+    part: number;
+    /**
+     * Part First
+     */
+    part_first: number;
+    /**
+     * Part Last
+     */
+    part_last: number;
+    /**
+     * Date
+     */
+    date: string;
+    /**
+     * Date First
+     */
+    date_first: string;
+    /**
+     * Date Last
+     */
+    date_last: string;
+    /**
+     * Families
+     *
+     * Families of signals that changed around this date
+     */
+    families: number;
+    /**
+     * Limit
+     *
+     * Families needed to stand out from a random scatter
+     */
+    limit: number;
+    /**
+     * Readings
+     */
+    readings: Array<string>;
+    /**
+     * Measuring
+     */
+    measuring: Array<string>;
+};
+
+/**
+ * Events
+ */
+export type Events = {
+    /**
+     * Changes
+     */
+    changes: number;
+    /**
+     * Reach
+     */
+    reach: number;
+    /**
+     * Events
+     */
+    events: Array<Event>;
+    /**
+     * Dates
+     */
+    dates: Array<DatedChange>;
+    states: States;
+};
+
+/**
  * Evidence
  *
  * The chosen model on one set of parts, always compared only within time periods.
@@ -167,6 +430,150 @@ export type Evidence = {
      */
     failures: number;
     roc_auc: Interval;
+};
+
+/**
+ * FailureMonitor
+ */
+export type FailureMonitor = {
+    /**
+     * Window
+     */
+    window: number;
+    /**
+     * Rates
+     */
+    rates: Array<RollingRate>;
+    /**
+     * Changes
+     *
+     * Found with hindsight
+     */
+    changes: Array<RateChange>;
+    /**
+     * Reference Parts
+     */
+    reference_parts: number;
+    /**
+     * Reference Rate
+     */
+    reference_rate: number;
+    /**
+     * Quiet
+     *
+     * Parts between false alarms, if the rate never changes
+     */
+    quiet: number;
+    /**
+     * Ratio
+     */
+    ratio: number;
+    /**
+     * Alarms
+     *
+     * As they would have rung, looking only backwards
+     */
+    alarms: Array<Alarm>;
+};
+
+/**
+ * Families
+ */
+export type Families = {
+    /**
+     * Families
+     */
+    families: Array<Family>;
+    /**
+     * Twins
+     *
+     * Signals that nearly repeat each one
+     */
+    twins: {
+        [key: string]: Array<string>;
+    };
+    /**
+     * Likeness
+     *
+     * How much each part resembles the one before, as it is and without the trend
+     */
+    likeness: {
+        [key: string]: Array<number>;
+    };
+};
+
+/**
+ * Family
+ */
+export type Family = {
+    /**
+     * Family
+     */
+    family: number;
+    /**
+     * Signals
+     */
+    signals: Array<string>;
+    /**
+     * Representative
+     */
+    representative: string;
+    /**
+     * Likeness
+     *
+     * Average rank correlation between members, within periods
+     */
+    likeness: number;
+    /**
+     * Stability
+     *
+     * How often two members stay together when half of the parts are drawn again
+     */
+    stability: number;
+};
+
+/**
+ * Finding
+ */
+export type Finding = {
+    /**
+     * Severity
+     */
+    severity: 'error' | 'warning';
+    /**
+     * Rule
+     */
+    rule: string;
+    /**
+     * Message
+     */
+    message: string;
+    /**
+     * Affected
+     */
+    affected: Array<string>;
+};
+
+/**
+ * Gap
+ */
+export type Gap = {
+    /**
+     * Start
+     */
+    start: string;
+    /**
+     * End
+     */
+    end: string;
+    /**
+     * Hours
+     */
+    hours: number;
+    /**
+     * Next Part
+     */
+    next_part: number;
 };
 
 /**
@@ -374,6 +781,80 @@ export type ModelResult = {
 };
 
 /**
+ * Onset
+ *
+ * A dated change. The range is where the date would fall in resampled data, 95%.
+ */
+export type Onset = {
+    /**
+     * Part
+     *
+     * The first part after the change
+     */
+    part: number;
+    /**
+     * Part Low
+     */
+    part_low: number;
+    /**
+     * Part High
+     */
+    part_high: number;
+    /**
+     * Date
+     */
+    date: string;
+    /**
+     * Date Low
+     */
+    date_low: string;
+    /**
+     * Date High
+     */
+    date_high: string;
+    /**
+     * P
+     */
+    p: number;
+    /**
+     * Gradual
+     *
+     * A steady drift describes it better than a step
+     */
+    gradual: boolean;
+    /**
+     * Before
+     */
+    before: number;
+    /**
+     * After
+     */
+    after: number;
+};
+
+/**
+ * Onsets
+ */
+export type Onsets = {
+    /**
+     * Compared
+     */
+    compared: number;
+    /**
+     * Max P
+     */
+    max_p: number;
+    /**
+     * Signals
+     */
+    signals: Array<SignalOnsets>;
+    /**
+     * Plans
+     */
+    plans: Array<Plan>;
+};
+
+/**
  * Overview
  */
 export type Overview = {
@@ -420,6 +901,12 @@ export type Overview = {
 export type PartDetail = {
     caution: Caution;
     /**
+     * Usual
+     *
+     * Whether the fingerprint compares with earlier periods only, or with the whole record, which includes parts made later
+     */
+    usual: 'before' | 'whole';
+    /**
      * Part Id
      */
     part_id: number;
@@ -454,6 +941,20 @@ export type PartDetail = {
 };
 
 /**
+ * PartList
+ */
+export type PartList = {
+    /**
+     * Total
+     */
+    total: number;
+    /**
+     * Items
+     */
+    items: Array<PartRow>;
+};
+
+/**
  * PartPage
  */
 export type PartPage = {
@@ -466,6 +967,40 @@ export type PartPage = {
      * Items
      */
     items: Array<ScoredPart>;
+};
+
+/**
+ * PartRow
+ */
+export type PartRow = {
+    /**
+     * Part Id
+     */
+    part_id: number;
+    /**
+     * Tested At
+     */
+    tested_at: string;
+    /**
+     * Period
+     */
+    period: number;
+    /**
+     * Measured
+     */
+    measured: number;
+    /**
+     * Far Signals
+     *
+     * Signals more than three spreads from what was usual before its period
+     */
+    far_signals: number | null;
+    /**
+     * Failed
+     *
+     * Hidden unless results are asked for
+     */
+    failed: boolean | null;
 };
 
 /**
@@ -531,6 +1066,116 @@ export type PeriodShifts = {
 };
 
 /**
+ * Plan
+ */
+export type Plan = {
+    /**
+     * Signals
+     */
+    signals: Array<string>;
+    /**
+     * Missing
+     */
+    missing: number;
+    /**
+     * Changes
+     *
+     * Levels are shares of parts without a value
+     */
+    changes: Array<Onset>;
+};
+
+/**
+ * Progress
+ */
+export type Progress = {
+    /**
+     * Step
+     */
+    step: number;
+    /**
+     * Steps
+     */
+    steps: number;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Done
+     */
+    done: boolean;
+    /**
+     * Failed
+     */
+    failed: boolean;
+};
+
+/**
+ * RateChange
+ */
+export type RateChange = {
+    /**
+     * Part
+     *
+     * The first part after the change
+     */
+    part: number;
+    /**
+     * Part Low
+     */
+    part_low: number;
+    /**
+     * Part High
+     */
+    part_high: number;
+    /**
+     * Date
+     */
+    date: string;
+    /**
+     * Date Low
+     */
+    date_low: string;
+    /**
+     * Date High
+     */
+    date_high: string;
+    /**
+     * P
+     */
+    p: number;
+    /**
+     * Gradual
+     *
+     * A steady drift describes it better than a step
+     */
+    gradual: boolean;
+    /**
+     * Before
+     */
+    before: number;
+    /**
+     * After
+     */
+    after: number;
+    /**
+     * Before Interval
+     */
+    before_interval: [
+        number,
+        number
+    ];
+    /**
+     * After Interval
+     */
+    after_interval: [
+        number,
+        number
+    ];
+};
+
+/**
  * Reason
  */
 export type Reason = {
@@ -546,6 +1191,32 @@ export type Reason = {
      * Contribution
      */
     contribution: number;
+};
+
+/**
+ * RollingRate
+ */
+export type RollingRate = {
+    /**
+     * Part
+     */
+    part: number;
+    /**
+     * Date
+     */
+    date: string;
+    /**
+     * Rate
+     */
+    rate: number;
+    /**
+     * Low
+     */
+    low: number;
+    /**
+     * High
+     */
+    high: number;
 };
 
 /**
@@ -790,6 +1461,20 @@ export type SignalDetail = {
 };
 
 /**
+ * SignalOnsets
+ */
+export type SignalOnsets = {
+    /**
+     * Signal
+     */
+    signal: string;
+    /**
+     * Changes
+     */
+    changes: Array<Onset>;
+};
+
+/**
  * SignalPage
  */
 export type SignalPage = {
@@ -836,6 +1521,14 @@ export type SignalPeriod = {
      * Shifted
      */
     shifted: boolean | null;
+    /**
+     * Readings Shifted
+     */
+    readings_shifted: boolean | null;
+    /**
+     * Measuring Changed
+     */
+    measuring_changed: boolean | null;
 };
 
 /**
@@ -868,6 +1561,22 @@ export type SignalShift = {
      * Shifted
      */
     shifted: boolean | null;
+    /**
+     * Readings Index
+     *
+     * The same index, on readings alone
+     */
+    readings_index: number | null;
+    /**
+     * Readings Shifted
+     */
+    readings_shifted: boolean | null;
+    /**
+     * Measuring Changed
+     *
+     * Measured on a share of parts that differs by more than 10 points
+     */
+    measuring_changed: boolean | null;
 };
 
 /**
@@ -900,6 +1609,22 @@ export type SimulationRequest = {
      * Escaped Failure Cost
      */
     escaped_failure_cost: number;
+    /**
+     * Caught Share
+     *
+     * Of the failures inspected
+     */
+    caught_share?: number;
+    /**
+     * False Alarm Share
+     *
+     * Of the good parts inspected
+     */
+    false_alarm_share?: number;
+    /**
+     * False Alarm Cost
+     */
+    false_alarm_cost?: number;
 };
 
 /**
@@ -922,6 +1647,56 @@ export type SimulationResponse = {
      * Break Even Recall
      */
     break_even_recall: number | null;
+};
+
+/**
+ * StateRun
+ */
+export type StateRun = {
+    /**
+     * Start Part
+     */
+    start_part: number;
+    /**
+     * End Part
+     */
+    end_part: number;
+    /**
+     * Start
+     */
+    start: string;
+    /**
+     * End
+     */
+    end: string;
+    /**
+     * State
+     */
+    state: number;
+};
+
+/**
+ * States
+ */
+export type States = {
+    /**
+     * Run
+     */
+    run: number;
+    /**
+     * States
+     *
+     * Zero if no grouping could be found again
+     */
+    states: number;
+    /**
+     * Agreement
+     */
+    agreement: Array<Agreement>;
+    /**
+     * Runs
+     */
+    runs: Array<StateRun>;
 };
 
 /**
@@ -1494,7 +2269,14 @@ export type PartDetailData = {
          */
         part_id: number;
     };
-    query?: never;
+    query?: {
+        /**
+         * Usual
+         *
+         * Compare with earlier periods only, or with the whole record
+         */
+        usual?: 'before' | 'whole';
+    };
     url: '/api/parts/{part_id}';
 };
 
@@ -1728,3 +2510,459 @@ export type DeleteScenarioResponses = {
 };
 
 export type DeleteScenarioResponse = DeleteScenarioResponses[keyof DeleteScenarioResponses];
+
+export type AboutData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/about';
+};
+
+export type AboutErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type AboutError = AboutErrors[keyof AboutErrors];
+
+export type AboutResponses = {
+    /**
+     * Successful Response
+     */
+    200: About;
+};
+
+export type AboutResponse = AboutResponses[keyof AboutResponses];
+
+export type StartProgressData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/progress';
+};
+
+export type StartProgressErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type StartProgressError = StartProgressErrors[keyof StartProgressErrors];
+
+export type StartProgressResponses = {
+    /**
+     * Successful Response
+     */
+    200: Progress;
+};
+
+export type StartProgressResponse = StartProgressResponses[keyof StartProgressResponses];
+
+export type AllPartsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Number
+         *
+         * One part
+         */
+        number?: number | null;
+        /**
+         * Period
+         */
+        period?: number | null;
+        /**
+         * Start
+         */
+        start?: string | null;
+        /**
+         * End
+         */
+        end?: string | null;
+        /**
+         * Result
+         */
+        result?: 'all' | 'failed' | 'passed';
+        /**
+         * Show Results
+         */
+        show_results?: boolean;
+        /**
+         * Sort
+         */
+        sort?: 'time' | 'far';
+        /**
+         * Descending
+         */
+        descending?: boolean;
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Offset
+         */
+        offset?: number;
+    };
+    url: '/api/all-parts';
+};
+
+export type AllPartsErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type AllPartsError = AllPartsErrors[keyof AllPartsErrors];
+
+export type AllPartsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PartList;
+};
+
+export type AllPartsResponse = AllPartsResponses[keyof AllPartsResponses];
+
+export type DriftMapData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/drift-map';
+};
+
+export type DriftMapErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type DriftMapError = DriftMapErrors[keyof DriftMapErrors];
+
+export type DriftMapResponses = {
+    /**
+     * Successful Response
+     */
+    200: DriftMap;
+};
+
+export type DriftMapResponse = DriftMapResponses[keyof DriftMapResponses];
+
+export type DataQualityData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/data-quality';
+};
+
+export type DataQualityErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type DataQualityError = DataQualityErrors[keyof DataQualityErrors];
+
+export type DataQualityResponses = {
+    /**
+     * Successful Response
+     */
+    200: DataQuality;
+};
+
+export type DataQualityResponse = DataQualityResponses[keyof DataQualityResponses];
+
+export type SignalFamiliesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/families';
+};
+
+export type SignalFamiliesErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type SignalFamiliesError = SignalFamiliesErrors[keyof SignalFamiliesErrors];
+
+export type SignalFamiliesResponses = {
+    /**
+     * Successful Response
+     */
+    200: Families;
+};
+
+export type SignalFamiliesResponse = SignalFamiliesResponses[keyof SignalFamiliesResponses];
+
+export type CapacityData = {
+    body?: never;
+    path: {
+        /**
+         * Scored By
+         */
+        scored_by: string;
+    };
+    query?: never;
+    url: '/api/capacity/{scored_by}';
+};
+
+export type CapacityErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type CapacityError = CapacityErrors[keyof CapacityErrors];
+
+export type CapacityResponses = {
+    /**
+     * Response Capacity
+     *
+     * Successful Response
+     */
+    200: Array<CapacityPoint>;
+};
+
+export type CapacityResponse = CapacityResponses[keyof CapacityResponses];
+
+export type EventsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/events';
+};
+
+export type EventsErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type EventsError = EventsErrors[keyof EventsErrors];
+
+export type EventsResponses = {
+    /**
+     * Successful Response
+     */
+    200: Events;
+};
+
+export type EventsResponse = EventsResponses[keyof EventsResponses];
+
+export type OneEventData = {
+    body?: never;
+    path: {
+        /**
+         * Event
+         */
+        event: number;
+    };
+    query?: never;
+    url: '/api/events/{event}';
+};
+
+export type OneEventErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type OneEventError = OneEventErrors[keyof OneEventErrors];
+
+export type OneEventResponses = {
+    /**
+     * Successful Response
+     */
+    200: Event;
+};
+
+export type OneEventResponse = OneEventResponses[keyof OneEventResponses];
+
+export type OnsetsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/onsets';
+};
+
+export type OnsetsErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type OnsetsError = OnsetsErrors[keyof OnsetsErrors];
+
+export type OnsetsResponses = {
+    /**
+     * Successful Response
+     */
+    200: Onsets;
+};
+
+export type OnsetsResponse = OnsetsResponses[keyof OnsetsResponses];
+
+export type SignalOnsetsData = {
+    body?: never;
+    path: {
+        /**
+         * Signal
+         */
+        signal: string;
+    };
+    query?: never;
+    url: '/api/onsets/{signal}';
+};
+
+export type SignalOnsetsErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type SignalOnsetsError = SignalOnsetsErrors[keyof SignalOnsetsErrors];
+
+export type SignalOnsetsResponses = {
+    /**
+     * Successful Response
+     */
+    200: SignalOnsets;
+};
+
+export type SignalOnsetsResponse = SignalOnsetsResponses[keyof SignalOnsetsResponses];
+
+export type FailureMonitorData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/failure-monitor';
+};
+
+export type FailureMonitorErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type FailureMonitorError = FailureMonitorErrors[keyof FailureMonitorErrors];
+
+export type FailureMonitorResponses = {
+    /**
+     * Successful Response
+     */
+    200: FailureMonitor;
+};
+
+export type FailureMonitorResponse = FailureMonitorResponses[keyof FailureMonitorResponses];

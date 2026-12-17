@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-import { useMemo } from "react";
 
 import type { LinksCheck, Signal } from "../../api/client";
 import { count, fixed, percent, periodName, signed } from "../../lib/format";
@@ -7,14 +6,46 @@ import { columnsFor, DataTable } from "../../ui/DataTable";
 import { ChoiceField, SearchField } from "../../ui/filters";
 import { LINK } from "../../ui/link";
 import { Section } from "../../ui/page";
+import { Sparkline } from "../../ui/Sparkline";
 import { Empty } from "../../ui/states";
 import { COLUMNS as SORTABLE, type SignalsSearch } from "../search";
-import { linksLasted } from "../words";
+import { KIND_NAMES, linksLasted, type ShiftKind } from "../words";
 
 export interface SignalRow extends Signal {
   /** In the chosen period. Empty if there was nothing to compare with. */
   shift: number | null;
   shifted: boolean;
+  kind: ShiftKind;
+  /** The median in each period, once known. */
+  medians: readonly (number | null)[] | undefined;
+  /** How much each part resembles the one before. */
+  likeness: number | null;
+}
+
+export const filterRows = (rows: readonly SignalRow[], { find, only }: SignalsSearch) =>
+  rows.filter(
+    (row) =>
+      row.signal.includes(find.trim().toUpperCase()) &&
+      (only === "all" || (only === "shifted" ? row.shifted : row.linked)),
+  );
+
+/** The same order as the table's own, for stepping through it. */
+export function sortRows(rows: readonly SignalRow[], { sort, descending }: SignalsSearch) {
+  if (sort === "signal")
+    return rows.toSorted((a, b) => a.signal.localeCompare(b.signal) * (descending ? -1 : 1));
+  const value = (row: SignalRow) =>
+    ({
+      shift: row.shift,
+      effect: row.effect === null ? null : Math.abs(row.effect - 0.5),
+      trend: row.time_correlation === null ? null : Math.abs(row.time_correlation),
+      likeness: row.likeness,
+      missing: row.missing,
+    })[sort];
+  return rows.toSorted((a, b) => {
+    const [x, y] = [value(a), value(b)];
+    if (x === null || y === null) return Number(x === null) - Number(y === null);
+    return descending ? y - x : x - y;
+  });
 }
 
 const none = (text: string) => <span className="text-muted">{text}</span>;
@@ -43,7 +74,10 @@ const COLUMNS = [
       const { shift, shifted } = row.original;
       if (shift === null) return none("none");
       return shifted ? (
-        <span className="font-medium">{fixed(shift, 2)}</span>
+        <span>
+          <span className="text-muted">{KIND_NAMES[row.original.kind].toLowerCase()}</span>{" "}
+          <span className="font-medium">{fixed(shift, 2)}</span>
+        </span>
       ) : (
         none(fixed(shift, 2))
       );
@@ -78,32 +112,37 @@ const COLUMNS = [
       },
     },
   ),
+  column.display({
+    id: "shape",
+    header: "Median by period",
+    cell: ({ row }) => <Sparkline values={row.original.medians} />,
+  }),
+  column.accessor((row) => row.likeness ?? undefined, {
+    id: "likeness",
+    header: "Likeness",
+    sortUndefined: "last",
+    cell: ({ row }) =>
+      row.original.likeness === null ? none("none") : fixed(row.original.likeness, 2),
+  }),
   column.accessor("missing", {
     header: "Not measured",
     cell: ({ getValue }) => percent(getValue()),
   }),
 ];
-const NUMERIC = new Set(["shift", "effect", "trend", "missing"]);
+const NUMERIC = new Set(["shift", "effect", "trend", "likeness", "missing"]);
 
 interface Props {
   rows: readonly SignalRow[];
+  /** Those that pass the filters. */
+  shown: readonly SignalRow[];
   lasted: LinksCheck;
   period: number;
   search: SignalsSearch;
   set: (change: Partial<SignalsSearch>) => void;
 }
 
-export function SignalTable({ rows, lasted, period, search, set }: Props) {
+export function SignalTable({ rows, shown, lasted, period, search, set }: Props) {
   const { find, only } = search;
-  const shown = useMemo(
-    () =>
-      rows.filter(
-        (row) =>
-          row.signal.includes(find.trim().toUpperCase()) &&
-          (only === "all" || (only === "shifted" ? row.shifted : row.linked)),
-      ),
-    [rows, find, only],
-  );
   return (
     <Section title="Compare signals">
       <div className="mb-4 flex flex-wrap items-end gap-4">

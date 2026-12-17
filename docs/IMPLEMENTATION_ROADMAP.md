@@ -306,3 +306,135 @@ Complete. Results are in [MODEL_CARD.md](MODEL_CARD.md).
 - **Commits:** `docs: add case study and demo guide` · `chore: release v1.0.0`
 - **Risks:** Overclaiming: review each statement against PROJECT_SPEC.md.
 - **Done when:** v1.0.0 is tagged and the owner has approved publication.
+
+# After version 1.0.0
+
+The owner asked on 2026-12-18 for all 75 features in [FEATURE_DISCOVERY_AND_PRODUCT_EVOLUTION.md](FEATURE_DISCOVERY_AND_PRODUCT_EVOLUTION.md) to be built (D-016). Each batch follows the proposal for what a feature does and where its limits lie. [FEATURE_STATUS.md](FEATURE_STATUS.md) says what exists.
+
+## Batch 18: Clear and connected
+
+- **Objective:** Make everything already known easy to reach, without hindsight.
+- **Functionality:** S01 to S22 and M16.
+- **Implementation:** Baselines from earlier periods; shifts split into readings and measuring; families; every figure saved with its source.
+- **Files:** `analytics/history.py`, `analytics/families.py`, `api/explore.py`, `features/{drift,parts,data,report,reference}`.
+- **Dependencies:** Batch 17.
+- **Database:** A migration that keeps saved records.
+- **API:** Typed routes, behind the limit on computing where they compute.
+- **Frontend:** Screens in the approved design, with tables, keyboard use and saved figures.
+- **Tests:** Planted answers for every method, false alarms on data without any, and the main journey in a browser.
+- **Acceptance:** Each feature does what the proposal describes, or FEATURE_STATUS.md says what is missing and why.
+- **Commits:** One for each coherent part, with checks passing.
+- **Risks:** The scientific cautions in the proposal. They belong on the screens, not only in documents.
+- **Done when:** All checks pass, and the status of each feature is recorded.
+
+## Batch 19: Dated changes
+
+- **Objective:** Say when the process changed, and which signals changed together.
+- **Functionality:** M01, M06, M07, M15, M20, L01, L04.
+- **Implementation:** Change points with ranges from block resampling; clustering of dates tested against stretches without planted changes.
+- **Files:** `analytics/onsets.py`, `analytics/events.py`, `features/events`.
+- **Dependencies:** Batch 18.
+- **Database:** A migration that keeps saved records.
+- **API:** Typed routes, behind the limit on computing where they compute.
+- **Frontend:** Screens in the approved design, with tables, keyboard use and saved figures.
+- **Tests:** Planted answers for every method, false alarms on data without any, and the main journey in a browser.
+- **Acceptance:** Each feature does what the proposal describes, or FEATURE_STATUS.md says what is missing and why.
+- **Commits:** One for each coherent part, with checks passing.
+- **Risks:** The scientific cautions in the proposal. They belong on the screens, not only in documents.
+- **Done when:** All checks pass, and the status of each feature is recorded.
+
+## Batch 20: Control charts and the time machine
+
+- **Objective:** Let users choose what to compare, how often to be alarmed, and what date it is.
+- **Functionality:** M02, M03, M04, M05, M19, L02.
+- **Implementation:** Individuals, EWMA and CUSUM charts; alarm budgets; references; every answer as of a date.
+- **Files:** `analytics/spc.py`, `analytics/compare.py`, `features/{spc,compare,replay}`.
+- **Dependencies:** Batch 19.
+- **Database:** A migration that keeps saved records.
+- **API:** Typed routes, behind the limit on computing where they compute.
+- **Frontend:** Screens in the approved design, with tables, keyboard use and saved figures.
+- **Tests:** Planted answers for every method, false alarms on data without any, and the main journey in a browser.
+- **Acceptance:** Each feature does what the proposal describes, or FEATURE_STATUS.md says what is missing and why.
+- **Commits:** One for each coherent part, with checks passing.
+- **Risks:** The scientific cautions in the proposal. They belong on the screens, not only in documents.
+- **Done when:** All checks pass, and the status of each feature is recorded.
+
+## Batch 21: The evidence engine
+
+- **Objective:** Show every claim with its test, and let users challenge any claim.
+- **Functionality:** M11, M12, M17, M22, L03, L06, L08, X01.
+- **Implementation:** A ledger from stored records; planted faults; a common detector interface; a sceptic that runs a fixed set of questions.
+- **Files:** `evidence/`, `analytics/{faults,multivariate}.py`, `features/evidence`.
+- **Dependencies:** Batch 20.
+- **Database:** A migration that keeps saved records.
+- **API:** Typed routes, behind the limit on computing where they compute.
+- **Frontend:** Screens in the approved design, with tables, keyboard use and saved figures.
+- **Tests:** Planted answers for every method, false alarms on data without any, and the main journey in a browser.
+- **Acceptance:** Each feature does what the proposal describes, or FEATURE_STATUS.md says what is missing and why.
+- **Commits:** One for each coherent part, with checks passing.
+- **Risks:** The scientific cautions in the proposal. They belong on the screens, not only in documents.
+- **Done when:** All checks pass, and the status of each feature is recorded.
+
+## Batch 22: The quality workbench
+
+- **Objective:** Remember what people concluded, and turn it into reports.
+- **Functionality:** M08, M09, M10, M21, L07, L16, L17, X08.
+- **Implementation:** One table of records with a validated shape for each kind, and an append-only history of changes.
+- **Files:** `db/records.py`, `api/workbench.py`, `features/workbench`.
+- **Dependencies:** Batch 21.
+- **Database:** A migration that keeps saved records.
+- **API:** Typed routes, behind the limit on computing where they compute.
+- **Frontend:** Screens in the approved design, with tables, keyboard use and saved figures.
+- **Tests:** Planted answers for every method, false alarms on data without any, and the main journey in a browser.
+- **Acceptance:** Each feature does what the proposal describes, or FEATURE_STATUS.md says what is missing and why.
+- **Commits:** One for each coherent part, with checks passing.
+- **Risks:** The scientific cautions in the proposal. They belong on the screens, not only in documents.
+- **Done when:** All checks pass, and the status of each feature is recorded.
+
+## Batch 23: Other data and plant tools
+
+- **Objective:** Accept other datasets, and add the tools a plant with better data needs.
+- **Functionality:** L05, L11, L12, L13, L14, L15, L18, X10, X11, X13.
+- **Implementation:** Uploads mapped to a common shape; monitoring only; plant tools shown on synthetic data.
+- **Files:** `datasets/`, `plant/`, `features/{datasets,plant}`.
+- **Dependencies:** Batch 22.
+- **Database:** A migration that keeps saved records.
+- **API:** Typed routes, behind the limit on computing where they compute.
+- **Frontend:** Screens in the approved design, with tables, keyboard use and saved figures.
+- **Tests:** Planted answers for every method, false alarms on data without any, and the main journey in a browser.
+- **Acceptance:** Each feature does what the proposal describes, or FEATURE_STATUS.md says what is missing and why.
+- **Commits:** One for each coherent part, with checks passing.
+- **Risks:** The scientific cautions in the proposal. They belong on the screens, not only in documents.
+- **Done when:** All checks pass, and the status of each feature is recorded.
+
+## Batch 24: Model uncertainty and decisions
+
+- **Objective:** Show how little the scores can carry, and which assumption decides a policy.
+- **Functionality:** M13, M14, M18, L09, L10.
+- **Implementation:** Refits on development parts only; holdout outcomes never read; plans written first.
+- **Files:** `models/uncertainty.py`, `features/model`, `features/simulator`.
+- **Dependencies:** Batch 23.
+- **Database:** A migration that keeps saved records.
+- **API:** Typed routes, behind the limit on computing where they compute.
+- **Frontend:** Screens in the approved design, with tables, keyboard use and saved figures.
+- **Tests:** Planted answers for every method, false alarms on data without any, and the main journey in a browser.
+- **Acceptance:** Each feature does what the proposal describes, or FEATURE_STATUS.md says what is missing and why.
+- **Commits:** One for each coherent part, with checks passing.
+- **Risks:** The scientific cautions in the proposal. They belong on the screens, not only in documents.
+- **Done when:** All checks pass, and the status of each feature is recorded.
+
+## Batch 25: The virtual factory
+
+- **Objective:** Offer a process whose true causes are known, for practice, teaching and testing.
+- **Functionality:** X02 to X09 and X12.
+- **Implementation:** A simulated process with hidden causes; sealed predictions; guided experiments; an assistant that only quotes the API.
+- **Files:** `factory/`, `features/factory`.
+- **Dependencies:** Batch 24.
+- **Database:** A migration that keeps saved records.
+- **API:** Typed routes, behind the limit on computing where they compute.
+- **Frontend:** Screens in the approved design, with tables, keyboard use and saved figures.
+- **Tests:** Planted answers for every method, false alarms on data without any, and the main journey in a browser.
+- **Acceptance:** Each feature does what the proposal describes, or FEATURE_STATUS.md says what is missing and why.
+- **Commits:** One for each coherent part, with checks passing.
+- **Risks:** The scientific cautions in the proposal. They belong on the screens, not only in documents.
+- **Done when:** All checks pass, and the status of each feature is recorded.

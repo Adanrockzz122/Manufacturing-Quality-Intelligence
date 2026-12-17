@@ -2,10 +2,12 @@ import { useQueries, useQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import { useMemo } from "react";
 
-import type { LinksCheck, PeriodRate, PeriodShifts, Signal } from "../../api/client";
+import type { DriftRow, LinksCheck, PeriodRate, PeriodShifts, Signal } from "../../api/client";
 import {
+  driftMapOptions,
   driftOptions,
   periodShiftsOptions,
+  signalFamiliesOptions,
   signalsOptions,
 } from "../../api/client/@tanstack/react-query.gen";
 import { day, periodName } from "../../lib/format";
@@ -14,10 +16,19 @@ import { ChoiceField, SelectField } from "../../ui/filters";
 import { PageHeader, Section } from "../../ui/page";
 import { problemIn } from "../../ui/Result";
 import { Failed, Loading } from "../../ui/states";
-import { SIGNAL_NAMES, type SignalsSearch } from "../search";
-import { describeLink, describeShift, LINK_STEPS, linksLasted, shiftSteps } from "../words";
+import { MAX_PINS, SIGNAL_NAMES, type SignalsSearch } from "../search";
+import {
+  describeLink,
+  describeShift,
+  LINK_STEPS,
+  linksLasted,
+  shiftKind,
+  shiftSteps,
+} from "../words";
 import { SignalDetail } from "./SignalDetail";
-import { SignalTable, type SignalRow } from "./SignalTable";
+import { Stepper } from "./Stepper";
+import { PinnedSignals } from "./PinnedSignals";
+import { filterRows, SignalTable, sortRows, type SignalRow } from "./SignalTable";
 
 const route = getRouteApi("/signals");
 
@@ -26,6 +37,9 @@ export function Signals() {
   const [signals, drift] = useQueries({
     queries: [signalsOptions({ query: { limit: SIGNAL_NAMES.length } }), driftOptions()],
   });
+  // Extra detail in the table. The page does not wait for it.
+  const history = useQuery(driftMapOptions()).data?.signals;
+  const likeness = useQuery(signalFamiliesOptions()).data?.likeness;
   const latest = (drift.data?.periods.length ?? 1) - 1;
   const period = Math.min((search.period ?? latest + 1) - 1, latest);
   const shifts = useQuery({
@@ -55,6 +69,8 @@ export function Signals() {
           lasted={signals.data.links_check}
           periods={drift.data.periods}
           shifts={shifts.data}
+          history={history}
+          likeness={likeness}
         />
       ) : (
         <Loading label="Loading signals" height={900} />
@@ -68,11 +84,15 @@ function Loaded({
   lasted,
   periods,
   shifts,
+  history,
+  likeness,
 }: {
   signals: readonly Signal[];
   lasted: LinksCheck;
   periods: readonly PeriodRate[];
   shifts: PeriodShifts;
+  history: readonly DriftRow[] | undefined;
+  likeness: Record<string, number[]> | undefined;
 }) {
   const search = route.useSearch();
   const navigate = route.useNavigate();
@@ -86,11 +106,22 @@ function Loaded({
 
   const rows = useMemo<SignalRow[]>(() => {
     const moved = new Map(shifts.signals.map((s) => [s.signal, s]));
+    const medians = new Map(history?.map((row) => [row.signal, row.median]));
     return signals.map((signal) => {
       const shift = moved.get(signal.signal);
-      return { ...signal, shift: shift?.shift_index ?? null, shifted: shift?.shifted ?? false };
+      return {
+        ...signal,
+        shift: shift?.shift_index ?? null,
+        shifted: shift?.shifted ?? false,
+        kind: shift ? shiftKind(shift) : "none",
+        medians: medians.get(signal.signal),
+        likeness: likeness?.[signal.signal]?.[0] ?? null,
+      };
     });
-  }, [signals, shifts]);
+  }, [signals, shifts, history, likeness]);
+  const shown = useMemo(() => filterRows(rows, search), [rows, search]);
+  // The order of the table below, so that stepping through follows what the reader sees.
+  const queue = useMemo(() => sortRows(shown, search).map((row) => row.signal), [shown, search]);
 
   const selected = Math.max(
     0,
@@ -171,7 +202,19 @@ function Loaded({
 
       <div id="signal" className="scroll-mt-14 lg:scroll-mt-2">
         <Section title={search.signal}>
+          <Stepper
+            signal={search.signal}
+            queue={queue}
+            onSelect={(signal) => {
+              set({ signal });
+            }}
+          />
           <SignalDetail
+            axis={search.axis}
+            pinned={search.pins.includes(search.signal)}
+            canPin={search.pins.length < MAX_PINS}
+            set={set}
+            pins={search.pins}
             signal={search.signal}
             periods={periods}
             threshold={threshold}
@@ -181,7 +224,18 @@ function Loaded({
         </Section>
       </div>
 
-      <SignalTable rows={rows} lasted={lasted} period={period} search={search} set={set} />
+      {search.pins.length > 0 && (
+        <PinnedSignals pins={search.pins} periods={periods} axis={search.axis} set={set} />
+      )}
+
+      <SignalTable
+        rows={rows}
+        shown={shown}
+        lasted={lasted}
+        period={period}
+        search={search}
+        set={set}
+      />
     </>
   );
 }

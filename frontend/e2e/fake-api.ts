@@ -1,15 +1,25 @@
 import type { Page } from "@playwright/test";
 
 import type {
+  About,
   CapacityPoint,
+  DataQuality,
   Drift,
+  DriftMap,
+  Events,
+  FailureMonitor,
+  Families,
   LinksCheck,
   Measurement,
   ModelDetail,
+  Onset,
+  Onsets,
   Overview,
   PartDetail,
+  PartList,
   PartPage,
   PeriodShifts,
+  Progress,
   ScenarioRequest,
   ScenarioResponse,
   ScoredPart,
@@ -60,6 +70,9 @@ function shiftsOf(period: number): PeriodShifts {
         missing_before: period === 0 ? null : index % 9 === 0 ? 0.6 : missing,
         shift_index: value,
         shifted: value === null ? null : value > THRESHOLD,
+        readings_index: value,
+        readings_shifted: value === null ? null : value > THRESHOLD && index % 9 !== 0,
+        measuring_changed: value === null ? null : index % 9 === 0,
       };
     }),
   };
@@ -79,7 +92,7 @@ const overview: Overview = {
   parts: 1568,
   failures: 104,
   signals: 590,
-  weeks: [],
+  weeks: PERIODS.map((p) => ({ ...p, week: p.start })),
   periods: drift.periods,
   shifts: drift.shifts,
   linked_signals: signals.filter((s) => s.linked),
@@ -110,6 +123,8 @@ function detail(name: string): SignalDetail | undefined {
       missing: 0.01,
       shift_index: shift?.shift_index ?? null,
       shifted: shift?.shifted ?? null,
+      readings_shifted: shift?.readings_shifted ?? null,
+      measuring_changed: shift?.measuring_changed ?? null,
     };
   });
   return { ...signal, passed_median: 0, passed_spread: 5, periods, measurements };
@@ -238,11 +253,12 @@ function partPage(query: URLSearchParams): PartPage {
   };
 }
 
-function partDetail(id: number): PartDetail | undefined {
+function partDetail(id: number, usual: "before" | "whole"): PartDetail | undefined {
   const score = queue.find((part) => part.part_id === id) ?? null;
   if (!score && id !== UNSCORED) return undefined;
   return {
     caution: CAUTION,
+    usual,
     part_id: id,
     tested_at: score?.tested_at ?? "2030-03-04T08:30:00",
     failed: score?.failed ?? false,
@@ -257,6 +273,163 @@ function partDetail(id: number): PartDetail | undefined {
       : [],
     reasons_scale: "log-odds",
     fingerprint: PART_A.map(({ signal, value }) => ({ signal, value, deviation: value })),
+  };
+}
+
+const progress: Progress = { step: 0, steps: 0, title: "Ready", done: true, failed: false };
+const about: About = {
+  version: "0.0.0",
+  commit: "0".repeat(40),
+  data_sha256: "0".repeat(64),
+  parts: 1568,
+  credit: "",
+};
+const driftMap: DriftMap = {
+  threshold: THRESHOLD,
+  signals: SIGNALS.map(({ signal }, at) => {
+    const cells = PERIODS.map(({ period }) => shiftsOf(period).signals[at]);
+    return {
+      signal,
+      median: cells.map((_, period) => Math.sin(at + period)),
+      missing: cells.map((c) => c?.missing ?? 0),
+      shift_index: cells.map((c) => c?.shift_index ?? null),
+      shifted: cells.map((c) => c?.shifted ?? false),
+      readings_shifted: cells.map((c) => c?.readings_shifted ?? false),
+      measuring_changed: cells.map((c) => c?.measuring_changed ?? false),
+    };
+  }),
+};
+const families: Families = {
+  families: SIGNALS.slice(0, 120).map(({ signal }, index) => ({
+    family: index + 1,
+    signals: index === 0 ? [signal, "S300", "S301"] : [signal],
+    representative: signal,
+    likeness: index === 0 ? 0.93 : 1,
+    stability: 1,
+  })),
+  twins: { [LINKED]: ["S300", "S301"] },
+  likeness: { [LINKED]: [0.21, 0.08] },
+};
+const onset: Onset = {
+  part: 301,
+  part_low: 290,
+  part_high: 330,
+  date: "2030-04-23T00:00:00",
+  date_low: "2030-04-21T00:00:00",
+  date_high: "2030-04-28T00:00:00",
+  p: 0.005,
+  gradual: false,
+  before: 1.5,
+  after: 2.5,
+};
+const onsets: Onsets = {
+  compared: 474,
+  max_p: 0.01,
+  signals: [LINKED, "S300", "S301", "S100"].map((signal) => ({ signal, changes: [onset] })),
+  plans: [
+    {
+      signals: ["S073", "S074"],
+      missing: 0.5,
+      changes: [{ ...onset, before: 0.8, after: 0.1 }],
+    },
+    { signals: ["S110"], missing: 0.2, changes: [] },
+  ],
+};
+const events: Events = {
+  changes: 40,
+  reach: 14,
+  events: [
+    {
+      event: 1,
+      part: 301,
+      part_first: 290,
+      part_last: 310,
+      date: onset.date,
+      date_first: onset.date_low,
+      date_last: onset.date_high,
+      families: 20,
+      limit: 12,
+      readings: [LINKED, "S300", "S301", "S100"],
+      measuring: ["S073", "S074"],
+    },
+  ],
+  dates: Array.from({ length: 40 }, (_, index) => ({
+    part: index < 20 ? 290 + index : index * 30,
+    kind: "readings" as const,
+    signals: 1 + (index % 3),
+  })),
+  states: {
+    run: 28,
+    states: 2,
+    agreement: [2, 3, 4, 5, 6].map((states) => ({ states, agreement: states === 2 ? 1 : 0.5 })),
+    runs: [0, 1].map((state) => ({
+      start_part: 1 + state * 784,
+      end_part: 784 + state * 784,
+      start: PERIODS[state * 4]?.start ?? "",
+      end: PERIODS[3 + state * 4]?.end ?? "",
+      state,
+    })),
+  },
+};
+const failureMonitor: FailureMonitor = {
+  window: 100,
+  rates: Array.from({ length: 60 }, (_, index) => ({
+    part: 100 + index * 20,
+    date: new Date(Date.parse("2030-03-20T00:00:00Z") + index * 8.64e7).toISOString().slice(0, 19),
+    rate: index < 25 ? 0.14 : 0.04,
+    low: index < 25 ? 0.09 : 0.02,
+    high: index < 25 ? 0.2 : 0.09,
+  })),
+  changes: [
+    {
+      ...onset,
+      before: 0.14,
+      after: 0.04,
+      before_interval: [0.11, 0.18],
+      after_interval: [0.03, 0.06],
+    },
+  ],
+  reference_parts: 196,
+  reference_rate: 0.14,
+  quiet: 1000,
+  ratio: 2,
+  alarms: [{ direction: "down", part: 340, date: "2030-04-30T00:00:00", usual: 0.14 }],
+};
+const dataQuality: DataQuality = {
+  parts: 1568,
+  signals: 590,
+  missing_share: 0.045,
+  ok: true,
+  findings: [
+    {
+      severity: "warning",
+      rule: "constant signals",
+      message: "40 signal(s) never change",
+      affected: SIGNALS.slice(0, 40).map((s) => s.signal),
+    },
+    { severity: "warning", rule: "sparse parts", message: "1 part(s)", affected: ["part 12"] },
+  ],
+  gaps: [{ start: "2030-04-01T08:00:00", end: "2030-04-03T08:00:00", hours: 48, next_part: 200 }],
+  days: PERIODS.map((p) => ({ day: p.start.slice(0, 10), parts: p.parts })),
+};
+
+function allParts(query: URLSearchParams): PartList {
+  const [limit, offset] = [Number(query.get("limit")), Number(query.get("offset"))];
+  const result = query.get("result") ?? "all";
+  const every = Array.from({ length: 1568 }, (_, index) => ({
+    part_id: index + 1,
+    tested_at: "2030-03-04T08:30:00",
+    period: Math.floor(index / 196),
+    measured: 560,
+    far_signals: index < 196 ? null : index % 30,
+    failed: index % 15 === 0,
+  })).filter((p) => result === "all" || p.failed === (result === "failed"));
+  const shown = query.get("show_results") === "true" || result !== "all";
+  return {
+    total: every.length,
+    items: every
+      .slice(offset, offset + limit)
+      .map((p) => ({ ...p, failed: shown ? p.failed : null })),
   };
 }
 
@@ -278,6 +451,22 @@ export async function fakeApi(page: Page) {
     if (path === "/overview") return route.fulfill({ json: overview });
     if (path === "/drift") return route.fulfill({ json: drift });
     if (shiftPeriod) return route.fulfill({ json: shiftsOf(Number(shiftPeriod)) });
+    if (path === "/events") return route.fulfill({ json: events });
+    if (path === "/events/1") return route.fulfill({ json: events.events[0] });
+    if (path === "/onsets") return route.fulfill({ json: onsets });
+    if (path.startsWith("/onsets/")) {
+      const signal = path.slice(8);
+      const found = onsets.signals.find((s) => s.signal === signal);
+      return route.fulfill({ json: found ?? { signal, changes: [] } });
+    }
+    if (path === "/failure-monitor") return route.fulfill({ json: failureMonitor });
+    if (path === "/about") return route.fulfill({ json: about });
+    if (path === "/progress") return route.fulfill({ json: progress });
+    if (path === "/drift-map") return route.fulfill({ json: driftMap });
+    if (path === "/data-quality") return route.fulfill({ json: dataQuality });
+    if (path === "/families") return route.fulfill({ json: families });
+    if (path === "/all-parts") return route.fulfill({ json: allParts(url.searchParams) });
+    if (path.startsWith("/capacity/")) return route.fulfill({ json: capacity });
     if (path === "/simulate")
       return route.fulfill({ json: simulate(route.request().postDataJSON() as SimulationRequest) });
     if (path === "/scenarios" && route.request().method() === "POST") {
@@ -296,7 +485,10 @@ export async function fakeApi(page: Page) {
     if (path === "/model") return route.fulfill({ json: model });
     if (path === "/parts") return route.fulfill({ json: partPage(url.searchParams) });
     if (id) {
-      const part = partDetail(Number(id));
+      const part = partDetail(
+        Number(id),
+        url.searchParams.get("usual") === "whole" ? "whole" : "before",
+      );
       return route.fulfill(part ? { json: part } : problem(404, `There is no part ${id}.`));
     }
     if (path === "/signals")

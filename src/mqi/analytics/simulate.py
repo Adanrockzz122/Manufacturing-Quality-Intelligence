@@ -18,12 +18,16 @@ class Assumptions:
     inspection_cost: float
     found_failure_cost: float
     escaped_failure_cost: float
+    # Perfect inspection unless the user says otherwise, which is what the product first assumed.
+    caught_share: float = 1.0
+    false_alarm_share: float = 0.0
+    false_alarm_cost: float = 0.0
 
     def __post_init__(self) -> None:
         for name, value in asdict(self).items():
             if not math.isfinite(value) or value < 0:
                 raise ValueError(f"{name} must be zero or more, got {value}")
-        for name in ("failure_rate", "inspected_share"):
+        for name in ("failure_rate", "inspected_share", "caught_share", "false_alarm_share"):
             if getattr(self, name) > 1:
                 raise ValueError(f"{name} must be between 0 and 1, got {getattr(self, name)}")
 
@@ -33,17 +37,22 @@ def simulate(
 ) -> dict[str, Any]:
     """Compare a risk-based policy with no inspection and with random inspection.
 
-    Recall is the share of failures found at the inspected share. Its interval carries
-    through to the result. Inspection is assumed to catch every failure it looks at.
+    Recall is the share of failures among the inspected parts. Its interval carries through
+    to the result. Inspection catches the stated share of the failures it looks at, and raises
+    a false alarm on the stated share of good parts. Both apply to random inspection as well.
     """
     if not 0 <= recall_low <= recall <= recall_high <= 1:
         raise ValueError("recall must lie inside its own interval, between 0 and 1")
     failures = assumptions.parts * assumptions.failure_rate
     gain = assumptions.escaped_failure_cost - assumptions.found_failure_cost
-    inspection = assumptions.parts * assumptions.inspected_share * assumptions.inspection_cost
+    inspected = assumptions.parts * assumptions.inspected_share
+    alarm = assumptions.false_alarm_share * assumptions.false_alarm_cost
+    # Every failure among the inspected parts is one good part fewer to raise a false alarm on.
+    fixed = inspected * (assumptions.inspection_cost + alarm)
+    worth = failures * (assumptions.caught_share * gain + alarm)
 
     def saving(share_found: float) -> float:
-        return failures * share_found * gain - inspection
+        return share_found * worth - fixed
 
     bounds = sorted((saving(recall_low), saving(recall_high)))
     return {
@@ -52,7 +61,7 @@ def simulate(
         "recall": {"value": recall, "low": recall_low, "high": recall_high},
         "saving": {"value": saving(recall), "low": bounds[0], "high": bounds[1]},
         "saving_with_random_inspection": saving(assumptions.inspected_share),
-        "break_even_recall": _break_even(inspection, failures * gain),
+        "break_even_recall": _break_even(fixed, worth),
     }
 
 

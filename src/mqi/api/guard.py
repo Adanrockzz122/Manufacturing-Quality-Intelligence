@@ -30,12 +30,6 @@ POLICY = (
     "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
     "object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
 )
-# FastAPI's documentation page loads its viewer from a public address and starts it inline.
-DOCS_POLICY = (
-    "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
-    "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
-    "img-src 'self' data: https://fastapi.tiangolo.com; frame-ancestors 'none'"
-)
 
 
 class RateLimit:
@@ -73,8 +67,7 @@ def install(app: FastAPI) -> None:
         else:
             response = await call_next(request)
         response.headers.update(HEADERS)
-        docs = request.url.path == app.docs_url
-        response.headers["Content-Security-Policy"] = DOCS_POLICY if docs else POLICY
+        response.headers["Content-Security-Policy"] = POLICY
         return response
 
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=LOCAL_HOSTS)

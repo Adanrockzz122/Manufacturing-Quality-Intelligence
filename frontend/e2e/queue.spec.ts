@@ -116,7 +116,7 @@ test("capacity changes the figures and the export", async ({ page }) => {
   await expect(exported).toHaveText("Export 58 parts (CSV)");
   await expect(exported).toHaveAttribute(
     "href",
-    "/api/parts/export?inspected=58&show_results=false",
+    "/api/parts/export?inspected=58&show_results=false&scored_by=holdout",
   );
   await expect(page).toHaveURL(/inspect=15/);
 });

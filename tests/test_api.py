@@ -1,7 +1,6 @@
 """The API against a real database: uv run pytest -m database"""
 
 import json
-from collections.abc import Iterator
 from typing import Any
 
 import numpy as np
@@ -14,8 +13,7 @@ from mqi.api.app import create_app
 from mqi.config import Settings
 from mqi.data import synthetic
 from mqi.data.columns import PART_ID, SIGNALS
-from mqi.db.__main__ import migrate
-from mqi.db.load import Inputs, load, read_inputs
+from mqi.db.load import Inputs, load
 
 pytestmark = pytest.mark.database
 
@@ -27,19 +25,6 @@ POLICY = {
     "found_failure_cost": 10,
     "escaped_failure_cost": 110,
 }
-
-
-@pytest.fixture(scope="module")
-def inputs(run_settings: Settings) -> Inputs:
-    return read_inputs(run_settings)
-
-
-@pytest.fixture(scope="module")
-def client(database: Engine, run_settings: Settings, inputs: Inputs) -> Iterator[TestClient]:
-    migrate(database)
-    load(database, inputs)
-    with TestClient(create_app(run_settings), base_url="http://localhost") as test_client:
-        yield test_client
 
 
 def get(client: TestClient, path: str, **query: Any) -> Any:
@@ -130,7 +115,7 @@ def test_queue_is_ranked_and_hides_results_until_asked(client: TestClient) -> No
 
 
 def test_part_detail(client: TestClient, inputs: Inputs) -> None:
-    body = get(client, "/parts/400")
+    body = get(client, "/parts/400", usual="whole")
     assert body["score"]["scored_by"] == "holdout"
     assert [reason["position"] for reason in body["reasons"]] == list(range(1, 11))
     assert len(body["fingerprint"]) == 590
@@ -285,7 +270,7 @@ def test_export_holds_the_queue_with_its_credit_and_caution(client: TestClient) 
 
 
 def test_an_unvarying_signal_is_usual_and_not_unmeasured(client: TestClient) -> None:
-    body = get(client, "/parts/1")
+    body = get(client, "/parts/400")
     constant = next(s for s in body["fingerprint"] if s["signal"] == synthetic.CONSTANT)
     assert constant["value"] == 100.0
     assert constant["deviation"] == 0.0

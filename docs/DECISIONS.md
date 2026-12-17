@@ -19,6 +19,7 @@ One entry per decision. Newest last. Change a decision by adding an entry that s
 | D-013 | How to position the product after the holdout result | Accepted (owner, 2026-12-17): option A, process monitoring |
 | D-014 | Run on one computer only, with no public demo | Accepted (owner, 2026-12-17) |
 | D-015 | Differences in failed parts are shown as history, not as links | Accepted; follows from a check fixed beforehand |
+| D-016 | Build all 75 proposed features after 1.0.0 | Accepted (owner, 2026-12-18) |
 
 ## D-002: One package, one frontend
 
@@ -150,3 +151,12 @@ The product used to present 14 signals as "linked to failure". A check planned a
 3. D-013 stands. It rests on the shifts, which passed a harder test of their own in the same audit.
 
 The evaluation of the model, its criteria and its results are unchanged.
+
+## D-016: All 75 features
+
+The owner asked for every feature in the [proposal](FEATURE_DISCOVERY_AND_PRODUCT_EVOLUTION.md), with sensible technical choices made along the way. That covers the items the proposal marked as needing approval, within these limits, which the owner set at the same time:
+
+1. The established evaluation, its criteria and its published results do not change. New model analyses are additions, use development parts only, and never read holdout outcomes.
+2. No costs, no public site and no new release. The assistant (X06) therefore uses no hosted language model, and sign-in (L17) stays off unless someone turns it on.
+3. A feature that needs data SECOM lacks is built as a foundation and shown on synthetic data, labelled as such. [FEATURE_STATUS.md](FEATURE_STATUS.md) records what is missing.
+4. Part pages now compare with what was known before a part's period. The old comparison with the whole record is one click away.
