@@ -10,7 +10,7 @@ Docker is the only requirement.
 docker compose -f deploy/product.yaml up --build --wait
 ```
 
-Then open <http://localhost:8080>. The first start downloads the images, libraries and SECOM, rebuilds the published model and loads the database. That took about ten minutes on a slow connection, three of them after the build. Later starts take seconds.
+Then open <http://localhost:8080>. The first start downloads the images, libraries and SECOM, rebuilds the published model and loads the database. That took about ten minutes on a slow connection, and three on a fresh GitHub machine. Later starts take seconds.
 
 | To | Run |
 |---|---|
