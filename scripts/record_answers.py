@@ -33,6 +33,9 @@ GET = [
     "/fault/S060?fault=step&size=1&at=400&seed=0",
     "/whole-process",
     "/reproductions",
+    "/pairs/700?second=701",
+    "/pairs/700",
+    "/parts/700/neighbours?days=2&show_results=false",
 ]
 POST: dict[str, Any] = {
     "/alerts": {"watch": "readings", "distance": 2, "hold": 2, "families": 5},

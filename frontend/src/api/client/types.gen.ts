@@ -35,6 +35,30 @@ export type About = {
 };
 
 /**
+ * AcceptedStretch
+ *
+ * A stretch of production that someone accepts as normal.
+ */
+export type AcceptedStretch = {
+    /**
+     * Kind
+     */
+    kind?: 'stretch';
+    /**
+     * First
+     */
+    first: number;
+    /**
+     * Last
+     */
+    last: number;
+    /**
+     * Reason
+     */
+    reason?: string;
+};
+
+/**
  * Action
  */
 export type Action = {
@@ -484,8 +508,8 @@ export type ComparedSignal = {
  * Exploratory: the user chose the stretches, so a striking result may be a chosen one.
  */
 export type Comparison = {
-    reference: MqiApiMonitorStretch;
-    now: MqiApiMonitorStretch;
+    reference: Stretch;
+    now: Stretch;
     /**
      * Overlap
      */
@@ -2289,7 +2313,7 @@ export type Record = {
         kind: 'workspace';
     } & Workspace) | ({
         kind: 'stretch';
-    } & MqiApiRecordsStretch) | ({
+    } & AcceptedStretch) | ({
         kind: 'edition';
     } & Edition);
     /**
@@ -2339,7 +2363,7 @@ export type RecordRequest = {
         kind: 'workspace';
     } & Workspace) | ({
         kind: 'stretch';
-    } & StretchInput);
+    } & AcceptedStretch);
 };
 
 /**
@@ -2369,7 +2393,7 @@ export type RecordUpdate = {
         kind: 'workspace';
     } & Workspace) | ({
         kind: 'stretch';
-    } & StretchInput);
+    } & AcceptedStretch);
     /**
      * Version
      *
@@ -3137,26 +3161,44 @@ export type Status = {
 
 /**
  * Stretch
- *
- * A stretch of production that someone accepts as normal.
  */
-export type StretchInput = {
+export type Stretch = {
     /**
-     * Kind
+     * First Part
      */
-    kind?: 'stretch';
+    first_part: number;
     /**
-     * First
+     * Last Part
      */
-    first: number;
+    last_part: number;
     /**
-     * Last
+     * Start
      */
-    last: number;
+    start: string;
     /**
-     * Reason
+     * End
      */
-    reason?: string;
+    end: string;
+    /**
+     * Parts
+     */
+    parts: number;
+    /**
+     * Failures
+     */
+    failures: number;
+    /**
+     * Rate
+     */
+    rate: number;
+    /**
+     * Low
+     */
+    low: number;
+    /**
+     * High
+     */
+    high: number;
 };
 
 /**
@@ -3290,72 +3332,6 @@ export type Workspace = {
      * Views
      */
     views: Array<View>;
-};
-
-/**
- * Stretch
- */
-export type MqiApiMonitorStretch = {
-    /**
-     * First Part
-     */
-    first_part: number;
-    /**
-     * Last Part
-     */
-    last_part: number;
-    /**
-     * Start
-     */
-    start: string;
-    /**
-     * End
-     */
-    end: string;
-    /**
-     * Parts
-     */
-    parts: number;
-    /**
-     * Failures
-     */
-    failures: number;
-    /**
-     * Rate
-     */
-    rate: number;
-    /**
-     * Low
-     */
-    low: number;
-    /**
-     * High
-     */
-    high: number;
-};
-
-/**
- * Stretch
- *
- * A stretch of production that someone accepts as normal.
- */
-export type MqiApiRecordsStretch = {
-    /**
-     * Kind
-     */
-    kind?: 'stretch';
-    /**
-     * First
-     */
-    first: number;
-    /**
-     * Last
-     */
-    last: number;
-    /**
-     * Reason
-     */
-    reason?: string;
 };
 
 /**

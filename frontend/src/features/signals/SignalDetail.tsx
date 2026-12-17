@@ -18,6 +18,7 @@ import { LINK } from "../../ui/link";
 import { Result } from "../../ui/Result";
 import { SimpleTable } from "../../ui/SimpleTable";
 import { Empty } from "../../ui/states";
+import { Notes } from "../records/Notes";
 import type { SignalsSearch } from "../search";
 import { describeLink, describeOnset, KIND_NAMES, linksLasted, shiftKind } from "../words";
 import { driftOption, rangeOf, shareByBin, spreadOption, timeOption } from "./options";
@@ -159,6 +160,8 @@ function Loaded({
         </Link>
       </p>
 
+      <Notes about={`signal:${signal}`} />
+
       <Chart
         title="Every part over time"
         summary={`${signal} for ${count(measurements.length)} parts, of which ${count(failed)} failed. ${link}.`}
@@ -223,7 +226,7 @@ function Loaded({
 
       <Extremes detail={detail} />
 
-      <div className="mt-8 grid gap-x-10 gap-y-8 lg:grid-cols-2">
+      <div className="mt-8 grid *:min-w-0 gap-x-10 gap-y-8 lg:grid-cols-2">
         <div>
           <Chart
             title="Where values lie"

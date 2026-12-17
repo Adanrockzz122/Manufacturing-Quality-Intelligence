@@ -31,6 +31,11 @@ const SCREENS = [
   "plan",
   "lab",
   "lesson?step=4",
+  "pair",
+  "notes",
+  "cases",
+  "saved",
+  "reports",
 ];
 for (const theme of ["light", "dark"] as const) {
   for (const [size, width] of Object.entries({ phone: 375, desktop: 1440 })) {
@@ -154,6 +159,79 @@ test("groups in the rail open and close, and never hide the current screen", asy
   await expect(page.getByRole("heading", { level: 1, name: "Fault lab" })).toBeVisible();
   await page.getByRole("button", { name: "Evidence" }).click({ force: true });
   await expect(page.getByRole("link", { name: "Fault lab" })).toBeVisible();
+});
+
+test("a note stays with its signal and can be settled", async ({ page }) => {
+  await page.goto("/signals?signal=S060");
+  await page.getByRole("button", { name: "Write a note" }).click();
+  await page.getByLabel("In a few words").fill("Looked at with the team");
+  await page.getByRole("button", { name: "Save note" }).click();
+  await expect(page.getByText("Looked at with the team")).toBeVisible();
+  await page.getByRole("button", { name: "Records" }).click();
+  await page.getByRole("link", { name: "Notes", exact: true }).click();
+  await expect(page.getByRole("link", { name: "About S060" })).toBeVisible();
+  await page.getByRole("button", { name: "Settle: Looked at with the team" }).click();
+  await expect(page.getByText("Nothing is open")).toBeVisible();
+});
+
+test("a case goes from an event to a decision", async ({ page, browserName }) => {
+  await page.goto("/changes/1");
+  await page.getByRole("button", { name: "Open a case" }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "What changed around 23 Apr?" }),
+  ).toBeVisible();
+  await page.getByLabel("Another explanation").fill("A new batch of material");
+  await page.getByRole("button", { name: "Add explanation" }).click();
+  await expect(page.getByText(/it will always look right/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Close case" })).toBeDisabled();
+  await page.getByLabel("What was decided, and why").fill("We do not know");
+  if (browserName === "chromium") {
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations.map((v) => [v.id, v.nodes.map((n) => n.html)])).toEqual([]);
+  }
+  await page.getByRole("button", { name: "Close case" }).click();
+  await expect(page.getByText(/^Closed\./)).toBeVisible();
+});
+
+test("a view is saved and found again by name", async ({ page }) => {
+  await page.goto("/drift?show=readings");
+  await page.getByRole("button", { name: "Save this view" }).click();
+  await page.getByLabel("Name of the workspace").fill("Monday review");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await page.keyboard.press("Control+k");
+  await page.getByRole("combobox", { name: "Name or number" }).fill("monday");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("link", { name: "Drift map" }).last()).toHaveAttribute(
+    "href",
+    /show=readings/,
+  );
+});
+
+test("an edition says what differs, and carries its limits", async ({ page }) => {
+  await page.goto("/reports");
+  await expect(page.getByRole("checkbox", { name: /Limits/ })).toBeDisabled();
+  await page.getByRole("button", { name: "Make this edition" }).click();
+  await expect(page.getByRole("heading", { name: /What differs from the edition/ })).toBeVisible();
+  await expect(page.getByText("A shift is not a fault.")).toBeVisible();
+});
+
+test("with sign-in on, nothing shows before it", async ({ page }) => {
+  let name: string | null = null;
+  await page.route("**/api/me", (route) =>
+    route.fulfill({ json: { sign_in: true, name, role: name ? "engineer" : null } }),
+  );
+  await page.route("**/api/sign-in", (route) => {
+    name = "en";
+    return route.fulfill({ json: { sign_in: true, name, role: "engineer" } });
+  });
+  await page.goto("/overview");
+  await expect(page.getByRole("heading", { level: 1, name: "Sign in" })).toBeVisible();
+  await page.getByLabel("Name").fill("en");
+  await page.getByLabel("Password").fill("a test password");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Overview" })).toBeVisible();
+  await expect(page.getByText(/^en, engineer\./)).toBeVisible();
 });
 
 test("any part can be found, and results stay hidden until asked for", async ({ page }) => {

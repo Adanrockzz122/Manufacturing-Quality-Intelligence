@@ -1,19 +1,23 @@
-import { useQueries } from "@tanstack/react-query";
-import { getRouteApi, Link } from "@tanstack/react-router";
+import { useQueries, useQuery } from "@tanstack/react-query";
+import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
 
 import type { Event, Families, Onsets, Overview } from "../../api/client";
 import {
   oneEventOptions,
   onsetsOptions,
   overviewOptions,
+  recordsOptions,
   signalFamiliesOptions,
+  similarEventsOptions,
 } from "../../api/client/@tanstack/react-query.gen";
-import { count, day, moment, percent, reading } from "../../lib/format";
+import { count, day, fixed, moment, percent, reading } from "../../lib/format";
+import { Button } from "../../ui/Button";
 import { LINK } from "../../ui/link";
 import { PageHeader, Section } from "../../ui/page";
 import { problemIn } from "../../ui/Result";
 import { SimpleTable } from "../../ui/SimpleTable";
 import { Failed, Loading } from "../../ui/states";
+import { Notes, useRecords } from "../records/Notes";
 import { describeEvent } from "../words";
 
 const route = getRouteApi("/changes/$event");
@@ -50,6 +54,96 @@ export function EventPage() {
         <Loading label="Loading the event" height={700} />
       )}
     </>
+  );
+}
+
+/** What is already known about this event, and about anything like it. */
+function Memory({ event }: { event: Event }) {
+  const about = `event:${event.event}`;
+  const cases = useQuery(recordsOptions({ query: { about, kind: "case" } })).data ?? [];
+  const similar = useQuery(similarEventsOptions({ path: { event: event.event } })).data ?? [];
+  const navigate = useNavigate();
+  const { write, problem } = useRecords();
+  const question = `What changed around ${day(event.date)}?`;
+  return (
+    <Section title="What we know already">
+      <Notes about={about} />
+      <h3 className="mb-2 font-medium">Cases</h3>
+      <ul className="mb-3 space-y-1 text-sm">
+        {cases.map((c) => (
+          <li key={c.id}>
+            <Link to="/cases/$caseId" params={{ caseId: c.id }} className={LINK}>
+              {c.title}
+            </Link>{" "}
+            ({c.status})
+          </li>
+        ))}
+      </ul>
+      <Button
+        disabled={write.isPending}
+        onClick={() => {
+          write.mutate(
+            {
+              body: {
+                title: question,
+                about,
+                status: "open",
+                content: {
+                  kind: "case",
+                  question,
+                  evidence: [
+                    {
+                      title: `Event around ${day(event.date)}`,
+                      address: `/changes/${event.event}`,
+                      summary: describeEvent(event),
+                    },
+                  ],
+                  signature: event.readings,
+                },
+              },
+            },
+            {
+              onSuccess: (saved) =>
+                void navigate({ to: "/cases/$caseId", params: { caseId: saved.id } }),
+            },
+          );
+        }}
+      >
+        Open a case
+      </Button>
+      <p role="alert" className="text-sm font-medium">
+        {problem}
+      </p>
+      <h3 className="mt-6 mb-2 font-medium">Has anything like it happened before?</h3>
+      {similar.length === 0 ? (
+        <p className="text-sm text-muted">There is no other event or case to compare it with.</p>
+      ) : (
+        <SimpleTable
+          head={["Earlier", "Signals in common", "By chance", "What was decided"]}
+          rows={similar.map((s) => [
+            s.case !== null ? (
+              <Link key="case" to="/cases/$caseId" params={{ caseId: s.case }} className={LINK}>
+                {s.title}
+              </Link>
+            ) : s.event !== null ? (
+              <Link key="event" to="/changes/$event" params={{ event: s.event }} className={LINK}>
+                {s.title}
+              </Link>
+            ) : (
+              s.title
+            ),
+            `${count(s.shared)} of ${count(s.of)}`,
+            `about ${fixed(s.by_chance, 1)}${s.p < 0.01 ? "" : ", so no more than chance"}`,
+            s.decision || "Nothing yet",
+          ])}
+          save={{ title: "Similar events", summary: "Signals in common with this event." }}
+        />
+      )}
+      <p className="mt-2 max-w-prose text-sm text-muted">
+        Alike signals do not mean the same reason. Look at what differs before borrowing an old
+        answer.
+      </p>
+    </Section>
   );
 }
 
@@ -147,6 +241,7 @@ function Loaded({
           </div>
         )}
       </Section>
+      <Memory event={event} />
       <Section title="What this does not say">
         <ul className="max-w-prose list-disc space-y-2 pl-5 text-sm">
           <li>Why anything changed. SECOM has no log of maintenance, materials or settings.</li>

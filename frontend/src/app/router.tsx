@@ -47,13 +47,16 @@ import {
   CHART_DEFAULTS,
   COMPARE_DEFAULTS,
   readChartSearch,
+  PAIR_DEFAULTS,
   readCompareSearch,
+  readPairSearch,
   readRuleSearch,
   readTimeSearch,
   RULE_DEFAULTS,
   TIME_DEFAULTS,
   type ChartSearch,
   type CompareSearch,
+  type PairSearch,
   type RuleSearch,
   type TimeSearch,
 } from "../features/workbench/search";
@@ -288,6 +291,70 @@ const whole = createRoute({
   component: lazyRouteComponent(() => import("../features/evidence/Whole"), "Whole"),
 });
 
+const pair = createRoute({
+  getParentRoute: () => root,
+  path: "/pair",
+  validateSearch: (raw: Partial<PairSearch> & SearchSchemaInput) => readPairSearch({ ...raw }),
+  search: { middlewares: [stripSearchParams(PAIR_DEFAULTS)] },
+  component: lazyRouteComponent(() => import("../features/workbench/PairPage"), "PairPage"),
+});
+
+const notes = createRoute({
+  getParentRoute: () => root,
+  path: "/notes",
+  component: lazyRouteComponent(() => import("../features/records/Notes"), "AllNotes"),
+});
+
+const cases = createRoute({
+  getParentRoute: () => root,
+  path: "/cases",
+  component: lazyRouteComponent(() => import("../features/records/Cases"), "Cases"),
+});
+
+/** Numbers of saved records. Anything else shows the "no page here" message. */
+const recordNumber = (text: string) => {
+  const id = Number(text);
+  return Number.isInteger(id) && id >= 1 && id < 2 ** 31 ? id : undefined;
+};
+
+const oneCase = createRoute({
+  getParentRoute: () => root,
+  path: "/cases/$caseId",
+  params: {
+    parse: ({ caseId }: { caseId: string }) => {
+      const id = recordNumber(caseId);
+      return id !== undefined && { caseId: id };
+    },
+    stringify: ({ caseId }: { caseId: number }) => ({ caseId: String(caseId) }),
+  },
+  component: lazyRouteComponent(() => import("../features/records/Cases"), "CasePage"),
+});
+
+const saved = createRoute({
+  getParentRoute: () => root,
+  path: "/saved",
+  component: lazyRouteComponent(() => import("../features/records/Saved"), "SavedViews"),
+});
+
+const reports = createRoute({
+  getParentRoute: () => root,
+  path: "/reports",
+  component: lazyRouteComponent(() => import("../features/records/Reports"), "Reports"),
+});
+
+const edition = createRoute({
+  getParentRoute: () => root,
+  path: "/reports/$edition",
+  params: {
+    parse: ({ edition }: { edition: string }) => {
+      const id = recordNumber(edition);
+      return id !== undefined && { edition: id };
+    },
+    stringify: ({ edition }: { edition: number }) => ({ edition: String(edition) }),
+  },
+  component: lazyRouteComponent(() => import("../features/records/Reports"), "EditionPage"),
+});
+
 const model = createRoute({
   getParentRoute: () => root,
   path: "/model",
@@ -326,6 +393,13 @@ export const createAppRouter = () =>
       compare,
       time,
       alerts,
+      pair,
+      notes,
+      cases,
+      oneCase,
+      saved,
+      reports,
+      edition,
       evidence,
       challenge,
       plan,

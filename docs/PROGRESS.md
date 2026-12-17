@@ -1,7 +1,7 @@
 # Progress
 
 **Current state:** [version 1.0.0](https://github.com/Adanrockzz122/Manufacturing-Quality-Intelligence/releases/tag/v1.0.0) is published. The 75 proposed features are being built in batches 18 to 25 (D-016). [FEATURE_STATUS.md](FEATURE_STATUS.md) lists each one.
-**Next:** Batch 22 in [the roadmap](IMPLEMENTATION_ROADMAP.md).
+**Next:** Batch 23 in [the roadmap](IMPLEMENTATION_ROADMAP.md).
 
 ---
 
@@ -705,3 +705,18 @@ No result, model or evaluation changed.
 - The sceptic handles two kinds of claim.
 - The whole-process chart treats a missing reading as usual, so it does not see a silent sensor.
 - Reproductions are forgotten when the product restarts.
+
+## Batch 22: The quality workbench (2026-12-18)
+
+**Implemented:** M08, M09, M10, M21, L07, L16, L17, X08.
+
+- **Notes, cases, saved views, accepted stretches and report editions** share one table. A reload never clears it. Every change is kept in a history that a database trigger refuses to alter, also for whoever runs the database commands by hand.
+- **A report edition is fixed on the server** from stored values, in fixed sentences, and says what differs from the one before.
+- **Sign-in is off unless someone turns it on.** With it on, nothing is read without an account. Passwords are stored with scrypt, and sessions only as hashes.
+- One page was wider than a phone in Firefox only. Columns in a grid may now shrink everywhere.
+
+**Known limitations**
+
+- Two people editing one case: the second is told to load it again. Nothing is merged.
+- There is no connection to a company's own sign-in, and no encryption. The product must stay on one computer.
+- Process memory compares signals only. With two events in SECOM it has little to remember.

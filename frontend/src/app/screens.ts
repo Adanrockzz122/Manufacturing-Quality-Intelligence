@@ -12,7 +12,8 @@ export const MONITORING = [
 /** For asking questions of one's own. */
 export const WORKBENCH = [
   { path: "/charts", name: "Control charts" },
-  { path: "/compare", name: "Compare" },
+  { path: "/compare", name: "Compare stretches" },
+  { path: "/pair", name: "Compare parts" },
   { path: "/time", name: "Time machine" },
   { path: "/alerts", name: "Alert rules" },
 ] as const;
@@ -26,6 +27,14 @@ export const EVIDENCE = [
   { path: "/lesson", name: "Fool yourself" },
 ] as const;
 
+/** What people wrote down. */
+export const RECORDS = [
+  { path: "/notes", name: "Notes" },
+  { path: "/cases", name: "Cases" },
+  { path: "/saved", name: "Saved views" },
+  { path: "/reports", name: "Reports" },
+] as const;
+
 export const EXPERIMENTAL = [
   { path: "/queue", name: "Inspection queue" },
   { path: "/model", name: "Model" },
@@ -35,6 +44,7 @@ export const EXPERIMENTAL = [
 export const GROUPS = [
   { title: "Monitoring", screens: MONITORING },
   { title: "Workbench", screens: WORKBENCH },
+  { title: "Records", screens: RECORDS },
   { title: "Evidence", screens: EVIDENCE },
   { title: "Experimental", screens: EXPERIMENTAL },
 ] as const;

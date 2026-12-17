@@ -78,7 +78,7 @@ class Workspace(Strict):
     views: list[View] = Field(max_length=30)
 
 
-class Stretch(Strict):
+class AcceptedStretch(Strict):
     """A stretch of production that someone accepts as normal."""
 
     kind: Literal["stretch"] = "stretch"
@@ -111,9 +111,9 @@ class Edition(Strict):
 
 
 Content = Annotated[
-    Note | Case | Workspace | Stretch | Edition, Field(discriminator="kind")
+    Note | Case | Workspace | AcceptedStretch | Edition, Field(discriminator="kind")
 ]  # fmt: skip
-Writable = Annotated[Note | Case | Workspace | Stretch, Field(discriminator="kind")]
+Writable = Annotated[Note | Case | Workspace | AcceptedStretch, Field(discriminator="kind")]
 
 
 class RecordRequest(Strict):
@@ -283,7 +283,7 @@ def _find(db: Session, record_id: int) -> t.Record:
 
 def _check(request: RecordRequest, who: people.Person, was: str = "open") -> None:
     content = request.content
-    if isinstance(content, Stretch):
+    if isinstance(content, AcceptedStretch):
         if content.last - content.first < 39:
             raise errors.problem(422, "A stretch needs at least 40 parts.")
         who.must_approve("accept a stretch as normal")

@@ -93,7 +93,7 @@ function Loaded({ data }: { data: OverviewData }) {
           , of which {count(data.failures)} failed. They are split into {periods.length} periods of
           almost equal size. Select a period to see what changed.
         </p>
-        <div className="grid gap-x-10 gap-y-8 xl:grid-cols-[3fr_2fr]">
+        <div className="grid *:min-w-0 gap-x-10 gap-y-8 xl:grid-cols-[3fr_2fr]">
           <div>
             <Chart
               key={weekly ? "weeks" : "periods"}
@@ -368,7 +368,7 @@ function Shifts({ period }: { period: number }) {
                 </Link>
               }
             />
-            <div className="mt-8 grid gap-x-10 gap-y-6 lg:grid-cols-[3fr_2fr]">
+            <div className="mt-8 grid *:min-w-0 gap-x-10 gap-y-6 lg:grid-cols-[3fr_2fr]">
               <div>
                 <h3 className="mb-2 font-medium">Largest shifts</h3>
                 <SimpleTable

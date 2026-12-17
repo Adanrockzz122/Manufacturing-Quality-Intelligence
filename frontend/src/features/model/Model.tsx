@@ -77,7 +77,7 @@ function Loaded({ model }: { model: ModelDetail }) {
       <HoldoutResult caution={model.caution} />
       <div className="mt-10">
         <Section title="Did the skill last?">
-          <div className="grid gap-x-10 gap-y-6 lg:grid-cols-[3fr_2fr]">
+          <div className="grid *:min-w-0 gap-x-10 gap-y-6 lg:grid-cols-[3fr_2fr]">
             <Chart
               title="ROC-AUC within time periods"
               summary={evidence
@@ -118,7 +118,7 @@ function Loaded({ model }: { model: ModelDetail }) {
       </div>
 
       <Section title="Are the scores real probabilities?">
-        <div className="grid gap-x-10 gap-y-8 lg:grid-cols-2">
+        <div className="grid *:min-w-0 gap-x-10 gap-y-8 lg:grid-cols-2">
           <div>
             <Chart
               title="Predicted and actual failure rates"
@@ -178,7 +178,7 @@ function Loaded({ model }: { model: ModelDetail }) {
       </Section>
 
       <Section title="Every model on the holdout">
-        <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[3fr_2fr]">
+        <div className="grid *:min-w-0 gap-x-10 gap-y-8 lg:grid-cols-[3fr_2fr]">
           <div className="min-w-0">
             <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Every model">
               <SimpleTable

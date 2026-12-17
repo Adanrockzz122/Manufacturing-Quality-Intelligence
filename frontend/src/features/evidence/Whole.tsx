@@ -120,7 +120,7 @@ function Loaded({ data }: { data: WholeProcess }) {
         </p>
       </Section>
       <Section title="Does it cry wolf?">
-        <div className="grid gap-x-10 gap-y-6 lg:grid-cols-2">
+        <div className="grid *:min-w-0 gap-x-10 gap-y-6 lg:grid-cols-2">
           <SimpleTable
             head={["Limits set", "False alarms on unseen parts"]}
             rows={[

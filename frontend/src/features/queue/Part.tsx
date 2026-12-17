@@ -17,6 +17,7 @@ import { PageHeader, Section } from "../../ui/page";
 import { Result } from "../../ui/Result";
 import { SimpleTable } from "../../ui/SimpleTable";
 import { Empty } from "../../ui/states";
+import { Notes } from "../records/Notes";
 import { describeSpread } from "../words";
 import { reasonsOption } from "./options";
 
@@ -137,6 +138,12 @@ function Loaded({ part, view }: { part: PartDetail; view: View }) {
   return (
     <>
       <TestResult failed={part.failed} view={view} />
+      <p className="mb-6 text-sm">
+        <Link to="/pair" search={{ first: part.part_id }} className={LINK}>
+          Compare with other parts
+        </Link>
+      </p>
+      <Notes about={`part:${part.part_id}`} />
       <Fingerprint part={part} view={view} />
       <Section title="Risk score" badge={<Experimental />}>
         <HoldoutResult caution={part.caution} />
@@ -249,7 +256,7 @@ function Fingerprint({ part, view }: { part: PartDetail; view: View }) {
           </Link>
         }
       />
-      <div className="mt-8 grid gap-x-10 gap-y-6 lg:grid-cols-[3fr_2fr]">
+      <div className="mt-8 grid *:min-w-0 gap-x-10 gap-y-6 lg:grid-cols-[3fr_2fr]">
         <div>
           <h3 className="mb-2 font-medium">Furthest from usual</h3>
           <SimpleTable
@@ -295,7 +302,7 @@ function Score({ part, score }: { part: PartDetail; score: NonNullable<PartDetai
   const raised = reasons.filter((r) => r.contribution > 0);
   const lowered = reasons.filter((r) => r.contribution < 0);
   return (
-    <div className="grid gap-x-10 gap-y-6 lg:grid-cols-[2fr_3fr]">
+    <div className="grid *:min-w-0 gap-x-10 gap-y-6 lg:grid-cols-[2fr_3fr]">
       <div className="space-y-4">
         <dl className="flex gap-10">
           <div>

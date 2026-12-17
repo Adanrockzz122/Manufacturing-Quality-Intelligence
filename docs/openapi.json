@@ -3992,6 +3992,43 @@
         "title": "About",
         "description": "What a figure rests on, so that it can be quoted with its source."
       },
+      "AcceptedStretch": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "stretch",
+            "title": "Kind",
+            "default": "stretch"
+          },
+          "first": {
+            "type": "integer",
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "First"
+          },
+          "last": {
+            "type": "integer",
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Last"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 4000,
+            "pattern": "^[^\\x00-\\x08\\x0b-\\x1f]*$",
+            "title": "Reason",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "first",
+          "last"
+        ],
+        "title": "AcceptedStretch",
+        "description": "A stretch of production that someone accepts as normal."
+      },
       "Action": {
         "properties": {
           "text": {
@@ -4679,10 +4716,10 @@
       "Comparison": {
         "properties": {
           "reference": {
-            "$ref": "#/components/schemas/mqi__api__monitor__Stretch"
+            "$ref": "#/components/schemas/Stretch"
           },
           "now": {
-            "$ref": "#/components/schemas/mqi__api__monitor__Stretch"
+            "$ref": "#/components/schemas/Stretch"
           },
           "overlap": {
             "type": "boolean",
@@ -7379,7 +7416,7 @@
                 "$ref": "#/components/schemas/Workspace"
               },
               {
-                "$ref": "#/components/schemas/mqi__api__records__Stretch"
+                "$ref": "#/components/schemas/AcceptedStretch"
               },
               {
                 "$ref": "#/components/schemas/Edition"
@@ -7392,7 +7429,7 @@
                 "case": "#/components/schemas/Case",
                 "edition": "#/components/schemas/Edition",
                 "note": "#/components/schemas/Note",
-                "stretch": "#/components/schemas/mqi__api__records__Stretch",
+                "stretch": "#/components/schemas/AcceptedStretch",
                 "workspace": "#/components/schemas/Workspace"
               }
             }
@@ -7474,7 +7511,7 @@
                 "$ref": "#/components/schemas/Workspace"
               },
               {
-                "$ref": "#/components/schemas/Stretch-Input"
+                "$ref": "#/components/schemas/AcceptedStretch"
               }
             ],
             "title": "Content",
@@ -7483,7 +7520,7 @@
               "mapping": {
                 "case": "#/components/schemas/Case",
                 "note": "#/components/schemas/Note",
-                "stretch": "#/components/schemas/Stretch-Input",
+                "stretch": "#/components/schemas/AcceptedStretch",
                 "workspace": "#/components/schemas/Workspace"
               }
             }
@@ -7539,7 +7576,7 @@
                 "$ref": "#/components/schemas/Workspace"
               },
               {
-                "$ref": "#/components/schemas/Stretch-Input"
+                "$ref": "#/components/schemas/AcceptedStretch"
               }
             ],
             "title": "Content",
@@ -7548,7 +7585,7 @@
               "mapping": {
                 "case": "#/components/schemas/Case",
                 "note": "#/components/schemas/Note",
-                "stretch": "#/components/schemas/Stretch-Input",
+                "stretch": "#/components/schemas/AcceptedStretch",
                 "workspace": "#/components/schemas/Workspace"
               }
             }
@@ -8836,42 +8873,60 @@
         ],
         "title": "Status"
       },
-      "Stretch-Input": {
+      "Stretch": {
         "properties": {
-          "kind": {
-            "type": "string",
-            "const": "stretch",
-            "title": "Kind",
-            "default": "stretch"
-          },
-          "first": {
+          "first_part": {
             "type": "integer",
-            "maximum": 2147483647.0,
-            "minimum": 1.0,
-            "title": "First"
+            "title": "First Part"
           },
-          "last": {
+          "last_part": {
             "type": "integer",
-            "maximum": 2147483647.0,
-            "minimum": 1.0,
-            "title": "Last"
+            "title": "Last Part"
           },
-          "reason": {
+          "start": {
             "type": "string",
-            "maxLength": 4000,
-            "pattern": "^[^\\x00-\\x08\\x0b-\\x1f]*$",
-            "title": "Reason",
-            "default": ""
+            "format": "date-time",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "title": "End"
+          },
+          "parts": {
+            "type": "integer",
+            "title": "Parts"
+          },
+          "failures": {
+            "type": "integer",
+            "title": "Failures"
+          },
+          "rate": {
+            "type": "number",
+            "title": "Rate"
+          },
+          "low": {
+            "type": "number",
+            "title": "Low"
+          },
+          "high": {
+            "type": "number",
+            "title": "High"
           }
         },
-        "additionalProperties": false,
         "type": "object",
         "required": [
-          "first",
-          "last"
+          "first_part",
+          "last_part",
+          "start",
+          "end",
+          "parts",
+          "failures",
+          "rate",
+          "low",
+          "high"
         ],
-        "title": "Stretch",
-        "description": "A stretch of production that someone accepts as normal."
+        "title": "Stretch"
       },
       "Verdict": {
         "properties": {
@@ -9070,98 +9125,6 @@
           "views"
         ],
         "title": "Workspace"
-      },
-      "mqi__api__monitor__Stretch": {
-        "properties": {
-          "first_part": {
-            "type": "integer",
-            "title": "First Part"
-          },
-          "last_part": {
-            "type": "integer",
-            "title": "Last Part"
-          },
-          "start": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Start"
-          },
-          "end": {
-            "type": "string",
-            "format": "date-time",
-            "title": "End"
-          },
-          "parts": {
-            "type": "integer",
-            "title": "Parts"
-          },
-          "failures": {
-            "type": "integer",
-            "title": "Failures"
-          },
-          "rate": {
-            "type": "number",
-            "title": "Rate"
-          },
-          "low": {
-            "type": "number",
-            "title": "Low"
-          },
-          "high": {
-            "type": "number",
-            "title": "High"
-          }
-        },
-        "type": "object",
-        "required": [
-          "first_part",
-          "last_part",
-          "start",
-          "end",
-          "parts",
-          "failures",
-          "rate",
-          "low",
-          "high"
-        ],
-        "title": "Stretch"
-      },
-      "mqi__api__records__Stretch": {
-        "properties": {
-          "kind": {
-            "type": "string",
-            "const": "stretch",
-            "title": "Kind",
-            "default": "stretch"
-          },
-          "first": {
-            "type": "integer",
-            "maximum": 2147483647.0,
-            "minimum": 1.0,
-            "title": "First"
-          },
-          "last": {
-            "type": "integer",
-            "maximum": 2147483647.0,
-            "minimum": 1.0,
-            "title": "Last"
-          },
-          "reason": {
-            "type": "string",
-            "maxLength": 4000,
-            "pattern": "^[^\\x00-\\x08\\x0b-\\x1f]*$",
-            "title": "Reason",
-            "default": ""
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "first",
-          "last"
-        ],
-        "title": "Stretch",
-        "description": "A stretch of production that someone accepts as normal."
       }
     }
   }
