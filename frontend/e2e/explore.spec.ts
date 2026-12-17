@@ -74,7 +74,8 @@ test("an event leads to its signals, and claims no cause", async ({ page }) => {
 
 test("any part can be found, and results stay hidden until asked for", async ({ page }) => {
   await page.goto("/parts");
-  await expect(page.getByText("Testing found")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "1", exact: true })).toBeVisible();
+  await expect(page.getByRole("columnheader", { name: "Testing found" })).toHaveCount(0);
   await page.getByRole("radio", { name: "Failed" }).click();
   await expect(page.getByRole("columnheader", { name: "Testing found" })).toBeVisible();
   await page.getByLabel("Part number").fill("12");
