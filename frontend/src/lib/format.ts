@@ -11,6 +11,14 @@ const dayFormat = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC",
 });
 
+const momentFormat = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "UTC",
+});
+
 export const percent = (share: number) => percentFormat.format(share);
 export const count = (n: number) => countFormat.format(n);
 export const fixed = (n: number, digits: number) => n.toFixed(digits);
@@ -20,6 +28,7 @@ export const asDate = (iso: string) =>
   new Date(/(Z|[+-]\d\d:\d\d)$/.test(iso) || iso.length === 10 ? iso : `${iso}Z`);
 
 export const day = (iso: string) => dayFormat.format(asDate(iso));
+export const moment = (iso: string) => momentFormat.format(asDate(iso));
 export const span = (start: string, end: string) => `${day(start)} to ${day(end)}`;
 
 /** Signals differ by many orders of magnitude, so each value keeps four significant digits. */

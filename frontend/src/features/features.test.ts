@@ -4,9 +4,23 @@ import type { Measurement } from "../api/client";
 import { PERIODS } from "../gallery/sample";
 import { signed } from "../lib/format";
 import { levelOf } from "../strip/layout";
-import { matchSignals, readOverviewSearch, readSignalsSearch, SIGNALS_DEFAULTS } from "./search";
+import {
+  matchSignals,
+  QUEUE_DEFAULTS,
+  readOverviewSearch,
+  readQueueSearch,
+  readSignalsSearch,
+  SIGNALS_DEFAULTS,
+} from "./search";
 import { rangeOf, shareByBin } from "./signals/options";
-import { describeLink, describeShift, headline, LINK_STEPS, shiftSteps } from "./words";
+import {
+  describeLink,
+  describeShift,
+  describeSpread,
+  headline,
+  LINK_STEPS,
+  shiftSteps,
+} from "./words";
 
 describe("addresses", () => {
   it("drops periods and signals that cannot exist", () => {
@@ -23,6 +37,16 @@ describe("addresses", () => {
     );
   });
 
+  it("never reveals results from an unusable address", () => {
+    expect(readQueueSearch({ inspect: 7, page: -1, results: "yes" })).toEqual(QUEUE_DEFAULTS);
+    expect(QUEUE_DEFAULTS.results).toBe(false);
+    expect(readQueueSearch({ inspect: 35, page: 3, results: true })).toEqual({
+      inspect: 35,
+      page: 3,
+      results: true,
+    });
+  });
+
   it("finds signals by number or by name", () => {
     expect(matchSignals("060")).toEqual(["S060"]);
     expect(matchSignals(" s060 ")).toEqual(["S060"]);
@@ -32,6 +56,14 @@ describe("addresses", () => {
 });
 
 describe("wording", () => {
+  it("gives distances a direction", () => {
+    expect([2.44, -1, 0.04].map(describeSpread)).toEqual([
+      "2.4 spreads above usual",
+      "1.0 spread below usual",
+      "at the usual level",
+    ]);
+  });
+
   it("gives zero no sign", () => {
     expect([-0.004, 0.21, -0.21].map(signed)).toEqual(["0.00", "+0.21", "−0.21"]);
   });

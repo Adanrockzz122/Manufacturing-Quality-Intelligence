@@ -129,7 +129,6 @@ def test_part_detail(client: TestClient, inputs: Inputs) -> None:
     for item in body["fingerprint"]:
         assert item["value"] == (None if pd.isna(row[item["signal"]]) else row[item["signal"]])
     by_name = {item["signal"]: item["deviation"] for item in body["fingerprint"]}
-    assert by_name[synthetic.CONSTANT] is None
     stat = inputs.tables["signal_summary"].set_index("signal").loc["S001"]
     usual = (row["S001"] - stat["passed_median"]) / stat["passed_spread"]
     assert by_name["S001"] == pytest.approx(usual)
@@ -196,6 +195,8 @@ def test_simulation_and_scenarios(client: TestClient) -> None:
     ("method", "path", "body", "status", "code", "mentions"),
     [
         ("GET", "/signals/S999", None, 404, "not_found", "S999"),
+        ("GET", "/parts/export", None, 422, "invalid_request", "inspected"),
+        ("GET", "/parts/export?inspected=5&scored_by=x", None, 404, "not_found", "x"),
         ("GET", "/periods/99/shifts", None, 404, "not_found", "99"),
         ("GET", "/signals/nonsense", None, 422, "invalid_request", "signal"),
         ("GET", "/signals?limit=1000", None, 422, "invalid_request", "limit"),
@@ -252,3 +253,26 @@ def test_unreachable_database_is_explained(run_settings: Settings) -> None:
         response = client.get("/api/overview")
     assert response.status_code == 503
     assert response.json()["error"]["code"] == "unavailable"
+
+
+def test_export_holds_the_queue_with_its_credit_and_caution(client: TestClient) -> None:
+    page = get(client, "/parts", limit=5, show_results=True)
+    response = client.get("/api/parts/export", params={"inspected": 5})
+    assert response.headers["content-type"].startswith("text/csv")
+    assert "attachment" in response.headers["content-disposition"]
+    credit, caution, header, *rows = response.text.splitlines()
+    assert "CC BY 4.0" in credit
+    assert "0.5 is chance" in caution
+    assert header == "rank,part_id,tested_at,risk"
+    assert [int(row.split(",")[1]) for row in rows] == [p["part_id"] for p in page["items"]]
+
+    shown = client.get("/api/parts/export", params={"inspected": 5, "show_results": True})
+    results = [row.rsplit(",", 1)[1] for row in shown.text.splitlines()[3:]]
+    assert results == [str(p["failed"]).lower() for p in page["items"]]
+
+
+def test_an_unvarying_signal_is_usual_and_not_unmeasured(client: TestClient) -> None:
+    body = get(client, "/parts/1")
+    constant = next(s for s in body["fingerprint"] if s["signal"] == synthetic.CONSTANT)
+    assert constant["value"] == 100.0
+    assert constant["deviation"] == 0.0

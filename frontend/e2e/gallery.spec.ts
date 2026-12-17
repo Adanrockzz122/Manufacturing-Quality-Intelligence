@@ -124,7 +124,6 @@ test("a phone reaches every screen from its menu", async ({ page }) => {
   await page.getByRole("link", { name: "Inspection queue" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Inspection queue" })).toBeVisible();
   await expect(page.getByRole("dialog")).toBeHidden();
-  await expect(page.getByText("This screen is not built yet")).toBeVisible();
 });
 
 test("the shell says when results are unavailable, and recovers", async ({ page }) => {

@@ -56,3 +56,26 @@ export function matchSignals(text: string): string[] {
   const wanted = text.trim().toUpperCase();
   return wanted === "" ? [] : SIGNAL_NAMES.filter((name) => name.includes(wanted));
 }
+
+export const PAGE_SIZE = 50;
+
+export interface QueueSearch {
+  /** Percentage of parts inspected. */
+  inspect: number;
+  page: number;
+  /** Whether to show what testing found. */
+  results: boolean;
+}
+
+/** Shared by the queue and its parts, so that going back restores the queue. */
+export function readQueueSearch(raw: Record<string, unknown>): QueueSearch {
+  const inspect = Number(raw.inspect);
+  const page = Number(raw.page);
+  return {
+    inspect: inspect >= 5 && inspect <= 50 && inspect % 5 === 0 ? inspect : 20,
+    page: Number.isInteger(page) && page >= 1 && page <= 200 ? page : 1,
+    results: raw.results === true,
+  };
+}
+
+export const QUEUE_DEFAULTS = readQueueSearch({});

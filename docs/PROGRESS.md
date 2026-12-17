@@ -1,7 +1,7 @@
 # Progress
 
-**Current state:** Batch 13 complete. The two monitoring screens, Overview and Signals, work on the real results.
-**Next:** Batch 14, the inspection queue and part detail. Both are experimental screens and carry the holdout result.
+**Current state:** Batch 14 complete. The inspection queue and part detail work on the real results, marked experimental.
+**Next:** Batch 15, the model and policy simulator screens.
 
 ## Waiting on the owner
 
@@ -466,3 +466,36 @@ The owner approved the visual direction before this batch began.
 
 - CI tests the screens with made-up answers that share the API's types. The real API was only checked by hand.
 - The weekly failure table is in the API but not on a screen: the weeks hold very different numbers of parts, and periods are fairer to compare.
+
+## Batch 14: Inspection queue and Part detail (2026-12-17)
+
+**Implemented**
+
+- **Inspection queue:** the holdout parts ranked by score, with a capacity control, and what the model expects to find against what testing found. Results stay hidden until asked for. `J`, `K`, `Enter` and `Esc` cover the whole job.
+- **Part detail:** how far the part sits from usual on every signal, then its score with the reasons. Parts without a score say why.
+- **Export:** `/api/parts/export` gives the chosen parts as CSV. The credit and the holdout result are its first lines.
+- The holdout result is on both screens, as D-013 requires.
+
+**Fixed:** a signal that never varies was reported as having no distance from usual, so the interface would have called it unmeasured. Its distance is now zero.
+
+**What the screens show**
+
+- Of the 39 highest-scored parts, a tenth of the holdout, none failed. Picking 39 at random would find 2.4 on average.
+
+**A lead, not a finding**
+
+Parts that are unusual on many signals failed more often: 14.4% of the most unusual tenth, against 6.6% overall. Within periods the link is weak (AUC 0.556, p = 0.03). It was a single look at data already explored, including the holdout, so it shows nothing yet and is not used anywhere.
+
+**Tests**
+
+| Check | Result |
+|---|---|
+| Component tests | 48 pass |
+| Browser tests | 46 pass, including a keyboard-only run and axe at three widths in both themes |
+| Database and API | 40 pass |
+| Python checks | 194 pass |
+
+**Known limitations**
+
+- The queue shows the holdout parts only. The API can also give the two earlier scored windows.
+- The chart's own drawing is not read by screen readers. Its summary and table are.

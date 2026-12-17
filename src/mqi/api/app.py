@@ -1,5 +1,7 @@
 """The application and its routes."""
 
+import csv
+import io
 from collections.abc import AsyncIterator, Iterator
 from contextlib import asynccontextmanager
 from functools import cached_property
@@ -7,7 +9,7 @@ from typing import Annotated, Any, Literal
 
 import numpy as np
 import pandas as pd
-from fastapi import APIRouter, Depends, FastAPI, Path, Query, Request
+from fastapi import APIRouter, Depends, FastAPI, Path, Query, Request, Response
 from sklearn.base import BaseEstimator
 from sqlalchemy import func, select, text
 from sqlalchemy.exc import IntegrityError
@@ -228,8 +230,8 @@ def parts(
         .where(t.PartScore.scored_by == scored_by, t.PartScore.risk >= min_risk)
     )
     total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
-    if total == 0 and db.get(t.ModelHealth, scored_by) is None:
-        raise errors.problem(404, f"No parts were scored by {scored_by!r}.")
+    if total == 0:
+        _known_scorer(db, scored_by)
     rows = db.execute(query.order_by(t.PartScore.risk_rank).limit(limit).offset(offset))
     return m.PartPage(
         caution=_caution(db),
@@ -237,6 +239,43 @@ def parts(
         items=[
             _scored(s, tested_at, failed if show_results else None) for s, tested_at, failed in rows
         ],
+    )
+
+
+@router.get("/parts/export", tags=["parts"], response_class=Response)
+def export_parts(
+    db: Db,
+    inspected: Annotated[int, Query(ge=1, le=10_000, description="How many, riskiest first")],
+    scored_by: Annotated[str, Query(max_length=20)] = HOLDOUT,
+    show_results: Annotated[bool, Query(description="Include what testing found")] = False,
+) -> Response:
+    """The parts an inspection policy would pick, as CSV with the credit and the caution."""
+    _known_scorer(db, scored_by)
+    rows = db.execute(
+        select(t.PartScore, t.Part.tested_at, t.Part.failed)
+        .join(t.Part, t.Part.part_id == t.PartScore.part_id)
+        .where(t.PartScore.scored_by == scored_by)
+        .order_by(t.PartScore.risk_rank)
+        .limit(inspected)
+    )
+    caution = _caution(db)
+    auc = caution.holdout_roc_auc
+    text_file = io.StringIO()
+    # Comments come first, so that the file cannot be passed on without them.
+    text_file.write(f"# {CREDIT}\n")
+    text_file.write(
+        f"# {caution.message} Holdout ROC-AUC {auc.value:.3f} ({auc.low:.3f} to {auc.high:.3f}); "
+        "0.5 is chance.\n"
+    )
+    writer = csv.writer(text_file, lineterminator="\n")
+    writer.writerow(["rank", "part_id", "tested_at", "risk"] + ["failed"] * show_results)
+    for score, tested_at, failed in rows:
+        line = [score.risk_rank, score.part_id, tested_at.isoformat(), f"{score.risk:.4f}"]
+        writer.writerow(line + [str(failed).lower()] * show_results)
+    return Response(
+        text_file.getvalue(),
+        media_type="text/csv",
+        headers={"Content-Disposition": 'attachment; filename="inspection-queue.csv"'},
     )
 
 
@@ -396,9 +435,17 @@ def _scored(score: t.PartScore, tested_at: Any, failed: bool | None) -> m.Scored
     )
 
 
+def _known_scorer(db: Session, scored_by: str) -> None:
+    if db.get(t.ModelHealth, scored_by) is None:
+        raise errors.problem(404, f"No parts were scored by {scored_by!r}.")
+
+
 def _deviation(stat: t.SignalStat, value: float | None) -> float | None:
-    if value is None or stat.passed_median is None or not stat.passed_spread:
+    if value is None or stat.passed_median is None or stat.passed_spread is None:
         return None
+    if stat.passed_spread == 0:
+        # Most passed parts read the same, so any other value has no scale to be measured on.
+        return 0.0 if value == stat.passed_median else None
     return (value - stat.passed_median) / stat.passed_spread
 
 
