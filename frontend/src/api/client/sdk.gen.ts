@@ -35,7 +35,7 @@ export const ready = <ThrowOnError extends boolean = false>(options?: Options<Re
 /**
  * Overview
  *
- * Failure rates and shifts through time, and the signals linked to failure.
+ * Failure rates and shifts through time, and the signals that differed in failed parts.
  */
 export const overview = <ThrowOnError extends boolean = false>(options?: Options<OverviewData, ThrowOnError>): RequestResult<OverviewResponses, OverviewErrors, ThrowOnError> => (options?.client ?? client).get<OverviewResponses, OverviewErrors, ThrowOnError>({ url: '/api/overview', ...options });
 

@@ -98,7 +98,7 @@ def ready(db: Db) -> m.Status:
 
 @router.get("/overview", tags=["results"])
 def overview(db: Db) -> m.Overview:
-    """Failure rates and shifts through time, and the signals linked to failure."""
+    """Failure rates and shifts through time, and the signals that differed in failed parts."""
     linked = db.scalars(
         select(t.SignalStat)
         .where(t.SignalStat.effect_q < m.LINKED_Q)
