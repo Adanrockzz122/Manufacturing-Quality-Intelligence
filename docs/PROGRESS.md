@@ -1,7 +1,7 @@
 # Progress
 
-**Current state:** Batch 7 complete. The chosen model met the go criteria narrowly, then showed no skill on the final holdout.
-**Next:** Batches 8 to 11, which are needed whatever is decided. Batch 12, the interface, waits for D-013.
+**Current state:** Batch 8 complete. The chosen model met the go criteria narrowly, then showed no skill on the final holdout.
+**Next:** Batches 9 to 11, which are needed whatever is decided. Batch 12, the interface, waits for D-013.
 
 ## Waiting on the owner
 
@@ -317,3 +317,21 @@ The rehearsal also confirmed that a run reproduces exactly from its manifest.
 
 - Risks are overestimated for later production: 8.9% predicted against 3.1% actual.
 - The holdout has been used. Any further change to the model cannot be confirmed with SECOM data.
+
+---
+
+## Batch 8: SHAP explainability (2026-12-17)
+
+**Implemented:** explanations for linear, random forest, LightGBM and calibrated models; a stability check across folds; and a command that scores and explains all 1,097 parts after the first training window, each with a model fitted only on earlier parts.
+
+**Findings:** in [MODEL_CARD.md](MODEL_CARD.md#what-drives-the-scores). Two signals matter in every fold, 31 reach the top ten at least once, and one important signal tracks time rather than failure.
+
+| Test | Result |
+|---|---|
+| Full check, 167 tests | Pass |
+| Real-data suite, 6 tests | Pass |
+| Contributions add up to the model's output, for every model type | Pass |
+| Changing holdout results does not change any score | Pass |
+| CI | See the pull request for `batch/08-explanations` |
+
+**Known limitation:** contributions are in log-odds before calibration, so they do not add up to the displayed risk.
