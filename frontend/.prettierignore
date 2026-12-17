@@ -4,3 +4,4 @@ playwright-report
 test-results
 src/api/client
 pnpm-lock.yaml
+e2e/recorded.json

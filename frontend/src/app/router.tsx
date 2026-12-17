@@ -25,6 +25,20 @@ import {
   type SignalsSearch,
 } from "../features/search";
 import { readPolicySearch, type PolicySearch } from "../features/simulator/policy";
+import {
+  CHART_DEFAULTS,
+  COMPARE_DEFAULTS,
+  readChartSearch,
+  readCompareSearch,
+  readRuleSearch,
+  readTimeSearch,
+  RULE_DEFAULTS,
+  TIME_DEFAULTS,
+  type ChartSearch,
+  type CompareSearch,
+  type RuleSearch,
+  type TimeSearch,
+} from "../features/workbench/search";
 import { GALLERY_DEFAULTS, readGallerySearch } from "../gallery/search";
 import { PageHeader } from "../ui/page";
 import { AppShell } from "./AppShell";
@@ -172,6 +186,42 @@ const glossary = createRoute({
   component: lazyRouteComponent(() => import("../features/reference/Glossary"), "Glossary"),
 });
 
+const charts = createRoute({
+  getParentRoute: () => root,
+  path: "/charts",
+  validateSearch: (raw: Partial<ChartSearch> & SearchSchemaInput) => readChartSearch({ ...raw }),
+  search: { middlewares: [stripSearchParams(CHART_DEFAULTS)] },
+  component: lazyRouteComponent(
+    () => import("../features/workbench/ControlCharts"),
+    "ControlCharts",
+  ),
+});
+
+const compare = createRoute({
+  getParentRoute: () => root,
+  path: "/compare",
+  validateSearch: (raw: Partial<CompareSearch> & SearchSchemaInput) =>
+    readCompareSearch({ ...raw }),
+  search: { middlewares: [stripSearchParams(COMPARE_DEFAULTS)] },
+  component: lazyRouteComponent(() => import("../features/workbench/Compare"), "Compare"),
+});
+
+const time = createRoute({
+  getParentRoute: () => root,
+  path: "/time",
+  validateSearch: (raw: Partial<TimeSearch> & SearchSchemaInput) => readTimeSearch({ ...raw }),
+  search: { middlewares: [stripSearchParams(TIME_DEFAULTS)] },
+  component: lazyRouteComponent(() => import("../features/workbench/TimeMachine"), "TimeMachine"),
+});
+
+const alerts = createRoute({
+  getParentRoute: () => root,
+  path: "/alerts",
+  validateSearch: (raw: Partial<RuleSearch> & SearchSchemaInput) => readRuleSearch({ ...raw }),
+  search: { middlewares: [stripSearchParams(RULE_DEFAULTS)] },
+  component: lazyRouteComponent(() => import("../features/workbench/AlertRules"), "AlertRules"),
+});
+
 const model = createRoute({
   getParentRoute: () => root,
   path: "/model",
@@ -206,6 +256,10 @@ export const createAppRouter = () =>
       anyPart,
       data,
       report,
+      charts,
+      compare,
+      time,
+      alerts,
       queue,
       part,
       model,

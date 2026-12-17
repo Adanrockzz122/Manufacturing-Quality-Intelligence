@@ -3,8 +3,8 @@
 import { type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { about, allParts, capacity, dataQuality, deleteScenario, drift, driftMap, events, exportParts, failureMonitor, health, model, oneEvent, onsets, type Options, overview, partDetail, parts, periodShifts, ready, saveScenario, scenarios, score, signalDetail, signalFamilies, signalOnsets, signals, simulatePolicy, startProgress } from '../sdk.gen';
-import type { AboutData, AboutError, AboutResponse, AllPartsData, AllPartsError, AllPartsResponse, CapacityData, CapacityError, CapacityResponse, DataQualityData, DataQualityError, DataQualityResponse, DeleteScenarioData, DeleteScenarioError, DeleteScenarioResponse, DriftData, DriftError, DriftMapData, DriftMapError, DriftMapResponse, DriftResponse, EventsData, EventsError, EventsResponse, ExportPartsData, ExportPartsError, FailureMonitorData, FailureMonitorError, FailureMonitorResponse, HealthData, HealthError, HealthResponse, ModelData, ModelError, ModelResponse, OneEventData, OneEventError, OneEventResponse, OnsetsData, OnsetsError, OnsetsResponse, OverviewData, OverviewError, OverviewResponse, PartDetailData, PartDetailError, PartDetailResponse, PartsData, PartsError, PartsResponse, PeriodShiftsData, PeriodShiftsError, PeriodShiftsResponse, ReadyData, ReadyError, ReadyResponse, SaveScenarioData, SaveScenarioError, SaveScenarioResponse, ScenariosData, ScenariosError, ScenariosResponse, ScoreData, ScoreError, ScoreResponse2, SignalDetailData, SignalDetailError, SignalDetailResponse, SignalFamiliesData, SignalFamiliesError, SignalFamiliesResponse, SignalOnsetsData, SignalOnsetsError, SignalOnsetsResponse, SignalsData, SignalsError, SignalsResponse, SimulatePolicyData, SimulatePolicyError, SimulatePolicyResponse, StartProgressData, StartProgressError, StartProgressResponse } from '../types.gen';
+import { about, alarmBudget, allParts, capacity, compareStretches, controlChart, dataQuality, deleteScenario, drift, driftMap, events, exportParts, failureMonitor, health, model, oneEvent, onsets, type Options, overview, partDetail, parts, periodShifts, ready, replay, replayMoment, replayRule, saveScenario, scenarios, score, signalDetail, signalFamilies, signalOnsets, signals, simulatePolicy, startProgress } from '../sdk.gen';
+import type { AboutData, AboutError, AboutResponse, AlarmBudgetData, AlarmBudgetError, AlarmBudgetResponse, AllPartsData, AllPartsError, AllPartsResponse, CapacityData, CapacityError, CapacityResponse, CompareStretchesData, CompareStretchesError, CompareStretchesResponse, ControlChartData, ControlChartError, ControlChartResponse, DataQualityData, DataQualityError, DataQualityResponse, DeleteScenarioData, DeleteScenarioError, DeleteScenarioResponse, DriftData, DriftError, DriftMapData, DriftMapError, DriftMapResponse, DriftResponse, EventsData, EventsError, EventsResponse, ExportPartsData, ExportPartsError, FailureMonitorData, FailureMonitorError, FailureMonitorResponse, HealthData, HealthError, HealthResponse, ModelData, ModelError, ModelResponse, OneEventData, OneEventError, OneEventResponse, OnsetsData, OnsetsError, OnsetsResponse, OverviewData, OverviewError, OverviewResponse, PartDetailData, PartDetailError, PartDetailResponse, PartsData, PartsError, PartsResponse, PeriodShiftsData, PeriodShiftsError, PeriodShiftsResponse, ReadyData, ReadyError, ReadyResponse, ReplayData, ReplayError, ReplayMomentData, ReplayMomentError, ReplayMomentResponse, ReplayResponse, ReplayRuleData, ReplayRuleError, ReplayRuleResponse, SaveScenarioData, SaveScenarioError, SaveScenarioResponse, ScenariosData, ScenariosError, ScenariosResponse, ScoreData, ScoreError, ScoreResponse2, SignalDetailData, SignalDetailError, SignalDetailResponse, SignalFamiliesData, SignalFamiliesError, SignalFamiliesResponse, SignalOnsetsData, SignalOnsetsError, SignalOnsetsResponse, SignalsData, SignalsError, SignalsResponse, SimulatePolicyData, SimulatePolicyError, SimulatePolicyResponse, StartProgressData, StartProgressError, StartProgressResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -719,3 +719,123 @@ export const failureMonitorOptions = (options?: Options<FailureMonitorData>) => 
     },
     queryKey: failureMonitorQueryKey(options)
 });
+
+export const controlChartQueryKey = (options: Options<ControlChartData>) => createQueryKey('controlChart', options);
+
+/**
+ * Control Chart
+ *
+ * One signal as a control chart, with limits learned from the parts `first` to `last`.
+ */
+export const controlChartOptions = (options: Options<ControlChartData>) => queryOptions<ControlChartResponse, ControlChartError, ControlChartResponse, ReturnType<typeof controlChartQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await controlChart({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: controlChartQueryKey(options)
+});
+
+export const alarmBudgetQueryKey = (options?: Options<AlarmBudgetData>) => createQueryKey('alarmBudget', options);
+
+/**
+ * Alarm Budget
+ *
+ * How strict the limits must be for a number of false alarms a day, and what that costs.
+ */
+export const alarmBudgetOptions = (options?: Options<AlarmBudgetData>) => queryOptions<AlarmBudgetResponse, AlarmBudgetError, AlarmBudgetResponse, ReturnType<typeof alarmBudgetQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await alarmBudget({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: alarmBudgetQueryKey(options)
+});
+
+export const compareStretchesQueryKey = (options: Options<CompareStretchesData>) => createQueryKey('compareStretches', options);
+
+/**
+ * Compare Stretches
+ *
+ * Compare any stretch of parts with a reference: everything before it, as many parts just
+ * before it, a window of a chosen length just before it, or any other stretch.
+ */
+export const compareStretchesOptions = (options: Options<CompareStretchesData>) => queryOptions<CompareStretchesResponse, CompareStretchesError, CompareStretchesResponse, ReturnType<typeof compareStretchesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await compareStretches({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: compareStretchesQueryKey(options)
+});
+
+export const replayQueryKey = (options?: Options<ReplayData>) => createQueryKey('replay', options);
+
+/**
+ * Replay
+ *
+ * The moments at which the record can be seen as it stood then.
+ */
+export const replayOptions = (options?: Options<ReplayData>) => queryOptions<ReplayResponse, ReplayError, ReplayResponse, ReturnType<typeof replayQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await replay({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: replayQueryKey(options)
+});
+
+export const replayMomentQueryKey = (options: Options<ReplayMomentData>) => createQueryKey('replayMoment', options);
+
+/**
+ * Replay Moment
+ *
+ * What was known once this many parts had been measured. Nothing later is used.
+ */
+export const replayMomentOptions = (options: Options<ReplayMomentData>) => queryOptions<ReplayMomentResponse, ReplayMomentError, ReplayMomentResponse, ReturnType<typeof replayMomentQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await replayMoment({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: replayMomentQueryKey(options)
+});
+
+/**
+ * Replay Rule
+ *
+ * When a rule would have alerted, and how often it would have without any lasting change.
+ */
+export const replayRuleMutation = (options?: Partial<Options<ReplayRuleData>>): UseMutationOptions<ReplayRuleResponse, ReplayRuleError, Options<ReplayRuleData>> => {
+    const mutationOptions: UseMutationOptions<ReplayRuleResponse, ReplayRuleError, Options<ReplayRuleData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await replayRule({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};

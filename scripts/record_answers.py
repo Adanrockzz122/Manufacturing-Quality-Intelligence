@@ -1,0 +1,99 @@
+"""Record what the API answers on synthetic data, for the interface's browser tests.
+
+Usage: uv run python scripts/record_answers.py
+
+The screens for computed results are tested with real answers of the right shape, not with
+answers written by hand. It needs a running database, like the database tests, and uses a
+temporary one. The data is synthetic, and nothing in it describes a real process.
+"""
+
+import json
+import os
+import secrets
+import sys
+import tempfile
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path[:0] = [str(ROOT / "tests")]
+OUT = ROOT / "frontend" / "e2e" / "recorded.json"
+PARTS = 800
+
+GET = [
+    "/control-chart/S060?kind=individuals&limits=resampled&first=1&last=392",
+    "/control-chart/S060?kind=ewma&limits=resampled&first=1&last=392",
+    "/alarm-budget?per_day=1",
+    "/compare?first=600&last=800&reference=before&reference_first=1&reference_last=392",
+    "/replay",
+]
+POST: dict[str, Any] = {
+    "/alerts": {"watch": "readings", "distance": 2, "hold": 2, "families": 5},
+}
+
+
+def shorten(value: Any, keep: int = 150) -> Any:
+    """Long lists of points make the file large without testing anything more."""
+    if isinstance(value, dict):
+        return {k: shorten(v, keep) for k, v in value.items()}
+    if isinstance(value, float):
+        return float(f"{value:.4g}")
+    if isinstance(value, list):
+        step = max(1, len(value) // keep) if len(value) != 590 else 1
+        return [shorten(v, keep) for v in value[::step]]
+    return value
+
+
+def main() -> int:
+    import conftest
+    from fastapi.testclient import TestClient
+    from sqlalchemy import text
+
+    from mqi.api.app import create_app
+    from mqi.config import Settings
+    from mqi.db.__main__ import migrate
+    from mqi.db.engine import make_engine
+    from mqi.db.load import load, read_inputs
+
+    folder = conftest.synthetic_run(Path(tempfile.mkdtemp(prefix="mqi-record-")), PARTS)
+    server = Settings(_env_file=ROOT / ".env")  # type: ignore[call-arg]
+    settings = server.model_copy(
+        update={
+            "data_dir": folder / "data",
+            "artifacts_dir": folder / "artifacts",
+            "db_name": f"mqi_record_{secrets.token_hex(4)}",
+        }
+    )
+    admin = make_engine(server, "postgres").execution_options(isolation_level="AUTOCOMMIT")
+    with admin.connect() as connection:
+        connection.execute(text(f'CREATE DATABASE "{settings.db_name}"'))
+    answers: dict[str, Any] = {}
+    try:
+        engine = make_engine(settings)
+        migrate(engine)
+        load(engine, read_inputs(settings))
+        engine.dispose()
+        with TestClient(create_app(settings), base_url="http://localhost") as client:
+            for path in GET:
+                answer = client.get(f"/api{path}")
+                answer.raise_for_status()
+                answers[path] = answer.json()
+            answers["/replay"] = answers["/replay"][:4]
+            for moment in answers["/replay"]:
+                path = f"/replay/{moment['parts']}?delay=2"
+                answers[path] = client.get(f"/api{path}").json()
+            for path, body in POST.items():
+                answer = client.post(f"/api{path}", json=body)
+                answer.raise_for_status()
+                answers[path] = answer.json()
+    finally:
+        with admin.connect() as connection:
+            connection.execute(text(f'DROP DATABASE "{settings.db_name}" WITH (FORCE)'))
+        admin.dispose()
+    OUT.write_text(json.dumps(shorten(answers), separators=(",", ":")) + os.linesep.strip("\r"))
+    print(f"{len(answers)} answers, {OUT.stat().st_size // 1000} kB")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

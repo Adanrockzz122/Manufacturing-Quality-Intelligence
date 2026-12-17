@@ -1910,6 +1910,529 @@
           }
         }
       }
+    },
+    "/api/control-chart/{signal}": {
+      "get": {
+        "tags": [
+          "monitoring"
+        ],
+        "summary": "Control Chart",
+        "description": "One signal as a control chart, with limits learned from the parts `first` to `last`.",
+        "operationId": "control_chart",
+        "parameters": [
+          {
+            "name": "signal",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^S\\d{3}$",
+              "examples": [
+                "S060"
+              ],
+              "title": "Signal"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "individuals",
+                "ewma",
+                "cusum"
+              ],
+              "type": "string",
+              "default": "individuals",
+              "title": "Kind"
+            }
+          },
+          {
+            "name": "limits",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "textbook",
+                "resampled"
+              ],
+              "type": "string",
+              "default": "resampled",
+              "title": "Limits"
+            }
+          },
+          {
+            "name": "first",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "default": 1,
+              "title": "First"
+            }
+          },
+          {
+            "name": "last",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "default": 392,
+              "title": "Last"
+            }
+          },
+          {
+            "name": "quiet",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 5000,
+              "minimum": 50,
+              "default": 370,
+              "title": "Quiet"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlChart"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/alarm-budget": {
+      "get": {
+        "tags": [
+          "monitoring"
+        ],
+        "summary": "Alarm Budget",
+        "description": "How strict the limits must be for a number of false alarms a day, and what that costs.",
+        "operationId": "alarm_budget",
+        "parameters": [
+          {
+            "name": "per_day",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "maximum": 50,
+              "minimum": 0.05,
+              "default": 1,
+              "title": "Per Day"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlarmBudget"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/compare": {
+      "get": {
+        "tags": [
+          "monitoring"
+        ],
+        "summary": "Compare Stretches",
+        "description": "Compare any stretch of parts with a reference: everything before it, as many parts just\nbefore it, a window of a chosen length just before it, or any other stretch.",
+        "operationId": "compare_stretches",
+        "parameters": [
+          {
+            "name": "first",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "First"
+            }
+          },
+          {
+            "name": "last",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Last"
+            }
+          },
+          {
+            "name": "reference",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "before",
+                "previous",
+                "window",
+                "range"
+              ],
+              "type": "string",
+              "default": "before",
+              "title": "Reference"
+            }
+          },
+          {
+            "name": "window",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 5000,
+              "minimum": 40,
+              "default": 392,
+              "title": "Window"
+            }
+          },
+          {
+            "name": "reference_first",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "default": 1,
+              "title": "Reference First"
+            }
+          },
+          {
+            "name": "reference_last",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "default": 1,
+              "title": "Reference Last"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Comparison"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/replay": {
+      "get": {
+        "tags": [
+          "monitoring"
+        ],
+        "summary": "Replay",
+        "description": "The moments at which the record can be seen as it stood then.",
+        "operationId": "replay",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Checkpoint"
+                  },
+                  "type": "array",
+                  "title": "Response Replay"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/replay/{parts}": {
+      "get": {
+        "tags": [
+          "monitoring"
+        ],
+        "summary": "Replay Moment",
+        "description": "What was known once this many parts had been measured. Nothing later is used.",
+        "operationId": "replay_moment",
+        "parameters": [
+          {
+            "name": "parts",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Parts"
+            }
+          },
+          {
+            "name": "delay",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 60,
+              "minimum": 0,
+              "description": "Days until a result is known",
+              "default": 2,
+              "title": "Delay"
+            },
+            "description": "Days until a result is known"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Moment"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/alerts": {
+      "post": {
+        "tags": [
+          "monitoring"
+        ],
+        "summary": "Replay Rule",
+        "description": "When a rule would have alerted, and how often it would have without any lasting change.",
+        "operationId": "replay_rule",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RuleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleReplay"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2002,6 +2525,92 @@
         ],
         "title": "Alarm"
       },
+      "AlarmBudget": {
+        "properties": {
+          "per_day": {
+            "type": "number",
+            "title": "Per Day"
+          },
+          "parts_per_day": {
+            "type": "number",
+            "title": "Parts Per Day"
+          },
+          "families": {
+            "type": "integer",
+            "title": "Families"
+          },
+          "quiet": {
+            "type": "number",
+            "title": "Quiet",
+            "description": "Parts between false alarms that each family is allowed"
+          },
+          "charts": {
+            "items": {
+              "$ref": "#/components/schemas/BudgetChart"
+            },
+            "type": "array",
+            "title": "Charts",
+            "description": "For independent readings with a bell shape"
+          },
+          "three_spreads": {
+            "type": "number",
+            "title": "Three Spreads",
+            "description": "Alarms for each part at the usual three spreads"
+          },
+          "budgeted": {
+            "type": "number",
+            "title": "Budgeted",
+            "description": "Alarms for each part at this budget's limit"
+          },
+          "reference_parts": {
+            "type": "integer",
+            "title": "Reference Parts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "per_day",
+          "parts_per_day",
+          "families",
+          "quiet",
+          "charts",
+          "three_spreads",
+          "budgeted",
+          "reference_parts"
+        ],
+        "title": "AlarmBudget"
+      },
+      "BudgetChart": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "individuals",
+              "ewma",
+              "cusum"
+            ],
+            "title": "Kind"
+          },
+          "limit": {
+            "type": "number",
+            "title": "Limit"
+          },
+          "delays": {
+            "items": {
+              "$ref": "#/components/schemas/Delay"
+            },
+            "type": "array",
+            "title": "Delays"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "limit",
+          "delays"
+        ],
+        "title": "BudgetChart"
+      },
       "CalibrationGroup": {
         "properties": {
           "parts": {
@@ -2085,6 +2694,372 @@
         ],
         "title": "Caution",
         "description": "What the final holdout showed. Sent with every risk, so it cannot be overlooked."
+      },
+      "ChartAlarm": {
+        "properties": {
+          "part_id": {
+            "type": "integer",
+            "title": "Part Id"
+          },
+          "rule": {
+            "type": "string",
+            "title": "Rule"
+          }
+        },
+        "type": "object",
+        "required": [
+          "part_id",
+          "rule"
+        ],
+        "title": "ChartAlarm"
+      },
+      "ChartPoint": {
+        "properties": {
+          "part_id": {
+            "type": "integer",
+            "title": "Part Id"
+          },
+          "tested_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Tested At"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "point": {
+            "type": "number",
+            "title": "Point",
+            "description": "What the chart draws: the value, its average or its sum"
+          },
+          "lower": {
+            "type": "number",
+            "title": "Lower"
+          },
+          "upper": {
+            "type": "number",
+            "title": "Upper"
+          }
+        },
+        "type": "object",
+        "required": [
+          "part_id",
+          "tested_at",
+          "value",
+          "point",
+          "lower",
+          "upper"
+        ],
+        "title": "ChartPoint"
+      },
+      "Checkpoint": {
+        "properties": {
+          "parts": {
+            "type": "integer",
+            "title": "Parts"
+          },
+          "part": {
+            "type": "integer",
+            "title": "Part"
+          },
+          "date": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Date"
+          },
+          "window": {
+            "type": "integer",
+            "title": "Window"
+          },
+          "window_start": {
+            "type": "integer",
+            "title": "Window Start"
+          },
+          "shifted": {
+            "type": "integer",
+            "title": "Shifted"
+          },
+          "expected": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Interval"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "changes": {
+            "type": "integer",
+            "title": "Changes"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/SeenEvent"
+            },
+            "type": "array",
+            "title": "Events"
+          }
+        },
+        "type": "object",
+        "required": [
+          "parts",
+          "part",
+          "date",
+          "window",
+          "window_start",
+          "shifted",
+          "expected",
+          "changes",
+          "events"
+        ],
+        "title": "Checkpoint"
+      },
+      "ComparedSignal": {
+        "properties": {
+          "signal": {
+            "type": "string",
+            "title": "Signal"
+          },
+          "missing": {
+            "type": "number",
+            "title": "Missing",
+            "description": "Share of this period's parts without a value"
+          },
+          "missing_before": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Missing Before",
+            "description": "The same share over all earlier parts. A change in it counts as a shift too"
+          },
+          "shift_index": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shift Index",
+            "description": "Population stability index against all earlier periods. Empty in the first period, and for signals never measured before"
+          },
+          "shifted": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shifted"
+          },
+          "readings_index": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Readings Index",
+            "description": "The same index, on readings alone"
+          },
+          "readings_shifted": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Readings Shifted"
+          },
+          "measuring_changed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Measuring Changed",
+            "description": "Measured on a share of parts that differs by more than 10 points"
+          }
+        },
+        "type": "object",
+        "required": [
+          "signal",
+          "missing",
+          "missing_before",
+          "shift_index",
+          "shifted",
+          "readings_index",
+          "readings_shifted",
+          "measuring_changed"
+        ],
+        "title": "ComparedSignal"
+      },
+      "Comparison": {
+        "properties": {
+          "reference": {
+            "$ref": "#/components/schemas/Stretch"
+          },
+          "now": {
+            "$ref": "#/components/schemas/Stretch"
+          },
+          "overlap": {
+            "type": "boolean",
+            "title": "Overlap"
+          },
+          "threshold": {
+            "type": "number",
+            "title": "Threshold"
+          },
+          "shifted": {
+            "type": "integer",
+            "title": "Shifted"
+          },
+          "expected": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Interval"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "signals": {
+            "items": {
+              "$ref": "#/components/schemas/ComparedSignal"
+            },
+            "type": "array",
+            "title": "Signals"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reference",
+          "now",
+          "overlap",
+          "threshold",
+          "shifted",
+          "expected",
+          "signals"
+        ],
+        "title": "Comparison",
+        "description": "Exploratory: the user chose the stretches, so a striking result may be a chosen one."
+      },
+      "ControlChart": {
+        "properties": {
+          "signal": {
+            "type": "string",
+            "title": "Signal"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "individuals",
+              "ewma",
+              "cusum"
+            ],
+            "title": "Kind"
+          },
+          "limits": {
+            "type": "string",
+            "enum": [
+              "textbook",
+              "resampled"
+            ],
+            "title": "Limits"
+          },
+          "centre": {
+            "type": "number",
+            "title": "Centre"
+          },
+          "spread": {
+            "type": "number",
+            "title": "Spread"
+          },
+          "limit": {
+            "type": "number",
+            "title": "Limit",
+            "description": "In spreads of what the chart draws"
+          },
+          "quiet": {
+            "type": "integer",
+            "title": "Quiet",
+            "description": "Parts between false alarms that the limit aims for"
+          },
+          "reference_parts": {
+            "type": "integer",
+            "title": "Reference Parts"
+          },
+          "reference_from": {
+            "type": "integer",
+            "title": "Reference From"
+          },
+          "reference_to": {
+            "type": "integer",
+            "title": "Reference To"
+          },
+          "likeness": {
+            "type": "number",
+            "title": "Likeness",
+            "description": "How much each reference part resembles the one before"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/ChartPoint"
+            },
+            "type": "array",
+            "title": "Points"
+          },
+          "alarms": {
+            "items": {
+              "$ref": "#/components/schemas/ChartAlarm"
+            },
+            "type": "array",
+            "title": "Alarms"
+          },
+          "rules": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Rules"
+          }
+        },
+        "type": "object",
+        "required": [
+          "signal",
+          "kind",
+          "limits",
+          "centre",
+          "spread",
+          "limit",
+          "quiet",
+          "reference_parts",
+          "reference_from",
+          "reference_to",
+          "likeness",
+          "points",
+          "alarms",
+          "rules"
+        ],
+        "title": "ControlChart"
       },
       "DataQuality": {
         "properties": {
@@ -2183,6 +3158,26 @@
           "parts"
         ],
         "title": "DayCount"
+      },
+      "Delay": {
+        "properties": {
+          "shift": {
+            "type": "number",
+            "title": "Shift",
+            "description": "Size of the change, in spreads"
+          },
+          "parts": {
+            "type": "number",
+            "title": "Parts",
+            "description": "Average parts until the alarm"
+          }
+        },
+        "type": "object",
+        "required": [
+          "shift",
+          "parts"
+        ],
+        "title": "Delay"
       },
       "Deviation": {
         "properties": {
@@ -2824,6 +3819,39 @@
         ],
         "title": "Interval"
       },
+      "KnownRate": {
+        "properties": {
+          "parts": {
+            "type": "integer",
+            "title": "Parts"
+          },
+          "failures": {
+            "type": "integer",
+            "title": "Failures"
+          },
+          "rate": {
+            "type": "number",
+            "title": "Rate"
+          },
+          "low": {
+            "type": "number",
+            "title": "Low"
+          },
+          "high": {
+            "type": "number",
+            "title": "High"
+          }
+        },
+        "type": "object",
+        "required": [
+          "parts",
+          "failures",
+          "rate",
+          "low",
+          "high"
+        ],
+        "title": "KnownRate"
+      },
       "LinksCheck": {
         "properties": {
           "signals": {
@@ -3029,6 +4057,113 @@
         ],
         "title": "ModelResult",
         "description": "One model on the holdout."
+      },
+      "Moment": {
+        "properties": {
+          "parts": {
+            "type": "integer",
+            "title": "Parts"
+          },
+          "part": {
+            "type": "integer",
+            "title": "Part"
+          },
+          "date": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Date"
+          },
+          "window": {
+            "type": "integer",
+            "title": "Window"
+          },
+          "window_start": {
+            "type": "integer",
+            "title": "Window Start"
+          },
+          "shifted": {
+            "type": "integer",
+            "title": "Shifted"
+          },
+          "expected": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Interval"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "changes": {
+            "type": "integer",
+            "title": "Changes"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/SeenEvent"
+            },
+            "type": "array",
+            "title": "Events"
+          },
+          "delay": {
+            "type": "integer",
+            "title": "Delay",
+            "description": "Days from testing until a result is known. An assumption"
+          },
+          "results_until": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Results Until"
+          },
+          "so_far": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KnownRate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KnownRate"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Among the latest 196 parts with results"
+          },
+          "signals": {
+            "items": {
+              "$ref": "#/components/schemas/SignalShift"
+            },
+            "type": "array",
+            "title": "Signals"
+          }
+        },
+        "type": "object",
+        "required": [
+          "parts",
+          "part",
+          "date",
+          "window",
+          "window_start",
+          "shifted",
+          "expected",
+          "changes",
+          "events",
+          "delay",
+          "results_until",
+          "so_far",
+          "recent",
+          "signals"
+        ],
+        "title": "Moment",
+        "description": "What was known at one checkpoint, and nothing later."
       },
       "Onset": {
         "properties": {
@@ -3672,6 +4807,108 @@
         ],
         "title": "RollingRate"
       },
+      "RuleAlert": {
+        "properties": {
+          "part": {
+            "type": "integer",
+            "title": "Part"
+          },
+          "date": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Date"
+          },
+          "signals": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Signals",
+            "description": "One signal for each family that moved"
+          }
+        },
+        "type": "object",
+        "required": [
+          "part",
+          "date",
+          "signals"
+        ],
+        "title": "RuleAlert"
+      },
+      "RuleReplay": {
+        "properties": {
+          "run": {
+            "type": "integer",
+            "title": "Run",
+            "description": "Parts in one run"
+          },
+          "learning": {
+            "type": "integer",
+            "title": "Learning",
+            "description": "Parts before the rule can start"
+          },
+          "alerts": {
+            "items": {
+              "$ref": "#/components/schemas/RuleAlert"
+            },
+            "type": "array",
+            "title": "Alerts"
+          },
+          "by_chance": {
+            "$ref": "#/components/schemas/Interval",
+            "description": "Alerts when the same runs come in a random order, so that nothing lasts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "run",
+          "learning",
+          "alerts",
+          "by_chance"
+        ],
+        "title": "RuleReplay"
+      },
+      "RuleRequest": {
+        "properties": {
+          "distance": {
+            "type": "number",
+            "maximum": 10.0,
+            "minimum": 0.5,
+            "title": "Distance",
+            "description": "Standard deviations of earlier runs"
+          },
+          "hold": {
+            "type": "integer",
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Hold",
+            "description": "Runs in a row"
+          },
+          "families": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Families"
+          },
+          "watch": {
+            "type": "string",
+            "enum": [
+              "readings",
+              "measuring"
+            ],
+            "title": "Watch",
+            "default": "readings"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "distance",
+          "hold",
+          "families"
+        ],
+        "title": "RuleRequest"
+      },
       "ScenarioRequest": {
         "properties": {
           "name": {
@@ -3843,6 +5080,35 @@
           "failed"
         ],
         "title": "ScoredPart"
+      },
+      "SeenEvent": {
+        "properties": {
+          "part": {
+            "type": "integer",
+            "title": "Part"
+          },
+          "date": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Date"
+          },
+          "families": {
+            "type": "integer",
+            "title": "Families"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "part",
+          "date",
+          "families",
+          "limit"
+        ],
+        "title": "SeenEvent"
       },
       "Shift": {
         "properties": {
@@ -4528,6 +5794,61 @@
           "status"
         ],
         "title": "Status"
+      },
+      "Stretch": {
+        "properties": {
+          "first_part": {
+            "type": "integer",
+            "title": "First Part"
+          },
+          "last_part": {
+            "type": "integer",
+            "title": "Last Part"
+          },
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "title": "End"
+          },
+          "parts": {
+            "type": "integer",
+            "title": "Parts"
+          },
+          "failures": {
+            "type": "integer",
+            "title": "Failures"
+          },
+          "rate": {
+            "type": "number",
+            "title": "Rate"
+          },
+          "low": {
+            "type": "number",
+            "title": "Low"
+          },
+          "high": {
+            "type": "number",
+            "title": "High"
+          }
+        },
+        "type": "object",
+        "required": [
+          "first_part",
+          "last_part",
+          "start",
+          "end",
+          "parts",
+          "failures",
+          "rate",
+          "low",
+          "high"
+        ],
+        "title": "Stretch"
       },
       "Week": {
         "properties": {

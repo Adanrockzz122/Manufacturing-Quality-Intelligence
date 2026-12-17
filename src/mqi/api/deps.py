@@ -11,6 +11,7 @@ from sklearn.base import BaseEstimator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from mqi.analytics.alerts import Timeline
 from mqi.api import errors
 from mqi.config import Settings
 from mqi.data.columns import SIGNALS
@@ -28,15 +29,35 @@ class State:
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
         self.engine = make_engine(settings)
+        self._timeline: tuple[tuple[str, ...], Timeline] | None = None
 
     @cached_property
     def model(self) -> tuple[BaseEstimator, dict[str, Any]]:
         return load_model(self.settings.artifacts_dir / "models" / "chosen")
 
     @cached_property
+    def parts(self) -> pd.DataFrame:
+        """The whole table, for routes that work something out from it."""
+        try:
+            return pd.read_parquet(parts_path(self.settings.data_dir))
+        except FileNotFoundError as error:
+            raise errors.problem(503, "The parts are not available here.") from error
+
+    @cached_property
+    def values(self) -> np.ndarray:
+        return self.parts[SIGNALS].to_numpy(dtype=float)
+
+    @property
     def background(self) -> np.ndarray:
         """Parts that a linear model's explanation is relative to. Tree models ignore it."""
-        return pd.read_parquet(parts_path(self.settings.data_dir))[SIGNALS].to_numpy()
+        return self.values
+
+    def timeline(self, stand_ins: tuple[str, ...]) -> Timeline:
+        """Kept between requests, because it is the same for every rule."""
+        if self._timeline is None or self._timeline[0] != stand_ins:
+            values = self.parts[list(stand_ins)].to_numpy(dtype=float)
+            self._timeline = (stand_ins, Timeline(values, self.settings.random_seed))
+        return self._timeline[1]
 
 
 def get_state(request: Request) -> State:
