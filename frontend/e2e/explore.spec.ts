@@ -21,6 +21,10 @@ const SCREENS = [
   "parts/12",
   "changes",
   "changes/1",
+  "charts",
+  "compare",
+  "time",
+  "alerts",
 ];
 for (const theme of ["light", "dark"] as const) {
   for (const [size, width] of Object.entries({ phone: 375, desktop: 1440 })) {
@@ -70,6 +74,38 @@ test("an event leads to its signals, and claims no cause", async ({ page }) => {
   await expect(page.getByText(/Changed around 23 Apr \(21 Apr to 28 Apr\)/)).toBeVisible();
   await page.goto("/changes/999");
   await expect(page.getByRole("alert")).toContainText("Nothing at");
+});
+
+test("the time machine hides what came later, and plays", async ({ page }) => {
+  await page.goto("/time?delay=2");
+  await expect(page.getByRole("heading", { name: /^You are in / })).toBeVisible();
+  await expect(page.getByText(/^results until/)).toBeVisible();
+  const rows = page.getByRole("table").last().getByRole("row");
+  await expect(rows).toHaveCount(2);
+  await page.getByRole("slider", { name: "Day", exact: true }).press("ArrowRight");
+  await expect(rows).toHaveCount(3);
+  await expect(page).toHaveURL(/at=2/);
+  await page.getByRole("button", { name: "Play" }).click();
+  await expect(rows).toHaveCount(4);
+  await page.getByRole("button", { name: "Pause" }).click();
+});
+
+test("a control chart follows its settings, and counts looks at comparisons", async ({ page }) => {
+  await page.goto("/charts");
+  await expect(page.getByRole("img", { name: /^S060, Individuals/ })).toBeVisible();
+  await page.getByRole("radio", { name: "EWMA" }).click();
+  await expect(page.getByRole("img", { name: /^S060, EWMA/ })).toBeVisible();
+  await expect(page).toHaveURL(/kind=ewma/);
+  await page.goto("/compare");
+  await expect(page.getByText(/This is look 1 /)).toBeVisible();
+  await page.getByRole("radio", { name: "Just before, same length" }).click();
+  await expect(page.getByText(/This is look 2 /)).toBeVisible();
+});
+
+test("an alert rule says what chance would do", async ({ page }) => {
+  await page.goto("/alerts");
+  await expect(page.getByText(/in a random order, where nothing lasts, gave/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Daily digest" })).toBeVisible();
 });
 
 test("any part can be found, and results stay hidden until asked for", async ({ page }) => {

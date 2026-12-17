@@ -124,13 +124,13 @@ export function ChoiceField<T extends string>({
           const chosen = options.find((option) => option.value === next);
           if (chosen) onChange(chosen.value);
         }}
-        className="inline-flex h-8 rounded-sm border border-control bg-surface p-0.5"
+        className="inline-flex min-h-8 max-w-full flex-wrap rounded-sm border border-control bg-surface p-0.5"
       >
         {options.map((option) => (
           <ToggleGroup.Item
             key={option.value}
             value={option.value}
-            className="rounded-xs px-2.5 text-sm text-muted transition-colors duration-150 hover:text-ink data-[state=on]:bg-accent-soft data-[state=on]:font-medium data-[state=on]:text-ink"
+            className="min-h-6.5 rounded-xs px-2.5 text-sm text-muted transition-colors duration-150 hover:text-ink data-[state=on]:bg-accent-soft data-[state=on]:font-medium data-[state=on]:text-ink"
           >
             {option.label}
           </ToggleGroup.Item>

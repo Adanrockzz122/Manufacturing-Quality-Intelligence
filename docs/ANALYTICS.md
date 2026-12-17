@@ -106,3 +106,17 @@ Added after version 1.0.0. Built into `artifacts/analytics/` as JSON documents, 
 - Of 35 groups of signals that go missing together, eight changed how often they are measured.
 
 Every one of these looks at the whole record, so they describe it. None was used to change the model.
+
+## Questions the user asks
+
+Control charts, comparisons and alert rules are worked out on request, from the same functions as the published results.
+
+| Part | How it was checked |
+|---|---|
+| Run lengths of the three charts | Against published ones, for example 370 and 43.9 parts for a three-spread chart |
+| Limits fitted to the data | On wandering series, textbook limits gave 23 to 47 false alarms in 800 parts for the two charts with a memory. Fitted ones gave 3 to 6, where about 2 would be ideal |
+| Any stretch against any other | The eight published counts come out exactly. The quick expected counts are within 3 of the published ones, which take minutes |
+| Alert rules | The same runs of parts in random orders say what a rule does by chance |
+| Time machine | Changing every later part changes nothing at an earlier checkpoint |
+
+**What the time machine shows.** The event around 4 September stood out by 11 September, seven days later, and in every look after that. The one around 13 August came and went. That agrees with its narrow margin in the whole record.

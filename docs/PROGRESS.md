@@ -1,7 +1,7 @@
 # Progress
 
 **Current state:** [version 1.0.0](https://github.com/Adanrockzz122/Manufacturing-Quality-Intelligence/releases/tag/v1.0.0) is published. The 75 proposed features are being built in batches 18 to 25 (D-016). [FEATURE_STATUS.md](FEATURE_STATUS.md) lists each one.
-**Next:** Batch 20 in [the roadmap](IMPLEMENTATION_ROADMAP.md).
+**Next:** Batch 21 in [the roadmap](IMPLEMENTATION_ROADMAP.md).
 
 ---
 
@@ -676,3 +676,17 @@ No result, model or evaluation changed.
 - An event says that signals changed together. SECOM has no log that could say why.
 - The first event only just passes its limit. It should be read with care.
 - Building the results takes about 80 seconds longer.
+
+## Batch 20: Control charts and the time machine (2026-12-18)
+
+**Implemented:** M02, M03, M04, M05, M19, L02, in a new Workbench group.
+
+- Browser tests for these screens use answers recorded from the real API on synthetic data (`scripts/record_answers.py`). Writing such answers by hand would have tested my imagination.
+- The expected count for any stretch uses fixed bins, which turns minutes into half a second.
+- An approximation for the EWMA chart breaks down at very strict limits, so the search for a limit stays below them.
+
+**Known limitations**
+
+- The alarm budget's table assumes independent readings with a bell shape. The screen says what really happens on this record beside it.
+- Checkpoints are about a week apart.
+- The first start takes about two minutes longer.

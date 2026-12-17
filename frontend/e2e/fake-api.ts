@@ -31,6 +31,7 @@ import type {
   SimulationResponse,
 } from "../src/api/client";
 import { savingAt } from "../src/features/simulator/saving";
+import recordedAnswers from "./recorded.json" with { type: "json" };
 import { CAUTION, PART_A, PERIODS, SHIFTS, SIGNALS } from "../src/gallery/sample";
 
 /** Answers for the API, made from the gallery's synthetic data. The generated types keep their
@@ -433,6 +434,14 @@ function allParts(query: URLSearchParams): PartList {
   };
 }
 
+/** Made by scripts/record_answers.py from synthetic data. */
+const recorded = recordedAnswers as Record<string, unknown>;
+/** An answer for the same address with other settings, if there is none for these. */
+const nearest = (asked: string) => {
+  const [path] = asked.split("?");
+  return Object.keys(recorded).find((key) => key.split("?")[0] === path) ?? "";
+};
+
 const problem = (status: number, message: string) => ({
   status,
   json: { error: { code: "not_found", message, details: [] } },
@@ -451,6 +460,9 @@ export async function fakeApi(page: Page) {
     if (path === "/overview") return route.fulfill({ json: overview });
     if (path === "/drift") return route.fulfill({ json: drift });
     if (shiftPeriod) return route.fulfill({ json: shiftsOf(Number(shiftPeriod)) });
+    const asked = path + url.search;
+    const answer = recorded[asked] ?? recorded[nearest(asked)];
+    if (answer !== undefined) return route.fulfill({ json: answer });
     if (path === "/events") return route.fulfill({ json: events });
     if (path === "/events/1") return route.fulfill({ json: events.events[0] });
     if (path === "/onsets") return route.fulfill({ json: onsets });
