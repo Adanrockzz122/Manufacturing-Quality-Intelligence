@@ -20,7 +20,9 @@ CODES = {
     404: "not_found",
     405: "method_not_allowed",
     409: "conflict",
+    413: "too_large",
     422: "invalid_request",
+    429: "too_many_requests",
     503: "unavailable",
 }
 
@@ -44,7 +46,7 @@ def install(app: FastAPI) -> None:
         except Exception:
             # The reason goes to the log. The reader gets an id to quote, and no internals.
             log.exception("request %s failed", request_id)
-            response = _respond(500, "internal", f"Something went wrong. Reference: {request_id}")
+            response = respond(500, "internal", f"Something went wrong. Reference: {request_id}")
             response.headers["X-Request-ID"] = request_id
             return response
         finally:
@@ -62,7 +64,9 @@ def install(app: FastAPI) -> None:
 
     @app.exception_handler(StarletteHTTPException)
     async def known(_request: Request, error: StarletteHTTPException) -> JSONResponse:
-        return _respond(error.status_code, CODES.get(error.status_code, "error"), error.detail)
+        response = respond(error.status_code, CODES.get(error.status_code, "error"), error.detail)
+        response.headers.update(error.headers or {})
+        return response
 
     @app.exception_handler(RequestValidationError)
     async def invalid(_request: Request, error: RequestValidationError) -> JSONResponse:
@@ -70,15 +74,13 @@ def install(app: FastAPI) -> None:
             f"{'.'.join(map(str, item['loc'][1:])) or item['loc'][0]}: {item['msg']}"
             for item in error.errors()
         ]
-        return _respond(422, "invalid_request", "The request is not valid.", details)
+        return respond(422, "invalid_request", "The request is not valid.", details)
 
     @app.exception_handler(OperationalError)
     async def no_database(_request: Request, _error: OperationalError) -> JSONResponse:
-        return _respond(503, "unavailable", "The database cannot be reached.")
+        return respond(503, "unavailable", "The database cannot be reached.")
 
 
-def _respond(
-    status: int, code: str, message: str, details: list[str] | None = None
-) -> JSONResponse:
+def respond(status: int, code: str, message: str, details: list[str] | None = None) -> JSONResponse:
     body = ErrorResponse(error=ErrorDetail(code=code, message=message, details=details or []))
     return JSONResponse(body.model_dump(), status)

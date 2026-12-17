@@ -19,7 +19,7 @@ from mqi.analytics.health import calibration_groups, recall_for_share
 from mqi.analytics.monitoring import MATERIAL_SHIFT
 from mqi.analytics.queue import capacity_curve
 from mqi.analytics.simulate import Assumptions, simulate
-from mqi.api import errors
+from mqi.api import errors, guard, web
 from mqi.api import models as m
 from mqi.config import Settings
 from mqi.data.columns import SIGNALS
@@ -36,6 +36,8 @@ CREDIT = (
     "Semiconductor production data, with columns renamed and times parsed."
 )
 HOLDOUT = "holdout"
+# Far more than typing into the simulator needs, and little enough to keep the computer usable.
+COMPUTED_PER_MINUTE = 240
 KNOWN_SIGNALS = frozenset(SIGNALS)
 
 SignalName = Annotated[str, Path(pattern=r"^S\d{3}$", examples=["S060"])]
@@ -68,6 +70,10 @@ def get_state(request: Request) -> State:
 def get_session(state: Annotated[State, Depends(get_state)]) -> Iterator[Session]:
     with Session(state.engine) as session:
         yield session
+
+
+def computing() -> None:
+    """Marks an endpoint that computes each time. Each app replaces it with its own limit."""
 
 
 Db = Annotated[Session, Depends(get_session)]
@@ -357,7 +363,7 @@ def model(db: Db) -> m.ModelDetail:
     )
 
 
-@router.post("/score", tags=["model"])
+@router.post("/score", tags=["model"], dependencies=[Depends(computing)])
 def score(db: Db, state: Shared, request: m.ScoreRequest) -> m.ScoreResponse:
     """Score one part from its measurements, with the same steps used in training."""
     unknown = sorted(set(request.signals) - KNOWN_SIGNALS)
@@ -387,7 +393,7 @@ def score(db: Db, state: Shared, request: m.ScoreRequest) -> m.ScoreResponse:
     )
 
 
-@router.post("/simulate", tags=["policy"])
+@router.post("/simulate", tags=["policy"], dependencies=[Depends(computing)])
 def simulate_policy(db: Db, state: Shared, request: m.SimulationRequest) -> m.SimulationResponse:
     """Simulate an inspection policy, using what the model really found on the holdout."""
     recall = recall_for_share(
@@ -531,10 +537,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         # Short operation names, because the generated client uses them as function names.
         generate_unique_id_function=lambda route: route.name,
         responses={
+            429: {"model": m.ErrorResponse, "description": "Too many requests"},
             422: {"model": m.ErrorResponse, "description": "The request is not valid"},
             503: {"model": m.ErrorResponse, "description": "Results are not available"},
         },
     )
     app.include_router(router)
+    app.dependency_overrides[computing] = guard.RateLimit(COMPUTED_PER_MINUTE)
     errors.install(app)
+    guard.install(app)
+    if chosen.web_dir is not None:
+        web.install(app, chosen.web_dir)
     return app

@@ -38,7 +38,7 @@ def inputs(run_settings: Settings) -> Inputs:
 def client(database: Engine, run_settings: Settings, inputs: Inputs) -> Iterator[TestClient]:
     migrate(database)
     load(database, inputs)
-    with TestClient(create_app(run_settings)) as test_client:
+    with TestClient(create_app(run_settings), base_url="http://localhost") as test_client:
         yield test_client
 
 
@@ -253,7 +253,7 @@ def test_empty_database_is_explained(database: Engine, client: TestClient, input
 
 def test_unreachable_database_is_explained(run_settings: Settings) -> None:
     nowhere = run_settings.model_copy(update={"db_port": 1})
-    with TestClient(create_app(nowhere)) as client:
+    with TestClient(create_app(nowhere), base_url="http://localhost") as client:
         response = client.get("/api/overview")
     assert response.status_code == 503
     assert response.json()["error"]["code"] == "unavailable"
