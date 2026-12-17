@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import { readTokens, useAppearance } from "../app/theme";
 import {
@@ -19,8 +19,10 @@ const SHIFT_TOKENS = ["shift-0", "shift-1", "shift-2", "shift-3", "shift-4"] as 
 
 export interface StripSignal {
   signal: string;
-  /** Distance from usual, in the unit the steps use. Null means it was not measured. */
+  /** Distance from usual, in the unit the steps use. Null means there is none, and shows as a gap. */
   value: number | null;
+  /** Keeps the tick grey whatever its height, because the distance may be chance. */
+  unclear?: boolean;
 }
 
 interface Props {
@@ -29,13 +31,29 @@ interface Props {
   /** Where each colour step begins. */
   steps: Steps;
   /** Says a value in words, such as "2.4 spreads above usual". */
-  describe: (value: number) => string;
+  describe: (value: number, index: number) => string;
+  /** Why a value is empty. */
+  gap?: string;
+  /** Replaces the list of colour steps. */
+  legend?: readonly LegendEntry[];
+  /** Shown beside the selected signal, for example a link to it. */
+  action?: ReactNode;
   selected: number;
   onSelect: (index: number) => void;
 }
 
 /** One tick per signal, in file order. Neighbours are not physically related. */
-export function SignalStrip({ label, signals, steps, describe, selected, onSelect }: Props) {
+export function SignalStrip({
+  label,
+  signals,
+  steps,
+  describe,
+  gap = "not measured",
+  legend = stepLegend(steps),
+  action,
+  selected,
+  onSelect,
+}: Props) {
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [width, setWidth] = useState(0);
@@ -63,7 +81,7 @@ export function SignalStrip({ label, signals, steps, describe, selected, onSelec
   const say = (index: number) => {
     const item = signals[index];
     if (!item) return "";
-    return `${item.signal}, ${item.value === null ? "not measured" : describe(item.value)}`;
+    return `${item.signal}, ${item.value === null ? gap : describe(item.value, index)}`;
   };
   const shown = hovered ?? selected;
   const item = signals[shown];
@@ -73,12 +91,15 @@ export function SignalStrip({ label, signals, steps, describe, selected, onSelec
 
   return (
     <div>
-      <p className="mb-2 flex flex-wrap items-baseline gap-x-3 text-sm" aria-hidden="true">
-        <span className="font-mono text-md font-medium">{item?.signal}</span>
-        <span className="text-muted">
-          {item && (item.value === null ? "Not measured" : describe(item.value))}
+      <div className="mb-2 flex min-h-6 flex-wrap items-baseline gap-x-3 text-sm">
+        <span className="contents" aria-hidden="true">
+          <span className="font-mono text-md font-medium">{item?.signal}</span>
+          <span className="text-muted">
+            {item && (item.value === null ? gap : describe(item.value, shown))}
+          </span>
         </span>
-      </p>
+        {action}
+      </div>
       <div
         ref={box}
         role="slider"
@@ -121,12 +142,8 @@ export function SignalStrip({ label, signals, steps, describe, selected, onSelec
           />
         )}
         <span
-          className="pointer-events-none absolute w-px bg-accent"
-          style={{ left: at.x, top: at.y, height: ROW_HEIGHT + 4 }}
-        />
-        <span
-          className="pointer-events-none absolute size-0 border-x-4 border-b-5 border-x-transparent border-b-accent"
-          style={{ left: at.x - 3.5, top: at.y + ROW_HEIGHT + 2 }}
+          className="pointer-events-none absolute size-0 border-x-5 border-b-7 border-x-transparent border-b-accent"
+          style={{ left: at.x - 4, top: at.y + ROW_HEIGHT + 2 }}
         />
         {Array.from({ length: layout.rows }, (_, row) => {
           const first = signals[row * layout.perRow]?.signal;
@@ -155,7 +172,7 @@ export function SignalStrip({ label, signals, steps, describe, selected, onSelec
           );
         })}
       </div>
-      <Legend steps={steps} missing={missing} />
+      <Legend entries={legend} gap={gap} missing={missing} />
     </div>
   );
 }
@@ -163,26 +180,49 @@ export function SignalStrip({ label, signals, steps, describe, selected, onSelec
 const SWATCH = ["bg-shift-0", "bg-shift-1", "bg-shift-2", "bg-shift-3", "bg-shift-4"] as const;
 const SWATCH_HEIGHT = [5, 7, 9, 11, 13] as const;
 
-function Legend({ steps, missing }: { steps: Steps; missing: number }) {
-  const text = (level: Level) =>
-    level === 0
-      ? `under ${steps[0]}`
-      : level === 4
-        ? `${steps[3]} or more`
-        : `${steps[level - 1]} to ${steps[level]}`;
+export interface LegendEntry {
+  level: Level;
+  text: string;
+}
+
+function stepLegend(steps: Steps): LegendEntry[] {
+  return LEVELS.map((level) => ({
+    level,
+    text:
+      level === 0
+        ? `under ${steps[0]}`
+        : level === 4
+          ? `${steps[3]} or more`
+          : `${steps[level - 1]} to ${steps[level]}`,
+  }));
+}
+
+function Legend({
+  entries,
+  gap,
+  missing,
+}: {
+  entries: readonly LegendEntry[];
+  gap: string;
+  missing: number;
+}) {
   return (
     <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
-      {LEVELS.map((level) => (
+      {entries.map(({ level, text }) => (
         <li key={level} className="flex items-end gap-1.5">
           <span
             className={`mb-0.5 w-1 ${SWATCH[level]}`}
             style={{ height: SWATCH_HEIGHT[level] }}
             aria-hidden="true"
           />
-          {text(level)}
+          {text}
         </li>
       ))}
-      {missing > 0 && <li>Gap: not measured ({missing})</li>}
+      {missing > 0 && (
+        <li>
+          Gap: {gap} ({missing})
+        </li>
+      )}
     </ul>
   );
 }
@@ -209,11 +249,11 @@ function draw(
 
   // Edges are snapped to whole device pixels, or thin ticks would blur unevenly.
   const thick = Math.max(1, Math.floor(Math.min(layout.pitch * 0.6, 3) * scale));
-  signals.forEach(({ value }, index) => {
+  signals.forEach(({ value, unclear }, index) => {
     if (value === null) return;
     const { x, y } = positionOf(index, layout);
     const tall = Math.round(tickHeight(value, steps) * ROW_HEIGHT * scale);
-    context.fillStyle = colours[SHIFT_TOKENS[levelOf(value, steps)]];
+    context.fillStyle = colours[SHIFT_TOKENS[unclear ? 0 : levelOf(value, steps)]];
     context.fillRect(
       Math.round(x * scale),
       Math.round((y + ROW_HEIGHT) * scale) - tall,

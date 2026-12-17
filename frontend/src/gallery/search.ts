@@ -24,3 +24,5 @@ export function readGallerySearch(raw: Record<string, unknown>): GallerySearch {
     signal: Number.isInteger(signal) && signal >= 1 && signal <= 590 ? signal : 60,
   };
 }
+
+export const GALLERY_DEFAULTS = readGallerySearch({});

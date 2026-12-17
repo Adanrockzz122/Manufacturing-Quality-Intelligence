@@ -2,13 +2,13 @@ import type { CustomSeriesRenderItem } from "echarts";
 import type { EChartsCoreOption } from "echarts/core";
 
 import type { PeriodRate, Shift } from "../api/client";
-import { count, day, percent } from "../lib/format";
+import { count, day, percent, periodName, span } from "../lib/format";
 import { animate, type Colours } from "./Chart";
 
 const GRID = { left: 4, right: 12, top: 16, bottom: 4, containLabel: true };
 
 /** Colour means "changed", so a plain rate is drawn in ink and its uncertainty in grey. */
-export function rateOption(periods: readonly PeriodRate[]) {
+export function rateOption(periods: readonly PeriodRate[], selected = -1) {
   const average =
     periods.reduce((sum, p) => sum + p.failures, 0) /
     Math.max(
@@ -36,7 +36,7 @@ export function rateOption(periods: readonly PeriodRate[]) {
       formatter: ([first]: { dataIndex: number }[]) => {
         const p = first && periods[first.dataIndex];
         return p
-          ? `${day(p.start)} to ${day(p.end)}<br><b>${percent(p.rate)}</b> failed<br>` +
+          ? `${periodName(p.period)}, ${span(p.start, p.end)}<br><b>${percent(p.rate)}</b> failed<br>` +
               `${percent(p.low)} to ${percent(p.high)} (95% interval)<br>` +
               `${count(p.failures)} of ${count(p.parts)} parts`
           : "";
@@ -57,7 +57,11 @@ export function rateOption(periods: readonly PeriodRate[]) {
         symbol: "circle",
         symbolSize: 9,
         lineStyle: { width: 2 },
-        data: periods.map((p) => p.rate),
+        data: periods.map((p, index) =>
+          index === selected
+            ? { value: p.rate, symbolSize: 13, itemStyle: { color: colours.accent } }
+            : p.rate,
+        ),
         markLine: {
           silent: true,
           symbol: "none",
@@ -74,19 +78,19 @@ export function rateOption(periods: readonly PeriodRate[]) {
   });
 }
 
-export function shiftOption(shifts: readonly Shift[]) {
+export function shiftOption(shifts: readonly Shift[], selected?: number) {
   return (colours: Colours): EChartsCoreOption => ({
     animation: animate(),
     animationDuration: 180,
     grid: GRID,
-    xAxis: { type: "category", data: shifts.map((s) => `Period ${s.period + 1}`) },
+    xAxis: { type: "category", data: shifts.map((s) => periodName(s.period)) },
     yAxis: { type: "value", min: 0, axisLabel: { formatter: (v: number) => `${v * 100}%` } },
     tooltip: {
       trigger: "axis",
       formatter: ([first]: { dataIndex: number }[]) => {
         const s = first && shifts[first.dataIndex];
         return s
-          ? `Period ${s.period + 1}<br><b>${percent(s.shifted / s.compared)}</b> of signals shifted<br>` +
+          ? `${periodName(s.period)}<br><b>${percent(s.shifted / s.compared)}</b> of signals shifted<br>` +
               `${count(s.shifted)} of ${count(s.compared)} compared`
           : "";
       },
@@ -97,7 +101,10 @@ export function shiftOption(shifts: readonly Shift[]) {
         color: colours["shift-3"],
         barMaxWidth: 28,
         itemStyle: { borderRadius: [3, 3, 0, 0] },
-        data: shifts.map((s) => s.shifted / s.compared),
+        data: shifts.map((s) => ({
+          value: s.shifted / s.compared,
+          itemStyle: { opacity: selected === undefined || s.period === selected ? 1 : 0.45 },
+        })),
       },
     ],
   });

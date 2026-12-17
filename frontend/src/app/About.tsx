@@ -1,8 +1,7 @@
 import { Dialog } from "radix-ui";
 
 import { Close } from "../ui/icons";
-
-const LINK = "text-accent underline underline-offset-2";
+import { LINK } from "../ui/link";
 
 export function About() {
   return (
