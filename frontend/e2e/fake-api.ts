@@ -99,6 +99,7 @@ const problem = (status: number, message: string) => ({
   json: { error: { code: "not_found", message, details: [] } },
 });
 
+/** Catches every request, so that no test can quietly rely on a real API that happens to run. */
 export async function fakeApi(page: Page) {
   await page.route("**/api/**", (route) => {
     const path = new URL(route.request().url()).pathname.replace("/api", "");
