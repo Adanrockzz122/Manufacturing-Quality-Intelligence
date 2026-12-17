@@ -1,0 +1,32 @@
+name: Release
+
+# Pushing a tag such as v1.0.0 runs every check, then drafts a release for the owner to publish.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+
+  draft:
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The tag matches both packages
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          grep -qx "version = \"$version\"" pyproject.toml
+          grep -q "\"version\": \"$version\"" frontend/package.json
+      - run: gh release create "$GITHUB_REF_NAME" --draft --verify-tag --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
