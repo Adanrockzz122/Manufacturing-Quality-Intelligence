@@ -47,6 +47,8 @@ select = ["A", "ARG", "B", "C4", "E", "F", "I", "N", "NPY", "PD", "PT", "PTH", "
 # scikit-learn passes y to every step, whether or not it is used.
 "src/mqi/features/filters.py" = ["ARG002"]
 "src/mqi/explain/**" = ["PD011"]
+# Alembic writes these, and the tables module is the place to read the schema.
+"migrations/versions/*" = ["E501"]
 # PD011 mistakes SHAP's `.values` for the pandas one. PD101 is about speed, not correctness.
 "tests/**" = ["N803", "N806", "PD011", "PD101"]
 
@@ -67,8 +69,11 @@ disallow_subclassing_any = false
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["scripts"]
-addopts = ["--strict-markers", "--strict-config", "-m", "not secom"]
-markers = ["secom: needs the real dataset. Build it with: uv run python -m mqi.data"]
+addopts = ["--strict-markers", "--strict-config", "-m", "not secom and not database"]
+markers = [
+    "database: needs PostgreSQL. Start it as described in docs/RUNBOOK.md",
+    "secom: needs the real dataset. Build it with: uv run python -m mqi.data",
+]
 filterwarnings = ["error"]
 xfail_strict = true
 
@@ -84,7 +89,7 @@ root_package = "mqi"
 name = "Modules only import downwards"
 type = "layers"
 containers = ["mqi"]
-layers = ["(api)", "(db)", "analytics", "explain", "models", "features", "data", "config"]
+layers = ["(api)", "db", "analytics", "explain", "models", "features", "data", "config"]
 
 [dependency-groups]
 dev = [
