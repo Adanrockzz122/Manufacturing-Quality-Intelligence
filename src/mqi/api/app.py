@@ -395,6 +395,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         docs_url="/api/docs",
         redoc_url=None,
         openapi_url="/api/openapi.json",
+        # Short operation names, because the generated client uses them as function names.
+        generate_unique_id_function=lambda route: route.name,
         responses={
             422: {"model": m.ErrorResponse, "description": "The request is not valid"},
             503: {"model": m.ErrorResponse, "description": "Results are not available"},
