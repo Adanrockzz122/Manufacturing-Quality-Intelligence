@@ -10,9 +10,12 @@ import {
 } from "@tanstack/react-router";
 
 import {
+  QUEUE_DEFAULTS,
   readOverviewSearch,
+  readQueueSearch,
   readSignalsSearch,
   SIGNALS_DEFAULTS,
+  type QueueSearch,
   type SignalsSearch,
 } from "../features/search";
 import { GALLERY_DEFAULTS, readGallerySearch } from "../gallery/search";
@@ -42,7 +45,7 @@ const home = createRoute({
   },
 });
 
-const [queue, model, simulator] = EXPERIMENTAL;
+const [, model, simulator] = EXPERIMENTAL;
 const planned = <P extends string>(path: P) =>
   createRoute({ getParentRoute: () => root, path, component: () => <Planned path={path} /> });
 
@@ -64,6 +67,30 @@ const signals = createRoute({
   component: lazyRouteComponent(() => import("../features/signals/Signals"), "Signals"),
 });
 
+const queue = createRoute({
+  getParentRoute: () => root,
+  path: "/queue",
+  validateSearch: (raw: Partial<QueueSearch> & SearchSchemaInput) => readQueueSearch({ ...raw }),
+  search: { middlewares: [stripSearchParams(QUEUE_DEFAULTS)] },
+  component: lazyRouteComponent(() => import("../features/queue/Queue"), "Queue"),
+});
+
+const part = createRoute({
+  getParentRoute: () => root,
+  path: "/queue/$partId",
+  params: {
+    parse: ({ partId }: { partId: string }) => {
+      const id = Number(partId);
+      // False means the address does not match, so the "no page here" message shows.
+      return Number.isInteger(id) && id >= 1 && id < 2 ** 31 && { partId: id };
+    },
+    stringify: ({ partId }: { partId: number }) => ({ partId: String(partId) }),
+  },
+  validateSearch: (raw: Partial<QueueSearch> & SearchSchemaInput) => readQueueSearch({ ...raw }),
+  search: { middlewares: [stripSearchParams(QUEUE_DEFAULTS)] },
+  component: lazyRouteComponent(() => import("../features/queue/Part"), "Part"),
+});
+
 const gallery = createRoute({
   getParentRoute: () => root,
   path: "/gallery",
@@ -78,7 +105,8 @@ export const createAppRouter = () =>
       home,
       overview,
       signals,
-      planned(queue.path),
+      queue,
+      part,
       planned(model.path),
       planned(simulator.path),
       gallery,

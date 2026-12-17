@@ -33,3 +33,9 @@ export function describeLink({ effect, linked }: Pick<Signal, "effect" | "linked
   if (!linked) return `no clear difference, AUC ${fixed(effect, 3)}`;
   return `${effect > 0.5 ? "higher" : "lower"} in failed parts, AUC ${fixed(effect, 3)}`;
 }
+
+export function describeSpread(distance: number): string {
+  const size = fixed(Math.abs(distance), 1);
+  if (size === "0.0") return "at the usual level";
+  return `${size} ${size === "1.0" ? "spread" : "spreads"} ${distance < 0 ? "below" : "above"} usual`;
+}
