@@ -5,6 +5,36 @@ export type ClientOptions = {
 };
 
 /**
+ * CalibrationGroup
+ */
+export type CalibrationGroup = {
+    /**
+     * Parts
+     */
+    parts: number;
+    /**
+     * Failures
+     */
+    failures: number;
+    /**
+     * Predicted
+     */
+    predicted: number;
+    /**
+     * Rate
+     */
+    rate: number;
+    /**
+     * Low
+     */
+    low: number;
+    /**
+     * High
+     */
+    high: number;
+};
+
+/**
  * CapacityPoint
  */
 export type CapacityPoint = {
@@ -74,6 +104,24 @@ export type Drift = {
 };
 
 /**
+ * Driver
+ */
+export type Driver = {
+    /**
+     * Signal
+     */
+    signal: string;
+    /**
+     * Median Rank
+     */
+    median_rank: number;
+    /**
+     * Folds In Top 10
+     */
+    folds_in_top_10: number;
+};
+
+/**
  * ErrorDetail
  */
 export type ErrorDetail = {
@@ -98,6 +146,27 @@ export type ErrorDetail = {
  */
 export type ErrorResponse = {
     error: ErrorDetail;
+};
+
+/**
+ * Evidence
+ *
+ * The chosen model on one set of parts, always compared only within time periods.
+ */
+export type Evidence = {
+    /**
+     * Source
+     */
+    source: 'validation' | 'later_windows' | 'holdout';
+    /**
+     * Parts
+     */
+    parts: number;
+    /**
+     * Failures
+     */
+    failures: number;
+    roc_auc: Interval;
 };
 
 /**
@@ -196,15 +265,49 @@ export type ModelDetail = {
      */
     commit: string;
     /**
+     * Data Sha256
+     */
+    data_sha256: string;
+    /**
      * Loaded At
      */
     loaded_at: string;
     /**
-     * Record
+     * Evidence
      */
-    record: {
-        [key: string]: unknown;
-    };
+    evidence: Array<Evidence>;
+    /**
+     * Shuffle P
+     *
+     * Chance of the validation result if signals said nothing about failure
+     */
+    shuffle_p: number;
+    /**
+     * Holdout Results
+     */
+    holdout_results: Array<ModelResult>;
+    /**
+     * Calibration
+     *
+     * On the holdout, lowest risk first
+     */
+    calibration: Array<CalibrationGroup>;
+    /**
+     * Drivers
+     *
+     * Signals that mattered, most important first
+     */
+    drivers: Array<Driver>;
+    /**
+     * Driver Folds
+     */
+    driver_folds: number;
+    /**
+     * Drivers Ever
+     *
+     * Signals among the ten most important in any fold
+     */
+    drivers_ever: number;
     /**
      * Health
      */
@@ -215,6 +318,25 @@ export type ModelDetail = {
      * For the holdout
      */
     capacity: Array<CapacityPoint>;
+};
+
+/**
+ * ModelResult
+ *
+ * One model on the holdout.
+ */
+export type ModelResult = {
+    /**
+     * Model
+     */
+    model: string;
+    /**
+     * Chosen
+     */
+    chosen: boolean;
+    roc_auc: Interval;
+    pr_auc: Interval;
+    found_at_20_percent: Interval;
 };
 
 /**

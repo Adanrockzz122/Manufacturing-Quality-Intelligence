@@ -15,7 +15,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from mqi.analytics.health import recall_for_share
+from mqi.analytics.health import calibration_groups, recall_for_share
 from mqi.analytics.monitoring import MATERIAL_SHIFT
 from mqi.analytics.queue import capacity_curve
 from mqi.analytics.simulate import Assumptions, simulate
@@ -321,17 +321,38 @@ def model(db: Db) -> m.ModelDetail:
     run = _active_run(db)
     scored = _scored_frame(db)
     curve = capacity_curve(scored["risk"].to_numpy(), scored["failed"].to_numpy())
+    health = [
+        m.Health.model_validate(h)
+        for h in db.scalars(select(t.ModelHealth).order_by(t.ModelHealth.position))
+    ]
+    record = run.record
     return m.ModelDetail(
         caution=_caution(db),
         model=run.model,
         calibrated=run.calibrated,
         commit=run.commit,
+        data_sha256=run.data_sha256,
         loaded_at=run.loaded_at,
-        record=run.record,
-        health=[
-            m.Health.model_validate(h)
-            for h in db.scalars(select(t.ModelHealth).order_by(t.ModelHealth.position))
+        evidence=_evidence(record, health),
+        shuffle_p=record["development"]["permutation_p"],
+        holdout_results=[
+            m.ModelResult(
+                model=run.model if name == "chosen" else name.removeprefix("baseline_"),
+                chosen=name == "chosen",
+                roc_auc=m.Interval(**result["roc_auc"]),
+                pr_auc=m.Interval(**result["pr_auc"]),
+                found_at_20_percent=m.Interval(**result["recall_at_20%"]),
+            )
+            for name, result in record["holdout"].items()
         ],
+        calibration=[
+            m.CalibrationGroup.model_validate(row)
+            for row in calibration_groups(scored).to_dict("records")
+        ],
+        drivers=[m.Driver.model_validate(row) for row in record["stable_signals"]],
+        driver_folds=record["explanation_folds"],
+        drivers_ever=record["signals_ever_in_top_10"],
+        health=health,
         capacity=[m.CapacityPoint.model_validate(row) for row in curve.to_dict("records")],
     )
 
@@ -433,6 +454,37 @@ def _scored(score: t.PartScore, tested_at: Any, failed: bool | None) -> m.Scored
         risk_rank=score.risk_rank,
         failed=failed,
     )
+
+
+def _evidence(record: dict[str, Any], health: list[m.Health]) -> list[m.Evidence]:
+    """One measure across development and later production, so that they can be compared."""
+    earlier = [h for h in health if h.scored_by != HOLDOUT]
+    final = [h for h in health if h.scored_by == HOLDOUT]
+    data, development = record["data"], record["development"]
+
+    def auc(results: dict[str, Any]) -> m.Interval:
+        return m.Interval(**results["roc_auc_within_periods"])
+
+    return [
+        m.Evidence(
+            source="validation",
+            parts=data["development_parts"],
+            failures=data["development_failures"],
+            roc_auc=auc(development["stratified"]),
+        ),
+        m.Evidence(
+            source="later_windows",
+            parts=sum(h.parts for h in earlier),
+            failures=sum(h.failures for h in earlier),
+            roc_auc=auc(development["later_production"]),
+        ),
+        m.Evidence(
+            source="holdout",
+            parts=sum(h.parts for h in final),
+            failures=sum(h.failures for h in final),
+            roc_auc=auc(record["holdout"]["chosen"]),
+        ),
+    ]
 
 
 def _known_scorer(db: Session, scored_by: str) -> None:
