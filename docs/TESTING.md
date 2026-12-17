@@ -4,9 +4,10 @@
 
 | Check | Command |
 |---|---|
-| Everything CI runs | `uv run python scripts/check.py` |
+| Everything that needs no real data or database | `uv run python scripts/check.py` |
 | One test file | `uv run pytest tests/test_config.py` |
 | Facts about the real data | `uv run pytest -m secom`, after `uv run python -m mqi.data` |
+| Database | `uv run pytest -m database`, after starting it as in [RUNBOOK.md](RUNBOOK.md) |
 
 The full run covers repository hygiene, lint, formatting, types, module boundaries and tests. Pre-commit runs all of these except boundaries and tests on each commit.
 

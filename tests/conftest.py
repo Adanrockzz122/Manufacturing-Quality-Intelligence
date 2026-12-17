@@ -1,0 +1,86 @@
+"""Shared fixtures: a complete synthetic run, and a temporary database to load it into."""
+
+import json
+import secrets
+from collections.abc import Iterator
+from dataclasses import asdict
+from pathlib import Path
+
+import pytest
+from sqlalchemy import Engine, text
+
+from mqi.analytics import __main__ as analytics
+from mqi.config import Settings
+from mqi.data.columns import FAILED, SIGNALS, TESTED_AT
+from mqi.data.convert import parts_path, write_table
+from mqi.data.synthetic import synthetic_parts
+from mqi.db.engine import make_engine
+from mqi.explain import __main__ as explain
+from mqi.models.candidates import candidates
+from mqi.models.manifest import Protocol, describe_data, describe_environment
+from mqi.models.registry import save_model
+from mqi.models.selection import score_holdout
+from mqi.models.split import holdout_start
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+@pytest.fixture(scope="session")
+def finished_run(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """Every file the loader needs, made from synthetic parts with a quick model."""
+    folder = tmp_path_factory.mktemp("run")
+    parts = synthetic_parts(400, seed=2)
+    protocol = Protocol(folds=3, repeats=1, resamples=10, permutations=1, seed=0)
+    end = holdout_start(parts[TESTED_AT], protocol.holdout_share)
+    record = {
+        "protocol": asdict(protocol),
+        "data": describe_data(parts, end),
+        "environment": describe_environment(),
+        "chosen": "logistic_regression",
+        "calibrated": False,
+    }
+    model = candidates(0)["logistic_regression"]
+    model.fit(parts[SIGNALS].to_numpy()[:end], parts[FAILED].to_numpy()[:end])
+    results, _, threshold = score_holdout("chosen", model, parts, protocol)
+
+    write_table(parts, parts_path(folder / "data"))
+    details = record | {"inputs": SIGNALS, "threshold": threshold}
+    save_model(model, details, folder / "artifacts" / "models" / "chosen")
+    runs = folder / "artifacts" / "runs"
+    runs.mkdir()
+    holdout = record | {"results": {"chosen": results}}
+    (runs / "holdout.json").write_text(json.dumps(holdout), encoding="utf-8")
+    with pytest.MonkeyPatch.context() as patch:
+        patch.chdir(folder)
+        patch.setenv("MQI_DATA_DIR", str(folder / "data"))
+        patch.setenv("MQI_ARTIFACTS_DIR", str(folder / "artifacts"))
+        assert explain.main() == 0
+        assert analytics.main(["build"]) == 0
+    return folder
+
+
+@pytest.fixture(scope="session")
+def run_settings(finished_run: Path) -> Settings:
+    """Settings that point to the synthetic run, with the real server's connection details."""
+    server = Settings(_env_file=ROOT / ".env")  # type: ignore[call-arg]
+    return server.model_copy(
+        update={
+            "data_dir": finished_run / "data",
+            "artifacts_dir": finished_run / "artifacts",
+            "db_name": f"mqi_test_{secrets.token_hex(6)}",
+        }
+    )
+
+
+@pytest.fixture(scope="session")
+def database(run_settings: Settings) -> Iterator[Engine]:
+    """An empty database of its own, removed afterwards. The real one is never touched."""
+    server = make_engine(run_settings, "postgres").execution_options(isolation_level="AUTOCOMMIT")
+    with server.connect() as connection:
+        connection.execute(text(f'CREATE DATABASE "{run_settings.db_name}"'))
+    engine = make_engine(run_settings)
+    yield engine
+    engine.dispose()
+    with server.connect() as connection:
+        connection.execute(text(f'DROP DATABASE "{run_settings.db_name}" WITH (FORCE)'))
+    server.dispose()

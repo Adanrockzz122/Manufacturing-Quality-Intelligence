@@ -35,7 +35,8 @@ Status and next batch: the top of `docs/PROGRESS.md`.
 
 ## Checks
 
-- Everything CI runs: `uv run python scripts/check.py`
+- Everything that needs no real data or database: `uv run python scripts/check.py`
+- Database tests: `uv run pytest -m database`
 - Rebuild the dataset: `uv run python -m mqi.data`. Check facts about it: `uv run pytest -m secom`
 - While working: `uv run pytest tests/<file>`, `uv run ruff check --fix .`
 - Add a library: `uv add <name>`, then update `docs/TECHNOLOGY.md`. Never use pip.
@@ -51,6 +52,7 @@ Open these on demand, not up front:
 - Visual design: `docs/DESIGN.md`
 - Test strategy and model evaluation: `docs/TESTING.md`
 - Git, Trail and context workflow: `docs/WORKFLOW.md`
+- Rebuilding results and running the database: `docs/RUNBOOK.md`
 
 ## Compact instructions
 

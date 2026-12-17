@@ -1,0 +1,24 @@
+# Local PostgreSQL. Reads MQI_DB_PASSWORD from .env in the project folder.
+# Start: docker compose --env-file .env -f deploy/compose.yaml up -d --wait
+name: mqi
+
+services:
+  database:
+    image: postgres:18.7-alpine@sha256:5a7b763f3942d5a6fb42d1d966db8b86de69dfb6ebe7a95670231bc110622a9d
+    environment:
+      POSTGRES_USER: mqi
+      POSTGRES_DB: mqi
+      POSTGRES_PASSWORD: ${MQI_DB_PASSWORD:?Run "uv run python scripts/make_env.py" first}
+    ports:
+      # Reachable from this computer only.
+      - "127.0.0.1:${MQI_DB_PORT:-5433}:5432"
+    volumes:
+      - database:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mqi -d mqi"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  database:

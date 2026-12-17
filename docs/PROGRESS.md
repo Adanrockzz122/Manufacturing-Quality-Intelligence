@@ -1,7 +1,7 @@
 # Progress
 
-**Current state:** Batch 9 complete. The chosen model met the go criteria narrowly, then showed no skill on the final holdout.
-**Next:** Batches 10 and 11, which are needed whatever is decided. Batch 12, the interface, waits for D-013.
+**Current state:** Batch 10 complete. The chosen model met the go criteria narrowly, then showed no skill on the final holdout.
+**Next:** Batch 11, the API, which is needed whatever is decided. Batch 12, the interface, waits for D-013.
 
 ## Waiting on the owner
 
@@ -353,3 +353,22 @@ The rehearsal also confirmed that a run reproduces exactly from its manifest.
 | CI | See the pull request for `batch/09-analytics` |
 
 **Known limitation:** shift counts are inflated, because neighbouring parts are alike and the test assumes they are independent.
+
+---
+
+## Batch 10: Database and loading (2026-12-17)
+
+**Implemented:** a PostgreSQL 18.7 service for local use, the schema with its first migration, and a loader that replaces all results in one transaction and keeps saved scenarios.
+
+| Test | Result |
+|---|---|
+| Full check, 188 tests | Pass |
+| Real-data suite, 6 tests | Pass |
+| Database suite on real PostgreSQL, 6 tests | Pass |
+| Loading twice | Identical contents |
+| A load that fails halfway | Old results unchanged |
+| Full load of SECOM | 18 s; the limit is 60 s |
+| Main queue query | At most 4 ms in 20 runs; the limit is 100 ms |
+| CI | See the pull request for `batch/10-database` |
+
+**Known limitation:** the fitted model exists only on the computer that scored the holdout. Batch 16 needs a command that refits it without scoring the holdout again.

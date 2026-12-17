@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -16,3 +16,10 @@ class Settings(BaseSettings):
     data_dir: Path = Path("data")
     artifacts_dir: Path = Path("artifacts")
     random_seed: int = Field(default=42, ge=0, le=2**32 - 1)
+
+    db_host: str = "127.0.0.1"
+    db_port: int = Field(default=5433, ge=1, le=65535)
+    db_name: str = "mqi"
+    db_user: str = "mqi"
+    # No default: a missing password should fail clearly, not connect by accident.
+    db_password: SecretStr | None = None
