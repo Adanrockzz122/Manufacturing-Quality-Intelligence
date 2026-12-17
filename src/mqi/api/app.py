@@ -41,6 +41,7 @@ COMPUTED_PER_MINUTE = 240
 KNOWN_SIGNALS = frozenset(SIGNALS)
 
 SignalName = Annotated[str, Path(pattern=r"^S\d{3}$", examples=["S060"])]
+Scorer = Annotated[str, Query(max_length=20, pattern=m.PLAIN_TEXT)]
 Limit = Annotated[int, Query(ge=1, le=200)]
 Offset = Annotated[int, Query(ge=0, le=1_000_000)]
 
@@ -171,7 +172,9 @@ def period_shifts(db: Db, period: Annotated[int, Path(ge=0, le=1000)]) -> m.Peri
 @router.get("/signals", tags=["signals"])
 def signals(
     db: Db,
-    search: Annotated[str, Query(max_length=10, description="Part of a signal's name")] = "",
+    search: Annotated[
+        str, Query(max_length=10, pattern=m.PLAIN_TEXT, description="Part of a signal's name")
+    ] = "",
     sort: Literal["signal", "effect", "time_correlation", "missing"] = "signal",
     linked_only: bool = False,
     limit: Annotated[int, Query(ge=1, le=len(SIGNALS), description="All of them fit")] = 50,
@@ -223,7 +226,7 @@ def signal_detail(db: Db, signal: SignalName) -> m.SignalDetail:
 @router.get("/parts", tags=["parts"])
 def parts(
     db: Db,
-    scored_by: Annotated[str, Query(max_length=20)] = HOLDOUT,
+    scored_by: Scorer = HOLDOUT,
     min_risk: Annotated[float, Query(ge=0, le=1)] = 0,
     show_results: Annotated[bool, Query(description="Include what testing found")] = False,
     limit: Limit = 50,
@@ -252,7 +255,7 @@ def parts(
 def export_parts(
     db: Db,
     inspected: Annotated[int, Query(ge=1, le=10_000, description="How many, riskiest first")],
-    scored_by: Annotated[str, Query(max_length=20)] = HOLDOUT,
+    scored_by: Scorer = HOLDOUT,
     show_results: Annotated[bool, Query(description="Include what testing found")] = False,
 ) -> Response:
     """The parts an inspection policy would pick, as CSV with the credit and the caution."""

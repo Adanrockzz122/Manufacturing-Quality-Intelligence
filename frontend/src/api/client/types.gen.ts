@@ -279,7 +279,7 @@ export type ModelDetail = {
     /**
      * Shuffle P
      *
-     * Chance of the validation result if signals said nothing about failure
+     * Chance of the validation result if signals said nothing about failure. Tested before calibration only
      */
     shuffle_p: number;
     /**

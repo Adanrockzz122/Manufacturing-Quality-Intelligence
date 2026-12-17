@@ -106,6 +106,18 @@ def test_interface_answers_its_own_addresses_and_no_others(built: Path) -> None:
         missing = local.get("/api/nothing")
         assert missing.status_code == 404
         assert missing.json()["error"]["code"] == "not_found"
+        assert local.put("/api/scenarios", json={}).status_code == 405
+
+
+@pytest.mark.parametrize(
+    "path", ["signals?search=%00", "parts?scored_by=%00", "parts?scored_by=%0A"]
+)
+def test_control_characters_are_refused_before_the_database(path: str) -> None:
+    """The database cannot store a null character, so it must never get that far."""
+    with client() as local:
+        assert local.get(f"/api/{path}").status_code == 422
+        saved = local.post("/api/scenarios", json={"name": "a\x00b", "assumptions": {}})
+        assert any("name" in detail for detail in saved.json()["error"]["details"])
 
 
 def test_password_can_come_from_a_file(tmp_path: Path) -> None:
