@@ -2,7 +2,7 @@
 
 Shows how a production process drifts over time, which process signals moved with it, and how strongly each finding is supported.
 
-> **Status: data pipeline, analysis, model selection, database and API are complete. The interface has its monitoring screens, but not yet the experimental ones.** The project also set out to predict failures. Its chosen model showed modest skill in validation and **none on the final holdout**, so risk scores are kept only as a marked experiment. See the [model card](docs/MODEL_CARD.md) and [progress](docs/PROGRESS.md).
+> **Status: data pipeline, analysis, model selection, database and API are complete. So are all six screens. It is not packaged for deployment yet.** The project also set out to predict failures. Its chosen model showed modest skill in validation and **none on the final holdout**, so risk scores are kept only as a marked experiment. See the [model card](docs/MODEL_CARD.md) and [progress](docs/PROGRESS.md).
 
 ## What it will do
 
@@ -58,7 +58,7 @@ Run every check:
 uv run python scripts/check.py
 ```
 
-See the interface's components, using pnpm 10.14 or later:
+See the interface, using pnpm 10.14 or later:
 
 ```powershell
 pnpm --dir frontend install --frozen-lockfile
@@ -68,7 +68,7 @@ pnpm --dir frontend install --frozen-lockfile
 pnpm --dir frontend dev
 ```
 
-Then open <http://127.0.0.1:5173/gallery>.
+Then open <http://127.0.0.1:5173>. The design gallery works alone. The other screens need the results and the API, as the [runbook](docs/RUNBOOK.md) explains.
 
 Download and prepare the dataset:
 

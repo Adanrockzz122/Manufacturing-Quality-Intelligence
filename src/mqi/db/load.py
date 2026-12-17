@@ -34,12 +34,14 @@ class Inputs:
     model: dict[str, Any]
     explanations: dict[str, Any]
     holdout: dict[str, Any]
+    development: dict[str, Any]
 
 
 def read_inputs(settings: Settings) -> Inputs:
     """Read every file, and refuse a mixture made from different data."""
     artifacts = settings.artifacts_dir
     try:
+        model = _read_json(artifacts / "models" / "chosen" / "record.json")
         parts = pd.read_parquet(parts_path(settings.data_dir))
         inputs = Inputs(
             parts=parts,
@@ -49,9 +51,10 @@ def read_inputs(settings: Settings) -> Inputs:
                 path.stem: pd.read_parquet(path)
                 for path in sorted((artifacts / "analytics").glob("*.parquet"))
             },
-            model=_read_json(artifacts / "models" / "chosen" / "record.json"),
+            model=model,
             explanations=_read_json(artifacts / "runs" / "explanations.json"),
             holdout=_read_json(artifacts / "runs" / "holdout.json"),
+            development=_read_json(artifacts / "runs" / f"candidate_{model['chosen']}.json"),
         )
     except FileNotFoundError as error:
         raise LoadError(f"missing file: {error.filename or error}") from error
@@ -60,7 +63,7 @@ def read_inputs(settings: Settings) -> Inputs:
     if missing:
         raise LoadError(f"missing analytics tables: {sorted(missing)}")
     current = describe_data(parts, inputs.model["data"]["development_parts"])
-    for name in ("model", "explanations", "holdout"):
+    for name in ("model", "explanations", "holdout", "development"):
         if getattr(inputs, name)["data"] != current:
             raise LoadError(f"the {name} file was made from different data than the parts table")
     return inputs
@@ -122,6 +125,10 @@ def _model_run(inputs: Inputs) -> dict[str, Any]:
             "protocol": inputs.model["protocol"],
             "data": inputs.model["data"],
             "holdout": inputs.holdout["results"],
+            "development": {
+                name: inputs.development[name]
+                for name in ("stratified", "later_production", "permutation_p")
+            },
             "explanation_scale": inputs.explanations["scale"],
             "explanation_folds": inputs.explanations["folds"],
             "signals_ever_in_top_10": inputs.explanations["ever_in_top_10"],

@@ -146,7 +146,11 @@ def test_model_and_capacity(client: TestClient) -> None:
     assert [h["scored_by"] for h in body["health"]] == ["window_1", "window_2", "holdout"]
     assert body["capacity"][-1]["inspected"] == body["health"][-1]["parts"]
     assert body["capacity"][-1]["actually_found"] == body["health"][-1]["failures"]
-    assert body["record"]["stable_signals"][0]["signal"] == synthetic.PREDICTIVE
+    assert body["drivers"][0]["signal"] == synthetic.PREDICTIVE
+    assert [e["source"] for e in body["evidence"]] == ["validation", "later_windows", "holdout"]
+    assert body["evidence"][2]["parts"] == body["health"][-1]["parts"] == len(body["capacity"])
+    assert [r["model"] for r in body["holdout_results"] if r["chosen"]] == [body["model"]]
+    assert sum(g["failures"] for g in body["calibration"]) == body["health"][-1]["failures"]
 
 
 def test_scoring_matches_the_stored_scores(client: TestClient, inputs: Inputs) -> None:

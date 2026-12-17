@@ -34,7 +34,7 @@ Stop it with the same command ending in `down`. The data stays in a Docker volum
 | Build the analytics tables | `uv run python -m mqi.analytics build` | seconds |
 | Create the tables and load | `uv run python -m mqi.db` | 20 seconds |
 
-`mqi.models.refit` rebuilds the published model from the committed holdout record. It uses development parts only, and never scores the holdout. The result gives identical scores to the original.
+`mqi.models.refit` rebuilds the published model from the committed holdout record, and copies the development results beside it. It uses development parts only, and never scores the holdout. The result gives identical scores to the original.
 
 Loading replaces all results in one transaction, and keeps saved scenarios. It refuses files that were made from different data.
 
@@ -60,7 +60,7 @@ pnpm --dir frontend install --frozen-lockfile
 pnpm --dir frontend dev
 ```
 
-Open <http://127.0.0.1:5173/gallery>. The gallery needs no database or API. The other screens will.
+Open <http://127.0.0.1:5173>. Every screen needs the database and the API, except the design gallery at `/gallery`.
 
 ## Checks
 

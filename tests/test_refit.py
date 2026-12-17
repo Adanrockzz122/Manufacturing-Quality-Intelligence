@@ -47,7 +47,8 @@ def test_refit_cannot_see_the_holdout(tmp_path: Path, monkeypatch: pytest.Monkey
     assert refit.main() == 0
     record = json.loads(refit.PUBLISHED.read_text(encoding="utf-8"))
     assert seen == [record["data"]["development_parts"]]
-    assert (tmp_path / "artifacts" / "runs" / "holdout.json").exists()
+    for name in ("holdout", "candidate_logistic_regression"):
+        assert (tmp_path / "artifacts" / "runs" / f"{name}.json").exists()
 
 
 @pytest.mark.usefixtures("published")
