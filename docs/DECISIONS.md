@@ -16,6 +16,7 @@ One entry per decision. Newest last. Change a decision by adding an entry that s
 | D-010 | Best current stable technology, never limited by what is installed | Accepted (owner, 2026-12-17) |
 | D-011 | GitHub: public, `Manufacturing-Quality-Intelligence`, no-reply commit email | Accepted (owner); published 2026-12-17 |
 | D-012 | Adjust the evaluation for the falling failure rate | Accepted (owner, 2026-12-17) |
+| D-013 | How to position the product after the holdout result | **Open (owner)**; blocks Batch 12 onwards |
 
 ## D-002: One package, one frontend
 
@@ -102,3 +103,17 @@ The 25% split starts on 29 September 2008. It gains seven failures over 20%, whi
 **Batch 4 supports these changes.** Of 19 signals that look related to failure when time is ignored, only 6 still do when parts are compared within the same period. Shuffled validation alone would reward the other 13. See [EDA_FINDINGS.md](EDA_FINDINGS.md).
 
 **The first real run showed why this matters.** The logistic regression reached a ROC-AUC of 0.685, but was no better than the time-only baseline. See [MODEL_CARD.md](MODEL_CARD.md).
+
+## D-013: Positioning after the holdout result
+
+**The calculated result.** LightGBM meets every go criterion fixed in [TESTING.md](TESTING.md#decision-points), two of them by less than 0.01, so by the letter of the rule this is a *go*. The holdout reads as inconclusive, which does not overturn it.
+
+**Why that is not the whole story.** D-012 says time-ordered evidence carries more weight when the methods disagree. They do disagree: skill is visible in shuffled validation and absent on the holdout. A product that promises to predict failures would be promising something the evidence does not support.
+
+| Option | What the product leads with | For | Against |
+|---|---|---|---|
+| **A (recommended)** | Monitoring: which signals shifted, when, and how failure rates moved. Risk scores are kept, marked experimental, beside their real holdout result | Every claim is supported. Drift is strong and well measured here. Shows mature judgement | Less striking than "predicts failures" |
+| B | Failure prediction, as first planned | Matches the original brief | Leads with the part that did not hold up |
+| C | Stop at the analysis, with no interface | Least work | Loses the product side of the portfolio |
+
+The data, explanation, storage and API work in Batches 8 to 11 is needed for both A and B, so it continues. The interface in Batch 12 is where the options part ways.
