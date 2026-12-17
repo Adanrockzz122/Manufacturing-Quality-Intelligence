@@ -23,6 +23,8 @@ export interface StripSignal {
   value: number | null;
   /** Keeps the tick grey whatever its height, because the distance may be chance. */
   unclear?: boolean;
+  /** Why this one value is empty, if it differs from the rest. */
+  gap?: string;
 }
 
 interface Props {
@@ -81,7 +83,7 @@ export function SignalStrip({
   const say = (index: number) => {
     const item = signals[index];
     if (!item) return "";
-    return `${item.signal}, ${item.value === null ? gap : describe(item.value, index)}`;
+    return `${item.signal}, ${item.value === null ? (item.gap ?? gap) : describe(item.value, index)}`;
   };
   const shown = hovered ?? selected;
   const item = signals[shown];
@@ -95,7 +97,7 @@ export function SignalStrip({
         <span className="contents" aria-hidden="true">
           <span className="font-mono text-md font-medium">{item?.signal}</span>
           <span className="text-muted">
-            {item && (item.value === null ? gap : describe(item.value, shown))}
+            {item && (item.value === null ? (item.gap ?? gap) : describe(item.value, shown))}
           </span>
         </span>
         {action}
