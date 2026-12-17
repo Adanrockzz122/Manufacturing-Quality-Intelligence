@@ -1,7 +1,7 @@
 # Progress
 
-**Current state:** Batch 14 complete. The inspection queue and part detail work on the real results, marked experimental.
-**Next:** Batch 15, the model and policy simulator screens.
+**Current state:** Batch 15 complete. All six screens work on the real results.
+**Next:** Batch 16, integration, deployment and delivery.
 
 ## Waiting on the owner
 
@@ -499,3 +499,36 @@ Parts that are unusual on many signals failed more often: 14.4% of the most unus
 
 - The queue shows the holdout parts only. The API can also give the two earlier scored windows.
 - The chart's own drawing is not read by screen readers. Its summary and table are.
+
+## Batch 15: Model and Policy simulator (2026-12-17)
+
+**Implemented**
+
+- **Model:** opens with the verdict, written from the intervals. Then whether skill lasted from development to later production, predicted against actual failure rates, calibration, every model on the holdout, precision and recall, what drives the scores, and the limits.
+- **Policy simulator:** six assumptions, none of them suggested. The result shows following the model beside picking at random, what it takes to break even, and how the saving changes with the share of failures found. Assumptions can be saved, opened and deleted.
+- **Simulated** is inside the result box, so it stays with the figures in print and in screenshots.
+- **API:** `/api/model` now gives typed evidence in place of an untyped record. It includes the development results, so the two can always be shown together.
+
+**Decisions within the batch**
+
+- The threshold explorer is the capacity control on the inspection queue, not a second copy on the Model screen.
+- The interface repeats one line of the simulator's arithmetic, to draw its chart. `tests/simulator_cases.json` is checked by both Python and TypeScript.
+
+**Found while testing**
+
+- The charting library had slipped into the first page load, which grew to 976 kB. The build's size limit caught it, and the first load is back to 403 kB before compression.
+
+**Tests**
+
+| Check | Result |
+|---|---|
+| Component tests | 69 pass |
+| Browser tests | 57 pass, including axe at three widths in both themes |
+| Database and API | 40 pass |
+| Python checks | 197 pass |
+
+**Known limitations**
+
+- Saving a scenario needs the database, and anyone who can reach the API can delete one. There is no login.
+- With made-up costs, the simulator shows what matters for a decision, not what anything is worth.
+- Still not tested with a real screen reader, or in Firefox or Safari.

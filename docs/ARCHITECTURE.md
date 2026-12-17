@@ -1,6 +1,6 @@
 # Architecture
 
-Status: direction approved on 2026-12-17. Everything in `src/mqi` is built, and so is the interface's shell and component set. Its screens and deployment are not.
+Status: direction approved on 2026-12-17. Everything in `src/mqi` and `frontend/` is built. Deployment is not.
 
 ## Shape
 
@@ -67,6 +67,7 @@ Inside `frontend/src`:
 app/       shell, routes, theme
 ui/        components with no knowledge of the data
 strip/     signal strip
+features/  one folder per screen, plus the wording and address rules they share
 charts/    one theme, one option builder per chart
 gallery/   every component on synthetic data
 api/client generated from docs/openapi.json, never edited
