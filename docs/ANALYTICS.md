@@ -46,3 +46,24 @@ No interval excludes chance, and the predicted rates lag behind the real ones. I
 The simulator needs every cost from the user and has no defaults, because SECOM contains no costs. It uses the share of failures the model found on the holdout, with its interval, and always shows random inspection beside it.
 
 **With today's model, random inspection comes out ahead at a 20% budget,** whenever catching a failure is cheaper than letting it escape. The model found only 17% of failures there. The simulator says so rather than hiding it. It assumes that an inspected failure is always caught.
+
+## Harder questions
+
+Two claims lead the product: signals shift in every period, and 14 signals are linked to failure. Both were found with tests that treat parts as independent, or on data already explored. The checks below were written and committed before they were first run.
+
+### 1. Do the links hold in parts that were not used to find them?
+
+- **Signals:** the eight found in the earliest 70% of parts, listed in [EDA_FINDINGS.md](EDA_FINDINGS.md#3-some-signals-do-carry-information). All read higher in failed parts.
+- **Data:** the remaining 471 parts, in three periods.
+- **Test:** the average effect of the eight, compared with shuffling results within periods 10,000 times. One test, in the direction already found.
+- **Reading:** below p = 0.05 the links replicate as a group. Otherwise the product must stop calling them linked without that warning.
+- **Not fully blind:** the table of 14 linked signals uses all parts and includes seven of the eight, so some carry-over was already visible.
+
+### 2. Is each period really different, or is any stretch of parts unusual?
+
+- **Comparison:** the timeline so far is cut into runs of 28 consecutive parts. Random runs, as many as fill a period, stand in for the period, 400 times. This keeps the likeness between neighbours. Runs of 14 and 49 show how much the choice matters.
+- **Reading:** if a period has more shifted signals than 97.5% of these stand-ins, it stands out. If not, its count says only that the process wanders all the time, and the product must not present it as news.
+
+### 3. How many shifts are only changes in how often a signal is measured?
+
+- **Comparison:** the same index on measured values alone, with a Bonferroni limit.
