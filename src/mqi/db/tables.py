@@ -63,6 +63,9 @@ class Part(Base):
     tested_at: Mapped[datetime] = mapped_column(DateTime(timezone=False), index=True)
     failed: Mapped[bool]
     period: Mapped[int] = mapped_column(ForeignKey("period.period"))
+    measured: Mapped[int]
+    # Signals more than three spreads from what was usual before its period. Empty in the first.
+    far_signals: Mapped[int | None]
 
 
 class PartSignal(Base):
@@ -104,6 +107,34 @@ class SignalPeriod(Base):
     # Distance from everything before. Empty in the first period, and for signals not yet seen.
     shift_index: Mapped[float | None]
     shifted: Mapped[bool | None]
+    # The same index on readings alone, and whether the signal was measured more or less often.
+    readings_index: Mapped[float | None]
+    readings_shifted: Mapped[bool | None]
+    measuring_changed: Mapped[bool | None]
+    # Level and spread of passed parts from earlier periods only.
+    usual_level: Mapped[float | None]
+    usual_spread: Mapped[float | None]
+
+
+class Analysis(Base):
+    """A result that is always read whole, such as the families of signals."""
+
+    __tablename__ = "analysis"
+
+    name: Mapped[str] = mapped_column(primary_key=True)
+    content: Mapped[dict[str, Any]] = mapped_column(JSONB)
+
+
+class Capacity(Base):
+    """Failures found for each number of inspections, for each group of parts."""
+
+    __tablename__ = "capacity"
+
+    scored_by: Mapped[str] = mapped_column(ForeignKey("model_health.scored_by"), primary_key=True)
+    inspected: Mapped[int] = mapped_column(primary_key=True)
+    expected_found: Mapped[float]
+    found_at_random: Mapped[float]
+    actually_found: Mapped[int]
 
 
 class DriftStat(Base):

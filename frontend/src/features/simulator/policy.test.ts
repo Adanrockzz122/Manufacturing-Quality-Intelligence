@@ -51,7 +51,7 @@ describe("the form", () => {
     expect(policyFrom({ parts: 10, rate: 1, inspect: 20, inspection: 1, found: 1 })).toBe(
       undefined,
     );
-    expect(Object.values(entriesFrom({}))).toEqual(["", "", "", "", "", ""]);
+    expect(Object.values(entriesFrom({}))).toEqual(["", "", "", "", "", "", "", "", ""]);
   });
 
   it("survives the trip through an address and a saved scenario", () => {
@@ -61,6 +61,11 @@ describe("the form", () => {
     const policy = policyFrom(search);
     if (!policy) throw new Error("incomplete");
     expect(searchFromPolicy(policy)).toEqual(search);
+    const imperfect = { ...search, caught: 70, alarms: 5, alarm: 20 };
+    const careful = policyFrom(imperfect);
+    if (!careful) throw new Error("incomplete");
+    expect(careful.caught_share).toBe(0.7);
+    expect(searchFromPolicy(careful)).toEqual(imperfect);
     expect(readPolicySearch({ parts: -1, rate: "6", extra: 2 })).toEqual({});
   });
 });
@@ -73,7 +78,7 @@ describe("the conclusion", () => {
   };
 
   it("says what it takes to break even, and which choice comes out ahead", () => {
-    expect(conclusion(result(0))).toContain("must find at least 6.1% of the failures");
+    expect(conclusion(result(0))).toContain("must reach at least 6.1% of the failures");
     expect(conclusion(result(0))).toContain("Following the model comes out ahead");
     const worse = { ...result(0), saving: { value: 100, low: 0, high: 200 } };
     expect(conclusion(worse)).toContain("Picking at random comes out ahead");

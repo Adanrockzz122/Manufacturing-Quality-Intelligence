@@ -10,11 +10,17 @@ import {
 } from "@tanstack/react-router";
 
 import {
+  DRIFT_DEFAULTS,
+  PARTS_DEFAULTS,
   QUEUE_DEFAULTS,
+  readDriftSearch,
   readOverviewSearch,
+  readPartsSearch,
   readQueueSearch,
   readSignalsSearch,
   SIGNALS_DEFAULTS,
+  type DriftSearch,
+  type PartsSearch,
   type QueueSearch,
   type SignalsSearch,
 } from "../features/search";
@@ -70,20 +76,100 @@ const queue = createRoute({
   component: lazyRouteComponent(() => import("../features/queue/Queue"), "Queue"),
 });
 
+const partNumber = {
+  parse: ({ partId }: { partId: string }) => {
+    const id = Number(partId);
+    // False means the address does not match, so the "no page here" message shows.
+    return Number.isInteger(id) && id >= 1 && id < 2 ** 31 && { partId: id };
+  },
+  stringify: ({ partId }: { partId: number }) => ({ partId: String(partId) }),
+};
+
 const part = createRoute({
   getParentRoute: () => root,
   path: "/queue/$partId",
-  params: {
-    parse: ({ partId }: { partId: string }) => {
-      const id = Number(partId);
-      // False means the address does not match, so the "no page here" message shows.
-      return Number.isInteger(id) && id >= 1 && id < 2 ** 31 && { partId: id };
-    },
-    stringify: ({ partId }: { partId: number }) => ({ partId: String(partId) }),
-  },
+  params: partNumber,
   validateSearch: (raw: Partial<QueueSearch> & SearchSchemaInput) => readQueueSearch({ ...raw }),
   search: { middlewares: [stripSearchParams(QUEUE_DEFAULTS)] },
-  component: lazyRouteComponent(() => import("../features/queue/Part"), "Part"),
+  component: lazyRouteComponent(() => import("../features/queue/Part"), "QueuePart"),
+});
+
+const parts = createRoute({
+  getParentRoute: () => root,
+  path: "/parts",
+  validateSearch: (raw: Partial<PartsSearch> & SearchSchemaInput) => readPartsSearch({ ...raw }),
+  search: { middlewares: [stripSearchParams(PARTS_DEFAULTS)] },
+  component: lazyRouteComponent(() => import("../features/parts/Parts"), "Parts"),
+});
+
+const anyPart = createRoute({
+  getParentRoute: () => root,
+  path: "/parts/$partId",
+  params: partNumber,
+  validateSearch: (raw: Partial<PartsSearch> & SearchSchemaInput) => readPartsSearch({ ...raw }),
+  search: { middlewares: [stripSearchParams(PARTS_DEFAULTS)] },
+  component: lazyRouteComponent(() => import("../features/queue/Part"), "AnyPart"),
+});
+
+const changes = createRoute({
+  getParentRoute: () => root,
+  path: "/changes",
+  validateSearch: (raw: Record<string, unknown>): { plans?: "all" } => ({
+    plans: raw.plans === "all" ? "all" : undefined,
+  }),
+  component: lazyRouteComponent(() => import("../features/changes/Changes"), "Changes"),
+});
+
+const changeEvent = createRoute({
+  getParentRoute: () => root,
+  path: "/changes/$event",
+  params: {
+    parse: ({ event }: { event: string }) => {
+      const number = Number(event);
+      return Number.isInteger(number) && number >= 1 && number <= 1000 && { event: number };
+    },
+    stringify: ({ event }: { event: number }) => ({ event: String(event) }),
+  },
+  component: lazyRouteComponent(() => import("../features/changes/EventPage"), "EventPage"),
+});
+
+const driftMap = createRoute({
+  getParentRoute: () => root,
+  path: "/drift",
+  validateSearch: (raw: Partial<DriftSearch> & SearchSchemaInput) => readDriftSearch({ ...raw }),
+  search: { middlewares: [stripSearchParams(DRIFT_DEFAULTS)] },
+  component: lazyRouteComponent(() => import("../features/drift/Drift"), "Drift"),
+});
+
+const data = createRoute({
+  getParentRoute: () => root,
+  path: "/data",
+  component: lazyRouteComponent(() => import("../features/data/Data"), "Data"),
+});
+
+const report = createRoute({
+  getParentRoute: () => root,
+  path: "/report/$period",
+  params: {
+    parse: ({ period }: { period: string }) => {
+      const number = Number(period);
+      return Number.isInteger(number) && number >= 1 && number <= 99 && { period: number };
+    },
+    stringify: ({ period }: { period: number }) => ({ period: String(period) }),
+  },
+  component: lazyRouteComponent(() => import("../features/report/PeriodReport"), "PeriodReport"),
+});
+
+const reference = createRoute({
+  getParentRoute: () => root,
+  path: "/reference",
+  component: lazyRouteComponent(() => import("../features/reference/Reference"), "Reference"),
+});
+
+const glossary = createRoute({
+  getParentRoute: () => root,
+  path: "/glossary",
+  component: lazyRouteComponent(() => import("../features/reference/Glossary"), "Glossary"),
 });
 
 const model = createRoute({
@@ -109,7 +195,25 @@ const gallery = createRoute({
 
 export const createAppRouter = () =>
   createRouter({
-    routeTree: root.addChildren([home, overview, signals, queue, part, model, simulator, gallery]),
+    routeTree: root.addChildren([
+      home,
+      overview,
+      signals,
+      changes,
+      changeEvent,
+      driftMap,
+      parts,
+      anyPart,
+      data,
+      report,
+      queue,
+      part,
+      model,
+      simulator,
+      reference,
+      glossary,
+      gallery,
+    ]),
     scrollRestoration: true,
   });
 

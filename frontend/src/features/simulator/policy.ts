@@ -26,16 +26,43 @@ export const FIELDS = [
     max: 1e12,
     whole: false,
   },
+  {
+    key: "caught",
+    label: "Failures an inspection catches",
+    hint: "%",
+    min: 0,
+    max: 100,
+    whole: false,
+  },
+  {
+    key: "alarms",
+    label: "Good parts wrongly rejected",
+    hint: "%",
+    min: 0,
+    max: 100,
+    whole: false,
+  },
+  {
+    key: "alarm",
+    label: "Cost of a wrong rejection",
+    hint: "",
+    min: 0,
+    max: 1e12,
+    whole: false,
+  },
 ] as const;
 export type Key = (typeof FIELDS)[number]["key"];
 export type Entries = Record<Key, string>;
 export type PolicySearch = Partial<Record<Key, number>>;
 
+/** Left empty, these mean a perfect inspection, and the form says so. */
+export const OPTIONAL: ReadonlySet<Key> = new Set(["caught", "alarms", "alarm"]);
+
 /** Why an entry cannot be used, or undefined if it can. */
 export function problemWith(key: Key, text: string): string | undefined {
   const field = FIELDS.find((f) => f.key === key);
   if (!field) return undefined;
-  if (text.trim() === "") return "Enter a number.";
+  if (text.trim() === "") return OPTIONAL.has(key) ? undefined : "Enter a number.";
   const value = Number(text);
   if (!Number.isFinite(value)) return "Use digits only, such as 1500 or 2.5.";
   if (field.whole && !Number.isInteger(value)) return "Use a whole number.";
@@ -62,6 +89,9 @@ export const entriesFrom = (search: PolicySearch): Entries => {
     inspection: text("inspection"),
     found: text("found"),
     escaped: text("escaped"),
+    caught: text("caught"),
+    alarms: text("alarms"),
+    alarm: text("alarm"),
   };
 };
 
@@ -69,7 +99,8 @@ export const entriesFrom = (search: PolicySearch): Entries => {
 export function searchFrom(entries: Entries): PolicySearch {
   const search: PolicySearch = {};
   for (const { key } of FIELDS) {
-    if (!problemWith(key, entries[key])) search[key] = Number(entries[key]);
+    if (entries[key].trim() !== "" && !problemWith(key, entries[key]))
+      search[key] = Number(entries[key]);
   }
   return search;
 }
@@ -77,6 +108,7 @@ export function searchFrom(entries: Entries): PolicySearch {
 /** The request, once every entry can be used. */
 export function policyFrom(search: PolicySearch): SimulationRequest | undefined {
   const { parts, rate, inspect, inspection, found, escaped } = search;
+  const { caught = 100, alarms = 0, alarm = 0 } = search;
   if (
     parts === undefined ||
     rate === undefined ||
@@ -93,6 +125,9 @@ export function policyFrom(search: PolicySearch): SimulationRequest | undefined 
     inspection_cost: inspection,
     found_failure_cost: found,
     escaped_failure_cost: escaped,
+    caught_share: caught / 100,
+    false_alarm_share: alarms / 100,
+    false_alarm_cost: alarm,
   };
 }
 
@@ -106,7 +141,19 @@ export const searchFromPolicy = (policy: SimulationRequest): PolicySearch => ({
   inspection: policy.inspection_cost,
   found: policy.found_failure_cost,
   escaped: policy.escaped_failure_cost,
+  ...(isPerfect(policy)
+    ? {}
+    : {
+        caught: toPercent(policy.caught_share ?? 1),
+        alarms: toPercent(policy.false_alarm_share ?? 0),
+        alarm: policy.false_alarm_cost ?? 0,
+      }),
 });
+
+/** Whether inspection catches everything and never rejects a good part at a cost. */
+export const isPerfect = (policy: SimulationRequest) =>
+  (policy.caught_share ?? 1) === 1 &&
+  (policy.false_alarm_share ?? 0) * (policy.false_alarm_cost ?? 0) === 0;
 
 const amountFormat = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 0 });
 export const amount = (value: number) => {
@@ -118,16 +165,16 @@ export const amount = (value: number) => {
 export function conclusion(result: SimulationResponse): string {
   const { break_even_recall: needed, recall, assumptions, saving } = result;
   if (needed === null)
-    return "Under these assumptions no inspection of this size pays for itself, even if it finds every failure.";
+    return "Under these assumptions no inspection of this size pays for itself, even if it looks at every failure.";
   const random = result.saving_with_random_inspection;
   const start =
     needed === 0
       ? "This inspection costs nothing, so there is nothing to earn back. "
-      : `To pay for itself, this inspection must find at least ${percent(needed)} of the failures. `;
+      : `To pay for itself, this inspection must reach at least ${percent(needed)} of the failures. `;
   return (
     start +
-    `Picking parts at random would find ${percent(assumptions.inspected_share)}. ` +
-    `The model found ${percent(recall.value)} on later production. ` +
+    `Picking parts at random would reach ${percent(assumptions.inspected_share)}. ` +
+    `The model reached ${percent(recall.value)} on later production. ` +
     (random > saving.value
       ? "Picking at random comes out ahead."
       : random < saving.value

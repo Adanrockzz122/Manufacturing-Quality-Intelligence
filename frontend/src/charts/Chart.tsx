@@ -1,25 +1,51 @@
-import { BarChart, CustomChart, LineChart, ScatterChart } from "echarts/charts";
-import { GridComponent, MarkLineComponent, TooltipComponent } from "echarts/components";
-import { init, use as register, type EChartsCoreOption } from "echarts/core";
+import { BarChart, CustomChart, HeatmapChart, LineChart, ScatterChart } from "echarts/charts";
+import {
+  GridComponent,
+  MarkAreaComponent,
+  MarkLineComponent,
+  TooltipComponent,
+} from "echarts/components";
+import {
+  connect,
+  init,
+  use as register,
+  type ECElementEvent,
+  type EChartsCoreOption,
+} from "echarts/core";
 import { CanvasRenderer, SVGRenderer } from "echarts/renderers";
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 
 import { readTokens, useAppearance, type Token } from "../app/theme";
 import { Button } from "../ui/Button";
+import { SaveMenu } from "../ui/SaveMenu";
+import { picture } from "./picture";
 
 register([
   BarChart,
   CustomChart,
+  HeatmapChart,
   LineChart,
   ScatterChart,
   GridComponent,
+  MarkAreaComponent,
   MarkLineComponent,
   TooltipComponent,
   CanvasRenderer,
   SVGRenderer,
 ]);
 
-const TOKENS = ["surface", "ink", "muted", "line", "accent", "shift-0", "shift-3"] as const;
+const TOKENS = [
+  "surface",
+  "ink",
+  "muted",
+  "line",
+  "accent",
+  "shift-0",
+  "shift-1",
+  "shift-2",
+  "shift-3",
+  "shift-4",
+] as const;
 export type Colours = Record<(typeof TOKENS)[number] & Token, string>;
 
 interface Props {
@@ -35,16 +61,36 @@ interface Props {
   onPick?: (index: number) => void;
   /** For charts with hundreds of marks, which are slow to show as separate elements. */
   dense?: boolean;
+  /** A click on one mark, with the values it was drawn from. Offer the same for keyboards. */
+  onMark?: (value: readonly number[]) => void;
+  /** Charts with the same name share one pointer. */
+  together?: string;
 }
 
-export function Chart({ title, summary, height, option, table, onPick, dense = false }: Props) {
+export function Chart({
+  title,
+  summary,
+  height,
+  option,
+  table,
+  onPick,
+  onMark,
+  together,
+  dense = false,
+}: Props) {
   const box = useRef<HTMLDivElement>(null);
   const drawn = useRef<ReturnType<typeof init>>(null);
   const [asTable, setAsTable] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const numbers = useRef<HTMLDivElement>(null);
   const appearance = useAppearance();
 
   const pick = useEffectEvent((index: number) => onPick?.(index));
   const pickable = onPick !== undefined;
+  const mark = useEffectEvent((event: ECElementEvent) => {
+    if (Array.isArray(event.value)) onMark?.(event.value.map(Number));
+  });
+  const markable = onMark !== undefined;
 
   useEffect(() => {
     if (asTable || !box.current) return;
@@ -60,6 +106,15 @@ export function Chart({ title, summary, height, option, table, onPick, dense = f
         pick(Math.round(chart.convertFromPixel({ xAxisIndex: 0 }, offsetX)));
       });
     }
+    if (markable) {
+      chart.on("click", (event) => {
+        mark(event);
+      });
+    }
+    if (together) {
+      chart.group = together;
+      connect(together);
+    }
     const observer = new ResizeObserver(() => {
       chart.resize();
     });
@@ -69,7 +124,7 @@ export function Chart({ title, summary, height, option, table, onPick, dense = f
       chart.dispose();
       drawn.current = null;
     };
-  }, [appearance, asTable, pickable, dense]);
+  }, [appearance, asTable, pickable, markable, together, dense]);
 
   // Separate from the set-up above, so that a new selection updates the chart in place.
   useEffect(() => {
@@ -80,18 +135,41 @@ export function Chart({ title, summary, height, option, table, onPick, dense = f
     <figure>
       <div className="mb-2 flex items-start justify-between gap-4">
         <figcaption className="font-medium">{title}</figcaption>
-        <Button
-          onClick={() => {
-            setAsTable(!asTable);
-          }}
-        >
-          {asTable ? "Show chart" : "Show table"}
-        </Button>
+        <div className="flex shrink-0 items-center gap-2 print:hidden">
+          <SaveMenu
+            title={title}
+            summary={summary}
+            onOpenChange={setSaving}
+            table={() => numbers.current?.querySelector("table") ?? null}
+            image={
+              asTable
+                ? undefined
+                : (footer) =>
+                    drawn.current
+                      ? picture(drawn.current, title, footer, readTokens(TOKENS))
+                      : Promise.reject(new Error("no chart"))
+            }
+          />
+          <Button
+            onClick={() => {
+              setAsTable(!asTable);
+            }}
+          >
+            {asTable ? "Show chart" : "Show table"}
+          </Button>
+        </div>
       </div>
+      {/* The download reads the same table that the button shows. */}
+      {saving && !asTable && (
+        <div ref={numbers} hidden>
+          {table}
+        </div>
+      )}
       {/* Separate keys: otherwise React reuses one element, and the chart's clean-up empties the table. */}
       {asTable ? (
         <div
           key="table"
+          ref={numbers}
           className="overflow-auto"
           style={{ height }}
           tabIndex={0}

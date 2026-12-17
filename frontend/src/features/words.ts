@@ -1,9 +1,17 @@
 /** Sentences built from results. Kept together so that the wording rules in docs/PROJECT_SPEC.md
  * are easy to check: association, never cause. */
 
-import type { Interval, LinksCheck, PeriodRate, Signal } from "../api/client";
+import type {
+  Event,
+  FailureMonitor,
+  Interval,
+  LinksCheck,
+  Onset,
+  PeriodRate,
+  Signal,
+} from "../api/client";
 import type { Steps } from "../strip/layout";
-import { count, fixed, percent } from "../lib/format";
+import { count, day, fixed, percent, reading, span } from "../lib/format";
 
 export function headline(periods: readonly PeriodRate[]): string {
   const rates = periods.map((p) => p.rate);
@@ -33,6 +41,27 @@ export function describeLink({ effect, linked }: Pick<Signal, "effect" | "linked
   if (!linked) return `no clear difference, AUC ${fixed(effect, 3)}`;
   return `${effect > 0.5 ? "higher" : "lower"} in failed parts, AUC ${fixed(effect, 3)}`;
 }
+
+export type ShiftKind = "readings" | "measuring" | "both" | "unclear" | "none";
+
+/** What changed about a shifted signal. A change only the combined index sees has no clear kind. */
+export function shiftKind(shift: {
+  shifted: boolean | null;
+  readings_shifted: boolean | null;
+  measuring_changed: boolean | null;
+}): ShiftKind {
+  if (!shift.shifted) return "none";
+  if (shift.readings_shifted) return shift.measuring_changed ? "both" : "readings";
+  return shift.measuring_changed ? "measuring" : "unclear";
+}
+
+export const KIND_NAMES: Record<ShiftKind, string> = {
+  readings: "Readings",
+  measuring: "Measuring",
+  both: "Both",
+  unclear: "Unclear",
+  none: "Did not shift",
+};
 
 export function describeSpread(distance: number): string {
   const size = fixed(Math.abs(distance), 1);
@@ -66,4 +95,50 @@ export function shiftsExpected(shifted: number, { value, low, high }: Interval):
         ? "This period changed less than that."
         : "This period does not stand out.")
   );
+}
+
+const dates = new Intl.ListFormat("en-GB");
+
+export function eventsHeadline(events: readonly Event[]): string {
+  if (events.length === 0) return "Signals changed all the time, but no date stands out.";
+  const when = dates.format(events.map((e) => day(e.date)));
+  return events.length === 1
+    ? `One date stands out, around ${when}: more signals changed together than chance would gather.`
+    : `${count(events.length)} dates stand out, around ${when}: more signals changed together than chance would gather.`;
+}
+
+export function describeEvent({ readings, measuring, families }: Event): string {
+  const what = [
+    ...(readings.length > 0 ? [`the readings of ${count(readings.length)} signals changed`] : []),
+    ...(measuring.length > 0
+      ? [`${count(measuring.length)} signals were measured more or less often`]
+      : []),
+  ];
+  const text = dates.format(what);
+  return `${text.charAt(0).toUpperCase()}${text.slice(1)}, in ${count(families)} separate groups.`;
+}
+
+/** One dated change of a signal, with its range. */
+export function describeOnset(change: Onset): string {
+  const when = change.gradual
+    ? `drifted, most clearly around ${day(change.date)}`
+    : `changed around ${day(change.date)}`;
+  const range =
+    change.date_low.slice(0, 10) === change.date_high.slice(0, 10)
+      ? ""
+      : ` (${span(change.date_low, change.date_high)})`;
+  return `${when}${range}, from a median of ${reading(change.before)} to ${reading(change.after)}`;
+}
+
+export function rateChanges({ changes }: FailureMonitor): string {
+  if (changes.length === 0) return "No lasting change in the failure rate stands out.";
+  return changes
+    .map((c) => {
+      const way = c.after < c.before ? "fell" : "rose";
+      return (
+        `The failure rate ${way} around ${day(c.date)}, from ${percent(c.before)} to ` +
+        `${percent(c.after)}. The date is uncertain: ${span(c.date_low, c.date_high)}.`
+      );
+    })
+    .join(" ");
 }

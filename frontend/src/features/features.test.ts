@@ -45,6 +45,8 @@ describe("addresses", () => {
     expect(readQueueSearch({ inspect: 35, page: 3, results: true })).toEqual({
       inspect: 35,
       page: 3,
+      scored: "holdout",
+      usual: "before",
       results: true,
     });
   });

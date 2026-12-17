@@ -7,14 +7,18 @@ from dataclasses import asdict
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 
 from mqi.analytics import __main__ as analytics
+from mqi.api.app import create_app
 from mqi.config import Settings
 from mqi.data.columns import FAILED, SIGNALS, TESTED_AT
 from mqi.data.convert import parts_path, write_table
 from mqi.data.synthetic import synthetic_parts
+from mqi.db.__main__ import migrate
 from mqi.db.engine import make_engine
+from mqi.db.load import Inputs, load, read_inputs
 from mqi.explain import __main__ as explain
 from mqi.models.candidates import candidates
 from mqi.models.manifest import Protocol, describe_data, describe_environment
@@ -100,3 +104,16 @@ def database(run_settings: Settings) -> Iterator[Engine]:
     with server.connect() as connection:
         connection.execute(text(f'DROP DATABASE "{run_settings.db_name}" WITH (FORCE)'))
     server.dispose()
+
+
+@pytest.fixture(scope="module")
+def inputs(run_settings: Settings) -> Inputs:
+    return read_inputs(run_settings)
+
+
+@pytest.fixture(scope="module")
+def client(database: Engine, run_settings: Settings, inputs: Inputs) -> Iterator[TestClient]:
+    migrate(database)
+    load(database, inputs)
+    with TestClient(create_app(run_settings), base_url="http://localhost") as test_client:
+        yield test_client

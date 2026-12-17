@@ -1,7 +1,7 @@
 import type { CustomSeriesRenderItem } from "echarts";
 import type { EChartsCoreOption } from "echarts/core";
 
-import type { PeriodRate, Shift } from "../api/client";
+import type { PeriodRate, Shift, Week } from "../api/client";
 import { count, day, percent, periodName, span } from "../lib/format";
 import { animate, type Colours } from "./Chart";
 
@@ -109,3 +109,54 @@ export function shiftOption(shifts: readonly Shift[], selected?: number) {
     ],
   });
 }
+
+/** Failure rates by calendar week. A week with few parts gets a small dot, as it deserves. */
+export function weekOption(weeks: readonly Week[]) {
+  const most = Math.max(1, ...weeks.map((w) => w.parts));
+  const interval: CustomSeriesRenderItem = (_, api) => {
+    const x = api.value(0);
+    const low = api.coord([x, api.value(1)]);
+    const high = api.coord([x, api.value(2)]);
+    return {
+      type: "line",
+      shape: { x1: low[0], y1: low[1], x2: high[0], y2: high[1] },
+      style: { stroke: api.visual("color"), lineWidth: 2 },
+    };
+  };
+  return (colours: Colours): EChartsCoreOption => ({
+    animation: animate(),
+    animationDuration: 180,
+    grid: GRID,
+    xAxis: { type: "category", data: weeks.map((w) => day(w.week)) },
+    yAxis: { type: "value", min: 0, axisLabel: { formatter: (v: number) => percentAxis(v) } },
+    tooltip: {
+      trigger: "axis",
+      formatter: ([first]: { dataIndex: number }[]) => {
+        const w = first && weeks[first.dataIndex];
+        return w
+          ? `Week from ${day(w.week)}<br><b>${percent(w.rate)}</b> failed<br>` +
+              `${percent(w.low)} to ${percent(w.high)} (95% interval)<br>` +
+              `${count(w.failures)} of ${count(w.parts)} parts`
+          : "";
+      },
+    },
+    series: [
+      {
+        type: "custom",
+        renderItem: interval,
+        color: colours.muted,
+        data: weeks.map((w, i) => [i, w.low, w.high]),
+        encode: { x: 0, y: [1, 2] },
+        silent: true,
+      },
+      {
+        type: "scatter",
+        color: colours.ink,
+        itemStyle: { opacity: 1 },
+        data: weeks.map((w) => ({ value: w.rate, symbolSize: 4 + 9 * Math.sqrt(w.parts / most) })),
+      },
+    ],
+  });
+}
+
+const percentAxis = (value: number) => `${Math.round(value * 100)}%`;

@@ -89,6 +89,11 @@ class SignalShift(Response):
         "Empty in the first period, and for signals never measured before"
     )
     shifted: bool | None
+    readings_index: float | None = Field(description="The same index, on readings alone")
+    readings_shifted: bool | None
+    measuring_changed: bool | None = Field(
+        description="Measured on a share of parts that differs by more than 10 points"
+    )
 
 
 class LinksCheck(Response):
@@ -150,6 +155,8 @@ class SignalPeriod(Response):
     missing: float
     shift_index: float | None
     shifted: bool | None
+    readings_shifted: bool | None
+    measuring_changed: bool | None
 
 
 class Measurement(Response):
@@ -197,6 +204,10 @@ class Deviation(Response):
 
 class PartDetail(Response):
     caution: Caution
+    usual: Literal["before", "whole"] = Field(
+        description="Whether the fingerprint compares with earlier periods only, or with the "
+        "whole record, which includes parts made later"
+    )
     part_id: int
     tested_at: datetime
     failed: bool
@@ -320,6 +331,9 @@ class SimulationRequest(BaseModel):
     inspection_cost: Cost
     found_failure_cost: Cost
     escaped_failure_cost: Cost
+    caught_share: Share = Field(default=1, description="Of the failures inspected")
+    false_alarm_share: Share = Field(default=0, description="Of the good parts inspected")
+    false_alarm_cost: Cost = 0
 
 
 class SimulationResponse(Response):

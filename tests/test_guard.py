@@ -42,7 +42,7 @@ def test_every_answer_is_protected(built: Path) -> None:
             assert "frame-ancestors 'none'" in headers["content-security-policy"], path
             assert "unsafe-inline" not in headers["content-security-policy"].split("style-src")[0]
             assert headers["x-content-type-options"] == "nosniff"
-        assert "cdn.jsdelivr.net" in local.get("/api/docs").headers["content-security-policy"]
+        assert "cdn.jsdelivr.net" not in local.get("/api/ready").headers["content-security-policy"]
 
 
 def test_another_site_cannot_write_through_the_browser() -> None:

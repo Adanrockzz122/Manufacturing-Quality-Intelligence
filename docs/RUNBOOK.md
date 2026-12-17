@@ -14,7 +14,7 @@ Then open <http://localhost:8080>. The first start downloads the images, librari
 
 | To | Run |
 |---|---|
-| Follow the first start | `docker compose -f deploy/product.yaml logs -f setup` |
+| Follow the first start | Open the address: it shows each step. The log has more: `docker compose -f deploy/product.yaml logs -f setup` |
 | Stop it, keeping everything | `docker compose -f deploy/product.yaml down` |
 | Use another port | Set `MQI_PORT` first |
 | Remove it with its data and saved scenarios | `docker compose -f deploy/product.yaml down --volumes` |
@@ -73,7 +73,7 @@ Loading replaces all results in one transaction, and keeps saved scenarios. It r
 uv run python -m mqi.api serve
 ```
 
-It listens on `127.0.0.1:8000`, and its documentation is at <http://127.0.0.1:8000/api/docs>. Scoring and simulating are limited to 240 requests a minute together.
+It listens on `127.0.0.1:8000`, and the interface describes it at `/reference`, without loading anything from elsewhere. Scoring and simulating are limited to 240 requests a minute together.
 
 After changing a route or a response, run `uv run python -m mqi.api openapi`. Then run `pnpm api` in `frontend/` to regenerate the interface's client. Checks fail if either is out of date.
 

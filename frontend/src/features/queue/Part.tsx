@@ -1,14 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
-import { getRouteApi, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { getRouteApi, Link, useLocation } from "@tanstack/react-router";
+import { useEffect, useEffectEvent, useMemo, useState, type ReactNode } from "react";
 
-import type { Deviation, PartDetail } from "../../api/client";
+import type { PartDetail } from "../../api/client";
 import { partDetailOptions, partsOptions } from "../../api/client/@tanstack/react-query.gen";
 import { Chart } from "../../charts/Chart";
-import { count, fixed, moment, percent, reading, signed } from "../../lib/format";
+import { count, fixed, moment, percent, periodName, reading, signed } from "../../lib/format";
 import type { Steps } from "../../strip/layout";
 import { SignalStrip } from "../../strip/SignalStrip";
 import { Button } from "../../ui/Button";
+import { ChoiceField } from "../../ui/filters";
 import { HoldoutResult } from "../../ui/HoldoutResult";
 import { Experimental, Term } from "../../ui/labels";
 import { LINK } from "../../ui/link";
@@ -19,52 +20,124 @@ import { Empty } from "../../ui/states";
 import { describeSpread } from "../words";
 import { reasonsOption } from "./options";
 
-const route = getRouteApi("/queue/$partId");
+const queueRoute = getRouteApi("/queue/$partId");
+const partsRoute = getRouteApi("/parts/$partId");
 const SPREAD_STEPS: Steps = [1, 2, 3, 5];
 
-export function Part() {
-  const { partId } = route.useParams();
-  const search = route.useSearch();
-  const navigate = route.useNavigate();
-  const query = useQuery(partDetailOptions({ path: { part_id: partId } }));
+interface Choices {
+  results: boolean;
+  usual: "before" | "whole";
+}
+interface View extends Choices {
+  set: (change: Partial<Choices>) => void;
+}
+
+/** A part reached from the inspection queue. */
+export function QueuePart() {
+  const { partId } = queueRoute.useParams();
+  const search = queueRoute.useSearch();
+  const navigate = queueRoute.useNavigate();
+  return (
+    <Part
+      partId={partId}
+      view={{
+        results: search.results,
+        usual: search.usual,
+        set: (change) =>
+          void navigate({
+            search: (old) => ({ ...old, ...change }),
+            replace: true,
+            resetScroll: false,
+          }),
+      }}
+      back={() => void navigate({ to: "/queue", search })}
+    >
+      <Link to="/queue" search={search} className={LINK}>
+        Back to the queue
+      </Link>
+    </Part>
+  );
+}
+
+/** Any part, scored or not. */
+export function AnyPart() {
+  const { partId } = partsRoute.useParams();
+  const search = partsRoute.useSearch();
+  const navigate = partsRoute.useNavigate();
+  return (
+    <Part
+      partId={partId}
+      view={{
+        results: search.results || search.result !== "all",
+        usual: search.usual,
+        set: (change) =>
+          void navigate({
+            search: (old) => ({ ...old, ...change }),
+            replace: true,
+            resetScroll: false,
+          }),
+      }}
+      back={() => void navigate({ to: "/parts", search })}
+    >
+      <Link to="/parts" search={search} className={LINK}>
+        Back to the parts
+      </Link>
+    </Part>
+  );
+}
+
+function Part({
+  partId,
+  view,
+  back,
+  children,
+}: {
+  partId: number;
+  view: View;
+  back: () => void;
+  children: ReactNode;
+}) {
+  const query = useQuery({
+    ...partDetailOptions({ path: { part_id: partId }, query: { usual: view.usual } }),
+    // Keeps the page still while the other comparison loads.
+    placeholderData: (previous) => (previous?.part_id === partId ? previous : undefined),
+  });
+  const leave = useEffectEvent(back);
 
   useEffect(() => {
-    const back = (event: KeyboardEvent) => {
+    const listen = (event: KeyboardEvent) => {
       // Escape first closes whatever is open on top of the page.
       if (event.key !== "Escape" || event.defaultPrevented) return;
-      if (document.querySelector("[role=dialog], [role=listbox], [role=tooltip]")) return;
-      void navigate({ to: "/queue", search });
+      if (document.querySelector("[role=dialog], [role=listbox], [role=tooltip], [role=menu]"))
+        return;
+      leave();
     };
-    document.addEventListener("keydown", back);
+    document.addEventListener("keydown", listen);
     return () => {
-      document.removeEventListener("keydown", back);
+      document.removeEventListener("keydown", listen);
     };
-  }, [navigate, search]);
+  }, []);
 
   return (
     <>
-      <p className="mb-4 text-sm">
-        <Link to="/queue" search={search} className={LINK}>
-          Back to the queue
-        </Link>
-      </p>
+      <p className="mb-4 text-sm">{children}</p>
       <PageHeader title={`Part ${partId}`}>
         {query.data
           ? `Tested ${moment(query.data.tested_at)}, ${query.data.tested_at.slice(0, 4)}.`
           : "How unusual was it, and how did the model score it?"}
       </PageHeader>
       <Result query={query} what={`part ${partId}`} height={900}>
-        {(part) => <Loaded key={part.part_id} part={part} />}
+        {(part) => <Loaded key={part.part_id} part={part} view={view} />}
       </Result>
     </>
   );
 }
 
-function Loaded({ part }: { part: PartDetail }) {
+function Loaded({ part, view }: { part: PartDetail; view: View }) {
   return (
     <>
-      <TestResult failed={part.failed} />
-      <Fingerprint signals={part.fingerprint} />
+      <TestResult failed={part.failed} view={view} />
+      <Fingerprint part={part} view={view} />
       <Section title="Risk score" badge={<Experimental />}>
         <HoldoutResult caution={part.caution} />
         <div className="mt-6">
@@ -82,25 +155,19 @@ function Loaded({ part }: { part: PartDetail }) {
   );
 }
 
-function TestResult({ failed }: { failed: boolean }) {
-  const search = route.useSearch();
-  const navigate = route.useNavigate();
+function TestResult({ failed, view }: { failed: boolean; view: View }) {
   return (
     <div className="mb-8 flex min-h-8 flex-wrap items-center gap-3 text-sm">
-      {search.results ? (
+      {view.results ? (
         <p>
           Testing found that it{" "}
           <strong className="font-semibold">{failed ? "failed" : "passed"}</strong>.
         </p>
       ) : (
         <Button
-          onClick={() =>
-            void navigate({
-              search: (old) => ({ ...old, results: true }),
-              replace: true,
-              resetScroll: false,
-            })
-          }
+          onClick={() => {
+            view.set({ results: true });
+          }}
         >
           Show what testing found
         </Button>
@@ -109,7 +176,8 @@ function TestResult({ failed }: { failed: boolean }) {
   );
 }
 
-function Fingerprint({ signals }: { signals: readonly Deviation[] }) {
+function Fingerprint({ part, view }: { part: PartDetail; view: View }) {
+  const signals = part.fingerprint;
   const furthest = useMemo(
     () =>
       signals
@@ -118,20 +186,26 @@ function Fingerprint({ signals }: { signals: readonly Deviation[] }) {
         .slice(0, 10),
     [signals],
   );
-  const [selected, setSelected] = useState(() =>
-    Math.max(
-      0,
-      signals.findIndex((s) => s.signal === furthest[0]?.signal),
-    ),
-  );
+  // A dot on a signal's chart leads here with the name of that signal.
+  const { hash } = useLocation();
+  const [selected, setSelected] = useState(() => {
+    const asked = signals.findIndex((s) => s.signal === hash);
+    const first = signals.findIndex((s) => s.signal === furthest[0]?.signal);
+    return Math.max(0, asked === -1 ? first : asked);
+  });
   const strip = useMemo(
     () =>
       signals.map((s) => ({
         signal: s.signal,
         value: s.deviation,
-        gap: s.value === null ? "not measured" : "differs from a signal that hardly ever changes",
+        gap:
+          s.value === null
+            ? "not measured"
+            : part.usual === "before" && part.period === 0
+              ? "no earlier history"
+              : "nothing to compare with",
       })),
-    [signals],
+    [signals, part.usual, part.period],
   );
   const name = signals[selected]?.signal ?? "";
   const unmeasured = signals.filter((s) => s.value === null).length;
@@ -141,6 +215,26 @@ function Fingerprint({ signals }: { signals: readonly Deviation[] }) {
         Each tick is one signal, and shows how far this part sits from the usual range of passed
         parts. {count(unmeasured)} of {count(signals.length)} signals were not measured on it.
       </p>
+      <div className="mb-5">
+        <ChoiceField
+          label="Usual means"
+          value={view.usual}
+          onChange={(usual) => {
+            view.set({ usual });
+          }}
+          options={[
+            { value: "before", label: `Before ${periodName(part.period).toLowerCase()}` },
+            { value: "whole", label: "Over the whole record" },
+          ]}
+        />
+        <p className="mt-2 max-w-prose text-sm text-muted">
+          {part.usual === "before"
+            ? part.period === 0
+              ? "This part is from the first period, so there is no earlier history to compare it with."
+              : "Only parts from earlier periods set the usual range, as it would have been known then."
+            : "Parts made later help to set this usual range. Nobody could have known it at the time."}
+        </p>
+      </div>
       <SignalStrip
         label="Distance of each signal from usual"
         signals={strip}

@@ -1,7 +1,7 @@
 # Progress
 
-**Current state:** every batch on the roadmap is built, the whole project has been audited, and [version 1.0.0](https://github.com/Adanrockzz122/Manufacturing-Quality-Intelligence/releases/tag/v1.0.0) is published.
-**Next:** nothing is planned, and nothing is waiting on the owner.
+**Current state:** [version 1.0.0](https://github.com/Adanrockzz122/Manufacturing-Quality-Intelligence/releases/tag/v1.0.0) is published. The 75 proposed features are being built in batches 18 to 25 (D-016). [FEATURE_STATUS.md](FEATURE_STATUS.md) lists each one.
+**Next:** Batch 20 in [the roadmap](IMPLEMENTATION_ROADMAP.md).
 
 ---
 
@@ -647,3 +647,32 @@ Nothing about the model, its criteria, its evaluation or its holdout result chan
 No result, model or evaluation changed.
 
 **Published:** by the owner's decision, after every check passed on the pull request, on `main` and on the tag. It was the first real run of the release workflow. The repository's description on GitHub no longer says that the project predicts failures.
+
+## Batch 18: Clear and connected (2026-12-18)
+
+**Implemented:** all 22 small features and the drift map (M16).
+
+- **No hindsight on part pages.** The usual range comes from earlier periods only. The published counts of shifts in readings alone (139 to 204) came out identical in the new code, which was written separately.
+- **Families.** The 474 signals that vary form 242 families that move together within periods, so a count of shifted signals overstates how much happened.
+- **The first start shows its progress in the browser.** The app now starts before the preparation ends, and reports itself ready only afterwards.
+- **The API page needs no internet.** The usual viewer was tried and dropped, because its package brings a telemetry dependency. A small page of our own replaced it.
+
+**Tests:** New tests cover look-ahead, kinds of shift, families, saved files and the new screens in light and dark.
+
+**Known limitations**
+
+- The usual range moves in steps, one period at a time, not part by part.
+- Families are found over the whole record, so they describe it and do not predict.
+
+## Batch 19: Dated changes (2026-12-18)
+
+**Implemented:** M01, M06, M07, M15, M20, L01, L04. The Overview now leads to two dated events instead of only counts per period.
+
+- The method was tried on data without changes before it was used on SECOM. False dates came out at 1%, the rate it aims for.
+- The first failure rate alarm kept ringing for ever after one lasting change, because it compared with the start of the record. It now learns the usual rate again after each alarm.
+
+**Known limitations**
+
+- An event says that signals changed together. SECOM has no log that could say why.
+- The first event only just passes its limit. It should be read with care.
+- Building the results takes about 80 seconds longer.

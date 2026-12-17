@@ -33,13 +33,15 @@ def failure_rates(parts: pd.DataFrame, by: pd.Series) -> pd.DataFrame:
     return counts.assign(rate=counts["failures"] / counts["parts"], low=low, high=high)
 
 
-def varying_signals(parts: pd.DataFrame) -> list[str]:
+def varying_signals(parts: pd.DataFrame, signals: list[str] = SIGNALS) -> list[str]:
     """Signals with at least two different values."""
-    distinct = parts[SIGNALS].nunique()
+    distinct = parts[signals].nunique()
     return distinct.index[distinct > 1].tolist()
 
 
-def compare_outcomes(parts: pd.DataFrame, blocks: np.ndarray | None = None) -> pd.DataFrame:
+def compare_outcomes(
+    parts: pd.DataFrame, blocks: np.ndarray | None = None, signals: list[str] = SIGNALS
+) -> pd.DataFrame:
     """Compare each signal between failed and passed parts.
 
     The effect is the chance that a failed part has the higher value (0.5 means no
@@ -51,7 +53,7 @@ def compare_outcomes(parts: pd.DataFrame, blocks: np.ndarray | None = None) -> p
     failed = parts[FAILED].to_numpy()
     rows = {
         signal: _van_elteren(parts[signal].to_numpy(), failed, labels)
-        for signal in varying_signals(parts)
+        for signal in varying_signals(parts, signals)
     }
     result = pd.DataFrame.from_dict(rows, orient="index", columns=["effect", "p"])
     return _with_q(result)
@@ -82,11 +84,11 @@ def _van_elteren(values: np.ndarray, failed: np.ndarray, blocks: np.ndarray) -> 
     return wins / weight_total, float(2 * stats.norm.sf(abs(score) / np.sqrt(variance)))
 
 
-def drift(parts: pd.DataFrame) -> pd.DataFrame:
+def drift(parts: pd.DataFrame, signals: list[str] = SIGNALS) -> pd.DataFrame:
     """Rank correlation of each signal with time order."""
     order = np.arange(len(parts))
     rows = {}
-    for signal in varying_signals(parts):
+    for signal in varying_signals(parts, signals):
         present = parts[signal].notna().to_numpy()
         if parts.loc[present, signal].nunique() < 2 or present.sum() < 3:
             rows[signal] = (0.0, 1.0)

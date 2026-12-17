@@ -1,7 +1,7 @@
 import type { CustomSeriesRenderItem } from "echarts";
 import type { EChartsCoreOption } from "echarts/core";
 
-import type { Measurement, PeriodRate, SignalPeriod } from "../../api/client";
+import type { Gap, Measurement, Onset, PeriodRate, SignalPeriod } from "../../api/client";
 import { animate, type Colours } from "../../charts/Chart";
 import { asDate, day, fixed, percent, periodName, reading } from "../../lib/format";
 
@@ -45,12 +45,22 @@ export function timeOption(
   periods: readonly PeriodRate[],
   spread: readonly SignalPeriod[],
   range: Range,
+  axis: "time" | "order" = "time",
+  gaps: readonly Gap[] = [],
+  changes: readonly Onset[] = [],
 ) {
-  const point = (m: Measurement) => [asDate(m.tested_at).getTime(), m.value, m.part_id];
+  const ordered = axis === "order";
+  const point = (m: Measurement) => {
+    const at = asDate(m.tested_at).getTime();
+    return [ordered ? m.part_id : at, m.value, m.part_id, at];
+  };
   const bands = spread.flatMap((s) => {
     const period = periods[s.period];
     if (!period || s.low === null || s.median === null || s.high === null) return [];
-    const [start, end] = [asDate(period.start).getTime(), asDate(period.end).getTime()];
+    const before = periods.slice(0, s.period).reduce((sum, p) => sum + p.parts, 0);
+    const [start, end] = ordered
+      ? [before + 1, before + period.parts]
+      : [asDate(period.start).getTime(), asDate(period.end).getTime()];
     return [[start, end, s.low, s.median, s.high]];
   });
   return (colours: Colours): EChartsCoreOption => {
@@ -83,10 +93,14 @@ export function timeOption(
       useUTC: true,
       grid: GRID,
       xAxis: {
-        type: "time",
+        type: ordered ? "value" : "time",
+        min: "dataMin",
+        max: "dataMax",
         axisLine: { onZero: false },
+        splitLine: { show: false },
         axisLabel: {
-          formatter: (at: number) => day(new Date(at).toISOString()),
+          formatter: (at: number) =>
+            ordered ? String(Math.round(at)) : day(new Date(at).toISOString()),
           hideOverlap: true,
         },
       },
@@ -100,7 +114,7 @@ export function timeOption(
         trigger: "item",
         formatter: ({ value, seriesName }: { value: number[]; seriesName: string }) =>
           `Part ${value[2] ?? ""}, ${seriesName}<br><b>${reading(value[1] ?? 0)}</b><br>` +
-          dateTime.format(value[0]),
+          dateTime.format(value[3]),
       },
       series: [
         {
@@ -109,6 +123,30 @@ export function timeOption(
           data: bands,
           encode: { x: [0, 1], y: [2, 4] },
           silent: true,
+          // Stretches without any part. In part order they take no room, so a line marks them.
+          markArea: {
+            silent: true,
+            itemStyle: { color: colours.surface, borderColor: colours.line, borderWidth: 1 },
+            data: ordered
+              ? []
+              : gaps.map((gap) => [
+                  { xAxis: asDate(gap.start).getTime() },
+                  { xAxis: asDate(gap.end).getTime() },
+                ]),
+          },
+          markLine: {
+            silent: true,
+            symbol: "none",
+            label: { show: false },
+            lineStyle: { color: colours.line, type: "solid", width: 1 },
+            data: [
+              ...(ordered ? gaps.map((gap) => ({ xAxis: gap.next_part - 0.5 })) : []),
+              ...changes.map((change) => ({
+                xAxis: ordered ? change.part : asDate(change.date).getTime(),
+                lineStyle: { color: colours.accent, width: 2, type: "dashed" },
+              })),
+            ],
+          },
         },
         {
           name: "passed",

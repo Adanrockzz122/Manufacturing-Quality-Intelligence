@@ -2,19 +2,24 @@ import { useQuery } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef } from "react";
 
-import type { ModelDetail, PartPage } from "../../api/client";
-import { modelOptions, partsOptions } from "../../api/client/@tanstack/react-query.gen";
+import type { CapacityPoint, Health, PartPage } from "../../api/client";
+import {
+  capacityOptions,
+  modelOptions,
+  partsOptions,
+} from "../../api/client/@tanstack/react-query.gen";
 import { Chart } from "../../charts/Chart";
 import { count, fixed, moment, percent } from "../../lib/format";
 import { Button } from "../../ui/Button";
-import { RangeField, SwitchField } from "../../ui/filters";
+import { ChoiceField, RangeField, SwitchField } from "../../ui/filters";
 import { HoldoutResult } from "../../ui/HoldoutResult";
 import { Experimental, Term } from "../../ui/labels";
 import { LINK } from "../../ui/link";
 import { PageHeader, Section } from "../../ui/page";
 import { Result } from "../../ui/Result";
 import { SimpleTable } from "../../ui/SimpleTable";
-import { PAGE_SIZE, type QueueSearch } from "../search";
+import { range, SCORERS } from "../model/names";
+import { PAGE_SIZE, SCORED, type QueueSearch } from "../search";
 import { capacityOption } from "./options";
 
 const route = getRouteApi("/queue");
@@ -24,17 +29,63 @@ export function Queue() {
   return (
     <>
       <PageHeader title="Inspection queue" badge={<Experimental />}>
-        How would the model rank these parts? They are the latest production, which it never saw
-        while it was being built.
+        How would the model rank these parts? Each group was scored by a model that had seen only
+        earlier parts.
       </PageHeader>
       <Result query={model} what="the model" height={900}>
-        {(data) => <Loaded model={data} />}
+        {(data) => (
+          <>
+            <HoldoutResult caution={data.caution} />
+            <Windows health={data.health} />
+          </>
+        )}
       </Result>
     </>
   );
 }
 
-function Loaded({ model }: { model: ModelDetail }) {
+/** All three together, so that nobody picks the one that flatters the model. */
+function Windows({ health }: { health: readonly Health[] }) {
+  const search = route.useSearch();
+  const navigate = route.useNavigate();
+  const query = useQuery(capacityOptions({ path: { scored_by: search.scored } }));
+  return (
+    <>
+      <div className="mt-8 flex flex-wrap items-end gap-x-10 gap-y-4">
+        <ChoiceField
+          label="Parts"
+          value={search.scored}
+          onChange={(scored) =>
+            void navigate({
+              search: (old) => ({ ...old, scored, page: 1 }),
+              replace: true,
+              resetScroll: false,
+            })
+          }
+          options={health.flatMap(({ scored_by }) => {
+            const value = SCORED.find((name) => name === scored_by);
+            return value ? [{ value, label: SCORERS[value] ?? value }] : [];
+          })}
+        />
+        <p className="max-w-prose text-sm text-muted">
+          ROC-AUC, where 0.5 is chance.{" "}
+          {health
+            .map(
+              (h) =>
+                `${SCORERS[h.scored_by] ?? h.scored_by}: ${range({ value: h.roc_auc, low: h.roc_auc_low, high: h.roc_auc_high })}`,
+            )
+            .join(". ")}
+          .
+        </p>
+      </div>
+      <Result query={query} what="the capacity curve" height={700}>
+        {(capacity) => <Loaded capacity={capacity} />}
+      </Result>
+    </>
+  );
+}
+
+function Loaded({ capacity }: { capacity: readonly CapacityPoint[] }) {
   const search = route.useSearch();
   const navigate = route.useNavigate();
   const set = (change: Partial<QueueSearch>) =>
@@ -43,12 +94,11 @@ function Loaded({ model }: { model: ModelDetail }) {
       replace: true,
       resetScroll: false,
     });
-  const parts = model.capacity.length;
+  const parts = capacity.length;
   const inspected = Math.max(1, Math.floor((search.inspect / 100) * parts));
 
   return (
     <>
-      <HoldoutResult caution={model.caution} />
       <div className="mt-10">
         <Section title="Capacity">
           <div className="mb-6 flex flex-wrap items-end gap-x-10 gap-y-4">
@@ -71,7 +121,7 @@ function Loaded({ model }: { model: ModelDetail }) {
               }}
             />
           </div>
-          <Capacity model={model} inspected={inspected} showResults={search.results} />
+          <Capacity capacity={capacity} inspected={inspected} showResults={search.results} />
         </Section>
       </div>
       <Ranking inspected={inspected} set={set} />
@@ -80,15 +130,14 @@ function Loaded({ model }: { model: ModelDetail }) {
 }
 
 function Capacity({
-  model,
+  capacity,
   inspected,
   showResults,
 }: {
-  model: ModelDetail;
+  capacity: readonly CapacityPoint[];
   inspected: number;
   showResults: boolean;
 }) {
-  const { capacity } = model;
   const failures = capacity.at(-1)?.actually_found ?? 0;
   const point = capacity[inspected - 1];
   const option = useMemo(
@@ -204,7 +253,12 @@ function Ranking({
   const offset = (search.page - 1) * PAGE_SIZE;
   const query = useQuery({
     ...partsOptions({
-      query: { limit: PAGE_SIZE, offset, show_results: search.results },
+      query: {
+        scored_by: search.scored,
+        limit: PAGE_SIZE,
+        offset,
+        show_results: search.results,
+      },
     }),
     // Keeps the rows in place while the next page loads.
     placeholderData: (previous) => previous,
@@ -212,6 +266,7 @@ function Ranking({
   const file = new URLSearchParams({
     inspected: String(inspected),
     show_results: String(search.results),
+    scored_by: search.scored,
   });
   return (
     <Section title="Ranked parts">
