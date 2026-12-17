@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # The release workflow runs all of this first.
+  workflow_call:
 
 permissions:
   contents: read
@@ -102,3 +104,43 @@ jobs:
       - run: pnpm check
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm e2e
+
+  product:
+    name: product
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      COMPOSE_FILE: deploy/product.yaml
+      MQI_URL: http://localhost:8080
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker compose build
+      - name: Start from empty
+        run: docker compose up --wait || { docker compose logs; exit 1; }
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: frontend/package.json
+      - run: pnpm install --frozen-lockfile
+        working-directory: frontend
+      - run: pnpm exec playwright install --with-deps chromium
+        working-directory: frontend
+      - name: Browser tests against the running product
+        run: pnpm e2e
+        working-directory: frontend
+      - name: A restart keeps everything and prepares nothing again
+        run: |
+          docker compose down
+          docker compose up --wait
+          docker compose logs setup | grep "Nothing to do"
+      # Only what can be fixed fails the build. The rest is recorded in docs/TECHNOLOGY.md.
+      - name: Known vulnerabilities in the image
+        run: |
+          docker save mqi-product -o image.tar
+          docker run --rm -v "$PWD/image.tar:/image.tar:ro" \
+            anchore/grype@sha256:661583704a253c0448ed63998b5ea2cd9d5a76ee71eedc4aed439b8ce3e93a1c \
+            docker-archive:/image.tar --only-fixed --fail-on high
+      - name: Known vulnerabilities in the interface
+        run: pnpm audit --audit-level high
+        working-directory: frontend

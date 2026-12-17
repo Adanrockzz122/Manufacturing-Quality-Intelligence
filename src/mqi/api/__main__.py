@@ -30,14 +30,17 @@ def main(arguments: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="mqi.api")
     parser.add_argument("action", choices=["serve", "openapi"])
     parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--host", default="127.0.0.1", help="only containers need to change this")
     options = parser.parse_args(arguments)
     if options.action == "openapi":
         OPENAPI.write_text(openapi_text(), encoding="utf-8", newline="\n")
         print(f"wrote {OPENAPI.name}")
         return 0
     logging.basicConfig(level=logging.INFO, format="%(message)s")
-    # This computer only. There is no login, so it must not be exposed as it is.
-    uvicorn.run(create_app(), host="127.0.0.1", port=options.port, access_log=False)
+    # There is no login, so it must not be exposed to other computers as it is.
+    uvicorn.run(
+        create_app(), host=options.host, port=options.port, access_log=False, server_header=False
+    )
     return 0
 
 

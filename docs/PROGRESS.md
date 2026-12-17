@@ -1,7 +1,7 @@
 # Progress
 
-**Current state:** Batch 15 complete. All six screens work on the real results.
-**Next:** Batch 16, integration, deployment and delivery.
+**Current state:** Batch 16 complete. One command starts the whole product on any computer with Docker.
+**Next:** Batch 17, documentation, demo and portfolio. Releasing v1.0.0 at its end needs the owner's approval.
 
 ## Waiting on the owner
 
@@ -532,3 +532,45 @@ Parts that are unusual on many signals failed more often: 14.4% of the most unus
 - Saving a scenario needs the database, and anyone who can reach the API can delete one. There is no login.
 - With made-up costs, the simulator shows what matters for a decision, not what anything is worth.
 - Still not tested with a real screen reader, or in Firefox or Safari.
+
+## Batch 16: Integration, deployment and delivery (2026-12-17)
+
+The owner chose local only, with no public demo (D-014).
+
+**Implemented**
+
+- One image for the API and the interface, and `deploy/product.yaml` to start it with its database. The first start prepares everything; later ones see that nothing has changed.
+- Protection for an app without a login: only `localhost` is answered, pages carry a content security policy, and computing and request sizes are limited.
+- The container runs without root and cannot write to its own files.
+- CI builds the product, starts it from empty, runs every browser test against it, restarts it and scans it. A tag drafts a release.
+
+**Rehearsed by hand**
+
+| Situation | Result |
+|---|---|
+| First start, with nothing prepared | 6 min 34 s to build on a slow connection, 3 min 19 s to prepare |
+| Restart | 16 s, saved scenario kept |
+| UCI unreachable | Stops with instructions. The app does not start half-loaded |
+| Wrong `secom.zip` | Refused, with both checksums |
+| UCI unreachable, correct local copy | Works |
+| Container's answers against the development API | Six endpoints equal to 14 digits |
+
+**Found while testing**
+
+- A new suite uses the finished product with the real data. It found an accessibility fault on the queue, in a state the earlier tests had not scanned. Both states are now covered.
+- Running five browsers at once made a 16 GB laptop time out. Two is now the limit.
+
+**Tests**
+
+| Check | Result |
+|---|---|
+| Component tests | 69 pass |
+| Browser tests, with made-up answers | 57 pass |
+| Every browser test against the containers | 63 pass, including 6 with the real data |
+| Database and API | 40 pass |
+| Python checks | 212 pass |
+
+**Known limitations**
+
+- Tested on Windows and, in CI, on Linux. Not on a Mac, or on ARM.
+- The image is about 1 GB, mostly scientific libraries.
