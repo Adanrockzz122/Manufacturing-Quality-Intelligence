@@ -1,0 +1,16 @@
+---
+paths:
+  - "frontend/**"
+---
+
+# Interface rules
+
+- Follow `docs/DESIGN.md`. Use the tokens in `src/styles.css`, never a raw colour.
+- Colour means distance from usual. Never colour a risk score, and never let colour carry meaning alone.
+- Any screen with a risk score shows `HoldoutResult` on the page (D-013). Made-up data wears `NotReal`.
+- Signal names are column positions. Never suggest a meaning, or that neighbours are related.
+- `src/api/client` is generated. Change the API, run `uv run python -m mqi.api openapi`, then `pnpm api`.
+- Filters and selection live in the address.
+- TanStack Table is version 9. Check its types, because most examples are for version 8.
+- Anything drawn by script takes its colours from `readTokens` and redraws on `useAppearance`.
+- Passing tests do not show that a page looks right. Look at the screenshots in both themes.
