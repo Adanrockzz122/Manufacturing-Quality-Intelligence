@@ -501,6 +501,10 @@ export async function fakeApi(page: Page) {
     if (path === "/drift") return route.fulfill({ json: drift });
     if (shiftPeriod) return route.fulfill({ json: shiftsOf(Number(shiftPeriod)) });
     if (path.endsWith("/similar")) return route.fulfill({ json: [] });
+    if (path === "/datasets" && route.request().method() === "GET")
+      return route.fulfill({ json: [] });
+    if (path === "/fleet")
+      return route.fulfill({ json: { lines: [], overall: 0, events: [], budget: 1, private: [] } });
     const asked = path + url.search;
     const answer = recorded[asked] ?? recorded[nearest(asked)];
     if (path === "/me")

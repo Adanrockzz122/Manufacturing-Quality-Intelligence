@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AboutData, AboutErrors, AboutResponses, AlarmBudgetData, AlarmBudgetErrors, AlarmBudgetResponses, AllPartsData, AllPartsErrors, AllPartsResponses, CapacityData, CapacityErrors, CapacityResponses, ChallengeData, ChallengeErrors, ChallengeResponses, ChangeRecordData, ChangeRecordErrors, ChangeRecordResponses, ComparePartsData, ComparePartsErrors, ComparePartsResponses, CompareStretchesData, CompareStretchesErrors, CompareStretchesResponses, ControlChartData, ControlChartErrors, ControlChartResponses, DataQualityData, DataQualityErrors, DataQualityResponses, DeleteScenarioData, DeleteScenarioErrors, DeleteScenarioResponses, DriftData, DriftErrors, DriftMapData, DriftMapErrors, DriftMapResponses, DriftResponses, EventsData, EventsErrors, EventsResponses, ExportPartsData, ExportPartsErrors, ExportPartsResponses, FailureMonitorData, FailureMonitorErrors, FailureMonitorResponses, FoolYourselfData, FoolYourselfErrors, FoolYourselfResponses, HealthData, HealthErrors, HealthResponses, LeagueData, LeagueErrors, LeagueResponses, LedgerData, LedgerErrors, LedgerResponses, MeData, MeErrors, MeResponses, ModelData, ModelErrors, ModelResponses, NeighboursData, NeighboursErrors, NeighboursResponses, OneEventData, OneEventErrors, OneEventResponses, OneRecordData, OneRecordErrors, OneRecordResponses, OnsetsData, OnsetsErrors, OnsetsResponses, OverviewData, OverviewErrors, OverviewResponses, PartDetailData, PartDetailErrors, PartDetailResponses, PartsData, PartsErrors, PartsResponses, PeriodShiftsData, PeriodShiftsErrors, PeriodShiftsResponses, PlantedFaultData, PlantedFaultErrors, PlantedFaultResponses, PowerData, PowerErrors, PowerResponses, PublishEditionData, PublishEditionErrors, PublishEditionResponses, ReadyData, ReadyErrors, ReadyResponses, RecordHistoryData, RecordHistoryErrors, RecordHistoryResponses, RecordsData, RecordsErrors, RecordsResponses, RemoveRecordData, RemoveRecordErrors, RemoveRecordResponses, ReplayData, ReplayErrors, ReplayMomentData, ReplayMomentErrors, ReplayMomentResponses, ReplayResponses, ReplayRuleData, ReplayRuleErrors, ReplayRuleResponses, ReproduceData, ReproduceErrors, ReproduceResponses, ReproductionsData, ReproductionsErrors, ReproductionsResponses, SaveScenarioData, SaveScenarioErrors, SaveScenarioResponses, ScenariosData, ScenariosErrors, ScenariosResponses, ScoreData, ScoreErrors, ScoreResponses, SignalDetailData, SignalDetailErrors, SignalDetailResponses, SignalFamiliesData, SignalFamiliesErrors, SignalFamiliesResponses, SignalOnsetsData, SignalOnsetsErrors, SignalOnsetsResponses, SignalsData, SignalsErrors, SignalsResponses, SignInData, SignInErrors, SignInResponses, SignOutData, SignOutErrors, SignOutResponses, SimilarEventsData, SimilarEventsErrors, SimilarEventsResponses, SimulatePolicyData, SimulatePolicyErrors, SimulatePolicyResponses, StartProgressData, StartProgressErrors, StartProgressResponses, WholeProcessData, WholeProcessErrors, WholeProcessResponses, WriteRecordData, WriteRecordErrors, WriteRecordResponses } from './types.gen';
+import type { AboutData, AboutErrors, AboutResponses, AddDatasetData, AddDatasetErrors, AddDatasetResponses, AddLiveData, AddLiveErrors, AddLiveResponses, AddSimulatedData, AddSimulatedErrors, AddSimulatedResponses, AlarmBudgetData, AlarmBudgetErrors, AlarmBudgetResponses, AllPartsData, AllPartsErrors, AllPartsResponses, CapacityData, CapacityErrors, CapacityResponses, ChallengeData, ChallengeErrors, ChallengeResponses, ChangeRecordData, ChangeRecordErrors, ChangeRecordResponses, ComparePartsData, ComparePartsErrors, ComparePartsResponses, CompareStretchesData, CompareStretchesErrors, CompareStretchesResponses, ControlChartData, ControlChartErrors, ControlChartResponses, DataQualityData, DataQualityErrors, DataQualityResponses, DatasetResultData, DatasetResultErrors, DatasetResultResponses, DatasetsData, DatasetsErrors, DatasetSignalData, DatasetSignalErrors, DatasetSignalResponses, DatasetsResponses, DeleteScenarioData, DeleteScenarioErrors, DeleteScenarioResponses, DriftData, DriftErrors, DriftMapData, DriftMapErrors, DriftMapResponses, DriftResponses, EventsData, EventsErrors, EventsResponses, ExamineMethodData, ExamineMethodErrors, ExamineMethodResponses, ExperimentEffectsData, ExperimentEffectsErrors, ExperimentEffectsResponses, ExportPartsData, ExportPartsErrors, ExportPartsResponses, FailureMonitorData, FailureMonitorErrors, FailureMonitorResponses, FoolYourselfData, FoolYourselfErrors, FoolYourselfResponses, GaugeStudyData, GaugeStudyErrors, GaugeStudyResponses, HealthData, HealthErrors, HealthResponses, LeagueData, LeagueErrors, LeagueResponses, LedgerData, LedgerErrors, LedgerResponses, LineFleetData, LineFleetErrors, LineFleetResponses, MeasureLessData, MeasureLessErrors, MeasureLessResponses, MeData, MeErrors, MeResponses, MethodsData, MethodsErrors, MethodsResponses, ModelData, ModelErrors, ModelResponses, NeighboursData, NeighboursErrors, NeighboursResponses, OneEventData, OneEventErrors, OneEventResponses, OneRecordData, OneRecordErrors, OneRecordResponses, OnsetsData, OnsetsErrors, OnsetsResponses, OverviewData, OverviewErrors, OverviewResponses, PartDetailData, PartDetailErrors, PartDetailResponses, PartsData, PartsErrors, PartsResponses, PeriodShiftsData, PeriodShiftsErrors, PeriodShiftsResponses, PlanExperimentData, PlanExperimentErrors, PlanExperimentResponses, PlantedFaultData, PlantedFaultErrors, PlantedFaultResponses, PowerData, PowerErrors, PowerResponses, PreviewData, PreviewErrors, PreviewResponses, ProcessCapabilityData, ProcessCapabilityErrors, ProcessCapabilityResponses, PublishEditionData, PublishEditionErrors, PublishEditionResponses, ReadyData, ReadyErrors, ReadyResponses, ReceiveData, ReceiveErrors, ReceiveResponses, RecordHistoryData, RecordHistoryErrors, RecordHistoryResponses, RecordsData, RecordsErrors, RecordsResponses, RemoveDatasetData, RemoveDatasetErrors, RemoveDatasetResponses, RemoveRecordData, RemoveRecordErrors, RemoveRecordResponses, ReplayData, ReplayErrors, ReplayMomentData, ReplayMomentErrors, ReplayMomentResponses, ReplayResponses, ReplayRuleData, ReplayRuleErrors, ReplayRuleResponses, ReproduceData, ReproduceErrors, ReproduceResponses, ReproductionsData, ReproductionsErrors, ReproductionsResponses, SaveScenarioData, SaveScenarioErrors, SaveScenarioResponses, ScenariosData, ScenariosErrors, ScenariosResponses, ScoreData, ScoreErrors, ScoreResponses, SignalDetailData, SignalDetailErrors, SignalDetailResponses, SignalFamiliesData, SignalFamiliesErrors, SignalFamiliesResponses, SignalOnsetsData, SignalOnsetsErrors, SignalOnsetsResponses, SignalsData, SignalsErrors, SignalsResponses, SignInData, SignInErrors, SignInResponses, SignOutData, SignOutErrors, SignOutResponses, SimilarEventsData, SimilarEventsErrors, SimilarEventsResponses, SimulatePolicyData, SimulatePolicyErrors, SimulatePolicyResponses, StartProgressData, StartProgressErrors, StartProgressResponses, WholeProcessData, WholeProcessErrors, WholeProcessResponses, WorkAgainData, WorkAgainErrors, WorkAgainResponses, WriteRecordData, WriteRecordErrors, WriteRecordResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -136,6 +136,190 @@ export const neighbours = <ThrowOnError extends boolean = false>(options: Option
  * Earlier events and cases that involved the same signals, most alike first.
  */
 export const similarEvents = <ThrowOnError extends boolean = false>(options: Options<SimilarEventsData, ThrowOnError>): RequestResult<SimilarEventsResponses, SimilarEventsErrors, ThrowOnError> => (options.client ?? client).get<SimilarEventsResponses, SimilarEventsErrors, ThrowOnError>({ url: '/api/events/{event}/similar', ...options });
+
+/**
+ * Preview
+ *
+ * What the columns of a table look like, before anything is kept.
+ */
+export const preview = <ThrowOnError extends boolean = false>(options: Options<PreviewData, ThrowOnError>): RequestResult<PreviewResponses, PreviewErrors, ThrowOnError> => (options.client ?? client).post<PreviewResponses, PreviewErrors, ThrowOnError>({
+    url: '/api/datasets/preview',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Datasets
+ *
+ * Every table kept here, newest first.
+ */
+export const datasets = <ThrowOnError extends boolean = false>(options?: Options<DatasetsData, ThrowOnError>): RequestResult<DatasetsResponses, DatasetsErrors, ThrowOnError> => (options?.client ?? client).get<DatasetsResponses, DatasetsErrors, ThrowOnError>({ url: '/api/datasets', ...options });
+
+/**
+ * Add Dataset
+ *
+ * Keep a table, and start working out its monitoring. Nothing leaves this computer.
+ */
+export const addDataset = <ThrowOnError extends boolean = false>(options: Options<AddDatasetData, ThrowOnError>): RequestResult<AddDatasetResponses, AddDatasetErrors, ThrowOnError> => (options.client ?? client).post<AddDatasetResponses, AddDatasetErrors, ThrowOnError>({
+    url: '/api/datasets',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Add Simulated
+ *
+ * Made-up lines that share one change, for the screens that need several lines.
+ */
+export const addSimulated = <ThrowOnError extends boolean = false>(options?: Options<AddSimulatedData, ThrowOnError>): RequestResult<AddSimulatedResponses, AddSimulatedErrors, ThrowOnError> => (options?.client ?? client).post<AddSimulatedResponses, AddSimulatedErrors, ThrowOnError>({ url: '/api/datasets/simulated', ...options });
+
+/**
+ * Add Live
+ *
+ * A table that grows as parts arrive. The mapping names the readings that will be sent.
+ */
+export const addLive = <ThrowOnError extends boolean = false>(options: Options<AddLiveData, ThrowOnError>): RequestResult<AddLiveResponses, AddLiveErrors, ThrowOnError> => (options.client ?? client).post<AddLiveResponses, AddLiveErrors, ThrowOnError>({
+    url: '/api/datasets/live',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Receive
+ *
+ * Parts as they are made. Repeats are dropped and late ones are put in their place.
+ */
+export const receive = <ThrowOnError extends boolean = false>(options: Options<ReceiveData, ThrowOnError>): RequestResult<ReceiveResponses, ReceiveErrors, ThrowOnError> => (options.client ?? client).post<ReceiveResponses, ReceiveErrors, ThrowOnError>({
+    url: '/api/datasets/{dataset}/parts',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Remove Dataset
+ *
+ * Delete a table for good. It is only a copy: the original file is wherever it came from.
+ */
+export const removeDataset = <ThrowOnError extends boolean = false>(options: Options<RemoveDatasetData, ThrowOnError>): RequestResult<RemoveDatasetResponses, RemoveDatasetErrors, ThrowOnError> => (options.client ?? client).delete<RemoveDatasetResponses, RemoveDatasetErrors, ThrowOnError>({ url: '/api/datasets/{dataset}', ...options });
+
+/**
+ * Dataset Result
+ *
+ * One table, with its monitoring once that is worked out.
+ */
+export const datasetResult = <ThrowOnError extends boolean = false>(options: Options<DatasetResultData, ThrowOnError>): RequestResult<DatasetResultResponses, DatasetResultErrors, ThrowOnError> => (options.client ?? client).get<DatasetResultResponses, DatasetResultErrors, ThrowOnError>({ url: '/api/datasets/{dataset}', ...options });
+
+/**
+ * Work Again
+ *
+ * Work the monitoring out again, for example after the product was restarted.
+ */
+export const workAgain = <ThrowOnError extends boolean = false>(options: Options<WorkAgainData, ThrowOnError>): RequestResult<WorkAgainResponses, WorkAgainErrors, ThrowOnError> => (options.client ?? client).post<WorkAgainResponses, WorkAgainErrors, ThrowOnError>({ url: '/api/datasets/{dataset}/again', ...options });
+
+/**
+ * Dataset Signal
+ *
+ * Every reading of one signal, in time order.
+ */
+export const datasetSignal = <ThrowOnError extends boolean = false>(options: Options<DatasetSignalData, ThrowOnError>): RequestResult<DatasetSignalResponses, DatasetSignalErrors, ThrowOnError> => (options.client ?? client).get<DatasetSignalResponses, DatasetSignalErrors, ThrowOnError>({ url: '/api/datasets/{dataset}/signals/{signal}', ...options });
+
+/**
+ * Line Fleet
+ *
+ * Every line with results, side by side, and what each could share in private.
+ */
+export const lineFleet = <ThrowOnError extends boolean = false>(options?: Options<LineFleetData, ThrowOnError>): RequestResult<LineFleetResponses, LineFleetErrors, ThrowOnError> => (options?.client ?? client).get<LineFleetResponses, LineFleetErrors, ThrowOnError>({ url: '/api/fleet', ...options });
+
+/**
+ * Plan Experiment
+ *
+ * A run sheet in random order, and what the design can and cannot separate.
+ */
+export const planExperiment = <ThrowOnError extends boolean = false>(options: Options<PlanExperimentData, ThrowOnError>): RequestResult<PlanExperimentResponses, PlanExperimentErrors, ThrowOnError> => (options.client ?? client).post<PlanExperimentResponses, PlanExperimentErrors, ThrowOnError>({
+    url: '/api/experiments/plan',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Experiment Effects
+ *
+ * What each factor did, from the responses of a finished trial.
+ */
+export const experimentEffects = <ThrowOnError extends boolean = false>(options: Options<ExperimentEffectsData, ThrowOnError>): RequestResult<ExperimentEffectsResponses, ExperimentEffectsErrors, ThrowOnError> => (options.client ?? client).post<ExperimentEffectsResponses, ExperimentEffectsErrors, ThrowOnError>({
+    url: '/api/experiments/effects',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Gauge Study
+ *
+ * How much of the spread is the measuring, from a crossed study.
+ */
+export const gaugeStudy = <ThrowOnError extends boolean = false>(options: Options<GaugeStudyData, ThrowOnError>): RequestResult<GaugeStudyResponses, GaugeStudyErrors, ThrowOnError> => (options.client ?? client).post<GaugeStudyResponses, GaugeStudyErrors, ThrowOnError>({
+    url: '/api/gauge-study',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Process Capability
+ *
+ * Room between the process and the limits you give. Refused while it is not steady.
+ */
+export const processCapability = <ThrowOnError extends boolean = false>(options: Options<ProcessCapabilityData, ThrowOnError>): RequestResult<ProcessCapabilityResponses, ProcessCapabilityErrors, ThrowOnError> => (options.client ?? client).post<ProcessCapabilityResponses, ProcessCapabilityErrors, ThrowOnError>({
+    url: '/api/capability',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Measure Less
+ *
+ * How many signals could be dropped, and what would be lost.
+ */
+export const measureLess = <ThrowOnError extends boolean = false>(options?: Options<MeasureLessData, ThrowOnError>): RequestResult<MeasureLessResponses, MeasureLessErrors, ThrowOnError> => (options?.client ?? client).get<MeasureLessResponses, MeasureLessErrors, ThrowOnError>({ url: '/api/reduction', ...options });
+
+/**
+ * Methods
+ *
+ * Every method that can judge a shift, built in or added, and how each was examined.
+ *
+ * Examinations are kept until the product restarts.
+ */
+export const methods = <ThrowOnError extends boolean = false>(options?: Options<MethodsData, ThrowOnError>): RequestResult<MethodsResponses, MethodsErrors, ThrowOnError> => (options?.client ?? client).get<MethodsResponses, MethodsErrors, ThrowOnError>({ url: '/api/methods', ...options });
+
+/**
+ * Examine Method
+ *
+ * Plant faults in real signals and see how often this method finds them. Takes a minute.
+ */
+export const examineMethod = <ThrowOnError extends boolean = false>(options: Options<ExamineMethodData, ThrowOnError>): RequestResult<ExamineMethodResponses, ExamineMethodErrors, ThrowOnError> => (options.client ?? client).post<ExamineMethodResponses, ExamineMethodErrors, ThrowOnError>({ url: '/api/methods/{name}/exam', ...options });
 
 /**
  * Health

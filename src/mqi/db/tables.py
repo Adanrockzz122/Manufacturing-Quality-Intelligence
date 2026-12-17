@@ -9,6 +9,7 @@ from sqlalchemy import (
     ForeignKey,
     Identity,
     Index,
+    LargeBinary,
     MetaData,
     SmallInteger,
     String,
@@ -254,8 +255,30 @@ class SignedIn(Base):
     until: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
+class Dataset(Base):
+    """A table of parts from somewhere else, kept on this computer with its monitoring."""
+
+    __tablename__ = "dataset"
+
+    id: Mapped[int] = mapped_column(Identity(always=True), primary_key=True)
+    name: Mapped[str]
+    origin: Mapped[str]
+    status: Mapped[str]
+    detail: Mapped[str]
+    mapping: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    notes: Mapped[list[str]] = mapped_column(JSONB)
+    # The parts as Parquet. At most 20,000 parts, so the database holds it easily.
+    table: Mapped[bytes] = mapped_column(LargeBinary)
+    parts: Mapped[int] = mapped_column(default=0)
+    result: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    received_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    late: Mapped[int]
+    repeated: Mapped[int]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 # A load replaces every other table.
-WRITTEN_BY_PEOPLE = ("scenario", "record", "history", "account", "signed_in")
+WRITTEN_BY_PEOPLE = ("scenario", "record", "history", "account", "signed_in", "dataset")
 
 
 class Scenario(Base):

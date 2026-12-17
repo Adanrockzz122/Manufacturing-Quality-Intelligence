@@ -59,20 +59,20 @@ What exists from [the proposal](FEATURE_DISCOVERY_AND_PRODUCT_EVOLUTION.md), and
 | L02 | Time machine | Built | Time machine |
 | L03 | Multivariate monitor that does not cry wolf | Built | Whole process |
 | L04 | Operating states | Built | Changes, Operating states. Two states were found again, others were not |
-| L05 | Bring your own data | Planned |  |
+| L05 | Bring your own data | Built | Other data: a CSV file, mapped and monitored like SECOM. Monitoring only, with no risk scores |
 | L06 | Planted fault laboratory | Built | Fault lab. A broken relationship between signals is tested but cannot be planted on the screen |
 | L07 | Investigation workbench | Built | Cases. Explanations are people's entries. SECOM has no process knowledge to fill a real one |
 | L08 | Detector league | Built | Fault lab, Six methods |
 | L09 | Adaptation study | Planned |  |
 | L10 | A model that can decline | Planned |  |
-| L11 | Experiment planner | Planned |  |
-| L12 | Measurement system study | Planned |  |
-| L13 | Capability and tolerance view | Planned |  |
-| L14 | Part history and traceability | Planned |  |
-| L15 | Live connection | Planned |  |
+| L11 | Experiment planner | Built | Experiments. Designs checked against published tables. Without real factors, only planning is shown |
+| L12 | Measurement system study | Demonstration | Gauge study, checked against the AIAG manual's example. SECOM has no repeated readings |
+| L13 | Capability and tolerance view | Demonstration | Capability, on readings and limits that the user gives. SECOM has no limits |
+| L14 | Part history and traceability | Demonstration | Other data, What failed parts have in common, on traces such as machines. SECOM has none; simulated lines show it |
+| L15 | Live connection | Foundation | A live table that takes parts as they come, and a feeder that plays SECOM or watches a folder. Missing: MQTT and OPC UA adapters |
 | L16 | Report studio | Built | Reports. Sections are chosen from a fixed list |
 | L17 | People, roles and audit trail | Foundation | Accounts, roles and an unalterable history. Missing: a company's own sign-in (OpenID Connect) and encryption |
-| L18 | Measure less, know the same | Planned |  |
+| L18 | Measure less, know the same | Built | Measure less. No measuring costs exist, so no saving is shown |
 | X01 | The sceptic | Built | Challenge a claim. Verdicts are not filed in the ledger, which lists the project's own claims |
 | X02 | Virtual factory | Planned |  |
 | X03 | Quality gym | Planned |  |
@@ -82,7 +82,7 @@ What exists from [the proposal](FEATURE_DISCOVERY_AND_PRODUCT_EVOLUTION.md), and
 | X07 | Process landscape | Planned |  |
 | X08 | Process memory | Foundation | Events, What we know already. Earlier cases keep their signals and decision. Real memory needs years of cases |
 | X09 | Causal readiness studio | Planned |  |
-| X10 | Plug-in workshop | Planned |  |
-| X11 | Fleet view | Planned |  |
+| X10 | Plug-in workshop | Foundation | Methods: plug-ins by entry point, examined on planted faults. Missing: running plug-ins in a separate process, and a catalogue |
+| X11 | Fleet view | Demonstration | Fleet, on uploaded or simulated lines. SECOM is one line |
 | X12 | Validation dossier | Planned |  |
-| X13 | Shared learning without shared data | Planned |  |
+| X13 | Shared learning without shared data | Demonstration | Fleet, What each line could pass on: counts with differential privacy. Missing: partners, and federated estimation |

@@ -1,0 +1,15 @@
+# An example of a method added from outside. Install it into the project's environment with
+#   uv pip install -e examples/detector-plugin
+# and it appears under Methods, where it can be examined before anyone relies on it.
+[project]
+name = "median-jump"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = ["numpy"]
+
+[project.entry-points."mqi.detectors"]
+"Median jump" = "median_jump:score"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

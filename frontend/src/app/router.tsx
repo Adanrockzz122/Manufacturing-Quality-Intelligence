@@ -355,6 +355,61 @@ const edition = createRoute({
   component: lazyRouteComponent(() => import("../features/records/Reports"), "EditionPage"),
 });
 
+const datasets = createRoute({
+  getParentRoute: () => root,
+  path: "/datasets",
+  component: lazyRouteComponent(() => import("../features/plant/Datasets"), "Datasets"),
+});
+
+const dataset = createRoute({
+  getParentRoute: () => root,
+  path: "/datasets/$dataset",
+  params: {
+    parse: ({ dataset }: { dataset: string }) => {
+      const id = recordNumber(dataset);
+      return id !== undefined && { dataset: id };
+    },
+    stringify: ({ dataset }: { dataset: number }) => ({ dataset: String(dataset) }),
+  },
+  component: lazyRouteComponent(() => import("../features/plant/Datasets"), "DatasetPage"),
+});
+
+const fleet = createRoute({
+  getParentRoute: () => root,
+  path: "/fleet",
+  component: lazyRouteComponent(() => import("../features/plant/Tools"), "Fleet"),
+});
+
+const experiments = createRoute({
+  getParentRoute: () => root,
+  path: "/experiments",
+  component: lazyRouteComponent(() => import("../features/plant/Tools"), "Experiments"),
+});
+
+const gaugeStudy = createRoute({
+  getParentRoute: () => root,
+  path: "/gauge",
+  component: lazyRouteComponent(() => import("../features/plant/Tools"), "GaugeStudy"),
+});
+
+const capability = createRoute({
+  getParentRoute: () => root,
+  path: "/capability",
+  component: lazyRouteComponent(() => import("../features/plant/Tools"), "Capability"),
+});
+
+const reduce = createRoute({
+  getParentRoute: () => root,
+  path: "/reduce",
+  component: lazyRouteComponent(() => import("../features/plant/Tools"), "MeasureLess"),
+});
+
+const methods = createRoute({
+  getParentRoute: () => root,
+  path: "/methods",
+  component: lazyRouteComponent(() => import("../features/plant/Tools"), "Methods"),
+});
+
 const model = createRoute({
   getParentRoute: () => root,
   path: "/model",
@@ -400,6 +455,14 @@ export const createAppRouter = () =>
       saved,
       reports,
       edition,
+      datasets,
+      dataset,
+      fleet,
+      experiments,
+      gaugeStudy,
+      capability,
+      reduce,
+      methods,
       evidence,
       challenge,
       plan,

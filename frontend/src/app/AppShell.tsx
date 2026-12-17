@@ -129,9 +129,13 @@ function Group({
   onNavigate?: () => void;
 }) {
   const { pathname } = useLocation();
-  const here = screens.some((s) => pathname === s.path || pathname.startsWith(`${s.path}/`));
-  const [open, setOpen] = useState(title === "Monitoring");
-  const shown = open || here;
+  const holds = (list: (typeof GROUPS)[number]["screens"]) =>
+    list.some((s) => pathname === s.path || pathname.startsWith(`${s.path}/`));
+  const here = holds(screens);
+  const elsewhere = GROUPS.some((g) => g.title !== title && holds(g.screens));
+  // Unless someone chose, only the group in use is open, or Monitoring on a screen of no group.
+  const [open, setOpen] = useState<boolean | null>(null);
+  const shown = here || (open ?? (title === "Monitoring" && !elsewhere));
   const id = useId();
   return (
     <div>
@@ -142,7 +146,7 @@ function Group({
         // The current group cannot be closed, or the reader would lose their place.
         aria-disabled={here}
         onClick={() => {
-          if (!here) setOpen(!open);
+          if (!here) setOpen(!shown);
         }}
         className="mb-1 flex h-6 w-full items-center justify-between text-xs text-muted hover:text-ink"
       >

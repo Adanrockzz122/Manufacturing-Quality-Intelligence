@@ -3,8 +3,8 @@
 import { type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { about, alarmBudget, allParts, capacity, challenge, changeRecord, compareParts, compareStretches, controlChart, dataQuality, deleteScenario, drift, driftMap, events, exportParts, failureMonitor, foolYourself, health, league, ledger, me, model, neighbours, oneEvent, oneRecord, onsets, type Options, overview, partDetail, parts, periodShifts, plantedFault, power, publishEdition, ready, recordHistory, records, removeRecord, replay, replayMoment, replayRule, reproduce, reproductions, saveScenario, scenarios, score, signalDetail, signalFamilies, signalOnsets, signals, signIn, signOut, similarEvents, simulatePolicy, startProgress, wholeProcess, writeRecord } from '../sdk.gen';
-import type { AboutData, AboutError, AboutResponse, AlarmBudgetData, AlarmBudgetError, AlarmBudgetResponse, AllPartsData, AllPartsError, AllPartsResponse, CapacityData, CapacityError, CapacityResponse, ChallengeData, ChallengeError, ChallengeResponse, ChangeRecordData, ChangeRecordError, ChangeRecordResponse, ComparePartsData, ComparePartsError, ComparePartsResponse, CompareStretchesData, CompareStretchesError, CompareStretchesResponse, ControlChartData, ControlChartError, ControlChartResponse, DataQualityData, DataQualityError, DataQualityResponse, DeleteScenarioData, DeleteScenarioError, DeleteScenarioResponse, DriftData, DriftError, DriftMapData, DriftMapError, DriftMapResponse, DriftResponse, EventsData, EventsError, EventsResponse, ExportPartsData, ExportPartsError, FailureMonitorData, FailureMonitorError, FailureMonitorResponse, FoolYourselfData, FoolYourselfError, FoolYourselfResponse, HealthData, HealthError, HealthResponse, LeagueData, LeagueError, LeagueResponse, LedgerData, LedgerError, LedgerResponse, MeData, MeError, MeResponse, ModelData, ModelError, ModelResponse, NeighboursData, NeighboursError, NeighboursResponse, OneEventData, OneEventError, OneEventResponse, OneRecordData, OneRecordError, OneRecordResponse, OnsetsData, OnsetsError, OnsetsResponse, OverviewData, OverviewError, OverviewResponse, PartDetailData, PartDetailError, PartDetailResponse, PartsData, PartsError, PartsResponse, PeriodShiftsData, PeriodShiftsError, PeriodShiftsResponse, PlantedFaultData, PlantedFaultError, PlantedFaultResponse, PowerData, PowerError, PowerResponse, PublishEditionData, PublishEditionError, PublishEditionResponse, ReadyData, ReadyError, ReadyResponse, RecordHistoryData, RecordHistoryError, RecordHistoryResponse, RecordsData, RecordsError, RecordsResponse, RemoveRecordData, RemoveRecordError, RemoveRecordResponse, ReplayData, ReplayError, ReplayMomentData, ReplayMomentError, ReplayMomentResponse, ReplayResponse, ReplayRuleData, ReplayRuleError, ReplayRuleResponse, ReproduceData, ReproduceError, ReproduceResponse, ReproductionsData, ReproductionsError, ReproductionsResponse, SaveScenarioData, SaveScenarioError, SaveScenarioResponse, ScenariosData, ScenariosError, ScenariosResponse, ScoreData, ScoreError, ScoreResponse2, SignalDetailData, SignalDetailError, SignalDetailResponse, SignalFamiliesData, SignalFamiliesError, SignalFamiliesResponse, SignalOnsetsData, SignalOnsetsError, SignalOnsetsResponse, SignalsData, SignalsError, SignalsResponse, SignInData, SignInError, SignInResponse, SignOutData, SignOutError, SignOutResponse, SimilarEventsData, SimilarEventsError, SimilarEventsResponse, SimulatePolicyData, SimulatePolicyError, SimulatePolicyResponse, StartProgressData, StartProgressError, StartProgressResponse, WholeProcessData, WholeProcessError, WholeProcessResponse, WriteRecordData, WriteRecordError, WriteRecordResponse } from '../types.gen';
+import { about, addDataset, addLive, addSimulated, alarmBudget, allParts, capacity, challenge, changeRecord, compareParts, compareStretches, controlChart, dataQuality, datasetResult, datasets, datasetSignal, deleteScenario, drift, driftMap, events, examineMethod, experimentEffects, exportParts, failureMonitor, foolYourself, gaugeStudy, health, league, ledger, lineFleet, me, measureLess, methods, model, neighbours, oneEvent, oneRecord, onsets, type Options, overview, partDetail, parts, periodShifts, planExperiment, plantedFault, power, preview, processCapability, publishEdition, ready, receive, recordHistory, records, removeDataset, removeRecord, replay, replayMoment, replayRule, reproduce, reproductions, saveScenario, scenarios, score, signalDetail, signalFamilies, signalOnsets, signals, signIn, signOut, similarEvents, simulatePolicy, startProgress, wholeProcess, workAgain, writeRecord } from '../sdk.gen';
+import type { AboutData, AboutError, AboutResponse, AddDatasetData, AddDatasetError, AddDatasetResponse, AddLiveData, AddLiveError, AddLiveResponse, AddSimulatedData, AddSimulatedError, AddSimulatedResponse, AlarmBudgetData, AlarmBudgetError, AlarmBudgetResponse, AllPartsData, AllPartsError, AllPartsResponse, CapacityData, CapacityError, CapacityResponse, ChallengeData, ChallengeError, ChallengeResponse, ChangeRecordData, ChangeRecordError, ChangeRecordResponse, ComparePartsData, ComparePartsError, ComparePartsResponse, CompareStretchesData, CompareStretchesError, CompareStretchesResponse, ControlChartData, ControlChartError, ControlChartResponse, DataQualityData, DataQualityError, DataQualityResponse, DatasetResultData, DatasetResultError, DatasetResultResponse, DatasetsData, DatasetsError, DatasetSignalData, DatasetSignalError, DatasetSignalResponse, DatasetsResponse, DeleteScenarioData, DeleteScenarioError, DeleteScenarioResponse, DriftData, DriftError, DriftMapData, DriftMapError, DriftMapResponse, DriftResponse, EventsData, EventsError, EventsResponse, ExamineMethodData, ExamineMethodError, ExamineMethodResponse, ExperimentEffectsData, ExperimentEffectsError, ExperimentEffectsResponse, ExportPartsData, ExportPartsError, FailureMonitorData, FailureMonitorError, FailureMonitorResponse, FoolYourselfData, FoolYourselfError, FoolYourselfResponse, GaugeStudyData, GaugeStudyError, GaugeStudyResponse, HealthData, HealthError, HealthResponse, LeagueData, LeagueError, LeagueResponse, LedgerData, LedgerError, LedgerResponse, LineFleetData, LineFleetError, LineFleetResponse, MeasureLessData, MeasureLessError, MeasureLessResponse, MeData, MeError, MeResponse, MethodsData, MethodsError, MethodsResponse, ModelData, ModelError, ModelResponse, NeighboursData, NeighboursError, NeighboursResponse, OneEventData, OneEventError, OneEventResponse, OneRecordData, OneRecordError, OneRecordResponse, OnsetsData, OnsetsError, OnsetsResponse, OverviewData, OverviewError, OverviewResponse, PartDetailData, PartDetailError, PartDetailResponse, PartsData, PartsError, PartsResponse, PeriodShiftsData, PeriodShiftsError, PeriodShiftsResponse, PlanExperimentData, PlanExperimentError, PlanExperimentResponse, PlantedFaultData, PlantedFaultError, PlantedFaultResponse, PowerData, PowerError, PowerResponse, PreviewData, PreviewError, PreviewResponse, ProcessCapabilityData, ProcessCapabilityError, ProcessCapabilityResponse, PublishEditionData, PublishEditionError, PublishEditionResponse, ReadyData, ReadyError, ReadyResponse, ReceiveData, ReceiveError, ReceiveResponse, RecordHistoryData, RecordHistoryError, RecordHistoryResponse, RecordsData, RecordsError, RecordsResponse, RemoveDatasetData, RemoveDatasetError, RemoveDatasetResponse, RemoveRecordData, RemoveRecordError, RemoveRecordResponse, ReplayData, ReplayError, ReplayMomentData, ReplayMomentError, ReplayMomentResponse, ReplayResponse, ReplayRuleData, ReplayRuleError, ReplayRuleResponse, ReproduceData, ReproduceError, ReproduceResponse, ReproductionsData, ReproductionsError, ReproductionsResponse, SaveScenarioData, SaveScenarioError, SaveScenarioResponse, ScenariosData, ScenariosError, ScenariosResponse, ScoreData, ScoreError, ScoreResponse2, SignalDetailData, SignalDetailError, SignalDetailResponse, SignalFamiliesData, SignalFamiliesError, SignalFamiliesResponse, SignalOnsetsData, SignalOnsetsError, SignalOnsetsResponse, SignalsData, SignalsError, SignalsResponse, SignInData, SignInError, SignInResponse, SignOutData, SignOutError, SignOutResponse, SimilarEventsData, SimilarEventsError, SimilarEventsResponse, SimulatePolicyData, SimulatePolicyError, SimulatePolicyResponse, StartProgressData, StartProgressError, StartProgressResponse, WholeProcessData, WholeProcessError, WholeProcessResponse, WorkAgainData, WorkAgainError, WorkAgainResponse, WriteRecordData, WriteRecordError, WriteRecordResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -292,6 +292,356 @@ export const similarEventsOptions = (options: Options<SimilarEventsData>) => que
     },
     queryKey: similarEventsQueryKey(options)
 });
+
+/**
+ * Preview
+ *
+ * What the columns of a table look like, before anything is kept.
+ */
+export const previewMutation = (options?: Partial<Options<PreviewData>>): UseMutationOptions<PreviewResponse, PreviewError, Options<PreviewData>> => {
+    const mutationOptions: UseMutationOptions<PreviewResponse, PreviewError, Options<PreviewData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await preview({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const datasetsQueryKey = (options?: Options<DatasetsData>) => createQueryKey('datasets', options);
+
+/**
+ * Datasets
+ *
+ * Every table kept here, newest first.
+ */
+export const datasetsOptions = (options?: Options<DatasetsData>) => queryOptions<DatasetsResponse, DatasetsError, DatasetsResponse, ReturnType<typeof datasetsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await datasets({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: datasetsQueryKey(options)
+});
+
+/**
+ * Add Dataset
+ *
+ * Keep a table, and start working out its monitoring. Nothing leaves this computer.
+ */
+export const addDatasetMutation = (options?: Partial<Options<AddDatasetData>>): UseMutationOptions<AddDatasetResponse, AddDatasetError, Options<AddDatasetData>> => {
+    const mutationOptions: UseMutationOptions<AddDatasetResponse, AddDatasetError, Options<AddDatasetData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await addDataset({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Add Simulated
+ *
+ * Made-up lines that share one change, for the screens that need several lines.
+ */
+export const addSimulatedMutation = (options?: Partial<Options<AddSimulatedData>>): UseMutationOptions<AddSimulatedResponse, AddSimulatedError, Options<AddSimulatedData>> => {
+    const mutationOptions: UseMutationOptions<AddSimulatedResponse, AddSimulatedError, Options<AddSimulatedData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await addSimulated({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Add Live
+ *
+ * A table that grows as parts arrive. The mapping names the readings that will be sent.
+ */
+export const addLiveMutation = (options?: Partial<Options<AddLiveData>>): UseMutationOptions<AddLiveResponse, AddLiveError, Options<AddLiveData>> => {
+    const mutationOptions: UseMutationOptions<AddLiveResponse, AddLiveError, Options<AddLiveData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await addLive({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Receive
+ *
+ * Parts as they are made. Repeats are dropped and late ones are put in their place.
+ */
+export const receiveMutation = (options?: Partial<Options<ReceiveData>>): UseMutationOptions<ReceiveResponse, ReceiveError, Options<ReceiveData>> => {
+    const mutationOptions: UseMutationOptions<ReceiveResponse, ReceiveError, Options<ReceiveData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await receive({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Remove Dataset
+ *
+ * Delete a table for good. It is only a copy: the original file is wherever it came from.
+ */
+export const removeDatasetMutation = (options?: Partial<Options<RemoveDatasetData>>): UseMutationOptions<RemoveDatasetResponse, RemoveDatasetError, Options<RemoveDatasetData>> => {
+    const mutationOptions: UseMutationOptions<RemoveDatasetResponse, RemoveDatasetError, Options<RemoveDatasetData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await removeDataset({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const datasetResultQueryKey = (options: Options<DatasetResultData>) => createQueryKey('datasetResult', options);
+
+/**
+ * Dataset Result
+ *
+ * One table, with its monitoring once that is worked out.
+ */
+export const datasetResultOptions = (options: Options<DatasetResultData>) => queryOptions<DatasetResultResponse, DatasetResultError, DatasetResultResponse, ReturnType<typeof datasetResultQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await datasetResult({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: datasetResultQueryKey(options)
+});
+
+/**
+ * Work Again
+ *
+ * Work the monitoring out again, for example after the product was restarted.
+ */
+export const workAgainMutation = (options?: Partial<Options<WorkAgainData>>): UseMutationOptions<WorkAgainResponse, WorkAgainError, Options<WorkAgainData>> => {
+    const mutationOptions: UseMutationOptions<WorkAgainResponse, WorkAgainError, Options<WorkAgainData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await workAgain({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const datasetSignalQueryKey = (options: Options<DatasetSignalData>) => createQueryKey('datasetSignal', options);
+
+/**
+ * Dataset Signal
+ *
+ * Every reading of one signal, in time order.
+ */
+export const datasetSignalOptions = (options: Options<DatasetSignalData>) => queryOptions<DatasetSignalResponse, DatasetSignalError, DatasetSignalResponse, ReturnType<typeof datasetSignalQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await datasetSignal({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: datasetSignalQueryKey(options)
+});
+
+export const lineFleetQueryKey = (options?: Options<LineFleetData>) => createQueryKey('lineFleet', options);
+
+/**
+ * Line Fleet
+ *
+ * Every line with results, side by side, and what each could share in private.
+ */
+export const lineFleetOptions = (options?: Options<LineFleetData>) => queryOptions<LineFleetResponse, LineFleetError, LineFleetResponse, ReturnType<typeof lineFleetQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await lineFleet({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: lineFleetQueryKey(options)
+});
+
+/**
+ * Plan Experiment
+ *
+ * A run sheet in random order, and what the design can and cannot separate.
+ */
+export const planExperimentMutation = (options?: Partial<Options<PlanExperimentData>>): UseMutationOptions<PlanExperimentResponse, PlanExperimentError, Options<PlanExperimentData>> => {
+    const mutationOptions: UseMutationOptions<PlanExperimentResponse, PlanExperimentError, Options<PlanExperimentData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await planExperiment({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Experiment Effects
+ *
+ * What each factor did, from the responses of a finished trial.
+ */
+export const experimentEffectsMutation = (options?: Partial<Options<ExperimentEffectsData>>): UseMutationOptions<ExperimentEffectsResponse, ExperimentEffectsError, Options<ExperimentEffectsData>> => {
+    const mutationOptions: UseMutationOptions<ExperimentEffectsResponse, ExperimentEffectsError, Options<ExperimentEffectsData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await experimentEffects({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Gauge Study
+ *
+ * How much of the spread is the measuring, from a crossed study.
+ */
+export const gaugeStudyMutation = (options?: Partial<Options<GaugeStudyData>>): UseMutationOptions<GaugeStudyResponse, GaugeStudyError, Options<GaugeStudyData>> => {
+    const mutationOptions: UseMutationOptions<GaugeStudyResponse, GaugeStudyError, Options<GaugeStudyData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await gaugeStudy({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Process Capability
+ *
+ * Room between the process and the limits you give. Refused while it is not steady.
+ */
+export const processCapabilityMutation = (options?: Partial<Options<ProcessCapabilityData>>): UseMutationOptions<ProcessCapabilityResponse, ProcessCapabilityError, Options<ProcessCapabilityData>> => {
+    const mutationOptions: UseMutationOptions<ProcessCapabilityResponse, ProcessCapabilityError, Options<ProcessCapabilityData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await processCapability({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const measureLessQueryKey = (options?: Options<MeasureLessData>) => createQueryKey('measureLess', options);
+
+/**
+ * Measure Less
+ *
+ * How many signals could be dropped, and what would be lost.
+ */
+export const measureLessOptions = (options?: Options<MeasureLessData>) => queryOptions<MeasureLessResponse, MeasureLessError, MeasureLessResponse, ReturnType<typeof measureLessQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await measureLess({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: measureLessQueryKey(options)
+});
+
+export const methodsQueryKey = (options?: Options<MethodsData>) => createQueryKey('methods', options);
+
+/**
+ * Methods
+ *
+ * Every method that can judge a shift, built in or added, and how each was examined.
+ *
+ * Examinations are kept until the product restarts.
+ */
+export const methodsOptions = (options?: Options<MethodsData>) => queryOptions<MethodsResponse, MethodsError, MethodsResponse, ReturnType<typeof methodsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await methods({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: methodsQueryKey(options)
+});
+
+/**
+ * Examine Method
+ *
+ * Plant faults in real signals and see how often this method finds them. Takes a minute.
+ */
+export const examineMethodMutation = (options?: Partial<Options<ExamineMethodData>>): UseMutationOptions<ExamineMethodResponse, ExamineMethodError, Options<ExamineMethodData>> => {
+    const mutationOptions: UseMutationOptions<ExamineMethodResponse, ExamineMethodError, Options<ExamineMethodData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await examineMethod({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
 
 export const healthQueryKey = (options?: Options<HealthData>) => createQueryKey('health', options);
 
