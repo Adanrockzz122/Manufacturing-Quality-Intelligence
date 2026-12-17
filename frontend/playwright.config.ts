@@ -9,8 +9,16 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   // Each worker runs a whole browser. More than two only made a laptop with 16 GB time out.
   workers: 2,
+  // Firefox needs longer than the usual 5 s for its first page on a busy computer.
+  expect: { timeout: 15_000 },
   reporter: process.env.CI ? "github" : "list",
-  use: { ...devices["Desktop Chrome"], baseURL: product ?? local },
+  use: { baseURL: product ?? local },
+  projects: [
+    { name: "chromium", use: devices["Desktop Chrome"] },
+    { name: "firefox", use: devices["Desktop Firefox"] },
+    // The engine behind Safari.
+    { name: "webkit", use: devices["Desktop Safari"] },
+  ],
   webServer: product
     ? undefined
     : { command: "pnpm build && pnpm preview", url: local, reuseExistingServer: false },

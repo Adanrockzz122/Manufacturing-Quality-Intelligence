@@ -5,7 +5,12 @@ import pandas as pd
 import pytest
 
 from mqi.analytics import robustness
-from mqi.analytics.robustness import Settings, links_replicate, shifts_against_runs
+from mqi.analytics.robustness import (
+    Settings,
+    links_replicate,
+    shifts_against_runs,
+    shifts_in_values_alone,
+)
 from mqi.analytics.signals import compare_outcomes
 from mqi.data.columns import FAILED, SIGNALS
 from mqi.data.periods import time_blocks
@@ -65,3 +70,11 @@ def test_a_lasting_change_stands_out() -> None:
     last = shifts_against_runs(table, 20, QUICK, signals=SIGNALS[:60])[-1]
     assert last["p"] < 0.05
     assert last["signals_beyond_runs"] > 25
+
+
+def test_measuring_less_often_is_not_a_change_in_values() -> None:
+    table = synthetic_parts(800, seed=5)
+    table.loc[table.index[700:][::2], SIGNALS[20:120]] = np.nan
+    last = shifts_in_values_alone(table)[-1]
+    assert last["shifted"] >= 100
+    assert last["in_values_alone"] <= 3

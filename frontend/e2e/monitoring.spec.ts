@@ -21,7 +21,10 @@ async function open(page: Page, address: string) {
 
 for (const theme of ["light", "dark"] as const) {
   for (const [size, width] of Object.entries(WIDTHS)) {
-    test(`${theme}, ${size}: both screens are accessible and fit`, async ({ page }, info) => {
+    test(`${theme}, ${size}: both screens are accessible and fit`, async ({
+      page,
+      browserName,
+    }, info) => {
       await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
       await page.setViewportSize({ width, height: 900 });
       for (const [name, address] of [
@@ -34,6 +37,8 @@ for (const theme of ["light", "dark"] as const) {
           () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
         );
         expect(overflow, name).toBe(0);
+        // The scan reads the page structure, which is the same everywhere, and is slow elsewhere.
+        if (browserName !== "chromium") continue;
         const { violations } = await new AxeBuilder({ page }).analyze();
         expect(violations.map((v) => [v.id, v.nodes.map((n) => n.html)])).toEqual([]);
         await page.screenshot({
@@ -51,7 +56,12 @@ test("from the overview to a signal that shifted, and back again by address", as
   await page.getByRole("option", { name: /^Period 4/ }).click();
   await expect(page.getByRole("heading", { name: "What changed in period 4" })).toBeVisible();
 
-  const first = page.getByRole("table").first().getByRole("link").first();
+  // Not simply the first table: until the shifts have loaded, that is a different one.
+  const largest = page
+    .locator("div")
+    .filter({ has: page.getByText("Largest shifts") })
+    .last();
+  const first = largest.getByRole("link").first();
   const signal = (await first.textContent()) ?? "";
   await first.click();
   await expect(page.getByRole("heading", { level: 2, name: signal })).toBeVisible();
@@ -87,6 +97,20 @@ test("a period or signal that does not exist falls back", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "What changed in period 8" })).toBeVisible();
   await open(page, "/signals?signal=nonsense&period=40");
   await expect(page.getByRole("heading", { level: 2, name: "S060" })).toBeVisible();
+});
+
+test("differences never appear without saying that they did not last", async ({ page }) => {
+  for (const address of ["/overview", "/signals?measure=link", "/signals?only=linked"]) {
+    await open(page, address);
+    await expect(
+      page.getByText(/This did not last\. .* 0\.506 \(0\.441 to 0\.569\)/),
+    ).toBeVisible();
+  }
+});
+
+test("a period says how many shifts were to be expected anyway", async ({ page }) => {
+  await open(page, "/overview");
+  await expect(page.getByText(/had 24 \(5 to 95\)\. This period stands out\./)).toBeVisible();
 });
 
 test("only clear differences are presented as differences", async ({ page }) => {
