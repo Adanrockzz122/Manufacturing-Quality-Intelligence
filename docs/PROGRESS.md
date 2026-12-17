@@ -1,11 +1,11 @@
 # Progress
 
-**Current state:** Batch 12 is built and waits for the owner's approval of the look. Data, analysis, models, database and API are complete.
-**Next:** Batch 13, Overview and Signal explorer, once the look is approved.
+**Current state:** Batch 13 complete. The two monitoring screens, Overview and Signals, work on the real results.
+**Next:** Batch 14, the inspection queue and part detail. Both are experimental screens and carry the holdout result.
 
 ## Waiting on the owner
 
-1. **Approve the visual direction.** Run `pnpm --dir frontend dev` and open <http://127.0.0.1:5173/gallery>.
+Nothing.
 
 ---
 
@@ -434,3 +434,35 @@ A fresh clone of the public repository was rebuilt from nothing, from the SECOM 
 - Nothing shows real data yet, apart from the published holdout figure.
 - Not tested with a real screen reader, or in Firefox or Safari.
 - `Ctrl+K` search is left for Batch 13, when there is something to search.
+
+## Batch 13: Overview and Signal explorer (2026-12-17)
+
+The owner approved the visual direction before this batch began.
+
+**Implemented**
+
+- **Overview:** failure rate and share of shifted signals by period. Selecting a period shows which signals shifted, and links to each.
+- **Signals:** every signal coloured by its shift or by its link to failure. The selected signal is drawn part by part through time, with its spread and its shift in each period. A table sorts and filters all 590.
+- `Ctrl+K` opens any signal by name or number.
+- Period, signal and filters live in the address, so a link restores the view.
+- **API:** `/api/periods/{period}/shifts` gives each signal's shift in one period. The Overview could not be built without it. Migration `0003` stores the values.
+
+**Findings**
+
+- In the last period, most of the largest shifts come from signals being measured far more often than before. The screen first showed them without saying so. See [ANALYTICS.md](ANALYTICS.md#shifting-signals).
+- In these results, every shift index above 0.2 also passes the test against chance. Grey on the strip therefore means "did not shift".
+
+**Tests**
+
+| Check | Result |
+|---|---|
+| Component tests | 46 pass |
+| Browser tests | 33 pass, including axe at three widths in both themes |
+| Database and API | 36 pass |
+| Python checks | 194 pass |
+| Both screens against the real API | Looked at in both themes, on wide and phone screens. No console errors |
+
+**Known limitations**
+
+- CI tests the screens with made-up answers that share the API's types. The real API was only checked by hand.
+- The weekly failure table is in the API but not on a screen: the weeks hold very different numbers of parts, and periods are fairer to compare.

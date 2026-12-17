@@ -1,6 +1,6 @@
 # Design direction
 
-Status: built in `frontend/`, waiting for the owner's approval. See it running at `/gallery`: [RUNBOOK.md](RUNBOOK.md#interface).
+Status: approved by the owner on 2026-12-17 and built in `frontend/`. See it running at `/gallery`: [RUNBOOK.md](RUNBOOK.md#interface).
 
 ## Idea
 
