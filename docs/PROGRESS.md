@@ -371,7 +371,7 @@ The rehearsal also confirmed that a run reproduces exactly from its manifest.
 | Main queue query | At most 4 ms in 20 runs; the limit is 100 ms |
 | CI | See the pull request for `batch/10-database` |
 
-**Known limitation:** the fitted model exists only on the computer that scored the holdout. Batch 16 needs a command that refits it without scoring the holdout again.
+**Known limitation, since resolved:** the fitted model existed only on the computer that scored the holdout. `mqi.models.refit` now rebuilds it.
 
 ---
 
@@ -396,3 +396,9 @@ The rehearsal also confirmed that a run reproduces exactly from its manifest.
 
 - There is no login. The API is for this computer, or for a demo behind something that adds one.
 - The first call to `/score` takes about 0.3 s, because it loads the model.
+
+### Addition: refit command (2026-12-17)
+
+`uv run python -m mqi.models.refit` rebuilds the published model on any computer without touching the holdout. Its scores and decision threshold are identical to the original's on all 1,567 parts.
+
+A fresh clone of the public repository was rebuilt from nothing, from the SECOM download to the analytics tables. It took six and a half minutes, and all nine result files were identical.

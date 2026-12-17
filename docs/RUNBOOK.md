@@ -29,12 +29,12 @@ Stop it with the same command ending in `down`. The data stays in a Docker volum
 | Step | Command | Time |
 |---|---|---|
 | Download and validate SECOM | `uv run python -m mqi.data` | seconds |
-| Fit and save the chosen model | see below | 2 minutes |
+| Refit the published model | `uv run python -m mqi.models.refit` | 1 to 2 minutes |
 | Score and explain parts | `uv run python -m mqi.explain` | 1 minute |
 | Build the analytics tables | `uv run python -m mqi.analytics build` | seconds |
 | Create the tables and load | `uv run python -m mqi.db` | 20 seconds |
 
-**The chosen model** was saved when the holdout was scored, and is not in Git. That command now refuses to run, because the holdout is used once. On a new computer there is no way yet to refit the model without it. Batch 16 needs a separate command for this.
+`mqi.models.refit` rebuilds the published model from the committed holdout record. It uses development parts only, and never scores the holdout. The result gives identical scores to the original.
 
 Loading replaces all results in one transaction, and keeps saved scenarios. It refuses files that were made from different data.
 
