@@ -3,7 +3,7 @@
   "info": {
     "title": "Manufacturing Quality Intelligence",
     "description": "Quality analytics on SECOM. Risk scores are experimental.\n\nMcCann, M. & Johnston, A. (2008). SECOM [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C54305. Licensed under CC BY 4.0. Semiconductor production data, with columns renamed and times parsed.",
-    "version": "0.1.0"
+    "version": "1.0.0"
   },
   "paths": {
     "/api/health": {

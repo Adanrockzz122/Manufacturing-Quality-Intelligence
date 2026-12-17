@@ -5,6 +5,7 @@ import io
 from collections.abc import AsyncIterator, Iterator
 from contextlib import asynccontextmanager
 from functools import cached_property
+from importlib.metadata import version
 from typing import Annotated, Any, Literal
 
 import numpy as np
@@ -559,7 +560,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(
         title="Manufacturing Quality Intelligence",
-        version="0.1.0",
+        version=version("mqi"),
         description=f"Quality analytics on SECOM. Risk scores are experimental.\n\n{CREDIT}",
         lifespan=lifespan,
         docs_url="/api/docs",
