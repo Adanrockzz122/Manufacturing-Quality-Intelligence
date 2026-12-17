@@ -410,6 +410,22 @@ const methods = createRoute({
   component: lazyRouteComponent(() => import("../features/plant/Tools"), "Methods"),
 });
 
+const sandbox = createRoute({
+  getParentRoute: () => root,
+  path: "/sandbox",
+  validateSearch: (raw: { part?: unknown } & SearchSchemaInput): { part?: number } => {
+    const part = Number(raw.part);
+    return Number.isInteger(part) && part > 0 && part < 2 ** 31 ? { part } : {};
+  },
+  component: lazyRouteComponent(() => import("../features/model/Sandbox"), "Sandbox"),
+});
+
+const refitting = createRoute({
+  getParentRoute: () => root,
+  path: "/refitting",
+  component: lazyRouteComponent(() => import("../features/model/Adaptation"), "Refitting"),
+});
+
 const model = createRoute({
   getParentRoute: () => root,
   path: "/model",
@@ -456,6 +472,8 @@ export const createAppRouter = () =>
       reports,
       edition,
       datasets,
+      sandbox,
+      refitting,
       dataset,
       fleet,
       experiments,

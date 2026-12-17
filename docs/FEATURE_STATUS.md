@@ -45,12 +45,12 @@ What exists from [the proposal](FEATURE_DISCOVERY_AND_PRODUCT_EVOLUTION.md), and
 | M10 | Notes and findings | Built | On every signal, part and event, and Notes |
 | M11 | Evidence ledger | Built | Claims |
 | M12 | How much data would settle it? | Built | How much data? |
-| M13 | Score sandbox | Planned |  |
-| M14 | How sure is this score? | Planned |  |
+| M13 | Score sandbox | Built | Score sandbox: move a part's readings within where 98% of real readings lie, and watch the score and its reasons. The holdout result stays on the page |
+| M14 | How sure is this score? | Built | Rank ranges from 40 refits on development parts, shown in the queue and on Refitting. Missing: checking the ranges, which needs later failures |
 | M15 | Failure rate monitor | Built | Changes, When did the failure rate change? |
 | M16 | Drift map | Built | Drift map screen |
 | M17 | Fool yourself | Built | Fool yourself, on random numbers |
-| M18 | Inspection policy explorer | Planned |  |
+| M18 | Inspection policy explorer | Built | Policy simulator, What decides it: each guess moved to a quarter and four times, and a map of costs showing where each policy wins. Simulated |
 | M19 | Alert rules and daily digest | Built | Alert rules, with a digest inside the product. Nothing is sent, and real alerts need live data |
 | M20 | Likeness between neighbours | Built | Signals, the Likeness column and each signal's facts |
 | M21 | Workspaces and command palette | Built | Ctrl+K for anything, Save this view, and Saved views |
@@ -63,8 +63,8 @@ What exists from [the proposal](FEATURE_DISCOVERY_AND_PRODUCT_EVOLUTION.md), and
 | L06 | Planted fault laboratory | Built | Fault lab. A broken relationship between signals is tested but cannot be planted on the screen |
 | L07 | Investigation workbench | Built | Cases. Explanations are people's entries. SECOM has no process knowledge to fill a real one |
 | L08 | Detector league | Built | Fault lab, Six methods |
-| L09 | Adaptation study | Planned |  |
-| L10 | A model that can decline | Planned |  |
+| L09 | Adaptation study | Built | Refitting: never, every block, or recent parts only, on development parts, planned before it ran. No way could be told apart from never refitting |
+| L10 | A model that can decline | Built | Queue: parts unlike what their model learned from read Not scored. Missing: enough failures among declined parts to say whether declining helps |
 | L11 | Experiment planner | Built | Experiments. Designs checked against published tables. Without real factors, only planning is shown |
 | L12 | Measurement system study | Demonstration | Gauge study, checked against the AIAG manual's example. SECOM has no repeated readings |
 | L13 | Capability and tolerance view | Demonstration | Capability, on readings and limits that the user gives. SECOM has no limits |

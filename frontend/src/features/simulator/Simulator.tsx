@@ -39,6 +39,7 @@ import {
   type PolicySearch,
 } from "./policy";
 import { CompareScenarios } from "./CompareScenarios";
+import { Explore } from "./Explore";
 import { savingAt } from "./saving";
 
 const route = getRouteApi("/simulator");
@@ -87,6 +88,7 @@ export function Simulator() {
           )}
         </Section>
       </div>
+      {policy && <Explore policy={policy} />}
       <Scenarios
         policy={policy}
         onLoad={(saved) => {

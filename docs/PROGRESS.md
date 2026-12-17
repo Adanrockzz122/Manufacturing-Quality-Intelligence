@@ -1,7 +1,7 @@
 # Progress
 
 **Current state:** [version 1.0.0](https://github.com/Adanrockzz122/Manufacturing-Quality-Intelligence/releases/tag/v1.0.0) is published. The 75 proposed features are being built in batches 18 to 25 (D-016). [FEATURE_STATUS.md](FEATURE_STATUS.md) lists each one.
-**Next:** Batch 24 in [the roadmap](IMPLEMENTATION_ROADMAP.md).
+**Next:** Batch 25 in [the roadmap](IMPLEMENTATION_ROADMAP.md).
 
 ---
 
@@ -736,3 +736,22 @@ No result, model or evaluation changed.
 - Gauge studies, capability, traceability and the fleet cannot be shown on SECOM, which has no repeated readings, limits, machines or second line.
 - Live parts arrive through the API or a watched folder. There are no adapters for MQTT or OPC UA.
 - Plug-ins run inside the product. Only install ones you trust.
+
+## Batch 24: Model uncertainty and decisions (2026-12-18)
+
+**Implemented:** M13, M14, M18, L09, L10. The published model, its evaluation and its results are unchanged.
+
+- **The plans came first.** Both studies were planned in `docs/ANALYTICS.md` and committed (a1b4e26) before either was run. Both fit models on development parts only, and neither reads a holdout result.
+- **How sure is each rank (M14)?** Over 40 refits, half of the 392 holdout parts moved across more than 225 places. Of the 54 parts usually in the riskiest fifth, 2 stayed within 40 places. The model's ranking of single parts carries very little.
+- **Would refitting have coped better (L09)?** On the later 705 development parts, with 22 failures, ROC-AUC within blocks was:
+  - never refitting: 0.66 (0.54 to 0.77);
+  - refitting on everything so far: 0.61 (0.48 to 0.74);
+  - refitting on recent parts only: 0.55 (0.42 to 0.68).
+  Every interval of the difference from never refitting includes zero, as the plan expected.
+- **Declining (L10).** Parts unlike what their model learned from are not scored. The limit was set so that about 5% of ordinary parts are declined by chance. The share declined was 13% and 21% in the two development windows, and 16% of the holdout: later parts really are unlike earlier ones. Too few failures exist to say whether declining helps.
+- **Sandbox (M13)** moves up to six readings within where 98% of real readings lie. **Policy explorer (M18)** shows which guess decides whether a policy pays, and a map of costs where each wins.
+
+**Known limitations**
+
+- The rank ranges and the declining have not been checked against outcomes, and cannot be on SECOM without reading the holdout again.
+- A moved reading in the sandbox can make a part that never existed, because signals move together. The screen says so.
