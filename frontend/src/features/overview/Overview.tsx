@@ -2,13 +2,14 @@ import { useQuery } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useMemo } from "react";
 
-import type { Overview as OverviewData, PeriodRate } from "../../api/client";
+import type { Overview as OverviewData, PeriodRate, SignalShift } from "../../api/client";
 import { overviewOptions, periodShiftsOptions } from "../../api/client/@tanstack/react-query.gen";
 import { Chart } from "../../charts/Chart";
-import { rateOption, shiftOption } from "../../charts/options";
+import { linesOption } from "../../charts/lines";
+import { rateOption, shiftOption, weekOption } from "../../charts/options";
 import { count, day, fixed, percent, periodName, span } from "../../lib/format";
 import { SignalStrip } from "../../strip/SignalStrip";
-import { SelectField } from "../../ui/filters";
+import { ChoiceField, SelectField } from "../../ui/filters";
 import { Term } from "../../ui/labels";
 import { LINK } from "../../ui/link";
 import { PageHeader, Section } from "../../ui/page";
@@ -20,7 +21,9 @@ import {
   describeLink,
   describeShift,
   headline,
+  KIND_NAMES,
   linksLasted,
+  shiftKind,
   shiftsExpected,
   shiftSteps,
 } from "../words";
@@ -59,7 +62,11 @@ function Loaded({ data }: { data: OverviewData }) {
     });
   };
 
-  const rates = useMemo(() => rateOption(periods, selected), [periods, selected]);
+  const weekly = search.by === "weeks";
+  const rates = useMemo(
+    () => (weekly ? weekOption(data.weeks) : rateOption(periods, selected)),
+    [weekly, data.weeks, periods, selected],
+  );
   const shifted = useMemo(() => shiftOption(shifts, selected), [shifts, selected]);
   const first = periods[0];
   const last = periods[latest];
@@ -81,26 +88,59 @@ function Loaded({ data }: { data: OverviewData }) {
           almost equal size. Select a period to see what changed.
         </p>
         <div className="grid gap-x-10 gap-y-8 xl:grid-cols-[3fr_2fr]">
-          <Chart
-            title="Failure rate by period"
-            summary={headline(periods)}
-            height={280}
-            option={rates}
-            onPick={choose}
-            table={
-              <SimpleTable
-                head={["Period", "Dates", "Parts", "Failed", "Rate", "95% interval"]}
-                rows={periods.map((p) => [
-                  periodName(p.period),
-                  span(p.start, p.end),
-                  count(p.parts),
-                  count(p.failures),
-                  percent(p.rate),
-                  `${percent(p.low)} to ${percent(p.high)}`,
-                ])}
+          <div>
+            <Chart
+              key={weekly ? "weeks" : "periods"}
+              title={weekly ? "Failure rate by week" : "Failure rate by period"}
+              summary={weekly ? "Weeks with few parts have wide intervals." : headline(periods)}
+              height={280}
+              option={rates}
+              onPick={weekly ? undefined : choose}
+              table={
+                weekly ? (
+                  <SimpleTable
+                    head={["Week from", "Parts", "Failed", "Rate", "95% interval"]}
+                    rows={data.weeks.map((w) => [
+                      day(w.week),
+                      count(w.parts),
+                      count(w.failures),
+                      percent(w.rate),
+                      `${percent(w.low)} to ${percent(w.high)}`,
+                    ])}
+                  />
+                ) : (
+                  <SimpleTable
+                    head={["Period", "Dates", "Parts", "Failed", "Rate", "95% interval"]}
+                    rows={periods.map((p) => [
+                      periodName(p.period),
+                      span(p.start, p.end),
+                      count(p.parts),
+                      count(p.failures),
+                      percent(p.rate),
+                      `${percent(p.low)} to ${percent(p.high)}`,
+                    ])}
+                  />
+                )
+              }
+            />
+            <div className="mt-3 print:hidden">
+              <ChoiceField
+                label="Rate by"
+                value={search.by ?? "periods"}
+                onChange={(by) =>
+                  void navigate({
+                    search: (old) => ({ ...old, by: by === "weeks" ? "weeks" : undefined }),
+                    replace: true,
+                    resetScroll: false,
+                  })
+                }
+                options={[
+                  { value: "periods", label: "Periods" },
+                  { value: "weeks", label: "Weeks" },
+                ]}
               />
-            }
-          />
+            </div>
+          </div>
           <Chart
             title="Signals that shifted"
             summary={shiftSummary(shifts.map((s) => s.shifted / s.compared))}
@@ -173,7 +213,10 @@ function Changes({
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <p className="max-w-prose text-sm">
           {span(period.start, period.end)}. {count(period.failures)} of {count(period.parts)} parts
-          failed ({percent(period.rate)}).
+          failed ({percent(period.rate)}).{" "}
+          <Link to="/report/$period" params={{ period: index + 1 }} className={LINK}>
+            One-page report
+          </Link>
         </p>
         <SelectField
           label="Period"
@@ -222,6 +265,17 @@ function Shifts({ period }: { period: number }) {
         const remeasured = shifted.filter(
           (s) => Math.abs(s.missing - (s.missing_before ?? s.missing)) > 0.1,
         ).length;
+        const kind = search.kind ?? "all";
+        const drawn = signals.map((s) => ({
+          signal: s.signal,
+          value:
+            s.shift_index !== null &&
+            s.shifted &&
+            ((kind === "readings" && !s.readings_shifted) ||
+              (kind === "measuring" && !s.measuring_changed))
+              ? 0
+              : s.shift_index,
+        }));
         const selected = search.signal ?? largest[0]?.signal ?? signals[0]?.signal ?? "";
         return (
           <>
@@ -233,11 +287,36 @@ function Shifts({ period }: { period: number }) {
               {remeasured > 0 &&
                 ` For ${count(remeasured)} of them, the share of parts with a value also changed by more than 10 points.`}
             </p>
+            <div className="mb-5">
+              <ChoiceField
+                label="Show"
+                value={kind}
+                onChange={(next) =>
+                  void navigate({
+                    search: (old) => ({ ...old, kind: next === "all" ? undefined : next }),
+                    replace: true,
+                    resetScroll: false,
+                  })
+                }
+                options={[
+                  { value: "all", label: "All shifts" },
+                  { value: "readings", label: "Readings" },
+                  { value: "measuring", label: "Measuring" },
+                ]}
+              />
+              <p className="mt-2 max-w-prose text-sm text-muted">
+                {kind === "measuring"
+                  ? "Only shifted signals whose share of measured parts changed by more than 10 points. The others are drawn flat."
+                  : kind === "readings"
+                    ? "Only signals whose values shifted by themselves. The others are drawn flat."
+                    : `The values of ${count(shifted.filter((s) => s.readings_shifted).length)} shifted signals moved. For the rest, the change is in how often they were measured, or too weak to tell.`}
+              </p>
+            </div>
             <SignalStrip
               label={`Shift of each signal in ${periodName(period).toLowerCase()}`}
-              signals={signals.map((s) => ({ signal: s.signal, value: s.shift_index }))}
+              signals={drawn}
               steps={shiftSteps(threshold)}
-              describe={describeShift(threshold)}
+              describe={(_, index) => describeShift(threshold)(signals[index]?.shift_index ?? 0)}
               gap="never measured before"
               selected={Math.max(0, SIGNAL_NAMES.indexOf(selected))}
               onSelect={(index) => {
@@ -261,7 +340,7 @@ function Shifts({ period }: { period: number }) {
               <div>
                 <h3 className="mb-2 font-medium">Largest shifts</h3>
                 <SimpleTable
-                  head={["Signal", "Shift index", "Not measured before", "Not measured now"]}
+                  head={["Signal", "Shift index", "Change in", "Not measured before", "Now"]}
                   rows={largest.map((s) => [
                     <Link
                       key="link"
@@ -272,9 +351,14 @@ function Shifts({ period }: { period: number }) {
                       {s.signal}
                     </Link>,
                     fixed(s.shift_index ?? 0, 2),
+                    KIND_NAMES[shiftKind(s)],
                     s.missing_before === null ? "" : percent(s.missing_before),
                     percent(s.missing),
                   ])}
+                  save={{
+                    title: `Largest shifts in ${periodName(period).toLowerCase()}`,
+                    summary: `${count(shifted.length)} of ${count(compared.length)} signals shifted.`,
+                  }}
                 />
               </div>
               <div className="space-y-3 text-sm text-muted">
@@ -294,10 +378,46 @@ function Shifts({ period }: { period: number }) {
                 <p>A shift is not a fault, and no shift here is known to cause failures.</p>
               </div>
             </div>
+            <details className="mt-8">
+              <summary className="cursor-pointer font-medium">
+                How much does the limit of {threshold} matter?
+              </summary>
+              <div className="mt-4">
+                <Limits signals={compared} threshold={threshold} />
+              </div>
+            </details>
           </>
         );
       }}
     </Result>
+  );
+}
+
+const LIMITS = Array.from({ length: 39 }, (_, index) => 0.05 + index * 0.025);
+
+/** How the count would change with another limit. It shows a curve and offers no choice, so that
+ * nobody can pick the limit that suits them. */
+function Limits({ signals, threshold }: { signals: readonly SignalShift[]; threshold: number }) {
+  const above = (limit: number) => signals.filter((s) => (s.shift_index ?? 0) > limit).length;
+  const points = LIMITS.map((limit) => [limit, above(limit)] as const);
+  return (
+    <Chart
+      title="Signals above each limit"
+      summary={`${count(above(0.1))} signals are above 0.1, ${count(above(threshold))} above ${threshold} and ${count(above(0.5))} above 0.5.`}
+      height={200}
+      option={linesOption([{ name: "Signals above the limit", points }], {
+        x: (v) => fixed(v, 2),
+        y: (v) => count(Math.round(v)),
+        marks: [{ x: threshold, name: "Limit in use" }],
+        zero: true,
+      })}
+      table={
+        <SimpleTable
+          head={["Limit", "Signals above it"]}
+          rows={points.filter((_, i) => i % 2 === 0).map(([x, y]) => [fixed(x, 2), count(y)])}
+        />
+      }
+    />
   );
 }
 

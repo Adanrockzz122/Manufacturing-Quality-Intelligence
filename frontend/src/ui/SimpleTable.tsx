@@ -1,15 +1,25 @@
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 
-export function SimpleTable({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
-  return (
-    <table className="w-full text-sm tabular-nums">
+import { SaveMenu } from "./SaveMenu";
+
+interface Props {
+  head: string[];
+  rows: ReactNode[][];
+  /** Names the table and offers it as a download. */
+  save?: { title: string; summary: string };
+}
+
+export function SimpleTable({ head, rows, save }: Props) {
+  const table = useRef<HTMLTableElement>(null);
+  const content = (
+    <table ref={table} className="w-full text-sm tabular-nums">
       <thead>
         <tr>
           {head.map((label) => (
             <th
               key={label}
               scope="col"
-              className="border-b border-line py-1.5 text-left font-medium"
+              className="border-b border-line py-1.5 pr-4 text-left font-medium"
             >
               {label}
             </th>
@@ -28,5 +38,16 @@ export function SimpleTable({ head, rows }: { head: string[]; rows: ReactNode[][
         ))}
       </tbody>
     </table>
+  );
+  if (!save) return content;
+  return (
+    <div>
+      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={save.title}>
+        {content}
+      </div>
+      <div className="mt-2 flex justify-end">
+        <SaveMenu title={save.title} summary={save.summary} table={() => table.current} />
+      </div>
+    </div>
   );
 }

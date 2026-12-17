@@ -6,13 +6,15 @@ import { Close, Menu } from "../ui/icons";
 import { About } from "./About";
 import { ApiStatus } from "./ApiStatus";
 import { SignalSearch } from "./SignalSearch";
-import { EXPERIMENTAL, MONITORING } from "./screens";
+import { GROUPS, type ScreenPath } from "./screens";
+import { StartGate } from "./StartGate";
+import { Tour, TourLink } from "./Tour";
 import { setTheme, THEMES, useTheme } from "./theme";
 
 export function AppShell() {
   const [open, setOpen] = useState(false);
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[13rem_minmax(0,1fr)]">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] print:block">
       <a
         href="#main"
         className="sr-only z-50 bg-surface px-3 py-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
@@ -20,11 +22,11 @@ export function AppShell() {
         Skip to content
       </a>
 
-      <header className="sticky top-0 hidden h-dvh border-r border-line lg:block">
+      <header className="sticky top-0 hidden h-dvh border-r border-line lg:block print:hidden">
         <Rail />
       </header>
 
-      <header className="sticky top-0 z-20 flex h-12 items-center justify-between border-b border-line bg-bg px-4 lg:hidden">
+      <header className="sticky top-0 z-20 flex h-12 items-center justify-between border-b border-line bg-bg px-4 lg:hidden print:hidden">
         <Wordmark />
         <Dialog.Root open={open} onOpenChange={setOpen}>
           <Dialog.Trigger aria-label="Open menu" className="-mr-2 p-2">
@@ -51,7 +53,10 @@ export function AppShell() {
       </header>
 
       <main id="main" tabIndex={-1} className="px-4 py-6 outline-none md:px-8 md:py-8">
-        <Outlet />
+        <StartGate>
+          <Outlet />
+        </StartGate>
+        <Tour />
       </main>
     </div>
   );
@@ -85,13 +90,20 @@ function Rail({ onNavigate }: { onNavigate?: () => void }) {
         <SignalSearch onNavigate={onNavigate} />
       </div>
       <nav aria-label="Main" className="mt-6 space-y-6">
-        <Group title="Monitoring" screens={MONITORING} onNavigate={onNavigate} />
-        <Group title="Experimental" screens={EXPERIMENTAL} onNavigate={onNavigate} />
+        {GROUPS.map((group) => (
+          <Group key={group.title} {...group} onNavigate={onNavigate} />
+        ))}
       </nav>
       <div className="mt-auto space-y-3 pt-8">
-        <RailLink to="/gallery" onNavigate={onNavigate}>
-          Design gallery
-        </RailLink>
+        <div>
+          <RailLink to="/glossary" onNavigate={onNavigate}>
+            Glossary
+          </RailLink>
+          <RailLink to="/gallery" onNavigate={onNavigate}>
+            Design gallery
+          </RailLink>
+        </div>
+        <TourLink onNavigate={onNavigate} />
         <About />
         <ThemeSelect />
         <ApiStatus />
@@ -100,15 +112,13 @@ function Rail({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-type Screens = typeof MONITORING | typeof EXPERIMENTAL;
-
 function Group({
   title,
   screens,
   onNavigate,
 }: {
   title: string;
-  screens: Screens;
+  screens: (typeof GROUPS)[number]["screens"];
   onNavigate?: () => void;
 }) {
   return (
@@ -132,7 +142,7 @@ function RailLink({
   onNavigate,
   children,
 }: {
-  to: Screens[number]["path"] | "/gallery";
+  to: ScreenPath | "/gallery" | "/glossary";
   onNavigate?: () => void;
   children: string;
 }) {

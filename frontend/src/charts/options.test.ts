@@ -12,6 +12,9 @@ const COLOURS: Colours = {
   line: "silver",
   accent: "teal",
   "shift-0": "lightgrey",
+  "shift-1": "",
+  "shift-2": "",
+  "shift-4": "",
   "shift-3": "brown",
 };
 

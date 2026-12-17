@@ -1,6 +1,7 @@
 """Model figures quoted in the public documents must match the stored results."""
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -74,3 +75,15 @@ def test_documents_say_that_the_links_did_not_last(document: str) -> None:
     }
     assert links["p"] > 0.05
     assert quoted(measure) in (ROOT / document).read_text(encoding="utf-8")
+
+
+def test_every_proposed_feature_has_a_status() -> None:
+    proposal = (ROOT / "docs/FEATURE_DISCOVERY_AND_PRODUCT_EVOLUTION.md").read_text("utf-8")
+    proposed = re.findall(r"^### ([SMLX]\d\d) (.+)$", proposal, re.M)
+    assert len(proposed) == 75
+    status = (ROOT / "docs/FEATURE_STATUS.md").read_text("utf-8")
+    rows = re.findall(r"^\| ([SMLX]\d\d) \| (.+?) \| (.+?) \| (.*?) ?\|$", status, re.M)
+    assert [(i, name) for i, name, _, _ in rows] == proposed
+    for feature, _, state, where in rows:
+        assert state in {"Built", "Demonstration", "Foundation", "Planned"}, feature
+        assert where or state == "Planned", feature

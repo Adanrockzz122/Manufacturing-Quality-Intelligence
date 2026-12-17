@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { DeleteScenarioData, DeleteScenarioErrors, DeleteScenarioResponses, DriftData, DriftErrors, DriftResponses, ExportPartsData, ExportPartsErrors, ExportPartsResponses, HealthData, HealthErrors, HealthResponses, ModelData, ModelErrors, ModelResponses, OverviewData, OverviewErrors, OverviewResponses, PartDetailData, PartDetailErrors, PartDetailResponses, PartsData, PartsErrors, PartsResponses, PeriodShiftsData, PeriodShiftsErrors, PeriodShiftsResponses, ReadyData, ReadyErrors, ReadyResponses, SaveScenarioData, SaveScenarioErrors, SaveScenarioResponses, ScenariosData, ScenariosErrors, ScenariosResponses, ScoreData, ScoreErrors, ScoreResponses, SignalDetailData, SignalDetailErrors, SignalDetailResponses, SignalsData, SignalsErrors, SignalsResponses, SimulatePolicyData, SimulatePolicyErrors, SimulatePolicyResponses } from './types.gen';
+import type { AboutData, AboutErrors, AboutResponses, AllPartsData, AllPartsErrors, AllPartsResponses, CapacityData, CapacityErrors, CapacityResponses, DataQualityData, DataQualityErrors, DataQualityResponses, DeleteScenarioData, DeleteScenarioErrors, DeleteScenarioResponses, DriftData, DriftErrors, DriftMapData, DriftMapErrors, DriftMapResponses, DriftResponses, ExportPartsData, ExportPartsErrors, ExportPartsResponses, HealthData, HealthErrors, HealthResponses, ModelData, ModelErrors, ModelResponses, OverviewData, OverviewErrors, OverviewResponses, PartDetailData, PartDetailErrors, PartDetailResponses, PartsData, PartsErrors, PartsResponses, PeriodShiftsData, PeriodShiftsErrors, PeriodShiftsResponses, ReadyData, ReadyErrors, ReadyResponses, SaveScenarioData, SaveScenarioErrors, SaveScenarioResponses, ScenariosData, ScenariosErrors, ScenariosResponses, ScoreData, ScoreErrors, ScoreResponses, SignalDetailData, SignalDetailErrors, SignalDetailResponses, SignalFamiliesData, SignalFamiliesErrors, SignalFamiliesResponses, SignalsData, SignalsErrors, SignalsResponses, SimulatePolicyData, SimulatePolicyErrors, SimulatePolicyResponses, StartProgressData, StartProgressErrors, StartProgressResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -150,3 +150,52 @@ export const saveScenario = <ThrowOnError extends boolean = false>(options: Opti
  * Remove a saved scenario.
  */
 export const deleteScenario = <ThrowOnError extends boolean = false>(options: Options<DeleteScenarioData, ThrowOnError>): RequestResult<DeleteScenarioResponses, DeleteScenarioErrors, ThrowOnError> => (options.client ?? client).delete<DeleteScenarioResponses, DeleteScenarioErrors, ThrowOnError>({ url: '/api/scenarios/{scenario_id}', ...options });
+
+/**
+ * About
+ *
+ * The version, the data and the credit behind every figure.
+ */
+export const about = <ThrowOnError extends boolean = false>(options?: Options<AboutData, ThrowOnError>): RequestResult<AboutResponses, AboutErrors, ThrowOnError> => (options?.client ?? client).get<AboutResponses, AboutErrors, ThrowOnError>({ url: '/api/about', ...options });
+
+/**
+ * Start Progress
+ *
+ * How far the first start has come. It needs no database.
+ */
+export const startProgress = <ThrowOnError extends boolean = false>(options?: Options<StartProgressData, ThrowOnError>): RequestResult<StartProgressResponses, StartProgressErrors, ThrowOnError> => (options?.client ?? client).get<StartProgressResponses, StartProgressErrors, ThrowOnError>({ url: '/api/progress', ...options });
+
+/**
+ * All Parts
+ *
+ * Every part, scored or not. Choosing by result also shows results.
+ */
+export const allParts = <ThrowOnError extends boolean = false>(options?: Options<AllPartsData, ThrowOnError>): RequestResult<AllPartsResponses, AllPartsErrors, ThrowOnError> => (options?.client ?? client).get<AllPartsResponses, AllPartsErrors, ThrowOnError>({ url: '/api/all-parts', ...options });
+
+/**
+ * Drift Map
+ *
+ * Every signal in every period at once.
+ */
+export const driftMap = <ThrowOnError extends boolean = false>(options?: Options<DriftMapData, ThrowOnError>): RequestResult<DriftMapResponses, DriftMapErrors, ThrowOnError> => (options?.client ?? client).get<DriftMapResponses, DriftMapErrors, ThrowOnError>({ url: '/api/drift-map', ...options });
+
+/**
+ * Data Quality
+ *
+ * What was checked before anything else was worked out, and what stood out.
+ */
+export const dataQuality = <ThrowOnError extends boolean = false>(options?: Options<DataQualityData, ThrowOnError>): RequestResult<DataQualityResponses, DataQualityErrors, ThrowOnError> => (options?.client ?? client).get<DataQualityResponses, DataQualityErrors, ThrowOnError>({ url: '/api/data-quality', ...options });
+
+/**
+ * Signal Families
+ *
+ * Signals that move together. A family is a statistical group, not a machine or a step.
+ */
+export const signalFamilies = <ThrowOnError extends boolean = false>(options?: Options<SignalFamiliesData, ThrowOnError>): RequestResult<SignalFamiliesResponses, SignalFamiliesErrors, ThrowOnError> => (options?.client ?? client).get<SignalFamiliesResponses, SignalFamiliesErrors, ThrowOnError>({ url: '/api/families', ...options });
+
+/**
+ * Capacity
+ *
+ * Failures found for each number of inspections, for one group of scored parts.
+ */
+export const capacity = <ThrowOnError extends boolean = false>(options: Options<CapacityData, ThrowOnError>): RequestResult<CapacityResponses, CapacityErrors, ThrowOnError> => (options.client ?? client).get<CapacityResponses, CapacityErrors, ThrowOnError>({ url: '/api/capacity/{scored_by}', ...options });

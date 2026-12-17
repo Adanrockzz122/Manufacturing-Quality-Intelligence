@@ -38,9 +38,11 @@ import {
   type Key,
   type PolicySearch,
 } from "./policy";
+import { CompareScenarios } from "./CompareScenarios";
 import { savingAt } from "./saving";
 
 const route = getRouteApi("/simulator");
+const MAX_COMPARED = 4;
 const EXAMPLE: PolicySearch = {
   parts: 1000,
   rate: 5,
@@ -159,7 +161,8 @@ function Form({ entries, onChange }: { entries: Entries; onChange: (entries: Ent
         </Button>
       </div>
       <p className="text-xs text-muted">
-        Inspection is assumed to catch every failure it looks at, which is generous.
+        The last three can stay empty. Inspection then catches every failure it looks at and never
+        rejects a good part, which is generous.
       </p>
     </form>
   );
@@ -249,6 +252,7 @@ function Scenarios({
   const scenarios = useQuery(scenariosOptions());
   const [name, setName] = useState("");
   const [deleting, setDeleting] = useState<number | null>(null);
+  const [compared, setCompared] = useState<readonly number[]>([]);
   const refresh = () => queries.invalidateQueries({ queryKey: scenariosQueryKey() });
   const save = useMutation({
     ...saveScenarioMutation(),
@@ -351,29 +355,59 @@ function Scenarios({
               A scenario keeps your assumptions, not the result, so it is always worked out again.
             </Empty>
           ) : (
-            <div
-              className="overflow-x-auto"
-              tabIndex={0}
-              role="region"
-              aria-label="Table of saved scenarios"
-            >
-              <SimpleTable
-                head={["Name", "Parts", "Fail", "Inspected", "Inspection", "Found", "Escaped", ""]}
-                rows={saved.map((scenario) => {
-                  const a = scenario.assumptions;
-                  return [
-                    scenario.name,
-                    amount(a.parts),
-                    percent(a.failure_rate),
-                    percent(a.inspected_share),
-                    String(a.inspection_cost),
-                    String(a.found_failure_cost),
-                    String(a.escaped_failure_cost),
-                    actions(scenario),
-                  ];
-                })}
-              />
-            </div>
+            <>
+              <div
+                className="overflow-x-auto"
+                tabIndex={0}
+                role="region"
+                aria-label="Table of saved scenarios"
+              >
+                <SimpleTable
+                  head={[
+                    "Compare",
+                    "Name",
+                    "Parts",
+                    "Fail",
+                    "Inspected",
+                    "Inspection",
+                    "Found",
+                    "Escaped",
+                    "",
+                  ]}
+                  rows={saved.map((scenario) => {
+                    const a = scenario.assumptions;
+                    return [
+                      <input
+                        key="compare"
+                        type="checkbox"
+                        aria-label={`Compare ${scenario.name}`}
+                        checked={compared.includes(scenario.id)}
+                        disabled={
+                          compared.length >= MAX_COMPARED && !compared.includes(scenario.id)
+                        }
+                        onChange={(event) => {
+                          setCompared(
+                            event.target.checked
+                              ? [...compared, scenario.id]
+                              : compared.filter((id) => id !== scenario.id),
+                          );
+                        }}
+                        className="size-4 accent-accent"
+                      />,
+                      scenario.name,
+                      amount(a.parts),
+                      percent(a.failure_rate),
+                      percent(a.inspected_share),
+                      String(a.inspection_cost),
+                      String(a.found_failure_cost),
+                      String(a.escaped_failure_cost),
+                      actions(scenario),
+                    ];
+                  })}
+                />
+              </div>
+              <CompareScenarios scenarios={saved.filter((s) => compared.includes(s.id))} />
+            </>
           )
         }
       </Result>

@@ -3546,6 +3546,29 @@
             "maximum": 1000000000000.0,
             "minimum": 0.0,
             "title": "Escaped Failure Cost"
+          },
+          "caught_share": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Caught Share",
+            "description": "Of the failures inspected",
+            "default": 1
+          },
+          "false_alarm_share": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "False Alarm Share",
+            "description": "Of the good parts inspected",
+            "default": 0
+          },
+          "false_alarm_cost": {
+            "type": "number",
+            "maximum": 1000000000000.0,
+            "minimum": 0.0,
+            "title": "False Alarm Cost",
+            "default": 0
           }
         },
         "additionalProperties": false,
