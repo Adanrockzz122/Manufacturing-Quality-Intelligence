@@ -51,15 +51,35 @@ def shifted_signals(reference: pd.DataFrame, current: pd.DataFrame) -> pd.DataFr
     return result.sort_values("index", ascending=False)
 
 
-def shifts_by_period(parts: pd.DataFrame, periods: np.ndarray) -> pd.DataFrame:
+def replay(parts: pd.DataFrame, periods: np.ndarray) -> dict[int, pd.DataFrame]:
     """Replay the timeline: compare each period with all the periods before it."""
-    rows = {}
-    for period in np.unique(periods)[1:]:
-        found = shifted_signals(parts[periods < period], parts[periods == period])
-        rows[int(period)] = {
+    return {
+        int(period): shifted_signals(parts[periods < period], parts[periods == period])
+        for period in np.unique(periods)[1:]
+    }
+
+
+def shifts_by_period(found: dict[int, pd.DataFrame], periods: np.ndarray) -> pd.DataFrame:
+    """How many signals shifted in each period, and the five that moved most."""
+    rows = {
+        period: {
             "parts": int((periods == period).sum()),
-            "shifted": int(found["shifted"].sum()),
-            "compared": len(found),
-            "worst": tuple(found.index[found["shifted"]][:5]),
+            "shifted": int(signals["shifted"].sum()),
+            "compared": len(signals),
+            "worst": tuple(signals.index[signals["shifted"]][:5]),
         }
+        for period, signals in found.items()
+    }
     return pd.DataFrame.from_dict(rows, orient="index")
+
+
+def signal_shifts(found: dict[int, pd.DataFrame]) -> pd.DataFrame:
+    """How far every signal moved in each period, in long form."""
+    frames = [
+        signals.rename_axis("signal")
+        .reset_index()
+        .rename(columns={"index": "shift_index"})
+        .assign(period=period)
+        for period, signals in found.items()
+    ]
+    return pd.concat(frames, ignore_index=True)[["signal", "period", "shift_index", "shifted"]]

@@ -15,7 +15,7 @@ import sys
 import pandas as pd
 
 from mqi.analytics.health import model_health, recall_for_share
-from mqi.analytics.monitoring import shifts_by_period
+from mqi.analytics.monitoring import replay, shifts_by_period, signal_shifts
 from mqi.analytics.queue import capacity_curve
 from mqi.analytics.simulate import Assumptions, simulate
 from mqi.analytics.trends import period_table, signal_by_period, signal_summary, weekly_failures
@@ -28,7 +28,13 @@ from mqi.data.periods import time_blocks
 def build_tables(parts: pd.DataFrame, scores: pd.DataFrame, seed: int) -> dict[str, pd.DataFrame]:
     """Every table behind the interface, by name."""
     scored = scores.merge(parts[[PART_ID, FAILED]], on=PART_ID, validate="one_to_one")
-    shifts = shifts_by_period(parts, time_blocks(len(parts))).rename_axis("period").reset_index()
+    periods = time_blocks(len(parts))
+    found = replay(parts, periods)
+    shifts = shifts_by_period(found, periods).rename_axis("period").reset_index()
+    # The first period has nothing before it, so its shifts stay empty.
+    by_period = signal_by_period(parts).merge(
+        signal_shifts(found), on=["signal", "period"], how="left", validate="one_to_one"
+    )
     curves = [
         capacity_curve(group["risk"].to_numpy(), group[FAILED].to_numpy()).assign(scored_by=name)
         for name, group in scored.groupby("scored_by", sort=False)
@@ -37,7 +43,7 @@ def build_tables(parts: pd.DataFrame, scores: pd.DataFrame, seed: int) -> dict[s
         "weekly_failures": weekly_failures(parts),
         "periods": period_table(parts),
         "signal_summary": signal_summary(parts),
-        "signal_by_period": signal_by_period(parts),
+        "signal_by_period": by_period,
         "shifts": shifts.assign(worst=shifts["worst"].map(list)),
         "model_health": model_health(scored, seed),
         "capacity": pd.concat(curves, ignore_index=True),

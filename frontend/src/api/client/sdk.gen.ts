@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { DeleteScenarioData, DeleteScenarioErrors, DeleteScenarioResponses, DriftData, DriftErrors, DriftResponses, HealthData, HealthErrors, HealthResponses, ModelData, ModelErrors, ModelResponses, OverviewData, OverviewErrors, OverviewResponses, PartDetailData, PartDetailErrors, PartDetailResponses, PartsData, PartsErrors, PartsResponses, ReadyData, ReadyErrors, ReadyResponses, SaveScenarioData, SaveScenarioErrors, SaveScenarioResponses, ScenariosData, ScenariosErrors, ScenariosResponses, ScoreData, ScoreErrors, ScoreResponses, SignalDetailData, SignalDetailErrors, SignalDetailResponses, SignalsData, SignalsErrors, SignalsResponses, SimulatePolicyData, SimulatePolicyErrors, SimulatePolicyResponses } from './types.gen';
+import type { DeleteScenarioData, DeleteScenarioErrors, DeleteScenarioResponses, DriftData, DriftErrors, DriftResponses, HealthData, HealthErrors, HealthResponses, ModelData, ModelErrors, ModelResponses, OverviewData, OverviewErrors, OverviewResponses, PartDetailData, PartDetailErrors, PartDetailResponses, PartsData, PartsErrors, PartsResponses, PeriodShiftsData, PeriodShiftsErrors, PeriodShiftsResponses, ReadyData, ReadyErrors, ReadyResponses, SaveScenarioData, SaveScenarioErrors, SaveScenarioResponses, ScenariosData, ScenariosErrors, ScenariosResponses, ScoreData, ScoreErrors, ScoreResponses, SignalDetailData, SignalDetailErrors, SignalDetailResponses, SignalsData, SignalsErrors, SignalsResponses, SimulatePolicyData, SimulatePolicyErrors, SimulatePolicyResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -45,6 +45,13 @@ export const overview = <ThrowOnError extends boolean = false>(options?: Options
  * How many signals moved away from everything before, period by period.
  */
 export const drift = <ThrowOnError extends boolean = false>(options?: Options<DriftData, ThrowOnError>): RequestResult<DriftResponses, DriftErrors, ThrowOnError> => (options?.client ?? client).get<DriftResponses, DriftErrors, ThrowOnError>({ url: '/api/drift', ...options });
+
+/**
+ * Period Shifts
+ *
+ * How far every signal moved in one period, in file order.
+ */
+export const periodShifts = <ThrowOnError extends boolean = false>(options: Options<PeriodShiftsData, ThrowOnError>): RequestResult<PeriodShiftsResponses, PeriodShiftsErrors, ThrowOnError> => (options.client ?? client).get<PeriodShiftsResponses, PeriodShiftsErrors, ThrowOnError>({ url: '/api/periods/{period}/shifts', ...options });
 
 /**
  * Signals

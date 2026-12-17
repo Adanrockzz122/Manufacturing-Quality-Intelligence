@@ -3,8 +3,8 @@
 import { type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { deleteScenario, drift, health, model, type Options, overview, partDetail, parts, ready, saveScenario, scenarios, score, signalDetail, signals, simulatePolicy } from '../sdk.gen';
-import type { DeleteScenarioData, DeleteScenarioError, DeleteScenarioResponse, DriftData, DriftError, DriftResponse, HealthData, HealthError, HealthResponse, ModelData, ModelError, ModelResponse, OverviewData, OverviewError, OverviewResponse, PartDetailData, PartDetailError, PartDetailResponse, PartsData, PartsError, PartsResponse, ReadyData, ReadyError, ReadyResponse, SaveScenarioData, SaveScenarioError, SaveScenarioResponse, ScenariosData, ScenariosError, ScenariosResponse, ScoreData, ScoreError, ScoreResponse2, SignalDetailData, SignalDetailError, SignalDetailResponse, SignalsData, SignalsError, SignalsResponse, SimulatePolicyData, SimulatePolicyError, SimulatePolicyResponse } from '../types.gen';
+import { deleteScenario, drift, health, model, type Options, overview, partDetail, parts, periodShifts, ready, saveScenario, scenarios, score, signalDetail, signals, simulatePolicy } from '../sdk.gen';
+import type { DeleteScenarioData, DeleteScenarioError, DeleteScenarioResponse, DriftData, DriftError, DriftResponse, HealthData, HealthError, HealthResponse, ModelData, ModelError, ModelResponse, OverviewData, OverviewError, OverviewResponse, PartDetailData, PartDetailError, PartDetailResponse, PartsData, PartsError, PartsResponse, PeriodShiftsData, PeriodShiftsError, PeriodShiftsResponse, ReadyData, ReadyError, ReadyResponse, SaveScenarioData, SaveScenarioError, SaveScenarioResponse, ScenariosData, ScenariosError, ScenariosResponse, ScoreData, ScoreError, ScoreResponse2, SignalDetailData, SignalDetailError, SignalDetailResponse, SignalsData, SignalsError, SignalsResponse, SimulatePolicyData, SimulatePolicyError, SimulatePolicyResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -117,6 +117,26 @@ export const driftOptions = (options?: Options<DriftData>) => queryOptions<Drift
         return data;
     },
     queryKey: driftQueryKey(options)
+});
+
+export const periodShiftsQueryKey = (options: Options<PeriodShiftsData>) => createQueryKey('periodShifts', options);
+
+/**
+ * Period Shifts
+ *
+ * How far every signal moved in one period, in file order.
+ */
+export const periodShiftsOptions = (options: Options<PeriodShiftsData>) => queryOptions<PeriodShiftsResponse, PeriodShiftsError, PeriodShiftsResponse, ReturnType<typeof periodShiftsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await periodShifts({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: periodShiftsQueryKey(options)
 });
 
 export const signalsQueryKey = (options?: Options<SignalsData>) => createQueryKey('signals', options);
