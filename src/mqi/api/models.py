@@ -7,6 +7,8 @@ from pydantic import BaseModel, ConfigDict, Field, computed_field
 
 # A signal counts as linked to failure below this adjusted probability.
 LINKED_Q = 0.05
+# No control characters. The database refuses one of them, and none belongs in a name.
+PLAIN_TEXT = r"^[^\x00-\x1f]*$"
 
 
 class Response(BaseModel):
@@ -243,7 +245,8 @@ class ModelDetail(Response):
     loaded_at: datetime
     evidence: list[Evidence]
     shuffle_p: float = Field(
-        description="Chance of the validation result if signals said nothing about failure"
+        description="Chance of the validation result if signals said nothing about failure. "
+        "Tested before calibration only"
     )
     holdout_results: list[ModelResult]
     calibration: list[CalibrationGroup] = Field(description="On the holdout, lowest risk first")
@@ -309,7 +312,7 @@ class SimulationResponse(Response):
 class ScenarioRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
-    name: str = Field(min_length=1, max_length=80)
+    name: str = Field(min_length=1, max_length=80, pattern=PLAIN_TEXT)
     assumptions: SimulationRequest
 
 
