@@ -108,6 +108,16 @@ Browser tests need three browsers once: `pnpm --dir frontend exec playwright ins
 
 Set the same version in `pyproject.toml` and `frontend/package.json`, merge, then push a tag such as `v1.0.0`. GitHub runs every check and drafts a release. Publishing it is the owner's decision.
 
+## Other data
+
+Under Plant, Other data takes a CSV file with one row for each part. It is copied into the database, never sent anywhere, and can be deleted there. A live table takes parts as they are made:
+
+```powershell
+uv run python -m mqi.start.feed --table NUMBER --every 0.5
+```
+
+That plays SECOM into the table, faster than it was made. With `--folder PATH` it sends each new CSV file that appears in a folder instead.
+
 ## Sign-in
 
 Off by default, because the product answers on one computer only. To try it, set `MQI_SIGN_IN` to `true` for the API and make an account. The password is typed, not given on the command line:

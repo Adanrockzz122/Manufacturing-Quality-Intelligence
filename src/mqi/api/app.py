@@ -26,6 +26,7 @@ from mqi.api import (
     guard,
     monitor,
     people,
+    plant,
     progress,
     records,
     similar,
@@ -569,7 +570,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             503: {"model": m.ErrorResponse, "description": "Results are not available"},
         },
     )
-    for part in (people, records, similar):
+    for part in (people, records, similar, plant):
         app.include_router(part.router, dependencies=[Depends(people.admitted)])
     app.include_router(router, dependencies=[Depends(people.admitted)])
     for part in (explore, changes, monitor, evidence):

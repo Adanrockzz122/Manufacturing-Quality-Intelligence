@@ -11,6 +11,7 @@ from mqi.analytics.families import families, twins
 from mqi.analytics.history import likeness
 from mqi.analytics.multivariate import monitor
 from mqi.analytics.onsets import MAX_P, changes_in_readings, describe, measuring_plans
+from mqi.analytics.reduction import reduction
 from mqi.analytics.replay import replay_timeline
 from mqi.analytics.signals import varying_signals
 from mqi.data.columns import PART_ID, SIGNALS, TESTED_AT
@@ -26,6 +27,7 @@ DOCUMENTS = (
     "failure_monitor",
     "replay",
     "multivariate",
+    "reduction",
 )
 
 
@@ -38,6 +40,7 @@ def build_documents(parts: pd.DataFrame, seed: int) -> dict[str, Any]:
         "failure_monitor": failure_monitor(parts, seed),
         "multivariate": monitor(parts, stand_ins, seed),
         "replay": {"checkpoints": replay_timeline(parts, seed)},
+        "reduction": reduction(parts, found["onsets"]["signals"]),
     }
     assert set(documents) == set(DOCUMENTS)
     return documents

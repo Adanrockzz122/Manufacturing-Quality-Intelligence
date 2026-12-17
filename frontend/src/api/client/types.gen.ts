@@ -159,6 +159,16 @@ export type AlarmBudget = {
 };
 
 /**
+ * Body_preview
+ */
+export type BodyPreview = {
+    /**
+     * Csv
+     */
+    csv: string;
+};
+
+/**
  * BudgetChart
  */
 export type BudgetChart = {
@@ -204,6 +214,66 @@ export type CalibrationGroup = {
      * High
      */
     high: number;
+};
+
+/**
+ * Capability
+ */
+export type Capability = {
+    /**
+     * Readings
+     */
+    readings: number;
+    /**
+     * Steady
+     */
+    steady: boolean;
+    /**
+     * Reasons
+     */
+    reasons: Array<string>;
+    /**
+     * Index
+     */
+    index: number | null;
+    /**
+     * Low
+     */
+    low: number | null;
+    /**
+     * High
+     */
+    high: number | null;
+    /**
+     * Outside
+     */
+    outside: number;
+    /**
+     * Middle
+     */
+    middle: number;
+    /**
+     * Bell Shaped
+     */
+    bell_shaped: boolean;
+};
+
+/**
+ * CapabilityRequest
+ */
+export type CapabilityRequest = {
+    /**
+     * Values
+     */
+    values: Array<number>;
+    /**
+     * Lower
+     */
+    lower?: number | null;
+    /**
+     * Upper
+     */
+    upper?: number | null;
 };
 
 /**
@@ -455,6 +525,32 @@ export type Claim = {
 };
 
 /**
+ * ColumnGuess
+ */
+export type ColumnGuess = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Kind
+     */
+    kind: 'number' | 'time' | 'text' | 'empty';
+    /**
+     * Distinct
+     */
+    distinct: number;
+    /**
+     * Empty
+     */
+    empty: number;
+    /**
+     * Examples
+     */
+    examples: Array<string>;
+};
+
+/**
  * ComparedSignal
  */
 export type ComparedSignal = {
@@ -631,6 +727,137 @@ export type DataQuality = {
      * Days
      */
     days: Array<DayCount>;
+};
+
+/**
+ * Dataset
+ */
+export type Dataset = {
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Origin
+     */
+    origin: 'upload' | 'simulated' | 'live';
+    /**
+     * Status
+     */
+    status: 'waiting' | 'working' | 'ready' | 'failed';
+    /**
+     * Detail
+     */
+    detail: string;
+    /**
+     * Parts
+     */
+    parts: number;
+    /**
+     * Signals
+     */
+    signals: number;
+    /**
+     * Notes
+     */
+    notes: Array<string>;
+    /**
+     * Received At
+     */
+    received_at: string | null;
+    /**
+     * Late
+     */
+    late: number;
+    /**
+     * Repeated
+     */
+    repeated: number;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
+ * DatasetRequest
+ */
+export type DatasetRequest = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Csv
+     */
+    csv: string;
+    mapping: MappingRequest;
+};
+
+/**
+ * DatasetResult
+ */
+export type DatasetResult = {
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Origin
+     */
+    origin: 'upload' | 'simulated' | 'live';
+    /**
+     * Status
+     */
+    status: 'waiting' | 'working' | 'ready' | 'failed';
+    /**
+     * Detail
+     */
+    detail: string;
+    /**
+     * Parts
+     */
+    parts: number;
+    /**
+     * Signals
+     */
+    signals: number;
+    /**
+     * Notes
+     */
+    notes: Array<string>;
+    /**
+     * Received At
+     */
+    received_at: string | null;
+    /**
+     * Late
+     */
+    late: number;
+    /**
+     * Repeated
+     */
+    repeated: number;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Result
+     *
+     * The same shape for every table
+     */
+    result: {
+        [key: string]: unknown;
+    } | null;
 };
 
 /**
@@ -834,6 +1061,46 @@ export type EditionRequest = {
 };
 
 /**
+ * Effect
+ */
+export type Effect = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Effect
+     */
+    effect: number;
+    /**
+     * Low
+     */
+    low: number;
+    /**
+     * High
+     */
+    high: number;
+};
+
+/**
+ * EffectsRequest
+ */
+export type EffectsRequest = {
+    /**
+     * Names
+     */
+    names: Array<string>;
+    /**
+     * Settings
+     */
+    settings: Array<Array<number>>;
+    /**
+     * Response
+     */
+    response: Array<number>;
+};
+
+/**
  * ErrorDetail
  */
 export type ErrorDetail = {
@@ -994,6 +1261,24 @@ export type Explanation = {
      * Standing
      */
     standing?: 'open' | 'ruled out' | 'supported';
+};
+
+/**
+ * Factor
+ */
+export type Factor = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Low
+     */
+    low: number;
+    /**
+     * High
+     */
+    high: number;
 };
 
 /**
@@ -1169,6 +1454,32 @@ export type Finding = {
 };
 
 /**
+ * Fleet
+ */
+export type Fleet = {
+    /**
+     * Lines
+     */
+    lines: Array<Line>;
+    /**
+     * Overall
+     */
+    overall: number;
+    /**
+     * Events
+     */
+    events: Array<SharedEvent>;
+    /**
+     * Budget
+     */
+    budget: number;
+    /**
+     * Private
+     */
+    private: Array<PrivateSummary>;
+};
+
+/**
  * FurthestPart
  */
 export type FurthestPart = {
@@ -1213,6 +1524,54 @@ export type Gap = {
 };
 
 /**
+ * GaugeRequest
+ *
+ * Readings by part, then operator, then repeat.
+ */
+export type GaugeRequest = {
+    /**
+     * Readings
+     */
+    readings: Array<Array<Array<number>>>;
+};
+
+/**
+ * GaugeStudy
+ */
+export type GaugeStudy = {
+    /**
+     * Shares
+     */
+    shares: Array<Share>;
+    /**
+     * Groups
+     *
+     * Groups of parts the gauge can tell apart
+     */
+    groups: number;
+    /**
+     * P Interaction
+     */
+    p_interaction: number;
+    /**
+     * Repeatability
+     */
+    repeatability: number;
+    /**
+     * Operator
+     */
+    operator: number;
+    /**
+     * Interaction
+     */
+    interaction: number;
+    /**
+     * Part
+     */
+    part: number;
+};
+
+/**
  * Health
  */
 export type Health = {
@@ -1251,6 +1610,28 @@ export type Health = {
 };
 
 /**
+ * Intake
+ */
+export type Intake = {
+    /**
+     * Accepted
+     */
+    accepted: number;
+    /**
+     * Repeated
+     */
+    repeated: number;
+    /**
+     * Late
+     */
+    late: number;
+    /**
+     * Parts
+     */
+    parts: number;
+};
+
+/**
  * Interval
  */
 export type Interval = {
@@ -1266,6 +1647,48 @@ export type Interval = {
      * High
      */
     high: number;
+};
+
+/**
+ * Kept
+ */
+export type Kept = {
+    /**
+     * Strictness
+     */
+    strictness: number;
+    /**
+     * Kept
+     */
+    kept: number;
+    /**
+     * Dropped
+     */
+    dropped: number;
+    /**
+     * Follows
+     *
+     * Median rank correlation with the stand-in, later
+     */
+    follows: number | null;
+    /**
+     * Follows Low
+     *
+     * The tenth of dropped signals that follow least
+     */
+    follows_low: number | null;
+    /**
+     * Changes
+     *
+     * Dated changes of the dropped signals
+     */
+    changes: number;
+    /**
+     * Caught
+     *
+     * Of those, how many the stand-in shows within 28 parts
+     */
+    caught: number;
 };
 
 /**
@@ -1408,6 +1831,57 @@ export type Lesson = {
 };
 
 /**
+ * Line
+ */
+export type Line = {
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Simulated
+     */
+    simulated: boolean;
+    /**
+     * Parts
+     */
+    parts: number;
+    /**
+     * Failures
+     */
+    failures: number;
+    /**
+     * Rate
+     */
+    rate: number;
+    /**
+     * Shrunken
+     */
+    shrunken: number;
+    /**
+     * Low
+     */
+    low: number;
+    /**
+     * High
+     */
+    high: number;
+    /**
+     * Own Weight
+     */
+    own_weight: number;
+    /**
+     * Latest Shifted
+     */
+    latest_shifted: number | null;
+    latest_expected: Interval | null;
+};
+
+/**
  * LinksCheck
  *
  * Whether signals linked to failure in earlier parts still were in later ones.
@@ -1439,6 +1913,36 @@ export type LinksCheck = {
      * By the reading fixed beforehand: p below 0.05
      */
     held: boolean;
+};
+
+/**
+ * MappingRequest
+ */
+export type MappingRequest = {
+    /**
+     * Time
+     */
+    time: string;
+    /**
+     * Signals
+     */
+    signals: Array<string>;
+    /**
+     * Result
+     */
+    result?: string | null;
+    /**
+     * Failed Value
+     */
+    failed_value?: string | null;
+    /**
+     * Part
+     */
+    part?: string | null;
+    /**
+     * Traces
+     */
+    traces?: Array<string>;
 };
 
 /**
@@ -1481,6 +1985,42 @@ export type Measurement = {
      * Value
      */
     value: number;
+};
+
+/**
+ * Method
+ */
+export type Method = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Source
+     *
+     * Built in, or the package it came from
+     */
+    source: string;
+    /**
+     * Examined
+     */
+    examined: boolean;
+    /**
+     * False Alarms
+     */
+    false_alarms: number | null;
+    /**
+     * Found
+     *
+     * Share of planted faults found, over every case
+     */
+    found: number | null;
+    /**
+     * Found In Use
+     *
+     * The same for the method in use
+     */
+    found_in_use: number | null;
 };
 
 /**
@@ -2063,6 +2603,42 @@ export type Plan = {
 };
 
 /**
+ * PlanRequest
+ */
+export type PlanRequest = {
+    /**
+     * Factors
+     */
+    factors: Array<Factor>;
+    /**
+     * Design
+     */
+    design?: 'full' | 'half' | 'quarter' | 'screening' | 'response';
+    /**
+     * Repeats
+     */
+    repeats?: number;
+    /**
+     * Centres
+     */
+    centres?: number;
+    /**
+     * Blocks
+     */
+    blocks?: number;
+    /**
+     * Effect
+     *
+     * In spreads of the noise
+     */
+    effect?: number;
+    /**
+     * Seed
+     */
+    seed?: number;
+};
+
+/**
  * PlantedFault
  *
  * Semi-synthetic: real runs of one signal in a random order, with a planted change.
@@ -2150,6 +2726,48 @@ export type PowerPoint = {
      * Chance
      */
     chance: number;
+};
+
+/**
+ * Preview
+ */
+export type Preview = {
+    /**
+     * Rows
+     */
+    rows: number;
+    /**
+     * Columns
+     */
+    columns: Array<ColumnGuess>;
+};
+
+/**
+ * PrivateSummary
+ *
+ * What one line could pass on without revealing any single part.
+ */
+export type PrivateSummary = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Parts
+     */
+    parts: number;
+    /**
+     * Failures
+     */
+    failures: number;
+    /**
+     * Rate
+     */
+    rate: number;
+    /**
+     * Noise
+     */
+    noise: number;
 };
 
 /**
@@ -2258,6 +2876,30 @@ export type RateChange = {
         number,
         number
     ];
+};
+
+/**
+ * Reading
+ */
+export type Reading = {
+    /**
+     * Time
+     */
+    time: string;
+    /**
+     * Values
+     */
+    values: {
+        [key: string]: unknown | number | null;
+    };
+    /**
+     * Result
+     */
+    result?: string | null;
+    /**
+     * Name
+     */
+    name?: string | null;
 };
 
 /**
@@ -2400,6 +3042,32 @@ export type RecordUpdate = {
      * The version this change was made from
      */
     version: number;
+};
+
+/**
+ * Reduction
+ */
+export type Reduction = {
+    /**
+     * Signals
+     */
+    signals: number;
+    /**
+     * Constant
+     */
+    constant: number;
+    /**
+     * Varying
+     */
+    varying: number;
+    /**
+     * Earlier Parts
+     */
+    earlier_parts: number;
+    /**
+     * Rows
+     */
+    rows: Array<Kept>;
 };
 
 /**
@@ -2557,6 +3225,50 @@ export type RuleRequest = {
      * Watch
      */
     watch?: 'readings' | 'measuring';
+};
+
+/**
+ * Run
+ */
+export type Run = {
+    /**
+     * Run
+     */
+    run: number;
+    /**
+     * Block
+     */
+    block: number;
+    /**
+     * Settings
+     */
+    settings: Array<number>;
+};
+
+/**
+ * RunSheet
+ */
+export type RunSheet = {
+    /**
+     * Runs
+     */
+    runs: Array<Run>;
+    /**
+     * Resolution
+     *
+     * None means that nothing is mixed up
+     */
+    resolution: number | null;
+    /**
+     * Mixed Up
+     */
+    mixed_up: Array<Array<string>>;
+    /**
+     * Chance
+     *
+     * Of finding a change of the given size in one factor
+     */
+    chance: number;
 };
 
 /**
@@ -2722,6 +3434,46 @@ export type SeenEvent = {
      * Limit
      */
     limit: number;
+};
+
+/**
+ * Share
+ */
+export type Share = {
+    /**
+     * Source
+     */
+    source: 'gauge' | 'equipment' | 'operators' | 'parts';
+    /**
+     * Share
+     */
+    share: number;
+    /**
+     * Low
+     */
+    low: number;
+    /**
+     * High
+     */
+    high: number;
+};
+
+/**
+ * SharedEvent
+ */
+export type SharedEvent = {
+    /**
+     * Date
+     */
+    date: string;
+    /**
+     * Lines
+     */
+    lines: Array<string>;
+    /**
+     * Shared
+     */
+    shared: boolean;
 };
 
 /**
@@ -2937,6 +3689,24 @@ export type SignalPeriod = {
      * Measuring Changed
      */
     measuring_changed: boolean | null;
+};
+
+/**
+ * SignalSeries
+ */
+export type SignalSeries = {
+    /**
+     * Signal
+     */
+    signal: string;
+    /**
+     * Points
+     */
+    points: Array<[
+        number,
+        string,
+        number
+    ]>;
 };
 
 /**
@@ -4000,6 +4770,660 @@ export type SimilarEventsResponses = {
 };
 
 export type SimilarEventsResponse = SimilarEventsResponses[keyof SimilarEventsResponses];
+
+export type PreviewData = {
+    body: BodyPreview;
+    path?: never;
+    query?: never;
+    url: '/api/datasets/preview';
+};
+
+export type PreviewErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type PreviewError = PreviewErrors[keyof PreviewErrors];
+
+export type PreviewResponses = {
+    /**
+     * Successful Response
+     */
+    200: Preview;
+};
+
+export type PreviewResponse = PreviewResponses[keyof PreviewResponses];
+
+export type DatasetsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/datasets';
+};
+
+export type DatasetsErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type DatasetsError = DatasetsErrors[keyof DatasetsErrors];
+
+export type DatasetsResponses = {
+    /**
+     * Response Datasets
+     *
+     * Successful Response
+     */
+    200: Array<Dataset>;
+};
+
+export type DatasetsResponse = DatasetsResponses[keyof DatasetsResponses];
+
+export type AddDatasetData = {
+    body: DatasetRequest;
+    path?: never;
+    query?: never;
+    url: '/api/datasets';
+};
+
+export type AddDatasetErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type AddDatasetError = AddDatasetErrors[keyof AddDatasetErrors];
+
+export type AddDatasetResponses = {
+    /**
+     * Successful Response
+     */
+    201: Dataset;
+};
+
+export type AddDatasetResponse = AddDatasetResponses[keyof AddDatasetResponses];
+
+export type AddSimulatedData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Lines
+         */
+        lines?: number;
+    };
+    url: '/api/datasets/simulated';
+};
+
+export type AddSimulatedErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type AddSimulatedError = AddSimulatedErrors[keyof AddSimulatedErrors];
+
+export type AddSimulatedResponses = {
+    /**
+     * Response Add Simulated
+     *
+     * Successful Response
+     */
+    201: Array<Dataset>;
+};
+
+export type AddSimulatedResponse = AddSimulatedResponses[keyof AddSimulatedResponses];
+
+export type AddLiveData = {
+    body: MappingRequest;
+    path?: never;
+    query: {
+        /**
+         * Name
+         */
+        name: string;
+    };
+    url: '/api/datasets/live';
+};
+
+export type AddLiveErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type AddLiveError = AddLiveErrors[keyof AddLiveErrors];
+
+export type AddLiveResponses = {
+    /**
+     * Successful Response
+     */
+    201: Dataset;
+};
+
+export type AddLiveResponse = AddLiveResponses[keyof AddLiveResponses];
+
+export type ReceiveData = {
+    /**
+     * Readings
+     */
+    body: Array<Reading>;
+    path: {
+        /**
+         * Dataset
+         */
+        dataset: number;
+    };
+    query?: never;
+    url: '/api/datasets/{dataset}/parts';
+};
+
+export type ReceiveErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type ReceiveError = ReceiveErrors[keyof ReceiveErrors];
+
+export type ReceiveResponses = {
+    /**
+     * Successful Response
+     */
+    200: Intake;
+};
+
+export type ReceiveResponse = ReceiveResponses[keyof ReceiveResponses];
+
+export type RemoveDatasetData = {
+    body?: never;
+    path: {
+        /**
+         * Dataset
+         */
+        dataset: number;
+    };
+    query?: never;
+    url: '/api/datasets/{dataset}';
+};
+
+export type RemoveDatasetErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type RemoveDatasetError = RemoveDatasetErrors[keyof RemoveDatasetErrors];
+
+export type RemoveDatasetResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type RemoveDatasetResponse = RemoveDatasetResponses[keyof RemoveDatasetResponses];
+
+export type DatasetResultData = {
+    body?: never;
+    path: {
+        /**
+         * Dataset
+         */
+        dataset: number;
+    };
+    query?: never;
+    url: '/api/datasets/{dataset}';
+};
+
+export type DatasetResultErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type DatasetResultError = DatasetResultErrors[keyof DatasetResultErrors];
+
+export type DatasetResultResponses = {
+    /**
+     * Successful Response
+     */
+    200: DatasetResult;
+};
+
+export type DatasetResultResponse = DatasetResultResponses[keyof DatasetResultResponses];
+
+export type WorkAgainData = {
+    body?: never;
+    path: {
+        /**
+         * Dataset
+         */
+        dataset: number;
+    };
+    query?: never;
+    url: '/api/datasets/{dataset}/again';
+};
+
+export type WorkAgainErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type WorkAgainError = WorkAgainErrors[keyof WorkAgainErrors];
+
+export type WorkAgainResponses = {
+    /**
+     * Successful Response
+     */
+    202: Dataset;
+};
+
+export type WorkAgainResponse = WorkAgainResponses[keyof WorkAgainResponses];
+
+export type DatasetSignalData = {
+    body?: never;
+    path: {
+        /**
+         * Dataset
+         */
+        dataset: number;
+        /**
+         * Signal
+         */
+        signal: string;
+    };
+    query?: never;
+    url: '/api/datasets/{dataset}/signals/{signal}';
+};
+
+export type DatasetSignalErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type DatasetSignalError = DatasetSignalErrors[keyof DatasetSignalErrors];
+
+export type DatasetSignalResponses = {
+    /**
+     * Successful Response
+     */
+    200: SignalSeries;
+};
+
+export type DatasetSignalResponse = DatasetSignalResponses[keyof DatasetSignalResponses];
+
+export type LineFleetData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Budget
+         */
+        budget?: number;
+    };
+    url: '/api/fleet';
+};
+
+export type LineFleetErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type LineFleetError = LineFleetErrors[keyof LineFleetErrors];
+
+export type LineFleetResponses = {
+    /**
+     * Successful Response
+     */
+    200: Fleet;
+};
+
+export type LineFleetResponse = LineFleetResponses[keyof LineFleetResponses];
+
+export type PlanExperimentData = {
+    body: PlanRequest;
+    path?: never;
+    query?: never;
+    url: '/api/experiments/plan';
+};
+
+export type PlanExperimentErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type PlanExperimentError = PlanExperimentErrors[keyof PlanExperimentErrors];
+
+export type PlanExperimentResponses = {
+    /**
+     * Successful Response
+     */
+    200: RunSheet;
+};
+
+export type PlanExperimentResponse = PlanExperimentResponses[keyof PlanExperimentResponses];
+
+export type ExperimentEffectsData = {
+    body: EffectsRequest;
+    path?: never;
+    query?: never;
+    url: '/api/experiments/effects';
+};
+
+export type ExperimentEffectsErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type ExperimentEffectsError = ExperimentEffectsErrors[keyof ExperimentEffectsErrors];
+
+export type ExperimentEffectsResponses = {
+    /**
+     * Response Experiment Effects
+     *
+     * Successful Response
+     */
+    200: Array<Effect>;
+};
+
+export type ExperimentEffectsResponse = ExperimentEffectsResponses[keyof ExperimentEffectsResponses];
+
+export type GaugeStudyData = {
+    body: GaugeRequest;
+    path?: never;
+    query?: never;
+    url: '/api/gauge-study';
+};
+
+export type GaugeStudyErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type GaugeStudyError = GaugeStudyErrors[keyof GaugeStudyErrors];
+
+export type GaugeStudyResponses = {
+    /**
+     * Successful Response
+     */
+    200: GaugeStudy;
+};
+
+export type GaugeStudyResponse = GaugeStudyResponses[keyof GaugeStudyResponses];
+
+export type ProcessCapabilityData = {
+    body: CapabilityRequest;
+    path?: never;
+    query?: never;
+    url: '/api/capability';
+};
+
+export type ProcessCapabilityErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type ProcessCapabilityError = ProcessCapabilityErrors[keyof ProcessCapabilityErrors];
+
+export type ProcessCapabilityResponses = {
+    /**
+     * Successful Response
+     */
+    200: Capability;
+};
+
+export type ProcessCapabilityResponse = ProcessCapabilityResponses[keyof ProcessCapabilityResponses];
+
+export type MeasureLessData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/reduction';
+};
+
+export type MeasureLessErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type MeasureLessError = MeasureLessErrors[keyof MeasureLessErrors];
+
+export type MeasureLessResponses = {
+    /**
+     * Successful Response
+     */
+    200: Reduction;
+};
+
+export type MeasureLessResponse = MeasureLessResponses[keyof MeasureLessResponses];
+
+export type MethodsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/methods';
+};
+
+export type MethodsErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type MethodsError = MethodsErrors[keyof MethodsErrors];
+
+export type MethodsResponses = {
+    /**
+     * Response Methods
+     *
+     * Successful Response
+     */
+    200: Array<Method>;
+};
+
+export type MethodsResponse = MethodsResponses[keyof MethodsResponses];
+
+export type ExamineMethodData = {
+    body?: never;
+    path: {
+        /**
+         * Name
+         */
+        name: string;
+    };
+    query?: never;
+    url: '/api/methods/{name}/exam';
+};
+
+export type ExamineMethodErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type ExamineMethodError = ExamineMethodErrors[keyof ExamineMethodErrors];
+
+export type ExamineMethodResponses = {
+    /**
+     * Successful Response
+     */
+    200: Method;
+};
+
+export type ExamineMethodResponse = ExamineMethodResponses[keyof ExamineMethodResponses];
 
 export type HealthData = {
     body?: never;

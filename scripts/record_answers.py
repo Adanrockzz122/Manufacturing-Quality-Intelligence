@@ -19,6 +19,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "tests")]
 OUT = ROOT / "frontend" / "e2e" / "recorded.json"
 PARTS = 800
+# Made up, with parts that differ more than the people measuring them.
+GAUGE = [[[p + o / 10 + r / 100 for r in range(2)] for o in range(3)] for p in range(6)]
 
 GET = [
     "/control-chart/S060?kind=individuals&limits=resampled&first=1&last=392",
@@ -36,6 +38,8 @@ GET = [
     "/pairs/700?second=701",
     "/pairs/700",
     "/parts/700/neighbours?days=2&show_results=false",
+    "/reduction",
+    "/methods",
 ]
 POST: dict[str, Any] = {
     "/alerts": {"watch": "readings", "distance": 2, "hold": 2, "families": 5},
@@ -93,6 +97,19 @@ def main() -> int:
                 path = f"/replay/{moment['parts']}?delay=2"
                 answers[path] = client.get(f"/api{path}").json()
             for path, body in POST.items():
+                answer = client.post(f"/api{path}", json=body)
+                answer.raise_for_status()
+                answers[path] = answer.json()
+            for path, body in {
+                "/experiments/plan": {
+                    "factors": [{"name": "Heat", "low": 180, "high": 220},
+                                {"name": "Time", "low": 30, "high": 45}],
+                    "design": "full", "repeats": 2, "centres": 1, "blocks": 2, "effect": 1,
+                },
+                "/gauge-study": {"readings": GAUGE},
+                "/capability": {"values": [10 + (i % 7) / 10 for i in range(120)],
+                                "lower": 8, "upper": 12},
+            }.items():  # fmt: skip
                 answer = client.post(f"/api{path}", json=body)
                 answer.raise_for_status()
                 answers[path] = answer.json()

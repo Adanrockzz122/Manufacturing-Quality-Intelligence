@@ -912,6 +912,1162 @@
         }
       }
     },
+    "/api/datasets/preview": {
+      "post": {
+        "tags": [
+          "plant"
+        ],
+        "summary": "Preview",
+        "description": "What the columns of a table look like, before anything is kept.",
+        "operationId": "preview",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_preview"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Preview"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/datasets": {
+      "get": {
+        "tags": [
+          "plant"
+        ],
+        "summary": "Datasets",
+        "description": "Every table kept here, newest first.",
+        "operationId": "datasets",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Dataset"
+                  },
+                  "type": "array",
+                  "title": "Response Datasets"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "plant"
+        ],
+        "summary": "Add Dataset",
+        "description": "Keep a table, and start working out its monitoring. Nothing leaves this computer.",
+        "operationId": "add_dataset",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DatasetRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dataset"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/datasets/simulated": {
+      "post": {
+        "tags": [
+          "plant"
+        ],
+        "summary": "Add Simulated",
+        "description": "Made-up lines that share one change, for the screens that need several lines.",
+        "operationId": "add_simulated",
+        "parameters": [
+          {
+            "name": "lines",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 5,
+              "minimum": 1,
+              "default": 3,
+              "title": "Lines"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Dataset"
+                  },
+                  "title": "Response Add Simulated"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/datasets/live": {
+      "post": {
+        "tags": [
+          "plant"
+        ],
+        "summary": "Add Live",
+        "description": "A table that grows as parts arrive. The mapping names the readings that will be sent.",
+        "operationId": "add_live",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "pattern": "^[^\\x00-\\x1f]*$",
+              "title": "Name"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MappingRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dataset"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/datasets/{dataset}/parts": {
+      "post": {
+        "tags": [
+          "plant"
+        ],
+        "summary": "Receive",
+        "description": "Parts as they are made. Repeats are dropped and late ones are put in their place.",
+        "operationId": "receive",
+        "parameters": [
+          {
+            "name": "dataset",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Dataset"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Reading"
+                },
+                "minItems": 1,
+                "maxItems": 500,
+                "title": "Readings"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Intake"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/datasets/{dataset}": {
+      "get": {
+        "tags": [
+          "plant"
+        ],
+        "summary": "Dataset Result",
+        "description": "One table, with its monitoring once that is worked out.",
+        "operationId": "dataset_result",
+        "parameters": [
+          {
+            "name": "dataset",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Dataset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatasetResult"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "plant"
+        ],
+        "summary": "Remove Dataset",
+        "description": "Delete a table for good. It is only a copy: the original file is wherever it came from.",
+        "operationId": "remove_dataset",
+        "parameters": [
+          {
+            "name": "dataset",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Dataset"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/datasets/{dataset}/again": {
+      "post": {
+        "tags": [
+          "plant"
+        ],
+        "summary": "Work Again",
+        "description": "Work the monitoring out again, for example after the product was restarted.",
+        "operationId": "work_again",
+        "parameters": [
+          {
+            "name": "dataset",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Dataset"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dataset"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/datasets/{dataset}/signals/{signal}": {
+      "get": {
+        "tags": [
+          "plant"
+        ],
+        "summary": "Dataset Signal",
+        "description": "Every reading of one signal, in time order.",
+        "operationId": "dataset_signal",
+        "parameters": [
+          {
+            "name": "dataset",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Dataset"
+            }
+          },
+          {
+            "name": "signal",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "title": "Signal"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignalSeries"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/fleet": {
+      "get": {
+        "tags": [
+          "plant"
+        ],
+        "summary": "Line Fleet",
+        "description": "Every line with results, side by side, and what each could share in private.",
+        "operationId": "line_fleet",
+        "parameters": [
+          {
+            "name": "budget",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "maximum": 10,
+              "exclusiveMinimum": 0,
+              "default": 1,
+              "title": "Budget"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Fleet"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/experiments/plan": {
+      "post": {
+        "tags": [
+          "plant"
+        ],
+        "summary": "Plan Experiment",
+        "description": "A run sheet in random order, and what the design can and cannot separate.",
+        "operationId": "plan_experiment",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunSheet"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/experiments/effects": {
+      "post": {
+        "tags": [
+          "plant"
+        ],
+        "summary": "Experiment Effects",
+        "description": "What each factor did, from the responses of a finished trial.",
+        "operationId": "experiment_effects",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EffectsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Effect"
+                  },
+                  "type": "array",
+                  "title": "Response Experiment Effects"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/gauge-study": {
+      "post": {
+        "tags": [
+          "plant"
+        ],
+        "summary": "Gauge Study",
+        "description": "How much of the spread is the measuring, from a crossed study.",
+        "operationId": "gauge_study",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GaugeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GaugeStudy"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/capability": {
+      "post": {
+        "tags": [
+          "plant"
+        ],
+        "summary": "Process Capability",
+        "description": "Room between the process and the limits you give. Refused while it is not steady.",
+        "operationId": "process_capability",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CapabilityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Capability"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reduction": {
+      "get": {
+        "tags": [
+          "plant"
+        ],
+        "summary": "Measure Less",
+        "description": "How many signals could be dropped, and what would be lost.",
+        "operationId": "measure_less",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reduction"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/methods": {
+      "get": {
+        "tags": [
+          "plant"
+        ],
+        "summary": "Methods",
+        "description": "Every method that can judge a shift, built in or added, and how each was examined.\n\nExaminations are kept until the product restarts.",
+        "operationId": "methods",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Method"
+                  },
+                  "type": "array",
+                  "title": "Response Methods"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/methods/{name}/exam": {
+      "post": {
+        "tags": [
+          "plant"
+        ],
+        "summary": "Examine Method",
+        "description": "Plant faults in real signals and see how often this method finds them. Takes a minute.",
+        "operationId": "examine_method",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 100,
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Method"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/health": {
       "get": {
         "tags": [
@@ -4159,6 +5315,20 @@
         ],
         "title": "AlarmBudget"
       },
+      "Body_preview": {
+        "properties": {
+          "csv": {
+            "type": "string",
+            "maxLength": 25000000,
+            "title": "Csv"
+          }
+        },
+        "type": "object",
+        "required": [
+          "csv"
+        ],
+        "title": "Body_preview"
+      },
       "BudgetChart": {
         "properties": {
           "kind": {
@@ -4227,6 +5397,124 @@
           "high"
         ],
         "title": "CalibrationGroup"
+      },
+      "Capability": {
+        "properties": {
+          "readings": {
+            "type": "integer",
+            "title": "Readings"
+          },
+          "steady": {
+            "type": "boolean",
+            "title": "Steady"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons"
+          },
+          "index": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Index"
+          },
+          "low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Low"
+          },
+          "high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High"
+          },
+          "outside": {
+            "type": "integer",
+            "title": "Outside"
+          },
+          "middle": {
+            "type": "number",
+            "title": "Middle"
+          },
+          "bell_shaped": {
+            "type": "boolean",
+            "title": "Bell Shaped"
+          }
+        },
+        "type": "object",
+        "required": [
+          "readings",
+          "steady",
+          "reasons",
+          "index",
+          "low",
+          "high",
+          "outside",
+          "middle",
+          "bell_shaped"
+        ],
+        "title": "Capability"
+      },
+      "CapabilityRequest": {
+        "properties": {
+          "values": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "maxItems": 50000,
+            "minItems": 50,
+            "title": "Values"
+          },
+          "lower": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lower"
+          },
+          "upper": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upper"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "values"
+        ],
+        "title": "CapabilityRequest"
       },
       "CapacityPoint": {
         "properties": {
@@ -4618,6 +5906,48 @@
         ],
         "title": "Claim"
       },
+      "ColumnGuess": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "number",
+              "time",
+              "text",
+              "empty"
+            ],
+            "title": "Kind"
+          },
+          "distinct": {
+            "type": "integer",
+            "title": "Distinct"
+          },
+          "empty": {
+            "type": "number",
+            "title": "Empty"
+          },
+          "examples": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Examples"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "kind",
+          "distinct",
+          "empty",
+          "examples"
+        ],
+        "title": "ColumnGuess"
+      },
       "ComparedSignal": {
         "properties": {
           "signal": {
@@ -4914,6 +6244,229 @@
           "days"
         ],
         "title": "DataQuality"
+      },
+      "Dataset": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "upload",
+              "simulated",
+              "live"
+            ],
+            "title": "Origin"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "waiting",
+              "working",
+              "ready",
+              "failed"
+            ],
+            "title": "Status"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          },
+          "parts": {
+            "type": "integer",
+            "title": "Parts"
+          },
+          "signals": {
+            "type": "integer",
+            "title": "Signals"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes"
+          },
+          "received_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Received At"
+          },
+          "late": {
+            "type": "integer",
+            "title": "Late"
+          },
+          "repeated": {
+            "type": "integer",
+            "title": "Repeated"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "origin",
+          "status",
+          "detail",
+          "parts",
+          "signals",
+          "notes",
+          "received_at",
+          "late",
+          "repeated",
+          "created_at"
+        ],
+        "title": "Dataset"
+      },
+      "DatasetRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]*$",
+            "title": "Name"
+          },
+          "csv": {
+            "type": "string",
+            "maxLength": 25000000,
+            "title": "Csv"
+          },
+          "mapping": {
+            "$ref": "#/components/schemas/MappingRequest"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "csv",
+          "mapping"
+        ],
+        "title": "DatasetRequest"
+      },
+      "DatasetResult": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "upload",
+              "simulated",
+              "live"
+            ],
+            "title": "Origin"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "waiting",
+              "working",
+              "ready",
+              "failed"
+            ],
+            "title": "Status"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          },
+          "parts": {
+            "type": "integer",
+            "title": "Parts"
+          },
+          "signals": {
+            "type": "integer",
+            "title": "Signals"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes"
+          },
+          "received_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Received At"
+          },
+          "late": {
+            "type": "integer",
+            "title": "Late"
+          },
+          "repeated": {
+            "type": "integer",
+            "title": "Repeated"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result",
+            "description": "The same shape for every table"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "origin",
+          "status",
+          "detail",
+          "parts",
+          "signals",
+          "notes",
+          "received_at",
+          "late",
+          "repeated",
+          "created_at",
+          "result"
+        ],
+        "title": "DatasetResult"
       },
       "DatedChange": {
         "properties": {
@@ -5244,6 +6797,79 @@
         ],
         "title": "EditionRequest"
       },
+      "Effect": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "effect": {
+            "type": "number",
+            "title": "Effect"
+          },
+          "low": {
+            "type": "number",
+            "title": "Low"
+          },
+          "high": {
+            "type": "number",
+            "title": "High"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "effect",
+          "low",
+          "high"
+        ],
+        "title": "Effect"
+      },
+      "EffectsRequest": {
+        "properties": {
+          "names": {
+            "items": {
+              "type": "string",
+              "maxLength": 120,
+              "minLength": 1,
+              "pattern": "^[^\\x00-\\x1f]*$"
+            },
+            "type": "array",
+            "maxItems": 7,
+            "minItems": 1,
+            "title": "Names"
+          },
+          "settings": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "maxItems": 512,
+            "minItems": 4,
+            "title": "Settings"
+          },
+          "response": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "maxItems": 512,
+            "minItems": 4,
+            "title": "Response"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "names",
+          "settings",
+          "response"
+        ],
+        "title": "EffectsRequest"
+      },
       "ErrorDetail": {
         "properties": {
           "code": {
@@ -5493,6 +7119,33 @@
         "title": "Explanation",
         "description": "A person's idea of why, and what would count against it. Never the product's."
       },
+      "Factor": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]*$",
+            "title": "Name"
+          },
+          "low": {
+            "type": "number",
+            "title": "Low"
+          },
+          "high": {
+            "type": "number",
+            "title": "High"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "low",
+          "high"
+        ],
+        "title": "Factor"
+      },
       "FailureMonitor": {
         "properties": {
           "window": {
@@ -5730,6 +7383,48 @@
         ],
         "title": "Finding"
       },
+      "Fleet": {
+        "properties": {
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/Line"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "overall": {
+            "type": "number",
+            "title": "Overall"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/SharedEvent"
+            },
+            "type": "array",
+            "title": "Events"
+          },
+          "budget": {
+            "type": "number",
+            "title": "Budget"
+          },
+          "private": {
+            "items": {
+              "$ref": "#/components/schemas/PrivateSummary"
+            },
+            "type": "array",
+            "title": "Private"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lines",
+          "overall",
+          "events",
+          "budget",
+          "private"
+        ],
+        "title": "Fleet"
+      },
       "FurthestPart": {
         "properties": {
           "part": {
@@ -5792,6 +7487,79 @@
         ],
         "title": "Gap"
       },
+      "GaugeRequest": {
+        "properties": {
+          "readings": {
+            "items": {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 5,
+            "title": "Readings"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "readings"
+        ],
+        "title": "GaugeRequest",
+        "description": "Readings by part, then operator, then repeat."
+      },
+      "GaugeStudy": {
+        "properties": {
+          "shares": {
+            "items": {
+              "$ref": "#/components/schemas/Share"
+            },
+            "type": "array",
+            "title": "Shares"
+          },
+          "groups": {
+            "type": "integer",
+            "title": "Groups",
+            "description": "Groups of parts the gauge can tell apart"
+          },
+          "p_interaction": {
+            "type": "number",
+            "title": "P Interaction"
+          },
+          "repeatability": {
+            "type": "number",
+            "title": "Repeatability"
+          },
+          "operator": {
+            "type": "number",
+            "title": "Operator"
+          },
+          "interaction": {
+            "type": "number",
+            "title": "Interaction"
+          },
+          "part": {
+            "type": "number",
+            "title": "Part"
+          }
+        },
+        "type": "object",
+        "required": [
+          "shares",
+          "groups",
+          "p_interaction",
+          "repeatability",
+          "operator",
+          "interaction",
+          "part"
+        ],
+        "title": "GaugeStudy"
+      },
       "Health": {
         "properties": {
           "scored_by": {
@@ -5840,6 +7608,34 @@
         ],
         "title": "Health"
       },
+      "Intake": {
+        "properties": {
+          "accepted": {
+            "type": "integer",
+            "title": "Accepted"
+          },
+          "repeated": {
+            "type": "integer",
+            "title": "Repeated"
+          },
+          "late": {
+            "type": "integer",
+            "title": "Late"
+          },
+          "parts": {
+            "type": "integer",
+            "title": "Parts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "accepted",
+          "repeated",
+          "late",
+          "parts"
+        ],
+        "title": "Intake"
+      },
       "Interval": {
         "properties": {
           "value": {
@@ -5862,6 +7658,67 @@
           "high"
         ],
         "title": "Interval"
+      },
+      "Kept": {
+        "properties": {
+          "strictness": {
+            "type": "number",
+            "title": "Strictness"
+          },
+          "kept": {
+            "type": "integer",
+            "title": "Kept"
+          },
+          "dropped": {
+            "type": "integer",
+            "title": "Dropped"
+          },
+          "follows": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Follows",
+            "description": "Median rank correlation with the stand-in, later"
+          },
+          "follows_low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Follows Low",
+            "description": "The tenth of dropped signals that follow least"
+          },
+          "changes": {
+            "type": "integer",
+            "title": "Changes",
+            "description": "Dated changes of the dropped signals"
+          },
+          "caught": {
+            "type": "integer",
+            "title": "Caught",
+            "description": "Of those, how many the stand-in shows within 28 parts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "strictness",
+          "kept",
+          "dropped",
+          "follows",
+          "follows_low",
+          "changes",
+          "caught"
+        ],
+        "title": "Kept"
       },
       "KnownRate": {
         "properties": {
@@ -6056,6 +7913,87 @@
         "title": "Lesson",
         "description": "Made from random numbers. Nothing here describes SECOM."
       },
+      "Line": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "simulated": {
+            "type": "boolean",
+            "title": "Simulated"
+          },
+          "parts": {
+            "type": "integer",
+            "title": "Parts"
+          },
+          "failures": {
+            "type": "integer",
+            "title": "Failures"
+          },
+          "rate": {
+            "type": "number",
+            "title": "Rate"
+          },
+          "shrunken": {
+            "type": "number",
+            "title": "Shrunken"
+          },
+          "low": {
+            "type": "number",
+            "title": "Low"
+          },
+          "high": {
+            "type": "number",
+            "title": "High"
+          },
+          "own_weight": {
+            "type": "number",
+            "title": "Own Weight"
+          },
+          "latest_shifted": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Shifted"
+          },
+          "latest_expected": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Interval"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "simulated",
+          "parts",
+          "failures",
+          "rate",
+          "shrunken",
+          "low",
+          "high",
+          "own_weight",
+          "latest_shifted",
+          "latest_expected"
+        ],
+        "title": "Line"
+      },
       "LinksCheck": {
         "properties": {
           "signals": {
@@ -6095,6 +8033,89 @@
         ],
         "title": "LinksCheck",
         "description": "Whether signals linked to failure in earlier parts still were in later ones."
+      },
+      "MappingRequest": {
+        "properties": {
+          "time": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]*$",
+            "title": "Time"
+          },
+          "signals": {
+            "items": {
+              "type": "string",
+              "maxLength": 200,
+              "minLength": 1,
+              "pattern": "^[^\\x00-\\x1f]*$"
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "minItems": 1,
+            "title": "Signals"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1,
+                "pattern": "^[^\\x00-\\x1f]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result"
+          },
+          "failed_value": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "pattern": "^[^\\x00-\\x1f]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failed Value"
+          },
+          "part": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1,
+                "pattern": "^[^\\x00-\\x1f]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Part"
+          },
+          "traces": {
+            "items": {
+              "type": "string",
+              "maxLength": 200,
+              "minLength": 1,
+              "pattern": "^[^\\x00-\\x1f]*$"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Traces",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "time",
+          "signals"
+        ],
+        "title": "MappingRequest"
       },
       "Me": {
         "properties": {
@@ -6167,6 +8188,68 @@
           "value"
         ],
         "title": "Measurement"
+      },
+      "Method": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "description": "Built in, or the package it came from"
+          },
+          "examined": {
+            "type": "boolean",
+            "title": "Examined"
+          },
+          "false_alarms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "False Alarms"
+          },
+          "found": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Found",
+            "description": "Share of planted faults found, over every case"
+          },
+          "found_in_use": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Found In Use",
+            "description": "The same for the method in use"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "source",
+          "examined",
+          "false_alarms",
+          "found",
+          "found_in_use"
+        ],
+        "title": "Method"
       },
       "ModelDetail": {
         "properties": {
@@ -7066,6 +9149,73 @@
         ],
         "title": "Plan"
       },
+      "PlanRequest": {
+        "properties": {
+          "factors": {
+            "items": {
+              "$ref": "#/components/schemas/Factor"
+            },
+            "type": "array",
+            "maxItems": 7,
+            "minItems": 2,
+            "title": "Factors"
+          },
+          "design": {
+            "type": "string",
+            "enum": [
+              "full",
+              "half",
+              "quarter",
+              "screening",
+              "response"
+            ],
+            "title": "Design",
+            "default": "full"
+          },
+          "repeats": {
+            "type": "integer",
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Repeats",
+            "default": 1
+          },
+          "centres": {
+            "type": "integer",
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "Centres",
+            "default": 0
+          },
+          "blocks": {
+            "type": "integer",
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Blocks",
+            "default": 1
+          },
+          "effect": {
+            "type": "number",
+            "maximum": 10.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Effect",
+            "description": "In spreads of the noise",
+            "default": 1
+          },
+          "seed": {
+            "type": "integer",
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "factors"
+        ],
+        "title": "PlanRequest"
+      },
       "PlantedFault": {
         "properties": {
           "signal": {
@@ -7186,6 +9336,61 @@
           "chance"
         ],
         "title": "PowerPoint"
+      },
+      "Preview": {
+        "properties": {
+          "rows": {
+            "type": "integer",
+            "title": "Rows"
+          },
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/ColumnGuess"
+            },
+            "type": "array",
+            "title": "Columns"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rows",
+          "columns"
+        ],
+        "title": "Preview"
+      },
+      "PrivateSummary": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "parts": {
+            "type": "number",
+            "title": "Parts"
+          },
+          "failures": {
+            "type": "number",
+            "title": "Failures"
+          },
+          "rate": {
+            "type": "number",
+            "title": "Rate"
+          },
+          "noise": {
+            "type": "number",
+            "title": "Noise"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "parts",
+          "failures",
+          "rate",
+          "noise"
+        ],
+        "title": "PrivateSummary",
+        "description": "What one line could pass on without revealing any single part."
       },
       "Progress": {
         "properties": {
@@ -7340,6 +9545,69 @@
           "after_interval"
         ],
         "title": "RateChange"
+      },
+      "Reading": {
+        "properties": {
+          "time": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Time"
+          },
+          "values": {
+            "patternProperties": {
+              "^[^\\x00-\\x1f]*$": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "propertyNames": {
+              "maxLength": 200,
+              "minLength": 1
+            },
+            "type": "object",
+            "maxProperties": 1000,
+            "title": "Values"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "pattern": "^[^\\x00-\\x1f]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "pattern": "^[^\\x00-\\x1f]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "time",
+          "values"
+        ],
+        "title": "Reading"
       },
       "Reason": {
         "properties": {
@@ -7605,6 +9873,42 @@
         ],
         "title": "RecordUpdate"
       },
+      "Reduction": {
+        "properties": {
+          "signals": {
+            "type": "integer",
+            "title": "Signals"
+          },
+          "constant": {
+            "type": "integer",
+            "title": "Constant"
+          },
+          "varying": {
+            "type": "integer",
+            "title": "Varying"
+          },
+          "earlier_parts": {
+            "type": "integer",
+            "title": "Earlier Parts"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/Kept"
+            },
+            "type": "array",
+            "title": "Rows"
+          }
+        },
+        "type": "object",
+        "required": [
+          "signals",
+          "constant",
+          "varying",
+          "earlier_parts",
+          "rows"
+        ],
+        "title": "Reduction"
+      },
       "ReportSection": {
         "properties": {
           "key": {
@@ -7846,6 +10150,78 @@
           "families"
         ],
         "title": "RuleRequest"
+      },
+      "Run": {
+        "properties": {
+          "run": {
+            "type": "integer",
+            "title": "Run"
+          },
+          "block": {
+            "type": "integer",
+            "title": "Block"
+          },
+          "settings": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Settings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "run",
+          "block",
+          "settings"
+        ],
+        "title": "Run"
+      },
+      "RunSheet": {
+        "properties": {
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/Run"
+            },
+            "type": "array",
+            "title": "Runs"
+          },
+          "resolution": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolution",
+            "description": "None means that nothing is mixed up"
+          },
+          "mixed_up": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Mixed Up"
+          },
+          "chance": {
+            "type": "number",
+            "title": "Chance",
+            "description": "Of finding a change of the given size in one factor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "runs",
+          "resolution",
+          "mixed_up",
+          "chance"
+        ],
+        "title": "RunSheet"
       },
       "Safeguard": {
         "properties": {
@@ -8098,6 +10474,67 @@
           "limit"
         ],
         "title": "SeenEvent"
+      },
+      "Share": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "gauge",
+              "equipment",
+              "operators",
+              "parts"
+            ],
+            "title": "Source"
+          },
+          "share": {
+            "type": "number",
+            "title": "Share"
+          },
+          "low": {
+            "type": "number",
+            "title": "Low"
+          },
+          "high": {
+            "type": "number",
+            "title": "High"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "share",
+          "low",
+          "high"
+        ],
+        "title": "Share"
+      },
+      "SharedEvent": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Date"
+          },
+          "lines": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "shared": {
+            "type": "boolean",
+            "title": "Shared"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "lines",
+          "shared"
+        ],
+        "title": "SharedEvent"
       },
       "Shift": {
         "properties": {
@@ -8509,6 +10946,41 @@
           "measuring_changed"
         ],
         "title": "SignalPeriod"
+      },
+      "SignalSeries": {
+        "properties": {
+          "signal": {
+            "type": "string",
+            "title": "Signal"
+          },
+          "points": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array",
+              "maxItems": 3,
+              "minItems": 3
+            },
+            "type": "array",
+            "title": "Points"
+          }
+        },
+        "type": "object",
+        "required": [
+          "signal",
+          "points"
+        ],
+        "title": "SignalSeries"
       },
       "SignalShift": {
         "properties": {

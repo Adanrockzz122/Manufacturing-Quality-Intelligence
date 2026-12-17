@@ -36,31 +36,44 @@ const SCREENS = [
   "cases",
   "saved",
   "reports",
+  "datasets",
+  "fleet",
+  "experiments",
+  "gauge",
+  "capability",
+  "reduce",
+  "methods",
 ];
+/** A few screens for each test, so that none comes near the time limit on a slow machine. */
+const EACH = 6;
+const GROUPS = Array.from({ length: Math.ceil(SCREENS.length / EACH) }, (_, index) =>
+  SCREENS.slice(index * EACH, (index + 1) * EACH),
+);
 for (const theme of ["light", "dark"] as const) {
   for (const [size, width] of Object.entries({ phone: 375, desktop: 1440 })) {
-    test(`${theme}, ${size}: exploring screens are accessible and fit`, async ({
-      page,
-      browserName,
-    }, info) => {
-      test.slow();
-      await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
-      await page.setViewportSize({ width, height: 900 });
-      for (const name of SCREENS) {
-        await page.goto(`/${name}`);
-        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-        await expect(page.getByText(/^Loading/)).toHaveCount(0);
-        const overflow = await page.evaluate(
-          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        );
-        expect(overflow, name).toBe(0);
-        if (browserName !== "chromium") continue;
-        const { violations } = await new AxeBuilder({ page }).analyze();
-        expect(violations.map((v) => [name, v.id, v.nodes.map((n) => n.html)])).toEqual([]);
-        const file = `${theme}-${size}-${name.replace(/\W/g, "-")}.png`;
-        await page.screenshot({ path: info.outputPath(file), fullPage: true });
-      }
-    });
+    for (const [number, screens] of GROUPS.entries())
+      test(`${theme}, ${size}: accessible and fit, group ${number + 1}`, async ({
+        page,
+        browserName,
+      }, info) => {
+        test.slow();
+        await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+        await page.setViewportSize({ width, height: 900 });
+        for (const name of screens) {
+          await page.goto(`/${name}`);
+          await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+          await expect(page.getByText(/^Loading/)).toHaveCount(0);
+          const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          );
+          expect(overflow, name).toBe(0);
+          if (browserName !== "chromium") continue;
+          const { violations } = await new AxeBuilder({ page }).analyze();
+          expect(violations.map((v) => [name, v.id, v.nodes.map((n) => n.html)])).toEqual([]);
+          const file = `${theme}-${size}-${name.replace(/\W/g, "-")}.png`;
+          await page.screenshot({ path: info.outputPath(file), fullPage: true });
+        }
+      });
   }
 }
 
@@ -201,6 +214,8 @@ test("a view is saved and found again by name", async ({ page }) => {
   await expect(page.getByRole("dialog")).toBeHidden();
   await page.keyboard.press("Control+k");
   await page.getByRole("combobox", { name: "Name or number" }).fill("monday");
+  // Saved things are fetched when the search opens, so wait for them before choosing.
+  await expect(page.getByRole("option", { name: /Monday review/ })).toBeVisible();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("link", { name: "Drift map" }).last()).toHaveAttribute(
     "href",
@@ -232,6 +247,24 @@ test("with sign-in on, nothing shows before it", async ({ page }) => {
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Overview" })).toBeVisible();
   await expect(page.getByText(/^en, engineer\./)).toBeVisible();
+});
+
+test("an experiment is planned and its sheet can be saved", async ({ page }) => {
+  await page.goto("/experiments");
+  await page.getByRole("button", { name: "Plan the runs" }).click();
+  await expect(page.getByText(/The chance of finding a change/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save Run sheet" })).toBeVisible();
+});
+
+test("a gauge study and a capability need data from the user", async ({ page }) => {
+  await page.goto("/gauge");
+  await expect(page.getByRole("button", { name: "Split the spread" })).toBeDisabled();
+  await page.getByRole("button", { name: "Use the published example" }).click();
+  await page.getByRole("button", { name: "Split the spread" }).click();
+  await expect(page.getByText(/groups of parts apart/)).toBeVisible();
+  await page.goto("/capability");
+  await expect(page.getByRole("button", { name: "Judge it" })).toBeDisabled();
+  await expect(page.getByText(/never from this tool/)).toBeVisible();
 });
 
 test("any part can be found, and results stay hidden until asked for", async ({ page }) => {

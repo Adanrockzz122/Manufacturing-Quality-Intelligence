@@ -35,6 +35,17 @@ export const RECORDS = [
   { path: "/reports", name: "Reports" },
 ] as const;
 
+/** For a plant with more data than SECOM, and for other lines. */
+export const PLANT = [
+  { path: "/datasets", name: "Other data" },
+  { path: "/fleet", name: "Fleet" },
+  { path: "/experiments", name: "Experiments" },
+  { path: "/gauge", name: "Gauge study" },
+  { path: "/capability", name: "Capability" },
+  { path: "/reduce", name: "Measure less" },
+  { path: "/methods", name: "Methods" },
+] as const;
+
 export const EXPERIMENTAL = [
   { path: "/queue", name: "Inspection queue" },
   { path: "/model", name: "Model" },
@@ -46,6 +57,7 @@ export const GROUPS = [
   { title: "Workbench", screens: WORKBENCH },
   { title: "Records", screens: RECORDS },
   { title: "Evidence", screens: EVIDENCE },
+  { title: "Plant", screens: PLANT },
   { title: "Experimental", screens: EXPERIMENTAL },
 ] as const;
 
