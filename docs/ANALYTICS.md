@@ -18,9 +18,11 @@ These tables use all 1,567 parts. That is sound now that the holdout has been sc
 
 It did not simply fall. After the drop in late August it rose again to 10.2% (6.7% to 15.2%) between 29 September and 6 October, inside the holdout, and then fell back to 2.1%. The model, fitted before that, did not anticipate it.
 
-## Signals linked to failure
+## Signals that differed in failed parts
 
-Within periods, 14 signals stand out across the whole data. They include all eight found in the first 70% except S198, which belongs to the same group as S334 and S470. So these links persisted into parts that were not used to find them, though partly by construction, because the earlier parts are included here too. Each is weak on its own, with an AUC of 0.60 to 0.62.
+Within periods, 14 signals differ between failed and passed parts across the whole data. Each difference is weak, with an AUC of 0.60 to 0.62.
+
+**They did not last.** The eight signals found in the earliest 70% of parts show no difference in the parts made after them: an average AUC of 0.506 (0.440 to 0.576). See [below](#1-do-the-links-hold-in-parts-that-were-not-used-to-find-them). An earlier version of this page said that the links persisted, because seven of the eight are also among the 14. That was wrong: the 14 were found in data that includes the earlier parts.
 
 ## Shifting signals
 
@@ -29,7 +31,7 @@ Each period is compared with everything before it, using the population stabilit
 - Between 147 and 264 of about 590 signals shift in every period.
 - **Being measured more or less often counts as a shift.** Missing values have a bin of their own in the index. In the last period, 90 of the 264 shifted signals changed by more than 10 points in how often they were measured, and so did 9 of the 10 largest. Several went from 73% missing to 8%. The Overview says so, and shows both shares.
 - The process never settles. That is the most consistent finding in this data, and a likely reason why a model fitted on the past struggled.
-- The test treats parts as independent, but parts made close together are alike. The counts are therefore too high as a measure of surprise, and are best compared with each other.
+- The test treats parts as independent, but parts made close together are alike. The counts stay far above what that likeness explains: see [below](#2-is-each-period-really-different-or-is-any-stretch-of-parts-unusual).
 
 ## Model health
 
@@ -49,7 +51,7 @@ The simulator needs every cost from the user and has no defaults, because SECOM 
 
 ## Harder questions
 
-Two claims lead the product: signals shift in every period, and 14 signals are linked to failure. Both were found with tests that treat parts as independent, or on data already explored. The checks below were written and committed before they were first run.
+Two claims lead the product: signals shift in every period, and 14 signals are linked to failure. Both were found with tests that treat parts as independent, or on data already explored. The checks below were written and committed (`60e7289`) before they were first run. The record is [results/robustness.json](results/robustness.json).
 
 ### 1. Do the links hold in parts that were not used to find them?
 
@@ -59,11 +61,27 @@ Two claims lead the product: signals shift in every period, and 14 signals are l
 - **Reading:** below p = 0.05 the links replicate as a group. Otherwise the product must stop calling them linked without that warning.
 - **Not fully blind:** the table of 14 linked signals uses all parts and includes seven of the eight, so some carry-over was already visible.
 
+**Result: they do not replicate.** The average AUC is 0.506 (0.440 to 0.576), and shuffling gives as much with probability 0.44. The 471 parts hold 26 failures. That is few, but enough to have seen the effect originally found: each signal then had an AUC of 0.63 to 0.65, and the interval ends at 0.576. The interval was added after the first run. The test and its reading were not changed.
+
 ### 2. Is each period really different, or is any stretch of parts unusual?
 
 - **Comparison:** the timeline so far is cut into runs of 28 consecutive parts. Random runs, as many as fill a period, stand in for the period, 400 times. This keeps the likeness between neighbours. Runs of 14 and 49 show how much the choice matters.
 - **Reading:** if a period has more shifted signals than 97.5% of these stand-ins, it stands out. If not, its count says only that the process wanders all the time, and the product must not present it as news.
 
+**Result: every period stands out,** for every run length.
+
+| Period | Signals shifted | Expected, runs of 28 | Runs of 14 | Runs of 49 | Shifted in measured values alone |
+|---|---|---|---|---|---|
+| 2 | 217 | 31 (11 to 135) | 16 (4 to 79) | 53 (24 to 210) | 176 |
+| 3 | 152 | 20 (6 to 72) | 8 (1 to 32) | 36 (12 to 106) | 142 |
+| 4 | 147 | 19 (4 to 70) | 8 (1 to 30) | 40 (11 to 109) | 139 |
+| 5 | 209 | 20 (4 to 71) | 7 (0 to 33) | 50 (13 to 133) | 182 |
+| 6 | 199 | 20 (6 to 84) | 6 (0 to 34) | 45 (12 to 136) | 183 |
+| 7 | 206 | 17 (3 to 79) | 5 (0 to 31) | 44 (13 to 130) | 190 |
+| 8 | 264 | 24 (5 to 95) | 7 (0 to 47) | 54 (18 to 150) | 204 |
+
+The process changes in ways that last longer than a stretch of neighbouring parts. The product shows the first expected range beside each count.
+
 ### 3. How many shifts are only changes in how often a signal is measured?
 
-- **Comparison:** the same index on measured values alone, with a Bonferroni limit.
+- **Comparison:** the same index on measured values alone, with a Bonferroni limit. The last column above gives the result: between 139 and 204 signals shift in their values alone.

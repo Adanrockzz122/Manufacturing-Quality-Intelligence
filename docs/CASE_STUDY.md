@@ -28,8 +28,8 @@ LightGBM was the only one of three candidates to meet every criterion, two of th
 
 | Tested on | ROC-AUC within periods | Failures |
 |---|---|---|
-| Development, parts shuffled | 0.631 (0.571 to 0.691) | 80 |
-| Two later windows | 0.612 (0.468 to 0.744) | 22 |
+| Development, parts shuffled | 0.644 (0.581 to 0.708) | 80 |
+| Two later windows | 0.584 (0.424 to 0.729) | 22 |
 | Final holdout | 0.533 (0.415 to 0.646) | 24 |
 
 0.5 is chance. On the holdout, inspecting the riskiest 20% of parts would have found 4 of the 24 failures. Picking at random would find about 5.
@@ -42,9 +42,10 @@ A simpler model scored higher on that final test. It was not adopted: it had fai
 
 What did hold up was how much the line kept changing.
 
-- Between 147 and 264 signals shifted in every period, compared with everything before it.
-- 14 signals differ between failed and passed parts from the same period. Each difference is small, and none is known to be a cause.
+- Between 147 and 264 signals shifted in every period, compared with everything before it. Neighbouring parts are alike, so some shifts are always expected. Even so, scattered stretches of the same length would give about 17 to 31.
 - In the last period, 90 of the 264 shifts came with a signal being measured much more or less often than before. That is a change in measuring, not only in the process, and the screen says so.
+
+What did not hold up was the hope of naming signals to watch. Eight signals read higher in failed parts early on. In the 471 parts made afterwards, that difference was gone: an average AUC of 0.506 (0.440 to 0.576). The screens show those signals as history, with that result beside them.
 
 ## The decision
 
@@ -58,6 +59,8 @@ The product was repositioned around what the evidence supports: **monitoring the
 |---|---|---|
 | The significance test made every model look too good. Even a model that ignores the signals got p = 0.010 | A rehearsal on synthetic data, before the real run | The test now shuffles signals between parts. That model gets exactly 1 |
 | A rule fixed in advance was softened while writing up the results | Rereading the original | The original was restored, and the code now enforces it |
+| Signals were presented as linked to failure, and the write-up said the links had persisted | A check planned before it was run, on parts not used to find them | Every screen and document now says that they did not last |
+| Development results of one version of the model were set beside the holdout result of another | Rereading the calibration step: it changes how parts are ranked | Both now describe the calibrated model |
 | The largest shifts were presented as process changes, when many were changes in measuring | Looking at the finished screen with real data | The screen shows how often each signal was measured, before and now |
 | With reduced motion switched on, every chart was drawn in one wrong colour | Looking at screenshots. All tests had passed | A test that reads the colours actually drawn |
 | A browser test passed only because a real API happened to be running | CI, which had none | No browser test can reach a real API by accident |
@@ -81,7 +84,7 @@ The product was repositioned around what the evidence supports: **monitoring the
 - The holdout has been used. No new model can be confirmed on SECOM.
 - With 24 failures in the final test, bad luck cannot be ruled out. The model was not shown to work, which is not the same as being shown useless.
 - The signals are anonymous, so nothing here says what to adjust on a machine.
-- The interface has not been tested with a real screen reader, or in Firefox or Safari.
+- The interface has not been tested with a real screen reader, or on a Mac. Firefox and the engine behind Safari are tested automatically.
 
 ## What would come next
 
@@ -94,9 +97,9 @@ The product was repositioned around what the evidence supports: **monitoring the
 |---|---|
 | Model results | [results](results/), summarised in the [model card](MODEL_CARD.md) |
 | Links to time | [Exploratory findings](EDA_FINDINGS.md) |
-| Shifts and linked signals | [Analytics](ANALYTICS.md) |
+| Shifts, and differences that did not last | [Analytics](ANALYTICS.md#harder-questions) |
 | Mistakes and fixes | [Progress](PROGRESS.md) |
 
-`tests/test_claims.py` fails if a model figure quoted here or in the README stops matching the stored results.
+`tests/test_claims.py` fails if a figure about the model or the links quoted here or in the README stops matching the stored results.
 
 > McCann, M. & Johnston, A. (2008). SECOM [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C54305. Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

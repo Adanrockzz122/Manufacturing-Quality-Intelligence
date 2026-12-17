@@ -15,7 +15,7 @@ Say three things, because the rest depends on them:
 [Open the overview at period 7](http://localhost:8080/overview?period=7)
 
 - Failures started at 14.8%, fell to 2.0%, and came back to 10.2% for one week. The lines show how sure we can be.
-- In that week, 206 of 590 signals had moved away from everything measured before.
+- In that week, 206 of 590 signals had moved away from everything measured before. Scattered stretches of the same length would give about 17.
 - Each tick is a signal. Grey did not shift. Colour and height show how far the others went.
 - Point at "For 37 of them": some shifts are changes in how often something was measured.
 
@@ -24,8 +24,8 @@ Say three things, because the rest depends on them:
 [Open signal S060](http://localhost:8080/signals?signal=S060)
 
 - Every dot is a part, and dark diamonds failed. The signal was spread widely while failures were common, then settled.
-- Failed parts still read higher than passed ones from the same period. The difference is small: an AUC of 0.605.
-- Switch to **Link to failure**. Only 14 signals are coloured. Six grey ones are as tall as some of those, and could still be chance.
+- Over the whole three months, failed parts read higher than passed ones from the same period. The difference is small: an AUC of 0.605.
+- Switch to **Difference in failed parts**. 14 signals are coloured. Then read the line below them: such differences, found in earlier parts, were gone in later ones.
 
 ## 3. The experiment that failed (1 minute)
 
@@ -53,6 +53,7 @@ Say three things, because the rest depends on them:
 
 | Question | Answer |
 |---|---|
+| So which signals should we watch? | This data cannot say. The ones that differed early did not keep differing |
 | Is the model useless? | Not shown to work. With 24 failures in the final test, nobody could prove it useless either |
 | Why not try a better model? | The final test has been used. A new model could not be confirmed on this data |
 | Why show a failed result? | Anyone using the scores needs to know it, and hiding it would be worse than the result |
