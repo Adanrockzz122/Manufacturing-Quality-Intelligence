@@ -1,11 +1,11 @@
 # Progress
 
-**Current state:** Batch 16 complete. One command starts the whole product on any computer with Docker.
-**Next:** Batch 17, documentation, demo and portfolio. Releasing v1.0.0 at its end needs the owner's approval.
+**Current state:** Batch 17 complete, so every batch on the roadmap is built. Version 1.0.0 is not released.
+**Next:** the owner's decision on the release.
 
 ## Waiting on the owner
 
-Nothing.
+1. **Release v1.0.0.** It would set the version in both packages, push a tag, and draft a release on GitHub for the owner to publish. See [RUNBOOK.md](RUNBOOK.md#releasing).
 
 ---
 
@@ -574,3 +574,25 @@ The owner chose local only, with no public demo (D-014).
 
 - Tested on Windows and, in CI, on Linux. Not on a Mac, or on ARM.
 - The image is about 1 GB, mostly scientific libraries.
+
+## Batch 17: Documentation, demo and portfolio (2026-12-17)
+
+**Implemented**
+
+- README rewritten to give the problem, approach, finding and result in its first screen, with the independence statement beside them.
+- [Case study](CASE_STUDY.md), including five mistakes and how each was found.
+- [Demo script](DEMO.md) with a direct link for each step, and answers to likely questions.
+- Screenshots of the finished product with the real data.
+- `tests/test_claims.py` ties the model figures in the public documents to the stored results.
+
+**Checked**
+
+| Check | Result |
+|---|---|
+| Every figure in the case study and demo, against the running product or the stored results | Done. Two errors in the draft were corrected |
+| README commands on a fresh clone of the public repository | Pass, including the Docker start from empty |
+| Python checks | 219 pass |
+
+**Known limitations**
+
+- The figures about shifts and linked signals are checked by the real-data browser tests, not by `test_claims.py`, because they need the dataset.
