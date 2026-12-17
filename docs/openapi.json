@@ -13,7 +13,7 @@
         ],
         "summary": "Health",
         "description": "The service is running.",
-        "operationId": "health_api_health_get",
+        "operationId": "health",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -55,7 +55,7 @@
         ],
         "summary": "Ready",
         "description": "The service can reach a database that holds results.",
-        "operationId": "ready_api_ready_get",
+        "operationId": "ready",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -97,7 +97,7 @@
         ],
         "summary": "Overview",
         "description": "Failure rates and shifts through time, and the signals linked to failure.",
-        "operationId": "overview_api_overview_get",
+        "operationId": "overview",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -139,7 +139,7 @@
         ],
         "summary": "Drift",
         "description": "How many signals moved away from everything before, period by period.",
-        "operationId": "drift_api_drift_get",
+        "operationId": "drift",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -181,7 +181,7 @@
         ],
         "summary": "Signals",
         "description": "Signals, sorted by name or by strength. Those without a value for the sort come last.",
-        "operationId": "signals_api_signals_get",
+        "operationId": "signals",
         "parameters": [
           {
             "name": "search",
@@ -288,7 +288,7 @@
         ],
         "summary": "Signal Detail",
         "description": "One signal through time, with every measurement.",
-        "operationId": "signal_detail_api_signals__signal__get",
+        "operationId": "signal_detail",
         "parameters": [
           {
             "name": "signal",
@@ -345,7 +345,7 @@
         ],
         "summary": "Parts",
         "description": "The inspection queue, riskiest first, for the parts scored by one model.",
-        "operationId": "parts_api_parts_get",
+        "operationId": "parts",
         "parameters": [
           {
             "name": "scored_by",
@@ -448,7 +448,7 @@
         ],
         "summary": "Part Detail",
         "description": "One part: its score, the reasons for it, and how far each signal is from usual.",
-        "operationId": "part_detail_api_parts__part_id__get",
+        "operationId": "part_detail",
         "parameters": [
           {
             "name": "part_id",
@@ -503,7 +503,7 @@
         ],
         "summary": "Model",
         "description": "The chosen model, its published results, and how its scores held up.",
-        "operationId": "model_api_model_get",
+        "operationId": "model",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -545,7 +545,7 @@
         ],
         "summary": "Score",
         "description": "Score one part from its measurements, with the same steps used in training.",
-        "operationId": "score_api_score_post",
+        "operationId": "score",
         "requestBody": {
           "content": {
             "application/json": {
@@ -597,7 +597,7 @@
         ],
         "summary": "Simulate Policy",
         "description": "Simulate an inspection policy, using what the model really found on the holdout.",
-        "operationId": "simulate_policy_api_simulate_post",
+        "operationId": "simulate_policy",
         "requestBody": {
           "content": {
             "application/json": {
@@ -649,7 +649,7 @@
         ],
         "summary": "Scenarios",
         "description": "Saved assumptions, newest first.",
-        "operationId": "scenarios_api_scenarios_get",
+        "operationId": "scenarios",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -660,7 +660,7 @@
                     "$ref": "#/components/schemas/ScenarioResponse"
                   },
                   "type": "array",
-                  "title": "Response Scenarios Api Scenarios Get"
+                  "title": "Response Scenarios"
                 }
               }
             }
@@ -693,7 +693,7 @@
         ],
         "summary": "Save Scenario",
         "description": "Save a set of assumptions under a name that is not taken.",
-        "operationId": "save_scenario_api_scenarios_post",
+        "operationId": "save_scenario",
         "requestBody": {
           "content": {
             "application/json": {
@@ -745,7 +745,7 @@
         ],
         "summary": "Delete Scenario",
         "description": "Remove a saved scenario.",
-        "operationId": "delete_scenario_api_scenarios__scenario_id__delete",
+        "operationId": "delete_scenario",
         "parameters": [
           {
             "name": "scenario_id",

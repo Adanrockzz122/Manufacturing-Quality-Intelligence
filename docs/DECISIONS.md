@@ -16,7 +16,7 @@ One entry per decision. Newest last. Change a decision by adding an entry that s
 | D-010 | Best current stable technology, never limited by what is installed | Accepted (owner, 2026-12-17) |
 | D-011 | GitHub: public, `Manufacturing-Quality-Intelligence`, no-reply commit email | Accepted (owner); published 2026-12-17 |
 | D-012 | Adjust the evaluation for the falling failure rate | Accepted (owner, 2026-12-17) |
-| D-013 | How to position the product after the holdout result | **Open (owner)**; blocks Batch 12 onwards |
+| D-013 | How to position the product after the holdout result | Accepted (owner, 2026-12-17): option A, process monitoring |
 
 ## D-002: One package, one frontend
 
@@ -112,8 +112,16 @@ The 25% split starts on 29 September 2008. It gains seven failures over 20%, whi
 
 | Option | What the product leads with | For | Against |
 |---|---|---|---|
-| **A (recommended)** | Monitoring: which signals shifted, when, and how failure rates moved. Risk scores are kept, marked experimental, beside their real holdout result | Every claim is supported. Drift is strong and well measured here. Shows mature judgement | Less striking than "predicts failures" |
+| **A (chosen)** | Monitoring: which signals shifted, when, and how failure rates moved. Risk scores are kept, marked experimental, beside their real holdout result | Every claim is supported. Drift is strong and well measured here. Shows mature judgement | Less striking than "predicts failures" |
 | B | Failure prediction, as first planned | Matches the original brief | Leads with the part that did not hold up |
 | C | Stop at the analysis, with no interface | Least work | Loses the product side of the portfolio |
 
 The data, explanation, storage and API work in Batches 8 to 11 is needed for both A and B, so it continues. The interface in Batch 12 is where the options part ways.
+
+**Decision: A.** What follows from it:
+
+1. The product describes itself as process monitoring everywhere: README, specification and interface.
+2. Navigation has two groups. Overview and Signals come first, under *Monitoring*. The inspection queue, model and simulator follow, under *Experimental*.
+3. Every screen showing a risk score also shows the holdout result. This is part of the page, not a tooltip.
+4. Colour marks how far something sits from its usual range. Risk scores get no colour of their own, because a warm colour would suggest a confidence the evidence does not support.
+5. No analysis, criterion or published result changes.

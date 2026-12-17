@@ -13,6 +13,8 @@ Batches run in order, one at a time, without pausing for approval between them. 
 
 **Feasibility check after Batch 5, go or no-go after Batch 7.** The criteria are fixed in [TESTING.md](TESTING.md#decision-points). With 104 failures, the model may not clearly beat the baselines. If so, agree how to position the product, for example around signal monitoring, before building the interface.
 
+**Outcome:** the model met the criteria narrowly, then showed no skill on the holdout. The owner chose to lead with process monitoring ([D-013](DECISIONS.md)). Batches 14 and 15 build the experimental screens, each with the holdout result on the page.
+
 **Every batch also requires:** following [TECHNOLOGY.md](TECHNOLOGY.md) for any dependency, all checks passing, the diff reviewed, `PROGRESS.md` updated, and no unapproved scope. These are not repeated below.
 
 ## Batch 0: Environment and repository setup
@@ -227,7 +229,7 @@ Complete. Results are in [MODEL_CARD.md](MODEL_CARD.md).
 
 ## Batch 13: Overview and Signal explorer
 
-- **Objective:** Answer when failures rose, and which signals differ.
+- **Objective:** Build the product's lead screens: when failures rose, what shifted, and which signals differ.
 - **Functionality:** Two complete screens with linked filters.
 - **Implementation:** URL-held filters; trend with intervals; signals ranked by pass/fail difference and by shift over time; strip selection drives the page.
 - **Files:** `frontend/src/features/{overview,signals}/`, `frontend/e2e/`.
@@ -243,7 +245,7 @@ Complete. Results are in [MODEL_CARD.md](MODEL_CARD.md).
 
 ## Batch 14: Inspection queue and Part detail
 
-- **Objective:** Support the main job: choosing what to inspect, and why.
+- **Objective:** Show how the model would rank parts and why, without implying it works on later production.
 - **Functionality:** Ranked queue with capacity control; explained part; export of the current list.
 - **Implementation:** Table with server paging; contributions chart with a text equivalent; the part's fingerprint on the signal strip.
 - **Files:** `frontend/src/features/{queue,part}/`.

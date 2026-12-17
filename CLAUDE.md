@@ -1,6 +1,6 @@
 # Manufacturing Quality Intelligence
 
-Predicts and explains quality-control failures on production lines. Independent portfolio project.
+Monitors how a production process drifts and which signals move with quality failures. Independent portfolio project.
 Status and next batch: the top of `docs/PROGRESS.md`.
 
 ## Rules that always apply
@@ -10,7 +10,8 @@ Status and next batch: the top of `docs/PROGRESS.md`.
 - Never invent defect categories, signal meanings, stations, product identities or real costs. SECOM features are anonymised.
 - SECOM is semiconductor data. Never present it as aerospace data, and keep its CC BY 4.0 credit visible.
 - Use the best current stable technology. Installed versions never limit the project, and nothing is downgraded to suit them. Follow `docs/TECHNOLOGY.md` in every batch.
-- Python is the project's own: run it through `uv run`, never the system Python. Pin everything in lockfiles.
+- Python is the project's own: run it through `uv run`, never the system Python. Node.js too: use `pnpm` in `frontend/`, never npm. Pin everything in lockfiles.
+- The product leads with process monitoring (D-013). Risk scores are experimental and always shown beside the holdout result.
 - Never promise model accuracy. Only 104 parts failed. Never quote a metric without its interval.
 - Label synthetic data "Synthetic" and financial output "Simulated", in the UI, API and docs.
 - Rangsons Aerospace is industry context only. Never imply endorsement, or access to its data.
@@ -38,6 +39,7 @@ Status and next batch: the top of `docs/PROGRESS.md`.
 - Everything that needs no real data or database: `uv run python scripts/check.py`
 - Database tests: `uv run pytest -m database`
 - Rebuild the dataset: `uv run python -m mqi.data`. Check facts about it: `uv run pytest -m secom`
+- Interface: `pnpm --dir frontend check`, then `pnpm --dir frontend e2e`. Look at the screenshots in `frontend/test-results/` too.
 - While working: `uv run pytest tests/<file>`, `uv run ruff check --fix .`
 - Add a library: `uv add <name>`, then update `docs/TECHNOLOGY.md`. Never use pip.
 

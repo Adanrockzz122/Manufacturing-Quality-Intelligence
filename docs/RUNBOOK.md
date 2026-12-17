@@ -46,15 +46,33 @@ uv run python -m mqi.api serve
 
 It listens on `127.0.0.1:8000`, and its documentation is at <http://127.0.0.1:8000/api/docs>. **There is no login,** so it must not be exposed to other computers as it is.
 
-After changing a route or a response, run `uv run python -m mqi.api openapi`. The interface's types will be generated from `docs/openapi.json`, and a test fails if it is out of date.
+After changing a route or a response, run `uv run python -m mqi.api openapi`. Then run `pnpm api` in `frontend/` to regenerate the interface's client. Checks fail if either is out of date.
+
+## Interface
+
+Install [pnpm](https://pnpm.io/installation) 10.14 or later. It fetches the pinned pnpm and Node.js for this project only.
+
+```powershell
+pnpm --dir frontend install --frozen-lockfile
+```
+
+```powershell
+pnpm --dir frontend dev
+```
+
+Open <http://127.0.0.1:5173/gallery>. The gallery needs no database or API. The other screens will.
 
 ## Checks
 
 | Scope | Command |
 |---|---|
 | Everything that needs no data or database | `uv run python scripts/check.py` |
+| Interface: format, lint, types, component tests | `pnpm --dir frontend check` |
+| Interface in a browser, with accessibility | `pnpm --dir frontend e2e` |
 | Facts about the real data | `uv run pytest -m secom` |
 | Database and API, using a temporary database | `uv run pytest -m database` |
+
+Browser tests need Chromium once: `pnpm --dir frontend exec playwright install chromium`. Set `PLAYWRIGHT_BROWSERS_PATH` first to choose where it goes. They leave screenshots of the gallery in `frontend/test-results/`.
 
 ## Changing the schema
 
