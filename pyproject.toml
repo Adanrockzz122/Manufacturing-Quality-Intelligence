@@ -10,6 +10,7 @@ authors = [{ name = "Mohammed adan" }]
 dependencies = [
     "alembic>=1.20.1",
     "fastapi>=0.168.1",
+    "imbalanced-learn>=0.14.2",
     "joblib>=1.6.0",
     "lightgbm>=4.7.0",
     "numpy>=2.5.5",
@@ -54,7 +55,7 @@ strict = true
 warn_unreachable = true
 
 [[tool.mypy.overrides]]
-module = ["joblib.*", "lightgbm.*", "shap.*", "sklearn.*", "scipy.*", "pyarrow.*"]
+module = ["imblearn.*", "joblib.*", "lightgbm.*", "shap.*", "sklearn.*", "scipy.*", "pyarrow.*"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]

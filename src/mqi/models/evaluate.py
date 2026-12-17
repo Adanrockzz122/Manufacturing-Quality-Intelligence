@@ -112,13 +112,19 @@ def _shuffle_within(periods: np.ndarray, rng: np.random.Generator) -> np.ndarray
 def _fit_fold(
     model: BaseEstimator, X: np.ndarray, failed: np.ndarray, fold: Fold, seed: int
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Fit on the training part alone, including the choice of decision threshold."""
     train, test = fold
-    inner = StratifiedKFold(INNER_FOLDS, shuffle=True, random_state=seed)
-    unseen = cross_val_predict(model, X[train], failed[train], cv=inner, method="predict_proba")
-    threshold = best_threshold(failed[train], unseen[:, 1])
-    scores = clone(model).fit(X[train], failed[train]).predict_proba(X[test])[:, 1]
+    fitted, threshold = fit_with_threshold(model, X[train], failed[train], seed=seed)
+    scores = fitted.predict_proba(X[test])[:, 1]
     return scores, scores >= threshold
+
+
+def fit_with_threshold(
+    model: BaseEstimator, X: np.ndarray, failed: np.ndarray, *, seed: int
+) -> tuple[BaseEstimator, float]:
+    """Fit a model, and choose its decision threshold from parts held back within X."""
+    inner = StratifiedKFold(INNER_FOLDS, shuffle=True, random_state=seed)
+    unseen = cross_val_predict(model, X, failed, cv=inner, method="predict_proba")
+    return clone(model).fit(X, failed), best_threshold(failed, unseen[:, 1])
 
 
 def best_threshold(failed: np.ndarray, score: np.ndarray) -> float:

@@ -82,6 +82,32 @@ uv run python -m mqi.models --reproduce docs/results/baselines/logistic_regressi
 - A permutation test: the whole pipeline is rerun after shuffling signals between parts of the same period, to show what chance and timing alone would give.
 - Baselines: no skill, time only, logistic regression, and random forest.
 
+### Choosing a model
+
+Fixed on 2026-12-17, before any candidate was run.
+
+**Candidates,** simplest first, all with the standard preparation from [FEATURES.md](FEATURES.md):
+
+1. Logistic regression on 20 selected signals.
+2. Random forest, 100 trees.
+3. LightGBM, shallow and strongly regularised, tuned over four settings inside each training fold.
+
+**Rare failures.** Class weights, undersampling and SMOTE are each compared with doing nothing, for both tree models. One is adopted only if its whole PR-AUC interval is above zero.
+
+**Choice.** Candidates must meet every go or no-go criterion below. Among those, the simplest one within one standard error of the best PR-AUC is chosen. If none qualifies, the result is no-go.
+
+**Calibration.** The chosen model is also tried with sigmoid calibration. It is used if the Brier score is no worse and PR-AUC falls by no more than 0.01.
+
+**Holdout.** Scored once, after everything above is settled, for the chosen model and the baselines together. The code refuses a second run. It is too small to decide alone, so it cannot rescue a failed model. If it clearly contradicts the development results, that is reported as a reason for no-go.
+
+How the holdout will be read, written before it was scored. It uses the chosen model's ROC-AUC, whose interval should be about ±0.12 wide:
+
+| Reading | Condition |
+|---|---|
+| Supports | The whole interval is above 0.5 |
+| Contradicts | The whole interval is below 0.631, LightGBM's result within periods in development |
+| Inconclusive | Anything else |
+
 ### Decision points
 
 **After Batch 5, feasibility.** If no baseline can be told apart from shuffled signals, stop and discuss before investing in complex models. **Passed:** the random forest can.
@@ -94,6 +120,8 @@ uv run python -m mqi.models --reproduce docs/results/baselines/logistic_regressi
 4. The lower end of the PR-AUC advantage over the time-only baseline is above zero (D-012).
 
 A complex model must also beat logistic regression beyond the uncertainty, or logistic regression is used. The holdout is reported as a consistency check, since it is too small to decide alone.
+
+**Result:** LightGBM met all of these, some narrowly. The holdout was inconclusive, and at chance in practice. See [MODEL_CARD.md](MODEL_CARD.md) and D-013.
 
 ## Rules
 
