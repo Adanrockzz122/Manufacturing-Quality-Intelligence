@@ -103,29 +103,32 @@ function Capacity({
 
   return (
     <div className="grid gap-x-10 gap-y-6 lg:grid-cols-[2fr_3fr]">
-      <dl className="space-y-4">
-        <Figure term="Parts inspected" value={count(inspected)}>
-          of {count(capacity.length)}
-        </Figure>
-        <Figure term="Failures the model expects to find" value={fixed(point.expected_found, 1)}>
-          if its scores were right
-        </Figure>
-        {showResults ? (
-          <>
-            <Figure term="Failures really found" value={count(point.actually_found)}>
-              of {count(failures)}
-            </Figure>
-            <Figure term="Found by picking at random" value={fixed(random, 1)}>
-              on average
-            </Figure>
-          </>
-        ) : (
+      <div className="space-y-4">
+        <dl className="space-y-4">
+          <Figure term="Parts inspected" value={count(inspected)}>
+            of {count(capacity.length)}
+          </Figure>
+          <Figure term="Failures the model expects to find" value={fixed(point.expected_found, 1)}>
+            if its scores were right
+          </Figure>
+          {showResults && (
+            <>
+              <Figure term="Failures really found" value={count(point.actually_found)}>
+                of {count(failures)}
+              </Figure>
+              <Figure term="Found by picking at random" value={fixed(random, 1)}>
+                on average
+              </Figure>
+            </>
+          )}
+        </dl>
+        {!showResults && (
           <p className="max-w-prose text-sm text-muted">
             These parts were tested long ago. Their results stay hidden until you ask for them, so
             the ranking can be judged as it would be in use.
           </p>
         )}
-      </dl>
+      </div>
       <div>
         <Chart
           title="Failures found as more parts are inspected"
