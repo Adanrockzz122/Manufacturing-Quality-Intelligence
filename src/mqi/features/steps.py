@@ -51,3 +51,7 @@ class Preparation:
         if self.keep is not None:
             steps.append(("select", SelectKBest(f_classif, k=self.keep)))
         return steps
+
+
+# Chosen in Batch 6 by the rule in docs/FEATURES.md.
+STANDARD = Preparation(max_missing=0.5, redundancy=0.95)

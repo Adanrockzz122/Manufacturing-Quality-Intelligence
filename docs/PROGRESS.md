@@ -1,7 +1,7 @@
 # Progress
 
-**Current state:** Batch 5 complete. The feasibility check passed, with modest skill.
-**Next:** Batch 6, Feature engineering, then Batch 7 and the go or no-go decision.
+**Current state:** Batch 6 complete.
+**Next:** Batch 7, Advanced models and imbalance, ending with the go or no-go decision.
 
 ## Waiting on the owner
 
@@ -264,3 +264,21 @@ The rehearsal also confirmed that a run reproduces exactly from its manifest.
 | CI | See the pull request for `batch/05b-baselines` |
 
 **Known limitation:** later-production results rest on 22 failures, too few to confirm or rule out skill.
+
+---
+
+## Batch 6: Feature engineering (2026-12-17)
+
+**Implemented:** preparation steps shared by training and scoring, and an ablation that measures each one. The rule for keeping a step was committed (`292b079`) before any result was seen.
+
+**Results:** in [FEATURES.md](FEATURES.md). Dropping mostly empty and redundant signals costs nothing and roughly halves their number. Keeping only 20 or 40 signals, missing-value flags and ranks were rejected for the random forest.
+
+| Test | Result |
+|---|---|
+| Full check, 143 tests | Pass |
+| Real-data suite, 6 tests | Pass |
+| One part is prepared the same alone or in a batch | Pass |
+| Batch 5 logistic result after the refactor | Identical |
+| CI | See the pull request for `batch/06-features` |
+
+**Known limitation:** steps were tested one at a time, and effects below about 0.05 in PR-AUC are invisible with 80 failures.
