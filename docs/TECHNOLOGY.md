@@ -72,6 +72,8 @@ All were the latest stable release when locked. `uv.lock` is the authority for e
 | pnpm supplies Node.js 26.15.0 to this project on Windows, beside the system's 24.14.1 | Pass |
 | Full frontend: build, 35 component tests, 17 browser tests | Pass on Windows |
 | Known vulnerabilities in the frontend packages (`pnpm audit`) | None, after the overrides below |
+| The model rebuilt in the Linux container matches the one built on Windows | Pass: thousands of API values equal to 14 digits |
+| Known vulnerabilities in the product image (Grype) | None of high severity can be fixed. See below |
 
 The resolution and TypeScript checks ran in a temporary folder.
 
@@ -86,6 +88,7 @@ The resolution and TypeScript checks ran in a temporary folder.
 - **TanStack packages offer instructions for AI agents** at install. They were declined: they are not needed, and they could change with any update.
 - **`eslint-plugin-jsx-a11y`** does not support ESLint 10. axe checks the rendered pages instead.
 - **TanStack Table 9** replaced its version 8 interface. Most examples online are for version 8.
+- **The product image** still lists issues in Debian packages that Debian has not fixed, two of them critical, in Perl. Nothing in the product runs Perl. CI fails as soon as a fix exists for anything of high severity. Five medium issues in Python itself are fixed only in 3.16.
 - **LightGBM** has no CUDA support on Windows. Its OpenCL GPU mode would need checking, and possibly a source build.
 - **Python 3.15** can replace 3.14 once it has had a few more releases. Nothing found so far blocks it.
 

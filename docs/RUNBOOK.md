@@ -1,6 +1,33 @@
 # Runbook
 
-How to rebuild everything on one computer. Times are from an i5-12450HX laptop.
+Times are from an i5-12450HX laptop.
+
+## Run the product
+
+Docker is the only requirement.
+
+```powershell
+docker compose -f deploy/product.yaml up --build --wait
+```
+
+Then open <http://localhost:8080>. The first start downloads the images, libraries and SECOM, rebuilds the published model and loads the database. That took about ten minutes on a slow connection, three of them after the build. Later starts take seconds.
+
+| To | Run |
+|---|---|
+| Follow the first start | `docker compose -f deploy/product.yaml logs -f setup` |
+| Stop it, keeping everything | `docker compose -f deploy/product.yaml down` |
+| Use another port | Set `MQI_PORT` first |
+| Remove it with its data and saved scenarios | `docker compose -f deploy/product.yaml down --volumes` |
+
+**If UCI cannot be reached,** the first start stops and says so. Download `secom.zip` another way from the [SECOM page](https://archive.ics.uci.edu/dataset/179/secom), save it in `deploy/local/`, and start again. A file with the wrong checksum is refused.
+
+**There is no login,** so it answers only to `localhost`, on this computer. Do not expose it as it is.
+
+It shares nothing with the development setup below, and both can run at once.
+
+## Development
+
+The rest of this page rebuilds everything step by step, for changing the code.
 
 ## Once
 
@@ -44,7 +71,7 @@ Loading replaces all results in one transaction, and keeps saved scenarios. It r
 uv run python -m mqi.api serve
 ```
 
-It listens on `127.0.0.1:8000`, and its documentation is at <http://127.0.0.1:8000/api/docs>. **There is no login,** so it must not be exposed to other computers as it is.
+It listens on `127.0.0.1:8000`, and its documentation is at <http://127.0.0.1:8000/api/docs>. Scoring and simulating are limited to 240 requests a minute together.
 
 After changing a route or a response, run `uv run python -m mqi.api openapi`. Then run `pnpm api` in `frontend/` to regenerate the interface's client. Checks fail if either is out of date.
 
@@ -69,10 +96,15 @@ Open <http://127.0.0.1:5173>. Every screen needs the database and the API, excep
 | Everything that needs no data or database | `uv run python scripts/check.py` |
 | Interface: format, lint, types, component tests | `pnpm --dir frontend check` |
 | Interface in a browser, with accessibility | `pnpm --dir frontend e2e` |
+| The finished product, with the real data | Start it, set `MQI_URL` to `http://localhost:8080`, then `pnpm --dir frontend e2e` |
 | Facts about the real data | `uv run pytest -m secom` |
 | Database and API, using a temporary database | `uv run pytest -m database` |
 
 Browser tests need Chromium once: `pnpm --dir frontend exec playwright install chromium`. Set `PLAYWRIGHT_BROWSERS_PATH` first to choose where it goes. They leave screenshots of the gallery in `frontend/test-results/`.
+
+## Releasing
+
+Set the same version in `pyproject.toml` and `frontend/package.json`, merge, then push a tag such as `v1.0.0`. GitHub runs every check and drafts a release. Publishing it is the owner's decision.
 
 ## Changing the schema
 

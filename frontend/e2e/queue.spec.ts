@@ -27,7 +27,8 @@ for (const theme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
       await page.setViewportSize({ width, height: 900 });
       for (const [name, address] of [
-        ["queue", "/queue?results=true"],
+        ["queue", "/queue"],
+        ["queue-results", "/queue?results=true"],
         ["part", "/queue/1200"],
       ] as const) {
         await open(page, address);

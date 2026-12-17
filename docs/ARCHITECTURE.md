@@ -1,6 +1,6 @@
 # Architecture
 
-Status: direction approved on 2026-12-17. Everything in `src/mqi` and `frontend/` is built. Deployment is not.
+Status: direction approved on 2026-12-17. Everything is built.
 
 ## Shape
 
@@ -52,7 +52,8 @@ src/mqi/
   explain/     SHAP                                                        Batch 8
   analytics/   signal statistics, trends, drift, queue, simulator          Batch 9
   db/          tables, migrations, loader                                  Batch 10
-  api/         FastAPI routes and response models                          Batch 11
+  api/         FastAPI routes and response models, limits, static files    Batch 11, 16
+  start/       prepares everything on the first start                      Batch 16
 tests/         mirrors src/mqi                                             Batch 1
 frontend/      React app                                                   Batch 12
 deploy/        Dockerfiles, Compose                                        Batch 10, 16
@@ -73,7 +74,7 @@ gallery/   every component on synthetic data
 api/client generated from docs/openapi.json, never edited
 ```
 
-Dependencies run one way: `api -> db, analytics, features, models`. The `data`, `features`, `models`, `explain` and `analytics` modules never import `api` or `db`. The order is enforced by import-linter in `pyproject.toml`: `api`, `db`, `analytics`, `explain`, `models`, `features`, `data`, `config`, each importing only from those after it.
+Dependencies run one way: `api -> db, analytics, features, models`. The `data`, `features`, `models`, `explain` and `analytics` modules never import `api` or `db`. The order is enforced by import-linter in `pyproject.toml`: `start`, `api`, `db`, `analytics`, `explain`, `models`, `features`, `data`, `config`, each importing only from those after it.
 
 ## Database outline
 
@@ -100,5 +101,8 @@ Risk is stored only for parts the scoring model was not trained on: each fold's 
 ## Security
 
 - Secrets come from environment variables. Only `.env.example` is committed.
-- The API validates all input, uses parameterised queries and limits page sizes.
+- The API validates all input, uses parameterised queries, and limits page sizes, request sizes and how often it computes.
+- It has no login. It listens on this computer only, and answers only to `localhost`, so that other web pages cannot reach it through a browser.
+- Pages carry a content security policy: no inline scripts, nothing from other sites, no framing.
+- The container runs without root, without extra rights, and with a read-only file system. The database has no port outside Docker.
 - Model files are loaded only from our own `artifacts/`, with a checksum from the manifest, because pickled models can run code.

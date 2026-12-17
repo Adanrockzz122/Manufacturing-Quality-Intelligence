@@ -1,0 +1,94 @@
+# The whole product on one computer, with nothing but Docker.
+#
+#   docker compose -f deploy/product.yaml up --build --wait
+#
+# Then open http://localhost:8080. The first start takes a few minutes: it downloads SECOM from
+# UCI, rebuilds the published model and loads the database. Later starts take seconds.
+# It is separate from the development database in compose.yaml.
+name: mqi-product
+
+x-app: &app
+  image: mqi-product
+  build:
+    context: ..
+    dockerfile: deploy/Dockerfile
+  environment:
+    MQI_DB_HOST: database
+    MQI_DB_PORT: "5432"
+    MQI_DB_PASSWORD_FILE: /run/mqi/password
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  # Makes a random database password on the first start. It never leaves Docker.
+  secret:
+    image: &postgres postgres:18.7-alpine@sha256:5a7b763f3942d5a6fb42d1d966db8b86de69dfb6ebe7a95670231bc110622a9d
+    network_mode: none
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -eu
+        if [ ! -s /run/mqi/password ]; then
+          head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n' > /run/mqi/new
+          mv /run/mqi/new /run/mqi/password
+        fi
+        chmod 444 /run/mqi/password
+    volumes: ["secret:/run/mqi"]
+
+  database:
+    image: *postgres
+    environment:
+      POSTGRES_USER: mqi
+      POSTGRES_DB: mqi
+      POSTGRES_PASSWORD_FILE: /run/mqi/password
+    volumes:
+      - database:/var/lib/postgresql
+      - secret:/run/mqi:ro
+    depends_on:
+      secret: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U mqi -d mqi"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+    restart: unless-stopped
+
+  # Runs once and stops. On later starts it sees that everything is ready.
+  setup:
+    <<: *app
+    command: ["python", "-m", "mqi.start", "--local-copy", "/local/secom.zip"]
+    volumes:
+      - data:/var/lib/mqi
+      - secret:/run/mqi:ro
+      # If UCI cannot be reached, put secom.zip in deploy/local.
+      - ./local:/local:ro
+    depends_on:
+      database: { condition: service_healthy }
+
+  app:
+    <<: *app
+    ports:
+      # Reachable from this computer only. There is no login.
+      - "127.0.0.1:${MQI_PORT:-8080}:8000"
+    volumes:
+      - data:/var/lib/mqi:ro
+      - secret:/run/mqi:ro
+    depends_on:
+      setup: { condition: service_completed_successfully }
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request as r; r.urlopen('http://127.0.0.1:8000/api/ready', timeout=3)"
+      interval: 3s
+      timeout: 5s
+      retries: 40
+    restart: unless-stopped
+
+volumes:
+  database:
+  data:
+  secret:

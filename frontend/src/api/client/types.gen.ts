@@ -1087,6 +1087,10 @@ export type HealthErrors = {
      */
     422: ErrorResponse;
     /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
      * Results are not available
      */
     503: ErrorResponse;
@@ -1115,6 +1119,10 @@ export type ReadyErrors = {
      * The request is not valid
      */
     422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
     /**
      * Results are not available
      */
@@ -1145,6 +1153,10 @@ export type OverviewErrors = {
      */
     422: ErrorResponse;
     /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
      * Results are not available
      */
     503: ErrorResponse;
@@ -1173,6 +1185,10 @@ export type DriftErrors = {
      * The request is not valid
      */
     422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
     /**
      * Results are not available
      */
@@ -1207,6 +1223,10 @@ export type PeriodShiftsErrors = {
      * The request is not valid
      */
     422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
     /**
      * Results are not available
      */
@@ -1262,6 +1282,10 @@ export type SignalsErrors = {
      */
     422: ErrorResponse;
     /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
      * Results are not available
      */
     503: ErrorResponse;
@@ -1295,6 +1319,10 @@ export type SignalDetailErrors = {
      * The request is not valid
      */
     422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
     /**
      * Results are not available
      */
@@ -1348,6 +1376,10 @@ export type PartsErrors = {
      */
     422: ErrorResponse;
     /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
      * Results are not available
      */
     503: ErrorResponse;
@@ -1394,6 +1426,10 @@ export type ExportPartsErrors = {
      */
     422: ErrorResponse;
     /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
      * Results are not available
      */
     503: ErrorResponse;
@@ -1426,6 +1462,10 @@ export type PartDetailErrors = {
      */
     422: ErrorResponse;
     /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
      * Results are not available
      */
     503: ErrorResponse;
@@ -1454,6 +1494,10 @@ export type ModelErrors = {
      * The request is not valid
      */
     422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
     /**
      * Results are not available
      */
@@ -1484,6 +1528,10 @@ export type ScoreErrors = {
      */
     422: ErrorResponse;
     /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
      * Results are not available
      */
     503: ErrorResponse;
@@ -1513,6 +1561,10 @@ export type SimulatePolicyErrors = {
      */
     422: ErrorResponse;
     /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
      * Results are not available
      */
     503: ErrorResponse;
@@ -1541,6 +1593,10 @@ export type ScenariosErrors = {
      * The request is not valid
      */
     422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
     /**
      * Results are not available
      */
@@ -1572,6 +1628,10 @@ export type SaveScenarioErrors = {
      * The request is not valid
      */
     422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
     /**
      * Results are not available
      */
@@ -1606,6 +1666,10 @@ export type DeleteScenarioErrors = {
      * The request is not valid
      */
     422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
     /**
      * Results are not available
      */

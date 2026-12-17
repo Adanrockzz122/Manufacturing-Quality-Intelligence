@@ -1,13 +1,17 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// With MQI_URL set, the same tests run against a product that is already running.
+const product = process.env.MQI_URL;
+const local = "http://127.0.0.1:4173";
+
 export default defineConfig({
   testDir: "e2e",
   forbidOnly: Boolean(process.env.CI),
+  // Each worker runs a whole browser. More than two only made a laptop with 16 GB time out.
+  workers: 2,
   reporter: process.env.CI ? "github" : "list",
-  use: { ...devices["Desktop Chrome"], baseURL: "http://127.0.0.1:4173" },
-  webServer: {
-    command: "pnpm build && pnpm preview",
-    url: "http://127.0.0.1:4173",
-    reuseExistingServer: false,
-  },
+  use: { ...devices["Desktop Chrome"], baseURL: product ?? local },
+  webServer: product
+    ? undefined
+    : { command: "pnpm build && pnpm preview", url: local, reuseExistingServer: false },
 });

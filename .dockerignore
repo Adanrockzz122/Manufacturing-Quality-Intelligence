@@ -1,0 +1,18 @@
+# Only what the image needs. Everything else, secrets and data included, stays out.
+*
+!src
+!migrations
+!alembic.ini
+!docs/results
+!pyproject.toml
+!uv.lock
+!.python-version
+!README.md
+!LICENSE
+!frontend
+frontend/node_modules
+frontend/dist
+frontend/e2e
+frontend/test-results
+frontend/playwright-report
+**/__pycache__
