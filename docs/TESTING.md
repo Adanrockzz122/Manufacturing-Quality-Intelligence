@@ -24,7 +24,7 @@ The hygiene check confirms the required documents exist, internal links resolve,
 | API | pytest, httpx | Contracts, errors, paging | Batch 11 |
 | Database | pytest against PostgreSQL | Migrations, loader | Batch 10 |
 | Component | Vitest | Logic and states | Batch 12 |
-| End to end | Playwright with axe | Main journeys, accessibility | Batch 13 |
+| End to end | Playwright with axe | Main journeys, accessibility, colours as drawn | Batch 12 |
 
 ## Leakage tests
 

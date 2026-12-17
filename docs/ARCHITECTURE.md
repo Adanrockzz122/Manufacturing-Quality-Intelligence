@@ -1,6 +1,6 @@
 # Architecture
 
-Status: direction approved on 2026-12-17. Everything in `src/mqi` is built. The interface and deployment are not.
+Status: direction approved on 2026-12-17. Everything in `src/mqi` is built, and so is the interface's shell and component set. Its screens and deployment are not.
 
 ## Shape
 
@@ -59,6 +59,17 @@ deploy/        Dockerfiles, Compose                                        Batch
 data/          local data, ignored by Git
 artifacts/     models and manifests, ignored by Git
 docs/  scripts/
+```
+
+Inside `frontend/src`:
+
+```text
+app/       shell, routes, theme
+ui/        components with no knowledge of the data
+strip/     signal strip
+charts/    one theme, one option builder per chart
+gallery/   every component on synthetic data
+api/client generated from docs/openapi.json, never edited
 ```
 
 Dependencies run one way: `api -> db, analytics, features, models`. The `data`, `features`, `models`, `explain` and `analytics` modules never import `api` or `db`. The order is enforced by import-linter in `pyproject.toml`: `api`, `db`, `analytics`, `explain`, `models`, `features`, `data`, `config`, each importing only from those after it.
