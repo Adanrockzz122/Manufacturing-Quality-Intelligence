@@ -10,8 +10,10 @@ import {
   type RowData,
   type SortingState,
 } from "@tanstack/react-table";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
+import { count } from "../lib/format";
+import { Button } from "./Button";
 import { SortDown, SortUp } from "./icons";
 
 const features = tableFeatures({
@@ -23,6 +25,9 @@ const features = tableFeatures({
 export function columnsFor<T extends RowData>() {
   return createColumnHelper<typeof features, T>();
 }
+
+/** Far more than fit on screen. Drawing hundreds made every change on the page slow. */
+const FIRST_ROWS = 50;
 
 export interface Sort {
   column: string;
@@ -72,6 +77,9 @@ export function DataTable<T extends RowData>({
       if (next) onSort({ column: next.id, descending: next.desc });
     },
   });
+  const [every, setEvery] = useState(false);
+  const sorted = table.getRowModel().rows;
+  const shown = every ? sorted : sorted.slice(0, FIRST_ROWS);
   const cell = `px-3 ${compact ? "h-7" : "h-9"}`;
 
   if (rows.length === 0) return empty;
@@ -116,7 +124,7 @@ export function DataTable<T extends RowData>({
           ))}
         </thead>
         <tbody>
-          {table.getRowModel().rows.map((row) => (
+          {shown.map((row) => (
             <tr
               key={row.id}
               aria-current={row.id === selected ? "true" : undefined}
@@ -134,6 +142,17 @@ export function DataTable<T extends RowData>({
           ))}
         </tbody>
       </table>
+      {shown.length < sorted.length && (
+        <div className="px-3 py-2">
+          <Button
+            onClick={() => {
+              setEvery(true);
+            }}
+          >
+            Show all {count(sorted.length)} rows
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

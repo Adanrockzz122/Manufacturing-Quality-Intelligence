@@ -63,3 +63,13 @@ it("explains itself when empty", () => {
   expect(screen.getByText("Nothing here")).toBeInTheDocument();
   expect(screen.queryByRole("table")).not.toBeInTheDocument();
 });
+
+it("draws long tables in part, sorted as a whole, and shows the rest on request", async () => {
+  const many = Array.from({ length: 120 }, (_, n) => ({ signal: `S${n + 100}`, shift: n }));
+  render(<Example rows={many} />);
+  expect(firstCells()).toHaveLength(50);
+  expect(firstCells()[0]).toBe("S219");
+  await userEvent.click(screen.getByRole("button", { name: "Show all 120 rows" }));
+  expect(firstCells()).toHaveLength(120);
+  expect(screen.queryByRole("button", { name: /Show all/ })).not.toBeInTheDocument();
+});

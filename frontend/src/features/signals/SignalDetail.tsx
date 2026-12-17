@@ -93,6 +93,7 @@ function Loaded({
         summary={`${signal} for ${count(measurements.length)} parts, of which ${count(failed)} failed. ${link}.`}
         height={320}
         option={overTime}
+        dense
         table={
           <SimpleTable
             head={["Period", "Dates", "Lower tenth", "Median", "Upper tenth", "Not measured"]}
