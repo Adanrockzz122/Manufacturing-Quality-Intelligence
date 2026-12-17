@@ -1,7 +1,7 @@
 import { BarChart, CustomChart, LineChart, ScatterChart } from "echarts/charts";
 import { GridComponent, MarkLineComponent, TooltipComponent } from "echarts/components";
 import { init, use as register, type EChartsCoreOption } from "echarts/core";
-import { SVGRenderer } from "echarts/renderers";
+import { CanvasRenderer, SVGRenderer } from "echarts/renderers";
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 
 import { readTokens, useAppearance, type Token } from "../app/theme";
@@ -15,6 +15,7 @@ register([
   GridComponent,
   MarkLineComponent,
   TooltipComponent,
+  CanvasRenderer,
   SVGRenderer,
 ]);
 
@@ -32,9 +33,11 @@ interface Props {
   table: ReactNode;
   /** Makes columns clickable. Always offer the same choice as a control, for keyboards. */
   onPick?: (index: number) => void;
+  /** For charts with hundreds of marks, which are slow to show as separate elements. */
+  dense?: boolean;
 }
 
-export function Chart({ title, summary, height, option, table, onPick }: Props) {
+export function Chart({ title, summary, height, option, table, onPick, dense = false }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const drawn = useRef<ReturnType<typeof init>>(null);
   const [asTable, setAsTable] = useState(false);
@@ -46,7 +49,9 @@ export function Chart({ title, summary, height, option, table, onPick }: Props) 
   useEffect(() => {
     if (asTable || !box.current) return;
     const element = box.current;
-    const chart = init(element, themeFrom(readTokens(TOKENS)), { renderer: "svg" });
+    const chart = init(element, themeFrom(readTokens(TOKENS)), {
+      renderer: dense ? "canvas" : "svg",
+    });
     drawn.current = chart;
     if (pickable) {
       // The whole column counts as the mark, not just the thin line inside it.
@@ -64,7 +69,7 @@ export function Chart({ title, summary, height, option, table, onPick }: Props) 
       chart.dispose();
       drawn.current = null;
     };
-  }, [appearance, asTable, pickable]);
+  }, [appearance, asTable, pickable, dense]);
 
   // Separate from the set-up above, so that a new selection updates the chart in place.
   useEffect(() => {
