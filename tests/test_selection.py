@@ -179,7 +179,11 @@ def test_stages_run_in_order_and_the_holdout_only_once(
     assert "chosen by the rule: None" in capsys.readouterr().out  # three shuffles prove nothing
     model = ["--model", "logistic_regression"]
     assert selection.main(["calibration", *model, "--jobs", "1"]) == 0
-    assert "Brier" in capsys.readouterr().out
+    result = json.loads((project / "runs" / "calibration.json").read_text(encoding="utf-8"))
+    plain = Manifest.load(project / "runs" / "candidate_logistic_regression.json")
+    better = result["stratified"]["brier"]["value"] <= plain.stratified["brier"].value
+    kept = result["pr_auc_change"]["value"] >= -0.01
+    assert result["use_calibration"] == (better and kept)
 
     assert selection.main(["holdout", *model]) == 0
     record = json.loads((project / "runs" / "holdout.json").read_text(encoding="utf-8"))
