@@ -1,8 +1,8 @@
-import { Link, Outlet } from "@tanstack/react-router";
+import { Link, Outlet, useLocation } from "@tanstack/react-router";
 import { Dialog } from "radix-ui";
-import { useState } from "react";
+import { useId, useState } from "react";
 
-import { Close, Menu } from "../ui/icons";
+import { ChevronDown, Close, Menu } from "../ui/icons";
 import { About } from "./About";
 import { ApiStatus } from "./ApiStatus";
 import { SignalSearch } from "./SignalSearch";
@@ -89,7 +89,7 @@ function Rail({ onNavigate }: { onNavigate?: () => void }) {
       <div className="mt-6">
         <SignalSearch onNavigate={onNavigate} />
       </div>
-      <nav aria-label="Main" className="mt-6 space-y-6">
+      <nav aria-label="Main" className="mt-5 space-y-3">
         {GROUPS.map((group) => (
           <Group key={group.title} {...group} onNavigate={onNavigate} />
         ))}
@@ -112,6 +112,7 @@ function Rail({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
+/** Closed groups keep the rail short. The one holding the current screen is always open. */
 function Group({
   title,
   screens,
@@ -121,10 +122,32 @@ function Group({
   screens: (typeof GROUPS)[number]["screens"];
   onNavigate?: () => void;
 }) {
+  const { pathname } = useLocation();
+  const here = screens.some((s) => pathname === s.path || pathname.startsWith(`${s.path}/`));
+  const [open, setOpen] = useState(title === "Monitoring");
+  const shown = open || here;
+  const id = useId();
   return (
     <div>
-      <p className="mb-1 text-xs text-muted">{title}</p>
-      <ul>
+      <button
+        type="button"
+        aria-expanded={shown}
+        aria-controls={id}
+        // The current group cannot be closed, or the reader would lose their place.
+        aria-disabled={here}
+        onClick={() => {
+          if (!here) setOpen(!open);
+        }}
+        className="mb-1 flex h-6 w-full items-center justify-between text-xs text-muted hover:text-ink"
+      >
+        {title}
+        {!here && (
+          <span className={`transition-transform duration-150 ${shown ? "rotate-180" : ""}`}>
+            <ChevronDown />
+          </span>
+        )}
+      </button>
+      <ul id={id} hidden={!shown}>
         {screens.map((screen) => (
           <li key={screen.path}>
             <RailLink to={screen.path} onNavigate={onNavigate}>
@@ -152,7 +175,7 @@ function RailLink({
       // A screen stays current whatever its address holds.
       activeOptions={{ includeSearch: false }}
       onClick={onNavigate}
-      className="-mx-2 flex h-8 items-center rounded-sm px-2 transition-colors duration-150 hover:bg-accent-soft aria-[current=page]:bg-accent-soft aria-[current=page]:font-medium"
+      className="-mx-2 flex h-7.5 items-center rounded-sm px-2 transition-colors duration-150 hover:bg-accent-soft aria-[current=page]:bg-accent-soft aria-[current=page]:font-medium"
     >
       {children}
     </Link>

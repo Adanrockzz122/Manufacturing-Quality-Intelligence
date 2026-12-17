@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AboutData, AboutErrors, AboutResponses, AlarmBudgetData, AlarmBudgetErrors, AlarmBudgetResponses, AllPartsData, AllPartsErrors, AllPartsResponses, CapacityData, CapacityErrors, CapacityResponses, CompareStretchesData, CompareStretchesErrors, CompareStretchesResponses, ControlChartData, ControlChartErrors, ControlChartResponses, DataQualityData, DataQualityErrors, DataQualityResponses, DeleteScenarioData, DeleteScenarioErrors, DeleteScenarioResponses, DriftData, DriftErrors, DriftMapData, DriftMapErrors, DriftMapResponses, DriftResponses, EventsData, EventsErrors, EventsResponses, ExportPartsData, ExportPartsErrors, ExportPartsResponses, FailureMonitorData, FailureMonitorErrors, FailureMonitorResponses, HealthData, HealthErrors, HealthResponses, ModelData, ModelErrors, ModelResponses, OneEventData, OneEventErrors, OneEventResponses, OnsetsData, OnsetsErrors, OnsetsResponses, OverviewData, OverviewErrors, OverviewResponses, PartDetailData, PartDetailErrors, PartDetailResponses, PartsData, PartsErrors, PartsResponses, PeriodShiftsData, PeriodShiftsErrors, PeriodShiftsResponses, ReadyData, ReadyErrors, ReadyResponses, ReplayData, ReplayErrors, ReplayMomentData, ReplayMomentErrors, ReplayMomentResponses, ReplayResponses, ReplayRuleData, ReplayRuleErrors, ReplayRuleResponses, SaveScenarioData, SaveScenarioErrors, SaveScenarioResponses, ScenariosData, ScenariosErrors, ScenariosResponses, ScoreData, ScoreErrors, ScoreResponses, SignalDetailData, SignalDetailErrors, SignalDetailResponses, SignalFamiliesData, SignalFamiliesErrors, SignalFamiliesResponses, SignalOnsetsData, SignalOnsetsErrors, SignalOnsetsResponses, SignalsData, SignalsErrors, SignalsResponses, SimulatePolicyData, SimulatePolicyErrors, SimulatePolicyResponses, StartProgressData, StartProgressErrors, StartProgressResponses } from './types.gen';
+import type { AboutData, AboutErrors, AboutResponses, AlarmBudgetData, AlarmBudgetErrors, AlarmBudgetResponses, AllPartsData, AllPartsErrors, AllPartsResponses, CapacityData, CapacityErrors, CapacityResponses, ChallengeData, ChallengeErrors, ChallengeResponses, CompareStretchesData, CompareStretchesErrors, CompareStretchesResponses, ControlChartData, ControlChartErrors, ControlChartResponses, DataQualityData, DataQualityErrors, DataQualityResponses, DeleteScenarioData, DeleteScenarioErrors, DeleteScenarioResponses, DriftData, DriftErrors, DriftMapData, DriftMapErrors, DriftMapResponses, DriftResponses, EventsData, EventsErrors, EventsResponses, ExportPartsData, ExportPartsErrors, ExportPartsResponses, FailureMonitorData, FailureMonitorErrors, FailureMonitorResponses, FoolYourselfData, FoolYourselfErrors, FoolYourselfResponses, HealthData, HealthErrors, HealthResponses, LeagueData, LeagueErrors, LeagueResponses, LedgerData, LedgerErrors, LedgerResponses, ModelData, ModelErrors, ModelResponses, OneEventData, OneEventErrors, OneEventResponses, OnsetsData, OnsetsErrors, OnsetsResponses, OverviewData, OverviewErrors, OverviewResponses, PartDetailData, PartDetailErrors, PartDetailResponses, PartsData, PartsErrors, PartsResponses, PeriodShiftsData, PeriodShiftsErrors, PeriodShiftsResponses, PlantedFaultData, PlantedFaultErrors, PlantedFaultResponses, PowerData, PowerErrors, PowerResponses, ReadyData, ReadyErrors, ReadyResponses, ReplayData, ReplayErrors, ReplayMomentData, ReplayMomentErrors, ReplayMomentResponses, ReplayResponses, ReplayRuleData, ReplayRuleErrors, ReplayRuleResponses, ReproduceData, ReproduceErrors, ReproduceResponses, ReproductionsData, ReproductionsErrors, ReproductionsResponses, SaveScenarioData, SaveScenarioErrors, SaveScenarioResponses, ScenariosData, ScenariosErrors, ScenariosResponses, ScoreData, ScoreErrors, ScoreResponses, SignalDetailData, SignalDetailErrors, SignalDetailResponses, SignalFamiliesData, SignalFamiliesErrors, SignalFamiliesResponses, SignalOnsetsData, SignalOnsetsErrors, SignalOnsetsResponses, SignalsData, SignalsErrors, SignalsResponses, SimulatePolicyData, SimulatePolicyErrors, SimulatePolicyResponses, StartProgressData, StartProgressErrors, StartProgressResponses, WholeProcessData, WholeProcessErrors, WholeProcessResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -284,3 +284,73 @@ export const replayRule = <ThrowOnError extends boolean = false>(options: Option
         ...options.headers
     }
 });
+
+/**
+ * Ledger
+ *
+ * Every claim the project made, with its test and whether it held.
+ */
+export const ledger = <ThrowOnError extends boolean = false>(options?: Options<LedgerData, ThrowOnError>): RequestResult<LedgerResponses, LedgerErrors, ThrowOnError> => (options?.client ?? client).get<LedgerResponses, LedgerErrors, ThrowOnError>({ url: '/api/ledger', ...options });
+
+/**
+ * Challenge
+ *
+ * Ask a claim the questions that most false findings fail.
+ */
+export const challenge = <ThrowOnError extends boolean = false>(options: Options<ChallengeData, ThrowOnError>): RequestResult<ChallengeResponses, ChallengeErrors, ThrowOnError> => (options.client ?? client).post<ChallengeResponses, ChallengeErrors, ThrowOnError>({
+    url: '/api/challenge',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Power
+ *
+ * How many failures would settle whether parts can be ranked this well.
+ */
+export const power = <ThrowOnError extends boolean = false>(options?: Options<PowerData, ThrowOnError>): RequestResult<PowerResponses, PowerErrors, ThrowOnError> => (options?.client ?? client).get<PowerResponses, PowerErrors, ThrowOnError>({ url: '/api/power', ...options });
+
+/**
+ * Fool Yourself
+ *
+ * Classic mistakes on random numbers, and what each safeguard does about them.
+ */
+export const foolYourself = <ThrowOnError extends boolean = false>(options?: Options<FoolYourselfData, ThrowOnError>): RequestResult<FoolYourselfResponses, FoolYourselfErrors, ThrowOnError> => (options?.client ?? client).get<FoolYourselfResponses, FoolYourselfErrors, ThrowOnError>({ url: '/api/lesson', ...options });
+
+/**
+ * League
+ *
+ * Which method finds planted changes, at the same false alarm rate.
+ */
+export const league = <ThrowOnError extends boolean = false>(options?: Options<LeagueData, ThrowOnError>): RequestResult<LeagueResponses, LeagueErrors, ThrowOnError> => (options?.client ?? client).get<LeagueResponses, LeagueErrors, ThrowOnError>({ url: '/api/league', ...options });
+
+/**
+ * Planted Fault
+ *
+ * Plant one change in a real signal, and see whether and where it is found.
+ */
+export const plantedFault = <ThrowOnError extends boolean = false>(options: Options<PlantedFaultData, ThrowOnError>): RequestResult<PlantedFaultResponses, PlantedFaultErrors, ThrowOnError> => (options.client ?? client).get<PlantedFaultResponses, PlantedFaultErrors, ThrowOnError>({ url: '/api/fault/{signal}', ...options });
+
+/**
+ * Whole Process
+ *
+ * All families of signals watched at once, with limits checked on unseen parts.
+ */
+export const wholeProcess = <ThrowOnError extends boolean = false>(options?: Options<WholeProcessData, ThrowOnError>): RequestResult<WholeProcessResponses, WholeProcessErrors, ThrowOnError> => (options?.client ?? client).get<WholeProcessResponses, WholeProcessErrors, ThrowOnError>({ url: '/api/whole-process', ...options });
+
+/**
+ * Reproductions
+ *
+ * Published results that can be worked out again here, and how that went.
+ */
+export const reproductions = <ThrowOnError extends boolean = false>(options?: Options<ReproductionsData, ThrowOnError>): RequestResult<ReproductionsResponses, ReproductionsErrors, ThrowOnError> => (options?.client ?? client).get<ReproductionsResponses, ReproductionsErrors, ThrowOnError>({ url: '/api/reproductions', ...options });
+
+/**
+ * Reproduce
+ *
+ * Work one published result out again. One at a time, and never the holdout.
+ */
+export const reproduce = <ThrowOnError extends boolean = false>(options: Options<ReproduceData, ThrowOnError>): RequestResult<ReproduceResponses, ReproduceErrors, ThrowOnError> => (options.client ?? client).post<ReproduceResponses, ReproduceErrors, ThrowOnError>({ url: '/api/reproductions/{name}', ...options });

@@ -1,7 +1,7 @@
 # Progress
 
 **Current state:** [version 1.0.0](https://github.com/Adanrockzz122/Manufacturing-Quality-Intelligence/releases/tag/v1.0.0) is published. The 75 proposed features are being built in batches 18 to 25 (D-016). [FEATURE_STATUS.md](FEATURE_STATUS.md) lists each one.
-**Next:** Batch 21 in [the roadmap](IMPLEMENTATION_ROADMAP.md).
+**Next:** Batch 22 in [the roadmap](IMPLEMENTATION_ROADMAP.md).
 
 ---
 
@@ -690,3 +690,18 @@ No result, model or evaluation changed.
 - The alarm budget's table assumes independent readings with a bell shape. The screen says what really happens on this record beside it.
 - Checkpoints are about a week apart.
 - The first start takes about two minutes longer.
+
+## Batch 21: The evidence engine (2026-12-18)
+
+**Implemented:** M11, M12, M17, M22, L03, L06, L08, X01.
+
+- **The textbook multivariate chart flags 93% of unseen parts here.** Limits set on left-out parts flag 0.8%. Both are shown on the screen.
+- **No method beat the stability index** on planted faults, so it stays.
+- **A lapse:** the plan for that comparison was written before the run, but a style check refused the commit and the results were read before it went through. ANALYTICS.md and the ledger both say so. A plan now has to be in the log before a run starts.
+- Results can be worked out again inside the product, in a process of its own. Dated changes and events came out identical to nine digits.
+
+**Known limitations**
+
+- The sceptic handles two kinds of claim.
+- The whole-process chart treats a missing reading as usual, so it does not see a silent sensor.
+- Reproductions are forgotten when the product restarts.

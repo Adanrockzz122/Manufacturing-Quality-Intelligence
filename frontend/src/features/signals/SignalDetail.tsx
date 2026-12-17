@@ -149,6 +149,16 @@ function Loaded({
       </dl>
       {lasted && detail.linked && <p className="mb-6 max-w-prose text-sm">{linksLasted(lasted)}</p>}
 
+      <p className="mb-6 text-sm">
+        <Link to="/challenge" search={{ signal }} className={LINK}>
+          Challenge the difference
+        </Link>
+        {" or "}
+        <Link to="/charts" search={{ signal }} className={LINK}>
+          open a control chart
+        </Link>
+      </p>
+
       <Chart
         title="Every part over time"
         summary={`${signal} for ${count(measurements.length)} parts, of which ${count(failed)} failed. ${link}.`}

@@ -147,3 +147,23 @@ Written on 2026-12-18, before the comparison was run. **It was not committed bef
 - The index is rarely the best at any one fault, and never blind. Rank shift finds small moves of the level sooner and misses a change of spread entirely. Change of spread is the reverse.
 - A move of one spread is found in 72% of cases after 28 parts, and a move of a quarter of a spread in 24% after 112. Smaller or shorter changes mostly go unnoticed.
 - The methods meet only the faults that were planted.
+
+## Challenging a claim
+
+The sceptic asks any claim of two kinds the same questions: could it be chance, is it only the calendar, is it one of many tries, do clusters explain it, did it last, and is it a repeat. The verdict is the first failure. All questions are asked either way.
+
+- On synthetic data without a link, none of 240 claims about failed parts survived, and none of 120 about shifts. A planted link survived 12 times out of 12.
+- On SECOM it rejects S060, the model's favourite signal, for the reason found by hand in the audit: an AUC of 0.658 in the first 1,096 parts and 0.477 in the 471 after them.
+- It says "cannot be settled" where later parts point the same way but hold too few failures to confirm it, as for S206.
+- Surviving is not proof of a cause, and challenging many claims is itself a search. The screen counts them.
+
+## All signals at once
+
+One signal stands for each family. The distance of a part from usual takes in how the families move together, with a shrunken covariance.
+
+| Limits set | False alarms on unseen parts of the same stretch |
+|---|---|
+| The textbook way: a residual chart, with its limit from the parts it learned from | 93% |
+| On parts left out while learning, in runs of 14 | 0.8%, where 1% is the aim |
+
+Against the first 391 parts, a growing share of later ones lies beyond the limit: 11% overall. Against the parts just before, 1 to 3% do. So the process moves away slowly, and sudden odd parts are few.

@@ -25,6 +25,12 @@ const SCREENS = [
   "compare",
   "time",
   "alerts",
+  "whole",
+  "evidence",
+  "challenge",
+  "plan",
+  "lab",
+  "lesson?step=4",
 ];
 for (const theme of ["light", "dark"] as const) {
   for (const [size, width] of Object.entries({ phone: 375, desktop: 1440 })) {
@@ -46,7 +52,7 @@ for (const theme of ["light", "dark"] as const) {
         if (browserName !== "chromium") continue;
         const { violations } = await new AxeBuilder({ page }).analyze();
         expect(violations.map((v) => [name, v.id, v.nodes.map((n) => n.html)])).toEqual([]);
-        const file = `${theme}-${size}-${name.replace("/", "-")}.png`;
+        const file = `${theme}-${size}-${name.replace(/\W/g, "-")}.png`;
         await page.screenshot({ path: info.outputPath(file), fullPage: true });
       }
     });
@@ -106,6 +112,48 @@ test("an alert rule says what chance would do", async ({ page }) => {
   await page.goto("/alerts");
   await expect(page.getByText(/in a random order, where nothing lasts, gave/)).toBeVisible();
   await expect(page.getByRole("heading", { name: "Daily digest" })).toBeVisible();
+});
+
+test("claims that failed stay in the list", async ({ page }) => {
+  await page.goto("/evidence");
+  await page.getByRole("radio", { name: "Did not hold" }).click();
+  await expect(
+    page.getByRole("heading", {
+      name: "Signals that read differently in failed parts keep doing so",
+    }),
+  ).toBeVisible();
+  await expect(page).toHaveURL(/status=failed/);
+  await expect(page.getByRole("link", { name: "60e7289" })).toBeVisible();
+});
+
+test("a claim is asked every question, and tries are counted", async ({ page }) => {
+  await page.goto("/challenge?signal=S001");
+  await expect(page.getByText("Is it only the calendar?")).toBeVisible();
+  await expect(page.getByText(/You have challenged 1 claim /)).toBeVisible();
+  await page.getByRole("radio", { name: "shifted in a period" }).click();
+  await expect(page.getByText("Did the readings move, or the measuring?")).toBeVisible();
+  await expect(page.getByText(/You have challenged 2 claims /)).toBeVisible();
+});
+
+test("safeguards remove false finds, always under a Synthetic label", async ({ page }) => {
+  await page.goto("/lesson");
+  await expect(page.getByText(/None of them really is\./)).toBeVisible();
+  await page.getByRole("button", { name: "Add a safeguard" }).click();
+  await page.getByRole("button", { name: "Add a safeguard" }).click();
+  await page.getByRole("button", { name: "Add a safeguard" }).click();
+  await expect(page.getByText(/where 0\.5 is nothing/)).toBeVisible();
+  // One on the title, and one inside each of the three boxes.
+  await expect(page.getByText("Synthetic", { exact: true })).toHaveCount(4);
+});
+
+test("groups in the rail open and close, and never hide the current screen", async ({ page }) => {
+  await page.goto("/overview");
+  await expect(page.getByRole("link", { name: "Fault lab" })).toBeHidden();
+  await page.getByRole("button", { name: "Evidence" }).click();
+  await page.getByRole("link", { name: "Fault lab" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Fault lab" })).toBeVisible();
+  await page.getByRole("button", { name: "Evidence" }).click({ force: true });
+  await expect(page.getByRole("link", { name: "Fault lab" })).toBeVisible();
 });
 
 test("any part can be found, and results stay hidden until asked for", async ({ page }) => {

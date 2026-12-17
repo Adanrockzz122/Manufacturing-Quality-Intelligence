@@ -18,7 +18,7 @@ from mqi.analytics.health import calibration_groups, recall_for_share
 from mqi.analytics.monitoring import MATERIAL_SHIFT
 from mqi.analytics.queue import capacity_curve
 from mqi.analytics.simulate import Assumptions, simulate
-from mqi.api import changes, errors, explore, guard, monitor, progress, web
+from mqi.api import changes, errors, evidence, explore, guard, monitor, progress, web
 from mqi.api import models as m
 from mqi.api.deps import Db, Shared, SignalName, State, active_run, computing
 from mqi.config import Settings
@@ -537,6 +537,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.shared = State(chosen)
         yield
+        app.state.shared.jobs.close()
         app.state.shared.engine.dispose()
 
     app = FastAPI(
@@ -560,6 +561,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(explore.router)
     app.include_router(changes.router)
     app.include_router(monitor.router)
+    app.include_router(evidence.router)
     app.dependency_overrides[computing] = guard.RateLimit(COMPUTED_PER_MINUTE)
     errors.install(app)
     guard.install(app)

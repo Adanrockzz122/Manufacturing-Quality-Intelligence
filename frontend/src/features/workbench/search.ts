@@ -1,15 +1,6 @@
 /** Address state of the workbench. The router reads this file, so it must not import charts. */
-import { SIGNAL_NAMES } from "../search";
+import { one, signalFrom, whole } from "../../lib/read";
 
-const signalFrom = (raw: unknown) => SIGNAL_NAMES.find((name) => name === raw);
-const whole = (raw: unknown, low: number, high: number, usual: number) => {
-  const value = Number(raw);
-  return raw !== undefined && Number.isInteger(value) && value >= low && value <= high
-    ? value
-    : usual;
-};
-const one = <T extends string | number>(raw: unknown, from: readonly T[], usual: T) =>
-  from.find((value) => value === raw) ?? usual;
 const LAST = 10_000_000;
 
 export interface ChartSearch {

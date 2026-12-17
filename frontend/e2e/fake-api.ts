@@ -20,6 +20,7 @@ import type {
   PartPage,
   PeriodShifts,
   Progress,
+  Reproduction,
   ScenarioRequest,
   ScenarioResponse,
   ScoredPart,
@@ -434,6 +435,13 @@ function allParts(query: URLSearchParams): PartList {
   };
 }
 
+const running = {
+  name: "events",
+  title: "",
+  about: "",
+  state: "running",
+  detail: "",
+} satisfies Reproduction;
 /** Made by scripts/record_answers.py from synthetic data. */
 const recorded = recordedAnswers as Record<string, unknown>;
 /** An answer for the same address with other settings, if there is none for these. */
@@ -462,6 +470,11 @@ export async function fakeApi(page: Page) {
     if (shiftPeriod) return route.fulfill({ json: shiftsOf(Number(shiftPeriod)) });
     const asked = path + url.search;
     const answer = recorded[asked] ?? recorded[nearest(asked)];
+    if (path === "/challenge") {
+      const { claim } = route.request().postDataJSON() as { claim: string };
+      return route.fulfill({ json: recorded[`/challenge#${claim}`] });
+    }
+    if (path.startsWith("/reproductions/")) return route.fulfill({ status: 202, json: running });
     if (answer !== undefined) return route.fulfill({ json: answer });
     if (path === "/events") return route.fulfill({ json: events });
     if (path === "/events/1") return route.fulfill({ json: events.events[0] });

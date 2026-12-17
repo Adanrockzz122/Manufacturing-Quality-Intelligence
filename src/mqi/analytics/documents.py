@@ -30,11 +30,25 @@ DOCUMENTS = (
 
 
 def build_documents(parts: pd.DataFrame, seed: int) -> dict[str, Any]:
+    found = changes_and_families(parts, seed)
+    stand_ins = [f["representative"] for f in found["families"]["families"]]
+    documents = {
+        **found,
+        "data_quality": data_quality(parts),
+        "failure_monitor": failure_monitor(parts, seed),
+        "multivariate": monitor(parts, stand_ins, seed),
+        "replay": {"checkpoints": replay_timeline(parts, seed)},
+    }
+    assert set(documents) == set(DOCUMENTS)
+    return documents
+
+
+def changes_and_families(parts: pd.DataFrame, seed: int) -> dict[str, Any]:
+    """Which signals belong together, when each changed, and which changes came together."""
     grouped = families(parts, seed)
     readings = changes_in_readings(parts, seed)
     plans = measuring_plans(parts, seed)
-    documents = {
-        "data_quality": data_quality(parts),
+    return {
         "onsets": {
             "max_p": MAX_P,
             "compared": len(varying_signals(parts)),
@@ -53,9 +67,6 @@ def build_documents(parts: pd.DataFrame, seed: int) -> dict[str, Any]:
         },
         "events": events(parts, dated_changes(readings, plans, grouped), seed),
         "states": operating_states(parts, grouped, seed),
-        "failure_monitor": failure_monitor(parts, seed),
-        "multivariate": monitor(parts, [f["representative"] for f in grouped], seed),
-        "replay": {"checkpoints": replay_timeline(parts, seed)},
         "families": {
             "families": grouped,
             "twins": twins(parts),
@@ -65,8 +76,6 @@ def build_documents(parts: pd.DataFrame, seed: int) -> dict[str, Any]:
             },
         },
     }
-    assert set(documents) == set(DOCUMENTS)
-    return documents
 
 
 def events(parts: pd.DataFrame, changes: list[Dated], seed: int) -> dict[str, Any]:
