@@ -50,6 +50,10 @@ def finished_run(tmp_path_factory: pytest.TempPathFactory) -> Path:
     runs.mkdir()
     holdout = record | {"results": {"chosen": results}}
     (runs / "holdout.json").write_text(json.dumps(holdout), encoding="utf-8")
+    development = {"stratified": results, "later_production": results, "permutation_p": 0.5}
+    (runs / "candidate_logistic_regression.json").write_text(
+        json.dumps(record | development), encoding="utf-8"
+    )
     with pytest.MonkeyPatch.context() as patch:
         patch.chdir(folder)
         patch.setenv("MQI_DATA_DIR", str(folder / "data"))

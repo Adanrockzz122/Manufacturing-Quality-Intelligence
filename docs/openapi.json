@@ -919,6 +919,44 @@
   },
   "components": {
     "schemas": {
+      "CalibrationGroup": {
+        "properties": {
+          "parts": {
+            "type": "integer",
+            "title": "Parts"
+          },
+          "failures": {
+            "type": "integer",
+            "title": "Failures"
+          },
+          "predicted": {
+            "type": "number",
+            "title": "Predicted"
+          },
+          "rate": {
+            "type": "number",
+            "title": "Rate"
+          },
+          "low": {
+            "type": "number",
+            "title": "Low"
+          },
+          "high": {
+            "type": "number",
+            "title": "High"
+          }
+        },
+        "type": "object",
+        "required": [
+          "parts",
+          "failures",
+          "predicted",
+          "rate",
+          "low",
+          "high"
+        ],
+        "title": "CalibrationGroup"
+      },
       "CapacityPoint": {
         "properties": {
           "inspected": {
@@ -1027,6 +1065,29 @@
         ],
         "title": "Drift"
       },
+      "Driver": {
+        "properties": {
+          "signal": {
+            "type": "string",
+            "title": "Signal"
+          },
+          "median_rank": {
+            "type": "number",
+            "title": "Median Rank"
+          },
+          "folds_in_top_10": {
+            "type": "integer",
+            "title": "Folds In Top 10"
+          }
+        },
+        "type": "object",
+        "required": [
+          "signal",
+          "median_rank",
+          "folds_in_top_10"
+        ],
+        "title": "Driver"
+      },
       "ErrorDetail": {
         "properties": {
           "code": {
@@ -1065,6 +1126,39 @@
         ],
         "title": "ErrorResponse",
         "description": "Every failed request has this shape."
+      },
+      "Evidence": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "validation",
+              "later_windows",
+              "holdout"
+            ],
+            "title": "Source"
+          },
+          "parts": {
+            "type": "integer",
+            "title": "Parts"
+          },
+          "failures": {
+            "type": "integer",
+            "title": "Failures"
+          },
+          "roc_auc": {
+            "$ref": "#/components/schemas/Interval"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "parts",
+          "failures",
+          "roc_auc"
+        ],
+        "title": "Evidence",
+        "description": "The chosen model on one set of parts, always compared only within time periods."
       },
       "Health": {
         "properties": {
@@ -1183,15 +1277,58 @@
             "type": "string",
             "title": "Commit"
           },
+          "data_sha256": {
+            "type": "string",
+            "title": "Data Sha256"
+          },
           "loaded_at": {
             "type": "string",
             "format": "date-time",
             "title": "Loaded At"
           },
-          "record": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Record"
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            },
+            "type": "array",
+            "title": "Evidence"
+          },
+          "shuffle_p": {
+            "type": "number",
+            "title": "Shuffle P",
+            "description": "Chance of the validation result if signals said nothing about failure"
+          },
+          "holdout_results": {
+            "items": {
+              "$ref": "#/components/schemas/ModelResult"
+            },
+            "type": "array",
+            "title": "Holdout Results"
+          },
+          "calibration": {
+            "items": {
+              "$ref": "#/components/schemas/CalibrationGroup"
+            },
+            "type": "array",
+            "title": "Calibration",
+            "description": "On the holdout, lowest risk first"
+          },
+          "drivers": {
+            "items": {
+              "$ref": "#/components/schemas/Driver"
+            },
+            "type": "array",
+            "title": "Drivers",
+            "description": "Signals that mattered, most important first"
+          },
+          "driver_folds": {
+            "type": "integer",
+            "title": "Driver Folds"
+          },
+          "drivers_ever": {
+            "type": "integer",
+            "title": "Drivers Ever",
+            "description": "Signals among the ten most important in any fold"
           },
           "health": {
             "items": {
@@ -1215,12 +1352,50 @@
           "model",
           "calibrated",
           "commit",
+          "data_sha256",
           "loaded_at",
-          "record",
+          "evidence",
+          "shuffle_p",
+          "holdout_results",
+          "calibration",
+          "drivers",
+          "driver_folds",
+          "drivers_ever",
           "health",
           "capacity"
         ],
         "title": "ModelDetail"
+      },
+      "ModelResult": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "chosen": {
+            "type": "boolean",
+            "title": "Chosen"
+          },
+          "roc_auc": {
+            "$ref": "#/components/schemas/Interval"
+          },
+          "pr_auc": {
+            "$ref": "#/components/schemas/Interval"
+          },
+          "found_at_20_percent": {
+            "$ref": "#/components/schemas/Interval"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "chosen",
+          "roc_auc",
+          "pr_auc",
+          "found_at_20_percent"
+        ],
+        "title": "ModelResult",
+        "description": "One model on the holdout."
       },
       "Overview": {
         "properties": {

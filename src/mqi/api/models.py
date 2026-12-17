@@ -1,7 +1,7 @@
 """The shape of every request and response. The interface's types are generated from these."""
 
 from datetime import datetime
-from typing import Annotated, Any
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, computed_field
 
@@ -200,13 +200,56 @@ class CapacityPoint(Response):
     actually_found: int
 
 
+class Evidence(Response):
+    """The chosen model on one set of parts, always compared only within time periods."""
+
+    source: Literal["validation", "later_windows", "holdout"]
+    parts: int
+    failures: int
+    roc_auc: Interval
+
+
+class ModelResult(Response):
+    """One model on the holdout."""
+
+    model: str
+    chosen: bool
+    roc_auc: Interval
+    pr_auc: Interval
+    found_at_20_percent: Interval
+
+
+class CalibrationGroup(Response):
+    parts: int
+    failures: int
+    predicted: float
+    rate: float
+    low: float
+    high: float
+
+
+class Driver(Response):
+    signal: str
+    median_rank: float
+    folds_in_top_10: int
+
+
 class ModelDetail(Response):
     caution: Caution
     model: str
     calibrated: bool
     commit: str
+    data_sha256: str
     loaded_at: datetime
-    record: dict[str, Any]
+    evidence: list[Evidence]
+    shuffle_p: float = Field(
+        description="Chance of the validation result if signals said nothing about failure"
+    )
+    holdout_results: list[ModelResult]
+    calibration: list[CalibrationGroup] = Field(description="On the holdout, lowest risk first")
+    drivers: list[Driver] = Field(description="Signals that mattered, most important first")
+    driver_folds: int
+    drivers_ever: int = Field(description="Signals among the ten most important in any fold")
     health: list[Health]
     capacity: list[CapacityPoint] = Field(description="For the holdout")
 
