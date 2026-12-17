@@ -1,6 +1,6 @@
 # Manufacturing Quality Intelligence
 
-Monitors how a production process drifts and which signals move with quality failures. Independent portfolio project.
+Monitors how a production process changes over time, and says how far each finding can be trusted. Independent portfolio project.
 Status and next batch: the top of `docs/PROGRESS.md`.
 
 ## Rules that always apply

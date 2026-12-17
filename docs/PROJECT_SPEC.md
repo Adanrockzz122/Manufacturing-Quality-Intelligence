@@ -17,7 +17,7 @@ The data is [SECOM](DATA_DICTIONARY.md): real semiconductor production data. The
 | User | Question | Screen |
 |---|---|---|
 | Production manager | When did failures rise, and what changed? | Overview |
-| Process engineer | Which signals shifted, and which differ in failed parts? | Signal explorer |
+| Process engineer | Which signals shifted, which differed in failed parts, and did that last? | Signal explorer |
 | Quality engineer | How would the model rank these parts? (experimental) | Inspection queue |
 | Quality engineer | Why did this part get its score? (experimental) | Part detail |
 | Data scientist | Can I trust this model, and is it drifting? | Model |

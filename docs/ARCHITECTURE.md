@@ -84,7 +84,7 @@ Dependencies run one way: `api -> db, analytics, features, models`. The `data`, 
 | `part_signal` | Its measured values. Missing ones have no row |
 | `part_score` | Risk, rank, and which model scored it |
 | `part_explanation` | Its ten largest contributions |
-| `signal_stat`, `signal_period` | Each signal's link to failure, drift, and spread per period |
+| `signal_stat`, `signal_period` | Each signal's difference in failed parts, drift, and spread and shift per period |
 | `period`, `weekly_failure`, `drift_stat` | Failure rates and shifts through time |
 | `model_run`, `model_health` | The model, its published results, and how its scores held up |
 | `scenario` | Saved simulator assumptions. The only table users write to |
