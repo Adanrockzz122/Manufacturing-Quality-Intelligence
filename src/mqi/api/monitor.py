@@ -395,7 +395,10 @@ def replay_rule(db: Db, state: Shared, request: RuleRequest) -> RuleReplay:
     """When a rule would have alerted, and how often it would have without any lasting change."""
     families = document(db, "families")["families"]
     stand_ins = [f["representative"] for f in families]
-    timeline = state.timeline(tuple(stand_ins))
+    try:
+        timeline = state.timeline(tuple(stand_ins))
+    except ValueError as error:
+        raise errors.problem(422, f"The record is too short: {error}.") from error
     rule = Rule(request.distance, request.hold, request.families, request.watch)
     chance = np.array(timeline.by_chance(rule))
     parts = state.parts
