@@ -42,3 +42,6 @@ test-results/
 .claude/settings.local.json
 .DS_Store
 Thumbs.db
+
+# A copy of SECOM for starting without UCI
+/deploy/local/*.zip

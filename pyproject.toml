@@ -1,7 +1,7 @@
 [project]
 name = "mqi"
 version = "0.1.0"
-description = "Predicts and explains quality-control failures on production lines."
+description = "Monitors how a production process drifts and which signals move with quality failures."
 readme = "README.md"
 requires-python = ">=3.14,<3.15"
 license = "MIT"
@@ -89,7 +89,7 @@ root_package = "mqi"
 name = "Modules only import downwards"
 type = "layers"
 containers = ["mqi"]
-layers = ["api", "db", "analytics", "explain", "models", "features", "data", "config"]
+layers = ["start", "api", "db", "analytics", "explain", "models", "features", "data", "config"]
 
 [dependency-groups]
 dev = [
