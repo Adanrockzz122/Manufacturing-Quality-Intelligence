@@ -1,11 +1,11 @@
 # Progress
 
-**Current state:** every batch on the roadmap is built, and the whole project has been audited. One published claim was wrong and has been corrected. Version 1.0.0 is not released.
-**Next:** the owner's decision on the release.
+**Current state:** every batch on the roadmap is built, the whole project has been audited, and the owner has approved the release of version 1.0.0.
+**Next:** nothing is planned.
 
 ## Waiting on the owner
 
-1. **Release v1.0.0.** It would set the version in both packages, push a tag, and draft a release on GitHub for the owner to publish. See [RUNBOOK.md](RUNBOOK.md#releasing).
+1. **Publish the release.** Pushing the tag `v1.0.0` runs every check and drafts a release on GitHub. Only the owner publishes it.
 2. **The repository's description on GitHub** still says the project "predicts and explains" failures.
 
 ---
@@ -644,3 +644,9 @@ Nothing about the model, its criteria, its evaluation or its holdout result chan
 | Real product with real data | 6 in each of three engines |
 
 **Not tested:** a real screen reader, a Mac, or ARM.
+
+## Release 1.0.0 (2026-12-17)
+
+**Changed:** the version in both packages. The API had its own copy of the version, which the release check did not cover. It now reads the package's version.
+
+No result, model or evaluation changed.
