@@ -12,6 +12,7 @@ import pandas as pd
 import shap
 from lightgbm import LGBMClassifier
 from sklearn.base import BaseEstimator, clone
+from sklearn.calibration import CalibratedClassifierCV
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import GridSearchCV
@@ -38,8 +39,26 @@ class Explanation:
 
 
 def explain(fitted: BaseEstimator, X_background: np.ndarray, X: np.ndarray) -> Explanation:
-    """Explain the scores of X. Contributions plus the base value give the model's output."""
+    """Explain the scores of X. Contributions plus the base value give the model's output.
+
+    A calibrated model holds several models, each fitted on a different part of the data,
+    and averages them. Their explanations are averaged in the same way, before calibration.
+    """
+    if isinstance(fitted, CalibratedClassifierCV):
+        members = [
+            explain(member.estimator, X_background, X) for member in fitted.calibrated_classifiers_
+        ]
+        # A signal that one member dropped contributed nothing to that member's score.
+        tables = [m.contributions.reindex(columns=SIGNALS, fill_value=0.0) for m in members]
+        average = sum(tables[1:], tables[0]) / len(tables)
+        used = [s for s in SIGNALS if any(s in m.contributions for m in members)]
+        base = float(np.mean([m.base_value for m in members]))
+        return Explanation(average[used], base, members[0].scale)
     pipeline: Pipeline = fitted.best_estimator_ if isinstance(fitted, GridSearchCV) else fitted
+    return _explain_pipeline(pipeline, X_background, X)
+
+
+def _explain_pipeline(pipeline: Pipeline, X_background: np.ndarray, X: np.ndarray) -> Explanation:
     preparation, model = pipeline[:-1], pipeline[-1]
     names = preparation.get_feature_names_out(SIGNALS)
     ready = preparation.transform(X)
