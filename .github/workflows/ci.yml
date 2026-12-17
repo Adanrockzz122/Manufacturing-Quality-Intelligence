@@ -51,4 +51,33 @@ jobs:
           key: secom-${{ hashFiles('src/mqi/data/acquire.py') }}
       - run: uv run --locked python -m mqi.data
       - run: uv run --locked pytest -m secom
+
+  database:
+    name: database
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        # The same image as deploy/compose.yaml.
+        image: postgres:18.7-alpine@sha256:5a7b763f3942d5a6fb42d1d966db8b86de69dfb6ebe7a95670231bc110622a9d
+        env:
+          POSTGRES_USER: mqi
+          POSTGRES_DB: mqi
+          # Not a secret: this server exists only while the job runs.
+          POSTGRES_PASSWORD: ci-only
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U mqi" --health-interval 2s
+          --health-timeout 3s --health-retries 30
+    env:
+      MQI_DB_PASSWORD: ci-only
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.16"
+          enable-cache: true
+      - run: uv run --locked pytest -m database
 # Batch 12 adds the frontend job.
