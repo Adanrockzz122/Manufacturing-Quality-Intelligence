@@ -93,9 +93,15 @@ def test_clearly_better_model_is_chosen() -> None:
 
 def test_unacceptable_models_are_never_chosen() -> None:
     chance = replace(noisy(0.40), permutation_p=0.5)
-    models = {"logistic_regression": chance, "random_forest": noisy(0.2), "lightgbm": chance}
+    models = {"logistic_regression": noisy(0.05), "random_forest": noisy(0.2), "lightgbm": chance}
     assert choose(models, TIME) == "random_forest"
     assert choose(dict.fromkeys(models, chance), TIME) is None
+
+
+def test_complex_model_must_clearly_beat_logistic_regression() -> None:
+    weak = replace(noisy(0.20), permutation_p=0.5)
+    models = dict.fromkeys(("random_forest", "lightgbm"), noisy(0.205))
+    assert choose({"logistic_regression": weak, **models}, TIME) is None
 
 
 @pytest.mark.parametrize("name", ["logistic_regression", "random_forest", "lightgbm"])

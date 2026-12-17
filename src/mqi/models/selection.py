@@ -53,8 +53,17 @@ def unmet_criteria(model: Manifest, time_only: Manifest) -> list[str]:
 
 
 def choose(manifests: dict[str, Manifest], time_only: Manifest) -> str | None:
-    """The simplest acceptable model within one standard error of the best acceptable one."""
-    acceptable = [n for n in BY_SIMPLICITY if not unmet_criteria(manifests[n], time_only)]
+    """The simplest acceptable model within one standard error of the best acceptable one.
+
+    A model more complex than logistic regression must also clearly beat it.
+    """
+    simplest = BY_SIMPLICITY[0]
+    acceptable = [
+        name
+        for name in BY_SIMPLICITY
+        if not unmet_criteria(manifests[name], time_only)
+        and (name == simplest or advantage(manifests[name], over=manifests[simplest]).low > 0)
+    ]
     if not acceptable:
         return None
     best = max(acceptable, key=lambda n: manifests[n].stratified["pr_auc"].value)
@@ -215,9 +224,10 @@ def _run_holdout(
     use_calibration: bool,
 ) -> int:
     path = settings.artifacts_dir / "runs" / "holdout.json"
-    if path.exists():
+    published = Path("docs/results/selection/holdout.json")
+    if path.exists() or published.exists():
         print(
-            f"error: the holdout has already been scored ({path}). It is used once.",
+            "error: the holdout has already been scored. It is used once. See docs/MODEL_CARD.md",
             file=sys.stderr,
         )
         return 1
