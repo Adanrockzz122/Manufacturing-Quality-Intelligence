@@ -2,7 +2,9 @@
 
 ## Purpose
 
-Production lines record hundreds of measurements per part, but failures are rare and the cause is seldom obvious. This application predicts which parts are likely to fail quality control, ranks them for inspection, and shows which measurements drove each prediction.
+Production lines record hundreds of measurements per part, but failures are rare and the cause is seldom obvious. This application monitors the process: when failure rates moved, which measurements shifted, and which of them differ between passed and failed parts.
+
+It also scores parts for failure risk. The model showed no skill on later production, so scores are labelled experimental and always appear beside that result. See [D-013](DECISIONS.md).
 
 ## Independence
 
@@ -14,20 +16,20 @@ The data is [SECOM](DATA_DICTIONARY.md): real semiconductor production data. The
 
 | User | Question | Screen |
 |---|---|---|
-| Quality engineer | Which parts should I inspect first? | Inspection queue |
-| Quality engineer | Why was this part flagged? | Part detail |
 | Production manager | When did failures rise, and what changed? | Overview |
-| Process engineer | Which signals separate failed parts from passed ones? | Signal explorer |
+| Process engineer | Which signals shifted, and which differ in failed parts? | Signal explorer |
+| Quality engineer | How would the model rank these parts? (experimental) | Inspection queue |
+| Quality engineer | Why did this part get its score? (experimental) | Part detail |
 | Data scientist | Can I trust this model, and is it drifting? | Model |
-| Operations lead | What might an inspection policy be worth? | Policy simulator |
+| Operations lead | What would an inspection policy need to achieve to pay off? | Policy simulator |
 
 ## In scope
 
-1. Failure prediction with honest, leakage-controlled evaluation.
-2. Signal analytics: distributions for passed and failed parts, shifts over time, missingness.
-3. A calibrated risk score and a ranked inspection queue.
-4. SHAP explanations, global and per part.
-5. Quality trends over time.
+1. Quality trends over time, with uncertainty.
+2. Signal analytics: shifts over time, distributions for passed and failed parts, missingness.
+3. Failure prediction with honest, leakage-controlled evaluation.
+4. An experimental risk score and ranked inspection queue.
+5. SHAP explanations, global and per part.
 6. Model performance and drift monitoring, by replaying the time-ordered holdout.
 7. A financial simulator driven entirely by assumptions the user enters.
 
@@ -53,7 +55,8 @@ The data is [SECOM](DATA_DICTIONARY.md): real semiconductor production data. The
 
 - Every quoted metric can be reproduced from a run manifest with one command.
 - The chosen model beats the no-skill baseline on PR-AUC and MCC, with intervals shown. A complex model is used only if it clearly beats logistic regression. If nothing does, the project reports that.
-- A first-time user can go from Overview to an explained part in three clicks.
+- A first-time user can go from Overview to the signals that shifted in a period in two clicks, and to an explained part in three.
+- No screen shows a risk score without the holdout result beside it.
 - The SECOM credit and licence appear in the README and the app.
 
 No target score is set in advance. With 104 failures and a weak signal, modest scores are expected (see [DATA_DICTIONARY.md](DATA_DICTIONARY.md)).
