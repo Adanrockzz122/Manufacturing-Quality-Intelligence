@@ -8,6 +8,14 @@ export const MONITORING = [
   { path: "/data", name: "Data" },
 ] as const;
 
+/** For asking questions of one's own. */
+export const WORKBENCH = [
+  { path: "/charts", name: "Control charts" },
+  { path: "/compare", name: "Compare" },
+  { path: "/time", name: "Time machine" },
+  { path: "/alerts", name: "Alert rules" },
+] as const;
+
 export const EXPERIMENTAL = [
   { path: "/queue", name: "Inspection queue" },
   { path: "/model", name: "Model" },
@@ -16,6 +24,7 @@ export const EXPERIMENTAL = [
 
 export const GROUPS = [
   { title: "Monitoring", screens: MONITORING },
+  { title: "Workbench", screens: WORKBENCH },
   { title: "Experimental", screens: EXPERIMENTAL },
 ] as const;
 

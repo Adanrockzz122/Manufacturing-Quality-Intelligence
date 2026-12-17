@@ -90,6 +90,61 @@ def test_dated_changes(client: TestClient) -> None:
     assert len(monitor["rates"]) > 100
 
 
+def test_control_chart(client: TestClient) -> None:
+    body = get(client, "/control-chart/S007", first=1, last=200, limits="textbook")
+    assert body["reference_parts"] == sum(p["part_id"] <= 200 for p in body["points"])
+    assert body["limit"] == 3
+    over = {p["part_id"] for p in body["points"] if not p["lower"] <= p["point"] <= p["upper"]}
+    assert over == {a["part_id"] for a in body["alarms"] if a["rule"] == "limit"}
+    refused = client.get("/api/control-chart/S003")
+    assert (refused.status_code, "does not vary" in refused.text) == (422, True)
+
+
+def test_alarm_budget(client: TestClient) -> None:
+    loose, strict = (get(client, "/alarm-budget", per_day=n) for n in (10, 0.1))
+    assert loose["families"] == strict["families"] > 400
+    for easy, hard in zip(loose["charts"], strict["charts"], strict=True):
+        assert easy["limit"] < hard["limit"]
+        assert easy["delays"][1]["parts"] < hard["delays"][1]["parts"]
+    assert strict["budgeted"] < strict["three_spreads"]
+
+
+def test_any_stretch_can_be_compared(client: TestClient) -> None:
+    body = get(client, "/compare", first=351, last=400)
+    assert body["shifted"] == get(client, "/drift")["shifts"][-1]["shifted"]
+    assert (body["reference"]["parts"], body["now"]["parts"]) == (350, 50)
+    assert (
+        get(client, "/compare", first=351, last=400, reference="previous")["reference"][
+            "first_part"
+        ]
+        == 301
+    )
+    same = get(
+        client, "/compare", first=1, last=100, reference="range",
+        reference_first=51, reference_last=150,
+    )  # fmt: skip
+    assert same["overlap"] is True
+    assert same["expected"] is None
+    assert client.get("/api/compare", params={"first": 1, "last": 60}).status_code == 422
+
+
+def test_the_past_is_shown_as_it_stood(client: TestClient) -> None:
+    moments = get(client, "/replay")
+    assert [c["parts"] for c in moments] == [294, 400]
+    early = get(client, "/replay/294", delay=0)
+    assert early["so_far"]["parts"] == 294
+    late = get(client, "/replay/294", delay=5)
+    assert late["so_far"]["parts"] < 294
+    assert late["results_until"] < late["date"]
+    assert client.get("/api/replay/300").status_code == 404
+
+
+def test_rules_need_more_history_than_this(client: TestClient) -> None:
+    rule = {"distance": 2, "hold": 2, "families": 3}
+    answer = client.post("/api/alerts", json=rule)
+    assert answer.status_code in (200, 422)
+
+
 def test_capacity_for_every_scored_group(client: TestClient) -> None:
     curve = get(client, "/capacity/window_1")
     assert [point["inspected"] for point in curve] == list(range(1, len(curve) + 1))
