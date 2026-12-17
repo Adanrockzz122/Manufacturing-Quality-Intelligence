@@ -3,8 +3,8 @@
 import { type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { about, alarmBudget, allParts, capacity, compareStretches, controlChart, dataQuality, deleteScenario, drift, driftMap, events, exportParts, failureMonitor, health, model, oneEvent, onsets, type Options, overview, partDetail, parts, periodShifts, ready, replay, replayMoment, replayRule, saveScenario, scenarios, score, signalDetail, signalFamilies, signalOnsets, signals, simulatePolicy, startProgress } from '../sdk.gen';
-import type { AboutData, AboutError, AboutResponse, AlarmBudgetData, AlarmBudgetError, AlarmBudgetResponse, AllPartsData, AllPartsError, AllPartsResponse, CapacityData, CapacityError, CapacityResponse, CompareStretchesData, CompareStretchesError, CompareStretchesResponse, ControlChartData, ControlChartError, ControlChartResponse, DataQualityData, DataQualityError, DataQualityResponse, DeleteScenarioData, DeleteScenarioError, DeleteScenarioResponse, DriftData, DriftError, DriftMapData, DriftMapError, DriftMapResponse, DriftResponse, EventsData, EventsError, EventsResponse, ExportPartsData, ExportPartsError, FailureMonitorData, FailureMonitorError, FailureMonitorResponse, HealthData, HealthError, HealthResponse, ModelData, ModelError, ModelResponse, OneEventData, OneEventError, OneEventResponse, OnsetsData, OnsetsError, OnsetsResponse, OverviewData, OverviewError, OverviewResponse, PartDetailData, PartDetailError, PartDetailResponse, PartsData, PartsError, PartsResponse, PeriodShiftsData, PeriodShiftsError, PeriodShiftsResponse, ReadyData, ReadyError, ReadyResponse, ReplayData, ReplayError, ReplayMomentData, ReplayMomentError, ReplayMomentResponse, ReplayResponse, ReplayRuleData, ReplayRuleError, ReplayRuleResponse, SaveScenarioData, SaveScenarioError, SaveScenarioResponse, ScenariosData, ScenariosError, ScenariosResponse, ScoreData, ScoreError, ScoreResponse2, SignalDetailData, SignalDetailError, SignalDetailResponse, SignalFamiliesData, SignalFamiliesError, SignalFamiliesResponse, SignalOnsetsData, SignalOnsetsError, SignalOnsetsResponse, SignalsData, SignalsError, SignalsResponse, SimulatePolicyData, SimulatePolicyError, SimulatePolicyResponse, StartProgressData, StartProgressError, StartProgressResponse } from '../types.gen';
+import { about, alarmBudget, allParts, capacity, challenge, compareStretches, controlChart, dataQuality, deleteScenario, drift, driftMap, events, exportParts, failureMonitor, foolYourself, health, league, ledger, model, oneEvent, onsets, type Options, overview, partDetail, parts, periodShifts, plantedFault, power, ready, replay, replayMoment, replayRule, reproduce, reproductions, saveScenario, scenarios, score, signalDetail, signalFamilies, signalOnsets, signals, simulatePolicy, startProgress, wholeProcess } from '../sdk.gen';
+import type { AboutData, AboutError, AboutResponse, AlarmBudgetData, AlarmBudgetError, AlarmBudgetResponse, AllPartsData, AllPartsError, AllPartsResponse, CapacityData, CapacityError, CapacityResponse, ChallengeData, ChallengeError, ChallengeResponse, CompareStretchesData, CompareStretchesError, CompareStretchesResponse, ControlChartData, ControlChartError, ControlChartResponse, DataQualityData, DataQualityError, DataQualityResponse, DeleteScenarioData, DeleteScenarioError, DeleteScenarioResponse, DriftData, DriftError, DriftMapData, DriftMapError, DriftMapResponse, DriftResponse, EventsData, EventsError, EventsResponse, ExportPartsData, ExportPartsError, FailureMonitorData, FailureMonitorError, FailureMonitorResponse, FoolYourselfData, FoolYourselfError, FoolYourselfResponse, HealthData, HealthError, HealthResponse, LeagueData, LeagueError, LeagueResponse, LedgerData, LedgerError, LedgerResponse, ModelData, ModelError, ModelResponse, OneEventData, OneEventError, OneEventResponse, OnsetsData, OnsetsError, OnsetsResponse, OverviewData, OverviewError, OverviewResponse, PartDetailData, PartDetailError, PartDetailResponse, PartsData, PartsError, PartsResponse, PeriodShiftsData, PeriodShiftsError, PeriodShiftsResponse, PlantedFaultData, PlantedFaultError, PlantedFaultResponse, PowerData, PowerError, PowerResponse, ReadyData, ReadyError, ReadyResponse, ReplayData, ReplayError, ReplayMomentData, ReplayMomentError, ReplayMomentResponse, ReplayResponse, ReplayRuleData, ReplayRuleError, ReplayRuleResponse, ReproduceData, ReproduceError, ReproduceResponse, ReproductionsData, ReproductionsError, ReproductionsResponse, SaveScenarioData, SaveScenarioError, SaveScenarioResponse, ScenariosData, ScenariosError, ScenariosResponse, ScoreData, ScoreError, ScoreResponse2, SignalDetailData, SignalDetailError, SignalDetailResponse, SignalFamiliesData, SignalFamiliesError, SignalFamiliesResponse, SignalOnsetsData, SignalOnsetsError, SignalOnsetsResponse, SignalsData, SignalsError, SignalsResponse, SimulatePolicyData, SimulatePolicyError, SimulatePolicyResponse, StartProgressData, StartProgressError, StartProgressResponse, WholeProcessData, WholeProcessError, WholeProcessResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -830,6 +830,184 @@ export const replayRuleMutation = (options?: Partial<Options<ReplayRuleData>>): 
     const mutationOptions: UseMutationOptions<ReplayRuleResponse, ReplayRuleError, Options<ReplayRuleData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await replayRule({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const ledgerQueryKey = (options?: Options<LedgerData>) => createQueryKey('ledger', options);
+
+/**
+ * Ledger
+ *
+ * Every claim the project made, with its test and whether it held.
+ */
+export const ledgerOptions = (options?: Options<LedgerData>) => queryOptions<LedgerResponse, LedgerError, LedgerResponse, ReturnType<typeof ledgerQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await ledger({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: ledgerQueryKey(options)
+});
+
+/**
+ * Challenge
+ *
+ * Ask a claim the questions that most false findings fail.
+ */
+export const challengeMutation = (options?: Partial<Options<ChallengeData>>): UseMutationOptions<ChallengeResponse, ChallengeError, Options<ChallengeData>> => {
+    const mutationOptions: UseMutationOptions<ChallengeResponse, ChallengeError, Options<ChallengeData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await challenge({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const powerQueryKey = (options?: Options<PowerData>) => createQueryKey('power', options);
+
+/**
+ * Power
+ *
+ * How many failures would settle whether parts can be ranked this well.
+ */
+export const powerOptions = (options?: Options<PowerData>) => queryOptions<PowerResponse, PowerError, PowerResponse, ReturnType<typeof powerQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await power({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: powerQueryKey(options)
+});
+
+export const foolYourselfQueryKey = (options?: Options<FoolYourselfData>) => createQueryKey('foolYourself', options);
+
+/**
+ * Fool Yourself
+ *
+ * Classic mistakes on random numbers, and what each safeguard does about them.
+ */
+export const foolYourselfOptions = (options?: Options<FoolYourselfData>) => queryOptions<FoolYourselfResponse, FoolYourselfError, FoolYourselfResponse, ReturnType<typeof foolYourselfQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await foolYourself({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: foolYourselfQueryKey(options)
+});
+
+export const leagueQueryKey = (options?: Options<LeagueData>) => createQueryKey('league', options);
+
+/**
+ * League
+ *
+ * Which method finds planted changes, at the same false alarm rate.
+ */
+export const leagueOptions = (options?: Options<LeagueData>) => queryOptions<LeagueResponse, LeagueError, LeagueResponse, ReturnType<typeof leagueQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await league({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: leagueQueryKey(options)
+});
+
+export const plantedFaultQueryKey = (options: Options<PlantedFaultData>) => createQueryKey('plantedFault', options);
+
+/**
+ * Planted Fault
+ *
+ * Plant one change in a real signal, and see whether and where it is found.
+ */
+export const plantedFaultOptions = (options: Options<PlantedFaultData>) => queryOptions<PlantedFaultResponse, PlantedFaultError, PlantedFaultResponse, ReturnType<typeof plantedFaultQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await plantedFault({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: plantedFaultQueryKey(options)
+});
+
+export const wholeProcessQueryKey = (options?: Options<WholeProcessData>) => createQueryKey('wholeProcess', options);
+
+/**
+ * Whole Process
+ *
+ * All families of signals watched at once, with limits checked on unseen parts.
+ */
+export const wholeProcessOptions = (options?: Options<WholeProcessData>) => queryOptions<WholeProcessResponse, WholeProcessError, WholeProcessResponse, ReturnType<typeof wholeProcessQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await wholeProcess({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: wholeProcessQueryKey(options)
+});
+
+export const reproductionsQueryKey = (options?: Options<ReproductionsData>) => createQueryKey('reproductions', options);
+
+/**
+ * Reproductions
+ *
+ * Published results that can be worked out again here, and how that went.
+ */
+export const reproductionsOptions = (options?: Options<ReproductionsData>) => queryOptions<ReproductionsResponse, ReproductionsError, ReproductionsResponse, ReturnType<typeof reproductionsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await reproductions({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: reproductionsQueryKey(options)
+});
+
+/**
+ * Reproduce
+ *
+ * Work one published result out again. One at a time, and never the holdout.
+ */
+export const reproduceMutation = (options?: Partial<Options<ReproduceData>>): UseMutationOptions<ReproduceResponse, ReproduceError, Options<ReproduceData>> => {
+    const mutationOptions: UseMutationOptions<ReproduceResponse, ReproduceError, Options<ReproduceData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await reproduce({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

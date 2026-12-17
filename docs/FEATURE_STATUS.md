@@ -43,26 +43,26 @@ What exists from [the proposal](FEATURE_DISCOVERY_AND_PRODUCT_EVOLUTION.md), and
 | M08 | Compare two parts | Planned |  |
 | M09 | Nearest neighbours | Planned |  |
 | M10 | Notes and findings | Planned |  |
-| M11 | Evidence ledger | Planned |  |
-| M12 | How much data would settle it? | Planned |  |
+| M11 | Evidence ledger | Built | Claims |
+| M12 | How much data would settle it? | Built | How much data? |
 | M13 | Score sandbox | Planned |  |
 | M14 | How sure is this score? | Planned |  |
 | M15 | Failure rate monitor | Built | Changes, When did the failure rate change? |
 | M16 | Drift map | Built | Drift map screen |
-| M17 | Fool yourself | Planned |  |
+| M17 | Fool yourself | Built | Fool yourself, on random numbers |
 | M18 | Inspection policy explorer | Planned |  |
 | M19 | Alert rules and daily digest | Built | Alert rules, with a digest inside the product. Nothing is sent, and real alerts need live data |
 | M20 | Likeness between neighbours | Built | Signals, the Likeness column and each signal's facts |
 | M21 | Workspaces and command palette | Planned |  |
-| M22 | Reproduce it here | Planned |  |
+| M22 | Reproduce it here | Built | Claims, Work it out again. LightGBM takes 48 minutes and is left to the command line |
 | L01 | Change events | Built | Overview, Changes, and a page for each event |
 | L02 | Time machine | Built | Time machine |
-| L03 | Multivariate monitor that does not cry wolf | Planned |  |
+| L03 | Multivariate monitor that does not cry wolf | Built | Whole process |
 | L04 | Operating states | Built | Changes, Operating states. Two states were found again, others were not |
 | L05 | Bring your own data | Planned |  |
-| L06 | Planted fault laboratory | Planned |  |
+| L06 | Planted fault laboratory | Built | Fault lab. A broken relationship between signals is tested but cannot be planted on the screen |
 | L07 | Investigation workbench | Planned |  |
-| L08 | Detector league | Planned |  |
+| L08 | Detector league | Built | Fault lab, Six methods |
 | L09 | Adaptation study | Planned |  |
 | L10 | A model that can decline | Planned |  |
 | L11 | Experiment planner | Planned |  |
@@ -73,7 +73,7 @@ What exists from [the proposal](FEATURE_DISCOVERY_AND_PRODUCT_EVOLUTION.md), and
 | L16 | Report studio | Planned |  |
 | L17 | People, roles and audit trail | Planned |  |
 | L18 | Measure less, know the same | Planned |  |
-| X01 | The sceptic | Planned |  |
+| X01 | The sceptic | Built | Challenge a claim. Verdicts are not filed in the ledger, which lists the project's own claims |
 | X02 | Virtual factory | Planned |  |
 | X03 | Quality gym | Planned |  |
 | X04 | Sealed prediction registry | Planned |  |

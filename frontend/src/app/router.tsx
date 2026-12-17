@@ -26,6 +26,24 @@ import {
 } from "../features/search";
 import { readPolicySearch, type PolicySearch } from "../features/simulator/policy";
 import {
+  CHALLENGE_DEFAULTS,
+  LAB_DEFAULTS,
+  LESSON_DEFAULTS,
+  PLAN_DEFAULTS,
+  readChallengeSearch,
+  readEvidenceSearch,
+  readLabSearch,
+  readLessonSearch,
+  readPlanSearch,
+  readWholeSearch,
+  type EvidenceSearch,
+  type ChallengeSearch,
+  type PlanSearch,
+  type LessonSearch,
+  type LabSearch,
+  type WholeSearch,
+} from "../features/evidence/search";
+import {
   CHART_DEFAULTS,
   COMPARE_DEFAULTS,
   readChartSearch,
@@ -222,6 +240,54 @@ const alerts = createRoute({
   component: lazyRouteComponent(() => import("../features/workbench/AlertRules"), "AlertRules"),
 });
 
+const evidence = createRoute({
+  getParentRoute: () => root,
+  path: "/evidence",
+  validateSearch: (raw: Partial<EvidenceSearch> & SearchSchemaInput) =>
+    readEvidenceSearch({ ...raw }),
+  component: lazyRouteComponent(() => import("../features/evidence/Evidence"), "Evidence"),
+});
+
+const challenge = createRoute({
+  getParentRoute: () => root,
+  path: "/challenge",
+  validateSearch: (raw: Partial<ChallengeSearch> & SearchSchemaInput) =>
+    readChallengeSearch({ ...raw }),
+  search: { middlewares: [stripSearchParams(CHALLENGE_DEFAULTS)] },
+  component: lazyRouteComponent(() => import("../features/evidence/Challenge"), "Challenge"),
+});
+
+const plan = createRoute({
+  getParentRoute: () => root,
+  path: "/plan",
+  validateSearch: (raw: Partial<PlanSearch> & SearchSchemaInput) => readPlanSearch({ ...raw }),
+  search: { middlewares: [stripSearchParams(PLAN_DEFAULTS)] },
+  component: lazyRouteComponent(() => import("../features/evidence/Plan"), "Plan"),
+});
+
+const lesson = createRoute({
+  getParentRoute: () => root,
+  path: "/lesson",
+  validateSearch: (raw: Partial<LessonSearch> & SearchSchemaInput) => readLessonSearch({ ...raw }),
+  search: { middlewares: [stripSearchParams(LESSON_DEFAULTS)] },
+  component: lazyRouteComponent(() => import("../features/evidence/Lesson"), "Lesson"),
+});
+
+const lab = createRoute({
+  getParentRoute: () => root,
+  path: "/lab",
+  validateSearch: (raw: Partial<LabSearch> & SearchSchemaInput) => readLabSearch({ ...raw }),
+  search: { middlewares: [stripSearchParams(LAB_DEFAULTS)] },
+  component: lazyRouteComponent(() => import("../features/evidence/FaultLab"), "FaultLab"),
+});
+
+const whole = createRoute({
+  getParentRoute: () => root,
+  path: "/whole",
+  validateSearch: (raw: Partial<WholeSearch> & SearchSchemaInput) => readWholeSearch({ ...raw }),
+  component: lazyRouteComponent(() => import("../features/evidence/Whole"), "Whole"),
+});
+
 const model = createRoute({
   getParentRoute: () => root,
   path: "/model",
@@ -260,6 +326,12 @@ export const createAppRouter = () =>
       compare,
       time,
       alerts,
+      evidence,
+      challenge,
+      plan,
+      lesson,
+      lab,
+      whole,
       queue,
       part,
       model,

@@ -2433,6 +2433,620 @@
           }
         }
       }
+    },
+    "/api/ledger": {
+      "get": {
+        "tags": [
+          "evidence"
+        ],
+        "summary": "Ledger",
+        "description": "Every claim the project made, with its test and whether it held.",
+        "operationId": "ledger",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ledger"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/challenge": {
+      "post": {
+        "tags": [
+          "evidence"
+        ],
+        "summary": "Challenge",
+        "description": "Ask a claim the questions that most false findings fail.",
+        "operationId": "challenge",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChallengeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Verdict"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/power": {
+      "get": {
+        "tags": [
+          "evidence"
+        ],
+        "summary": "Power",
+        "description": "How many failures would settle whether parts can be ranked this well.",
+        "operationId": "power",
+        "parameters": [
+          {
+            "name": "auc",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "exclusiveMaximum": 1,
+              "exclusiveMinimum": 0.5,
+              "default": 0.6,
+              "title": "Auc"
+            }
+          },
+          {
+            "name": "failure_rate",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "exclusiveMaximum": 1,
+              "exclusiveMinimum": 0,
+              "default": 0.066,
+              "title": "Failure Rate"
+            }
+          },
+          {
+            "name": "likeness",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "maximum": 10,
+              "minimum": 1,
+              "description": "Design effect",
+              "default": 1,
+              "title": "Likeness"
+            },
+            "description": "Design effect"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Power"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/lesson": {
+      "get": {
+        "tags": [
+          "evidence"
+        ],
+        "summary": "Fool Yourself",
+        "description": "Classic mistakes on random numbers, and what each safeguard does about them.",
+        "operationId": "fool_yourself",
+        "parameters": [
+          {
+            "name": "seed",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Seed"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Lesson"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/league": {
+      "get": {
+        "tags": [
+          "evidence"
+        ],
+        "summary": "League",
+        "description": "Which method finds planted changes, at the same false alarm rate.",
+        "operationId": "league",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/League"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/fault/{signal}": {
+      "get": {
+        "tags": [
+          "evidence"
+        ],
+        "summary": "Planted Fault",
+        "description": "Plant one change in a real signal, and see whether and where it is found.",
+        "operationId": "planted_fault",
+        "parameters": [
+          {
+            "name": "signal",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^S\\d{3}$",
+              "examples": [
+                "S060"
+              ],
+              "title": "Signal"
+            }
+          },
+          {
+            "name": "fault",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "step",
+                "slope",
+                "noise",
+                "stuck"
+              ],
+              "type": "string",
+              "default": "step",
+              "title": "Fault"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "maximum": 10,
+              "minimum": 0,
+              "default": 1,
+              "title": "Size"
+            }
+          },
+          {
+            "name": "at",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 700,
+              "minimum": 100,
+              "default": 400,
+              "title": "At"
+            }
+          },
+          {
+            "name": "seed",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Seed"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlantedFault"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/whole-process": {
+      "get": {
+        "tags": [
+          "evidence"
+        ],
+        "summary": "Whole Process",
+        "description": "All families of signals watched at once, with limits checked on unseen parts.",
+        "operationId": "whole_process",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WholeProcess"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reproductions": {
+      "get": {
+        "tags": [
+          "evidence"
+        ],
+        "summary": "Reproductions",
+        "description": "Published results that can be worked out again here, and how that went.",
+        "operationId": "reproductions",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Reproduction"
+                  },
+                  "type": "array",
+                  "title": "Response Reproductions"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reproductions/{name}": {
+      "post": {
+        "tags": [
+          "evidence"
+        ],
+        "summary": "Reproduce",
+        "description": "Work one published result out again. One at a time, and never the holdout.",
+        "operationId": "reproduce",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reproduction"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2695,6 +3309,43 @@
         "title": "Caution",
         "description": "What the final holdout showed. Sent with every risk, so it cannot be overlooked."
       },
+      "ChallengeRequest": {
+        "properties": {
+          "signal": {
+            "type": "string",
+            "pattern": "^S\\d{3}$",
+            "title": "Signal"
+          },
+          "claim": {
+            "type": "string",
+            "enum": [
+              "differs",
+              "shifted"
+            ],
+            "title": "Claim"
+          },
+          "period": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "signal",
+          "claim"
+        ],
+        "title": "ChallengeRequest"
+      },
       "ChartAlarm": {
         "properties": {
           "part_id": {
@@ -2815,6 +3466,81 @@
           "events"
         ],
         "title": "Checkpoint"
+      },
+      "Claim": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "claim": {
+            "type": "string",
+            "title": "Claim"
+          },
+          "test": {
+            "type": "string",
+            "title": "Test"
+          },
+          "result": {
+            "type": "string",
+            "title": "Result"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "held",
+              "failed",
+              "unclear",
+              "explored"
+            ],
+            "title": "Status",
+            "description": "Explored means it was noticed in the data, not predicted beforehand"
+          },
+          "planned": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned",
+            "description": "The commit that fixed the test before it was run"
+          },
+          "record": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Record"
+          },
+          "consequence": {
+            "type": "string",
+            "title": "Consequence"
+          },
+          "screen": {
+            "type": "string",
+            "title": "Screen"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "claim",
+          "test",
+          "result",
+          "status",
+          "planned",
+          "record",
+          "consequence",
+          "screen"
+        ],
+        "title": "Claim"
       },
       "ComparedSignal": {
         "properties": {
@@ -3605,6 +4331,52 @@
         ],
         "title": "FailureMonitor"
       },
+      "FalseAlarmCheck": {
+        "properties": {
+          "textbook": {
+            "type": "number",
+            "title": "Textbook"
+          },
+          "honest": {
+            "type": "number",
+            "title": "Honest"
+          }
+        },
+        "type": "object",
+        "required": [
+          "textbook",
+          "honest"
+        ],
+        "title": "FalseAlarmCheck"
+      },
+      "FalseAlarms": {
+        "properties": {
+          "detector": {
+            "type": "string",
+            "title": "Detector"
+          },
+          "rate": {
+            "type": "number",
+            "title": "Rate"
+          },
+          "low": {
+            "type": "number",
+            "title": "Low"
+          },
+          "high": {
+            "type": "number",
+            "title": "High"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detector",
+          "rate",
+          "low",
+          "high"
+        ],
+        "title": "FalseAlarms"
+      },
       "Families": {
         "properties": {
           "families": {
@@ -3683,6 +4455,24 @@
         ],
         "title": "Family"
       },
+      "FamilyShare": {
+        "properties": {
+          "signal": {
+            "type": "string",
+            "title": "Signal"
+          },
+          "share": {
+            "type": "number",
+            "title": "Share"
+          }
+        },
+        "type": "object",
+        "required": [
+          "signal",
+          "share"
+        ],
+        "title": "FamilyShare"
+      },
       "Finding": {
         "properties": {
           "severity": {
@@ -3717,6 +4507,38 @@
           "affected"
         ],
         "title": "Finding"
+      },
+      "FurthestPart": {
+        "properties": {
+          "part": {
+            "type": "integer",
+            "title": "Part"
+          },
+          "date": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Date"
+          },
+          "distance": {
+            "type": "number",
+            "title": "Distance"
+          },
+          "families": {
+            "items": {
+              "$ref": "#/components/schemas/FamilyShare"
+            },
+            "type": "array",
+            "title": "Families"
+          }
+        },
+        "type": "object",
+        "required": [
+          "part",
+          "date",
+          "distance",
+          "families"
+        ],
+        "title": "FurthestPart"
       },
       "Gap": {
         "properties": {
@@ -3851,6 +4673,166 @@
           "high"
         ],
         "title": "KnownRate"
+      },
+      "League": {
+        "properties": {
+          "trials": {
+            "type": "integer",
+            "title": "Trials"
+          },
+          "rate": {
+            "type": "number",
+            "title": "Rate"
+          },
+          "reference": {
+            "type": "integer",
+            "title": "Reference"
+          },
+          "signals": {
+            "type": "integer",
+            "title": "Signals"
+          },
+          "faults": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Faults"
+          },
+          "false_alarms": {
+            "items": {
+              "$ref": "#/components/schemas/FalseAlarms"
+            },
+            "type": "array",
+            "title": "False Alarms"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/LeagueRow"
+            },
+            "type": "array",
+            "title": "Results"
+          }
+        },
+        "type": "object",
+        "required": [
+          "trials",
+          "rate",
+          "reference",
+          "signals",
+          "faults",
+          "false_alarms",
+          "results"
+        ],
+        "title": "League"
+      },
+      "LeagueRow": {
+        "properties": {
+          "detector": {
+            "type": "string",
+            "title": "Detector"
+          },
+          "fault": {
+            "type": "string",
+            "title": "Fault"
+          },
+          "size": {
+            "type": "number",
+            "title": "Size"
+          },
+          "parts": {
+            "type": "integer",
+            "title": "Parts"
+          },
+          "found": {
+            "type": "number",
+            "title": "Found"
+          },
+          "low": {
+            "type": "number",
+            "title": "Low"
+          },
+          "high": {
+            "type": "number",
+            "title": "High"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detector",
+          "fault",
+          "size",
+          "parts",
+          "found",
+          "low",
+          "high"
+        ],
+        "title": "LeagueRow"
+      },
+      "Ledger": {
+        "properties": {
+          "claims": {
+            "items": {
+              "$ref": "#/components/schemas/Claim"
+            },
+            "type": "array",
+            "title": "Claims"
+          }
+        },
+        "type": "object",
+        "required": [
+          "claims"
+        ],
+        "title": "Ledger"
+      },
+      "Lesson": {
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "title": "Seed"
+          },
+          "searching": {
+            "items": {
+              "$ref": "#/components/schemas/Safeguard"
+            },
+            "type": "array",
+            "title": "Searching"
+          },
+          "later": {
+            "$ref": "#/components/schemas/SecondLook"
+          },
+          "chosen_outside": {
+            "type": "number",
+            "title": "Chosen Outside"
+          },
+          "chosen_inside": {
+            "type": "number",
+            "title": "Chosen Inside"
+          },
+          "peeked": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Peeked"
+          },
+          "first_look": {
+            "type": "number",
+            "title": "First Look"
+          }
+        },
+        "type": "object",
+        "required": [
+          "seed",
+          "searching",
+          "later",
+          "chosen_outside",
+          "chosen_inside",
+          "peeked",
+          "first_look"
+        ],
+        "title": "Lesson",
+        "description": "Made from random numbers. Nothing here describes SECOM."
       },
       "LinksCheck": {
         "properties": {
@@ -4624,6 +5606,127 @@
         ],
         "title": "Plan"
       },
+      "PlantedFault": {
+        "properties": {
+          "signal": {
+            "type": "string",
+            "title": "Signal"
+          },
+          "values": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Values"
+          },
+          "planted_at": {
+            "type": "integer",
+            "title": "Planted At"
+          },
+          "found_at": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Found At",
+            "description": "Empty if the strongest change could be chance"
+          },
+          "strongest_at": {
+            "type": "integer",
+            "title": "Strongest At"
+          },
+          "p": {
+            "type": "number",
+            "title": "P"
+          }
+        },
+        "type": "object",
+        "required": [
+          "signal",
+          "values",
+          "planted_at",
+          "found_at",
+          "strongest_at",
+          "p"
+        ],
+        "title": "PlantedFault",
+        "description": "Semi-synthetic: real runs of one signal in a random order, with a planted change."
+      },
+      "Power": {
+        "properties": {
+          "auc": {
+            "type": "number",
+            "title": "Auc"
+          },
+          "failure_rate": {
+            "type": "number",
+            "title": "Failure Rate"
+          },
+          "failures_needed": {
+            "type": "integer",
+            "title": "Failures Needed"
+          },
+          "parts_needed": {
+            "type": "integer",
+            "title": "Parts Needed"
+          },
+          "margin": {
+            "type": "number",
+            "title": "Margin",
+            "description": "Half the width of the 95% interval with that many failures"
+          },
+          "curve": {
+            "items": {
+              "$ref": "#/components/schemas/PowerPoint"
+            },
+            "type": "array",
+            "title": "Curve"
+          },
+          "holdout_failures": {
+            "type": "integer",
+            "title": "Holdout Failures"
+          },
+          "holdout_chance": {
+            "type": "number",
+            "title": "Holdout Chance",
+            "description": "What the published final test could have confirmed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "auc",
+          "failure_rate",
+          "failures_needed",
+          "parts_needed",
+          "margin",
+          "curve",
+          "holdout_failures",
+          "holdout_chance"
+        ],
+        "title": "Power"
+      },
+      "PowerPoint": {
+        "properties": {
+          "failures": {
+            "type": "integer",
+            "title": "Failures"
+          },
+          "chance": {
+            "type": "number",
+            "title": "Chance"
+          }
+        },
+        "type": "object",
+        "required": [
+          "failures",
+          "chance"
+        ],
+        "title": "PowerPoint"
+      },
       "Progress": {
         "properties": {
           "step": {
@@ -4656,6 +5759,34 @@
           "failed"
         ],
         "title": "Progress"
+      },
+      "Question": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "reading": {
+            "type": "string",
+            "enum": [
+              "holds",
+              "fails",
+              "unclear"
+            ],
+            "title": "Reading"
+          },
+          "answer": {
+            "type": "string",
+            "title": "Answer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question",
+          "reading",
+          "answer"
+        ],
+        "title": "Question"
       },
       "RateChange": {
         "properties": {
@@ -4772,6 +5903,47 @@
           "contribution"
         ],
         "title": "Reason"
+      },
+      "Reproduction": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "about": {
+            "type": "string",
+            "title": "About"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "idle",
+              "waiting",
+              "running",
+              "matches",
+              "differs",
+              "failed"
+            ],
+            "title": "State"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "title",
+          "about",
+          "state",
+          "detail"
+        ],
+        "title": "Reproduction"
       },
       "RollingRate": {
         "properties": {
@@ -4908,6 +6080,34 @@
           "families"
         ],
         "title": "RuleRequest"
+      },
+      "Safeguard": {
+        "properties": {
+          "safeguard": {
+            "type": "string",
+            "enum": [
+              "none",
+              "tries",
+              "calendar"
+            ],
+            "title": "Safeguard"
+          },
+          "found": {
+            "type": "integer",
+            "title": "Found"
+          },
+          "of": {
+            "type": "integer",
+            "title": "Of"
+          }
+        },
+        "type": "object",
+        "required": [
+          "safeguard",
+          "found",
+          "of"
+        ],
+        "title": "Safeguard"
       },
       "ScenarioRequest": {
         "properties": {
@@ -5080,6 +6280,29 @@
           "failed"
         ],
         "title": "ScoredPart"
+      },
+      "SecondLook": {
+        "properties": {
+          "signal": {
+            "type": "string",
+            "title": "Signal"
+          },
+          "before": {
+            "type": "number",
+            "title": "Before"
+          },
+          "after": {
+            "type": "number",
+            "title": "After"
+          }
+        },
+        "type": "object",
+        "required": [
+          "signal",
+          "before",
+          "after"
+        ],
+        "title": "SecondLook"
       },
       "SeenEvent": {
         "properties": {
@@ -5850,6 +7073,37 @@
         ],
         "title": "Stretch"
       },
+      "Verdict": {
+        "properties": {
+          "claim": {
+            "type": "string",
+            "title": "Claim"
+          },
+          "verdict": {
+            "type": "string",
+            "title": "Verdict"
+          },
+          "survived": {
+            "type": "boolean",
+            "title": "Survived"
+          },
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/Question"
+            },
+            "type": "array",
+            "title": "Answers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "claim",
+          "verdict",
+          "survived",
+          "answers"
+        ],
+        "title": "Verdict"
+      },
       "Week": {
         "properties": {
           "parts": {
@@ -5888,6 +7142,87 @@
           "week"
         ],
         "title": "Week"
+      },
+      "WholePoint": {
+        "properties": {
+          "part": {
+            "type": "integer",
+            "title": "Part"
+          },
+          "date": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Date"
+          },
+          "fixed": {
+            "type": "number",
+            "title": "Fixed",
+            "description": "Distance from the first parts, as a multiple of the limit"
+          },
+          "moving": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Moving",
+            "description": "The same against the parts just before"
+          }
+        },
+        "type": "object",
+        "required": [
+          "part",
+          "date",
+          "fixed",
+          "moving"
+        ],
+        "title": "WholePoint"
+      },
+      "WholeProcess": {
+        "properties": {
+          "families": {
+            "type": "integer",
+            "title": "Families"
+          },
+          "reference": {
+            "type": "integer",
+            "title": "Reference"
+          },
+          "rate": {
+            "type": "number",
+            "title": "Rate"
+          },
+          "false_alarms": {
+            "$ref": "#/components/schemas/FalseAlarmCheck"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/WholePoint"
+            },
+            "type": "array",
+            "title": "Points"
+          },
+          "furthest": {
+            "items": {
+              "$ref": "#/components/schemas/FurthestPart"
+            },
+            "type": "array",
+            "title": "Furthest"
+          }
+        },
+        "type": "object",
+        "required": [
+          "families",
+          "reference",
+          "rate",
+          "false_alarms",
+          "points",
+          "furthest"
+        ],
+        "title": "WholeProcess"
       }
     }
   }

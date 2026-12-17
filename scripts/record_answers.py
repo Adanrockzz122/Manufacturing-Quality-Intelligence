@@ -26,6 +26,13 @@ GET = [
     "/alarm-budget?per_day=1",
     "/compare?first=600&last=800&reference=before&reference_first=1&reference_last=392",
     "/replay",
+    "/ledger",
+    "/power?auc=0.6&failure_rate=0.066&likeness=1",
+    "/lesson?seed=0",
+    "/league",
+    "/fault/S060?fault=step&size=1&at=400&seed=0",
+    "/whole-process",
+    "/reproductions",
 ]
 POST: dict[str, Any] = {
     "/alerts": {"watch": "readings", "distance": 2, "hold": 2, "families": 5},
@@ -39,7 +46,7 @@ def shorten(value: Any, keep: int = 150) -> Any:
     if isinstance(value, float):
         return float(f"{value:.4g}")
     if isinstance(value, list):
-        step = max(1, len(value) // keep) if len(value) != 590 else 1
+        step = max(1, len(value) // keep) if len(value) not in (590, 576) else 1
         return [shorten(v, keep) for v in value[::step]]
     return value
 
@@ -86,6 +93,10 @@ def main() -> int:
                 answer = client.post(f"/api{path}", json=body)
                 answer.raise_for_status()
                 answers[path] = answer.json()
+            # Two answers from one address, so these are kept by what was asked.
+            for claim in ("differs", "shifted"):
+                body = {"signal": "S001", "claim": claim, "period": 3}
+                answers[f"/challenge#{claim}"] = client.post("/api/challenge", json=body).json()
     finally:
         with admin.connect() as connection:
             connection.execute(text(f'DROP DATABASE "{settings.db_name}" WITH (FORCE)'))

@@ -126,6 +126,7 @@ test("a phone reaches every screen from its menu", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await open(page);
   await page.getByRole("button", { name: "Open menu" }).click();
+  await page.getByRole("button", { name: "Experimental" }).click();
   await page.getByRole("link", { name: "Inspection queue" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Inspection queue" })).toBeVisible();
   await expect(page.getByRole("dialog")).toBeHidden();
