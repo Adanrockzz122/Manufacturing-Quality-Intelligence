@@ -49,11 +49,15 @@ def explain(fitted: BaseEstimator, X_background: np.ndarray, X: np.ndarray) -> E
             explain(member.estimator, X_background, X) for member in fitted.calibrated_classifiers_
         ]
         # A signal that one member dropped contributed nothing to that member's score.
-        tables = [m.contributions.reindex(columns=SIGNALS, fill_value=0.0) for m in members]
-        average = sum(tables[1:], tables[0]) / len(tables)
         used = [s for s in SIGNALS if any(s in m.contributions for m in members)]
+        place = {signal: column for column, signal in enumerate(used)}
+        total = np.zeros((len(X), len(used)))
+        for member in members:
+            columns = [place[str(signal)] for signal in member.contributions]
+            total[:, columns] += member.contributions.to_numpy()
         base = float(np.mean([m.base_value for m in members]))
-        return Explanation(average[used], base, members[0].scale)
+        average = pd.DataFrame(total / len(members), columns=used)
+        return Explanation(average, base, members[0].scale)
     pipeline: Pipeline = fitted.best_estimator_ if isinstance(fitted, GridSearchCV) else fitted
     return _explain_pipeline(pipeline, X_background, X)
 
@@ -71,8 +75,9 @@ def _explain_pipeline(pipeline: Pipeline, X_background: np.ndarray, X: np.ndarra
         contributions, base = values.values[..., 1], values.base_values[..., 1]
         scale = "probability"
     elif isinstance(model, LGBMClassifier):
-        values = shap.TreeExplainer(model.booster_)(ready)
-        contributions, base, scale = values.values, values.base_values, "log-odds"
+        # LightGBM computes the same exact SHAP values itself, many times faster for one part.
+        with_base = np.asarray(model.booster_.predict(ready, pred_contrib=True))
+        contributions, base, scale = with_base[:, :-1], with_base[:, -1], "log-odds"
     else:
         raise TypeError(f"no explainer for {type(model).__name__}")
     return Explanation(pd.DataFrame(contributions, columns=names), float(np.ravel(base)[0]), scale)

@@ -73,6 +73,7 @@ The resolution and TypeScript checks ran in a temporary folder.
 
 ## Compatibility notes
 
+- **Starlette's test client now needs `httpx2`.** Its name resembles a lookalike package, so it was checked first: the Pydantic organisation publishes it, httpx's author is credited, and both Starlette and FastAPI list it.
 - **TypeScript 7.** typescript-eslint supports versions below 6.1. `openapi-typescript`, our first choice of generator, stops at 5. `@hey-api/openapi-ts` says it accepts 7 but fails on it. We use 6.0.3 with that generator, and look again in Batch 12.
 - **`@hey-api/openapi-ts` is below version 1.0**, so it is pinned exactly and its output is committed and reviewed.
 - **FastAPI, Uvicorn, SHAP, Pandera and Ruff are also below 1.0.** They are mature, but minor updates can break things, so they are upgraded deliberately.
