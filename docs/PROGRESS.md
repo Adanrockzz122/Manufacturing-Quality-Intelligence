@@ -1,7 +1,7 @@
 # Progress
 
-**Current state:** Batch 8 complete. The chosen model met the go criteria narrowly, then showed no skill on the final holdout.
-**Next:** Batches 9 to 11, which are needed whatever is decided. Batch 12, the interface, waits for D-013.
+**Current state:** Batch 9 complete. The chosen model met the go criteria narrowly, then showed no skill on the final holdout.
+**Next:** Batches 10 and 11, which are needed whatever is decided. Batch 12, the interface, waits for D-013.
 
 ## Waiting on the owner
 
@@ -335,3 +335,21 @@ The rehearsal also confirmed that a run reproduces exactly from its manifest.
 | CI | See the pull request for `batch/08-explanations` |
 
 **Known limitation:** contributions are in log-odds before calibration, so they do not add up to the displayed risk.
+
+---
+
+## Batch 9: Quality analytics, prioritisation and simulation (2026-12-17)
+
+**Implemented:** trends, signal summaries, shift detection, model health, the inspection queue, capacity curves, and a policy simulator. One command builds every table the interface needs.
+
+**Findings:** in [ANALYTICS.md](ANALYTICS.md). The process keeps shifting, the links between a few signals and failure persist, and with today's model random inspection beats risk-based inspection at a 20% budget.
+
+| Test | Result |
+|---|---|
+| Full check, 182 tests | Pass |
+| Real-data suite, 6 tests | Pass |
+| Simulator against hand-worked cases and extremes | Pass |
+| Shift detection: false alarms on independent data | About 5%, as intended |
+| CI | See the pull request for `batch/09-analytics` |
+
+**Known limitation:** shift counts are inflated, because neighbouring parts are alike and the test assumes they are independent.

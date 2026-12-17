@@ -1,0 +1,65 @@
+"""Detect signals whose distribution has moved away from a reference period."""
+
+import numpy as np
+import pandas as pd
+from scipy import stats
+
+from mqi.data.columns import SIGNALS
+
+N_BINS = 5
+# A widely used convention: below 0.1 is stable, above 0.2 is a material shift.
+MATERIAL_SHIFT = 0.2
+
+
+def stability_index(reference: np.ndarray, current: np.ndarray) -> tuple[float, float]:
+    """Population stability index, and the chance of one this large without any shift.
+
+    Bins hold equal shares of the reference, and missing values have a bin of their own.
+    With small samples the index is well above zero even when nothing has changed, so the
+    probability matters as much as the size. It uses the index's chi-squared approximation.
+    """
+    edges = np.unique(np.nanquantile(reference, np.linspace(0, 1, N_BINS + 1)[1:-1]))
+    before, after = (_counts(values, edges) for values in (reference, current))
+    used = (before + after) > 0
+    before, after = before[used], after[used]
+    if len(before) < 2:
+        return 0.0, 1.0
+    # Half a part is added to each bin, so an empty bin does not give an infinite index.
+    p, q = ((c + 0.5) / (c.sum() + 0.5 * len(c)) for c in (before, after))
+    index = float(((q - p) * np.log(q / p)).sum())
+    spread = 1 / before.sum() + 1 / after.sum()
+    return index, float(stats.chi2.sf(index / spread, len(before) - 1))
+
+
+def _counts(values: np.ndarray, edges: np.ndarray) -> np.ndarray:
+    present = values[~np.isnan(values)]
+    binned = np.bincount(np.searchsorted(edges, present, side="right"), minlength=len(edges) + 1)
+    return np.append(binned, len(values) - len(present)).astype(float)
+
+
+def shifted_signals(reference: pd.DataFrame, current: pd.DataFrame) -> pd.DataFrame:
+    """Compare every signal with the reference, worst first.
+
+    A shift is reported only if it is both material in size and unlikely to be chance
+    after allowing for the number of signals tested.
+    """
+    signals = [s for s in SIGNALS if reference[s].notna().any()]
+    rows = [stability_index(reference[s].to_numpy(), current[s].to_numpy()) for s in signals]
+    result = pd.DataFrame(rows, index=signals, columns=["index", "p"])
+    result["q"] = stats.false_discovery_control(result["p"])
+    result["shifted"] = (result["index"] > MATERIAL_SHIFT) & (result["q"] < 0.05)
+    return result.sort_values("index", ascending=False)
+
+
+def shifts_by_period(parts: pd.DataFrame, periods: np.ndarray) -> pd.DataFrame:
+    """Replay the timeline: compare each period with all the periods before it."""
+    rows = {}
+    for period in np.unique(periods)[1:]:
+        found = shifted_signals(parts[periods < period], parts[periods == period])
+        rows[int(period)] = {
+            "parts": int((periods == period).sum()),
+            "shifted": int(found["shifted"].sum()),
+            "compared": len(found),
+            "worst": tuple(found.index[found["shifted"]][:5]),
+        }
+    return pd.DataFrame.from_dict(rows, orient="index")
