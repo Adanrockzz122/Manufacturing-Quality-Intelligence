@@ -28,6 +28,7 @@ Predicts which manufactured parts are likely to fail quality control, ranks them
 | [Roadmap](docs/IMPLEMENTATION_ROADMAP.md) | Batches 0 to 17 |
 | [Decisions](docs/DECISIONS.md) | What was chosen and why |
 | [Testing](docs/TESTING.md) | Test strategy and model evaluation |
+| [Analytics](docs/ANALYTICS.md) | What the data shows about signals, shifts and failures |
 | [Model card](docs/MODEL_CARD.md) | Results, with their uncertainty and limits |
 | [Technology](docs/TECHNOLOGY.md) | Versions, compatibility and upgrade policy |
 | [Workflow](docs/WORKFLOW.md) | Git, Trail-Code and Claude Code |
