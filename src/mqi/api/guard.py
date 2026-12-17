@@ -62,7 +62,7 @@ def install(app: FastAPI) -> None:
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
     ) -> Response:
         response: Response
-        if request.method == "POST" and _too_large(request.headers.get("content-length")):
+        if request.method in ("POST", "PUT") and _too_large(request.headers.get("content-length")):
             response = respond(413, "too_large", "The request is too large, or gives no length.")
         else:
             response = await call_next(request)
