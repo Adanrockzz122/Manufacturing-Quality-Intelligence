@@ -11,7 +11,7 @@ from mqi.data.columns import FAILED, SIGNALS
 from mqi.data.periods import time_blocks
 from mqi.data.synthetic import synthetic_parts
 
-QUICK = Settings(permutations=200, redraws=60)
+QUICK = Settings(permutations=200, redraws=60, resamples=200)
 
 
 @pytest.fixture(scope="module")
@@ -23,6 +23,7 @@ def test_links_that_do_not_exist_do_not_replicate(parts: pd.DataFrame) -> None:
     result = links_replicate(parts, QUICK)
     assert result["p"] > 0.05
     assert result["average_effect"] == pytest.approx(0.5, abs=0.05)
+    assert result["average_effect_low"] < 0.5 < result["average_effect_high"]
     assert result["parts"] == 1500 - robustness.EXPLORED_PARTS
 
 

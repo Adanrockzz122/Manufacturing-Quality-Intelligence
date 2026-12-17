@@ -32,6 +32,7 @@ MAIN_RUN = 28
 class Settings:
     permutations: int = 10_000
     redraws: int = 400
+    resamples: int = 2_000
     seed: int = 42
 
 
@@ -60,10 +61,24 @@ def links_replicate(parts: pd.DataFrame, settings: Settings) -> dict[str, Any]:
             members = np.flatnonzero(blocks == block)
             shuffled[members] = failed[rng.permutation(members)]
         chance.append(average(later[keep].assign(**{FAILED: shuffled})))
+    # Added after the first run, to show how large an effect the later parts still allow.
+    resampled = []
+    for _ in range(settings.resamples):
+        chosen = np.concatenate(
+            [
+                rng.choice(np.flatnonzero(blocks == b), (blocks == b).sum())
+                for b in np.unique(blocks)
+            ]
+        )
+        resampled.append(float(_effects(later[keep].iloc[chosen], blocks[chosen], signals).mean()))
+    low, high = np.quantile(resampled, [0.025, 0.975])
     return {
+        "signals": len(signals),
         "parts": len(later),
         "failures": int(failed.sum()),
         "average_effect": observed,
+        "average_effect_low": float(low),
+        "average_effect_high": float(high),
         "p": float((1 + (np.array(chance) >= observed).sum()) / (1 + settings.permutations)),
         "chance_95th_percentile": float(np.quantile(chance, 0.95)),
         "effects": {signal: float(effects[signal]) for signal in signals},
