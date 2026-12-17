@@ -18,11 +18,10 @@ import {
   type QueueSearch,
   type SignalsSearch,
 } from "../features/search";
+import { readPolicySearch, type PolicySearch } from "../features/simulator/policy";
 import { GALLERY_DEFAULTS, readGallerySearch } from "../gallery/search";
 import { PageHeader } from "../ui/page";
 import { AppShell } from "./AppShell";
-import { Planned } from "./Planned";
-import { EXPERIMENTAL } from "./screens";
 
 const root = createRootRoute({
   component: AppShell,
@@ -44,10 +43,6 @@ const home = createRoute({
     throw redirect({ to: "/overview", replace: true });
   },
 });
-
-const [, model, simulator] = EXPERIMENTAL;
-const planned = <P extends string>(path: P) =>
-  createRoute({ getParentRoute: () => root, path, component: () => <Planned path={path} /> });
 
 const overview = createRoute({
   getParentRoute: () => root,
@@ -91,6 +86,19 @@ const part = createRoute({
   component: lazyRouteComponent(() => import("../features/queue/Part"), "Part"),
 });
 
+const model = createRoute({
+  getParentRoute: () => root,
+  path: "/model",
+  component: lazyRouteComponent(() => import("../features/model/Model"), "Model"),
+});
+
+const simulator = createRoute({
+  getParentRoute: () => root,
+  path: "/simulator",
+  validateSearch: (raw: PolicySearch & SearchSchemaInput) => readPolicySearch({ ...raw }),
+  component: lazyRouteComponent(() => import("../features/simulator/Simulator"), "Simulator"),
+});
+
 const gallery = createRoute({
   getParentRoute: () => root,
   path: "/gallery",
@@ -101,16 +109,7 @@ const gallery = createRoute({
 
 export const createAppRouter = () =>
   createRouter({
-    routeTree: root.addChildren([
-      home,
-      overview,
-      signals,
-      queue,
-      part,
-      planned(model.path),
-      planned(simulator.path),
-      gallery,
-    ]),
+    routeTree: root.addChildren([home, overview, signals, queue, part, model, simulator, gallery]),
     scrollRestoration: true,
   });
 

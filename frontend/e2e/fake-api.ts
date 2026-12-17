@@ -9,12 +9,17 @@ import type {
   PartDetail,
   PartPage,
   PeriodShifts,
+  ScenarioRequest,
+  ScenarioResponse,
   ScoredPart,
   Signal,
   SignalDetail,
   SignalPage,
   SignalPeriod,
+  SimulationRequest,
+  SimulationResponse,
 } from "../src/api/client";
+import { savingAt } from "../src/features/simulator/saving";
 import { CAUTION, PART_A, PERIODS, SHIFTS, SIGNALS } from "../src/gallery/sample";
 
 /** Answers for the API, made from the gallery's synthetic data. The generated types keep their
@@ -128,7 +133,58 @@ export const model: ModelDetail = {
   calibrated: true,
   commit: "0".repeat(40),
   loaded_at: "2030-06-14T09:00:00Z",
-  record: {},
+  data_sha256: "0".repeat(64),
+  evidence: [
+    {
+      source: "validation",
+      parts: 1176,
+      failures: 80,
+      roc_auc: { value: 0.631, low: 0.571, high: 0.691 },
+    },
+    {
+      source: "later_windows",
+      parts: 705,
+      failures: 22,
+      roc_auc: { value: 0.612, low: 0.468, high: 0.744 },
+    },
+    {
+      source: "holdout",
+      parts: PARTS,
+      failures: FAILURES,
+      roc_auc: { value: 0.533, low: 0.416, high: 0.646 },
+    },
+  ],
+  shuffle_p: 0.005,
+  holdout_results: [
+    {
+      model: "lightgbm",
+      chosen: true,
+      roc_auc: { value: 0.539, low: 0.425, high: 0.65 },
+      pr_auc: { value: 0.067, low: 0.044, high: 0.107 },
+      found_at_20_percent: { value: 0.167, low: 0.04, high: 0.321 },
+    },
+    {
+      model: "no_skill",
+      chosen: false,
+      roc_auc: { value: 0.5, low: 0.5, high: 0.5 },
+      pr_auc: { value: 0.061, low: 0.038, high: 0.084 },
+      found_at_20_percent: { value: 0.2, low: 0.2, high: 0.2 },
+    },
+  ],
+  calibration: [0.02, 0.03, 0.04, 0.05, 0.09].map((predicted) => ({
+    parts: 78,
+    failures: 5,
+    predicted,
+    rate: 0.064,
+    low: 0.028,
+    high: 0.141,
+  })),
+  drivers: [
+    { signal: "S060", median_rank: 1, folds_in_top_10: 10 },
+    { signal: "S001", median_rank: 4, folds_in_top_10: 10 },
+  ],
+  driver_folds: 10,
+  drivers_ever: 31,
   health: [
     {
       scored_by: "holdout",
@@ -143,6 +199,21 @@ export const model: ModelDetail = {
   ],
   capacity,
 };
+
+function simulate(assumptions: SimulationRequest): SimulationResponse {
+  const at = (found: number) => savingAt(assumptions, found);
+  const cost = -at(0);
+  const gain = at(1) + cost;
+  return {
+    caution: CAUTION,
+    simulated: true,
+    assumptions,
+    recall: { value: 0.167, low: 0.04, high: 0.321 },
+    saving: { value: at(0.167), low: at(0.04), high: at(0.321) },
+    saving_with_random_inspection: at(assumptions.inspected_share),
+    break_even_recall: gain > 0 && cost <= gain ? cost / gain : null,
+  };
+}
 
 function partPage(query: URLSearchParams): PartPage {
   const [limit, offset] = [Number(query.get("limit")), Number(query.get("offset"))];
@@ -185,6 +256,7 @@ const problem = (status: number, message: string) => ({
 
 /** Catches every request, so that no test can quietly rely on a real API that happens to run. */
 export async function fakeApi(page: Page) {
+  let scenarios: ScenarioResponse[] = [];
   await page.route("**/api/**", (route) => {
     const url = new URL(route.request().url());
     const path = url.pathname.replace("/api", "");
@@ -195,6 +267,21 @@ export async function fakeApi(page: Page) {
     if (path === "/overview") return route.fulfill({ json: overview });
     if (path === "/drift") return route.fulfill({ json: drift });
     if (shiftPeriod) return route.fulfill({ json: shiftsOf(Number(shiftPeriod)) });
+    if (path === "/simulate")
+      return route.fulfill({ json: simulate(route.request().postDataJSON() as SimulationRequest) });
+    if (path === "/scenarios" && route.request().method() === "POST") {
+      const asked = route.request().postDataJSON() as ScenarioRequest;
+      if (scenarios.some((s) => s.name === asked.name))
+        return route.fulfill(problem(409, `A scenario named '${asked.name}' already exists.`));
+      const saved = { ...asked, id: scenarios.length + 1, created_at: "2030-06-14T09:00:00Z" };
+      scenarios = [saved, ...scenarios];
+      return route.fulfill({ status: 201, json: saved });
+    }
+    if (path.startsWith("/scenarios/")) {
+      scenarios = scenarios.filter((s) => `/scenarios/${s.id}` !== path);
+      return route.fulfill({ status: 204 });
+    }
+    if (path === "/scenarios") return route.fulfill({ json: scenarios });
     if (path === "/model") return route.fulfill({ json: model });
     if (path === "/parts") return route.fulfill({ json: partPage(url.searchParams) });
     if (id) {
