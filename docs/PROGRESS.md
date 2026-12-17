@@ -618,6 +618,8 @@ Nothing about the model, its criteria, its evaluation or its holdout result chan
 | With the interface installed, a wrong method on an API address gave 404 instead of 405 | The interface leaves API addresses alone |
 | `--reproduce` worked for the baselines only | Works for the candidates too |
 | The interface was tested in one browser engine | Chromium, Firefox and WebKit, also in CI. No fault was found in the product, one in a test |
+| After the audit was merged, CI failed on `main`. One test reloaded the page before a save had reached the server | The test waits for the save. It had passed on the pull request by luck |
+| A slow accessibility scan led to a slow page: stepping through signals took 0.9 s in Firefox and 1.2 s in WebKit | 0.4 s and 0.5 s. The table draws 50 rows until asked for all, and the chart with 1,500 dots uses a canvas. Both were measured |
 | The coverage target was written down but not enforced | Enforced by `scripts/check.py`. Features, models and analytics are at 92% or more each |
 | Stale statements in five documents | Corrected |
 
@@ -637,7 +639,7 @@ Nothing about the model, its criteria, its evaluation or its holdout result chan
 |---|---|
 | Python checks | 234 pass |
 | Database and API | 41 pass |
-| Component tests | 71 pass |
+| Component tests | 72 pass |
 | Browser tests, with made-up answers | 59 in each of three engines |
 | Real product with real data | 6 in each of three engines |
 
