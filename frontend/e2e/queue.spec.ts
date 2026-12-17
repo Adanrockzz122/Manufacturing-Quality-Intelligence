@@ -55,6 +55,7 @@ for (const theme of ["light", "dark"] as const) {
 
 test("from the overview to an explained part and back, with the place kept", async ({ page }) => {
   await page.goto("/overview");
+  await page.getByRole("button", { name: "Experimental" }).click();
   await page.getByRole("link", { name: "Inspection queue" }).click();
   await page.getByRole("button", { name: "Next" }).click();
   await expect(page.getByText("Page 2 of 8")).toBeVisible();
