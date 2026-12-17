@@ -142,7 +142,8 @@ def test_the_past_is_shown_as_it_stood(client: TestClient) -> None:
 def test_rules_need_more_history_than_this(client: TestClient) -> None:
     rule = {"distance": 2, "hold": 2, "families": 3}
     answer = client.post("/api/alerts", json=rule)
-    assert answer.status_code in (200, 422)
+    assert answer.status_code == 422
+    assert "420 parts are needed" in answer.json()["error"]["message"]
 
 
 def test_capacity_for_every_scored_group(client: TestClient) -> None:
