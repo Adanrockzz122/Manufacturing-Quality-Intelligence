@@ -120,3 +120,30 @@ Control charts, comparisons and alert rules are worked out on request, from the 
 | Time machine | Changing every later part changes nothing at an earlier checkpoint |
 
 **What the time machine shows.** The event around 4 September stood out by 11 September, seven days later, and in every look after that. The one around 13 August came and went. That agrees with its narrow margin in the whole record.
+
+## Which method finds changes soonest?
+
+Written on 2026-12-18, before the comparison was run. **It was not committed before the results were read,** as it should have been: a style check refused the commit, and that was noticed too late. The plan below was not changed after the run, but only this note vouches for that. The record is [results/league.json](results/league.json).
+
+- **Question:** at the same false alarm rate, which of six methods finds a planted change most often, and after how few parts?
+- **Background:** one signal from each family with at least 800 readings. Its own runs of 14 parts are put in a random order, so it varies like the real signal but holds no lasting change.
+- **Faults:** a step, a slope, more noise, and a sensor that hangs. Four sizes each.
+- **Methods:** stability index, Kolmogorov-Smirnov, energy distance, rank shift, EWMA, and change of spread. Each compares 14, 28, 56 or 112 new parts with 392 earlier ones.
+- **Fairness:** each method's limit is set on 1,000 backgrounds without a fault, so that 5% pass it. Another 1,000 check that rate.
+- **Reading:** a method is better than the stability index in use if its interval lies above the index's, for most combinations of fault, size and length in which either finds between 10% and 90%.
+- **Consequence:** none by itself. Replacing the published method would change headline figures, so it is the owner's decision.
+
+**Result: no method is better by this reading, so the stability index stays.**
+
+| Against the stability index | Better | Worse | Combinations that count |
+|---|---|---|---|
+| Change of spread | 14 | 22 | 47 |
+| Rank shift | 11 | 19 | 43 |
+| EWMA | 7 | 31 | 49 |
+| Kolmogorov-Smirnov | 6 | 6 | 39 |
+| Energy distance | 0 | 47 | 52 |
+
+- All six kept their false alarm rate: between 5.0% and 5.5% on the backgrounds that checked it.
+- The index is rarely the best at any one fault, and never blind. Rank shift finds small moves of the level sooner and misses a change of spread entirely. Change of spread is the reverse.
+- A move of one spread is found in 72% of cases after 28 parts, and a move of a quarter of a spread in 24% after 112. Smaller or shorter changes mostly go unnoticed.
+- The methods meet only the faults that were planted.
