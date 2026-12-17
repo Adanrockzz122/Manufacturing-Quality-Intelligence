@@ -31,6 +31,7 @@ Predicts which manufactured parts are likely to fail quality control, ranks them
 | [Analytics](docs/ANALYTICS.md) | What the data shows about signals, shifts and failures |
 | [Model card](docs/MODEL_CARD.md) | Results, with their uncertainty and limits |
 | [Technology](docs/TECHNOLOGY.md) | Versions, compatibility and upgrade policy |
+| [Runbook](docs/RUNBOOK.md) | Rebuild the results and run the database |
 | [Workflow](docs/WORKFLOW.md) | Git, Trail-Code and Claude Code |
 
 ## Set up

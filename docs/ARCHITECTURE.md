@@ -1,6 +1,6 @@
 # Architecture
 
-Status: direction approved on 2026-12-17. The toolchain, everything in `src/mqi` except `db` and `api` exists so far.
+Status: direction approved on 2026-12-17. The toolchain, everything in `src/mqi` except `api` exists so far.
 
 ## Shape
 
@@ -67,13 +67,16 @@ Dependencies run one way: `api -> db, analytics, features, models`. The `data`, 
 
 | Table | Holds |
 |---|---|
-| `model_run` | Manifest summary, metrics, active flag |
-| `part_score` | Part, test time, calibrated risk, rank, actual result, which fold scored it |
-| `part_signal` | Each part's measured values, for the part and signal screens |
-| `part_explanation` | Top contributions per scored part |
-| `signal_stat` | Distribution, missing rate and pass/fail difference, per signal and period |
-| `drift_stat` | Drift per feature group and period |
-| `scenario` | Saved simulator assumptions |
+| `part` | Each part's test time, result and period |
+| `part_signal` | Its measured values. Missing ones have no row |
+| `part_score` | Risk, rank, and which model scored it |
+| `part_explanation` | Its ten largest contributions |
+| `signal_stat`, `signal_period` | Each signal's link to failure, drift, and spread per period |
+| `period`, `weekly_failure`, `drift_stat` | Failure rates and shifts through time |
+| `model_run`, `model_health` | The model, its published results, and how its scores held up |
+| `scenario` | Saved simulator assumptions. The only table users write to |
+
+The schema is in `src/mqi/db/tables.py`.
 
 Risk is stored only for parts the scoring model was not trained on: each fold's later window, plus the holdout. Parts in the first training window have no score, and the interface says so.
 
