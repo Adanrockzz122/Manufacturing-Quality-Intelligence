@@ -3,7 +3,10 @@
 from datetime import datetime
 from typing import Annotated, Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, computed_field
+
+# A signal counts as linked to failure below this adjusted probability.
+LINKED_Q = 0.05
 
 
 class Response(BaseModel):
@@ -65,6 +68,29 @@ class Signal(Response):
     time_correlation: float | None
     time_q: float | None
 
+    @computed_field(description="Differs between passed and failed parts beyond chance")
+    def linked(self) -> bool:
+        return self.effect_q is not None and self.effect_q < LINKED_Q
+
+
+class SignalShift(Response):
+    signal: str
+    missing: float = Field(description="Share of this period's parts without a value")
+    missing_before: float | None = Field(
+        description="The same share over all earlier parts. A change in it counts as a shift too"
+    )
+    shift_index: float | None = Field(
+        description="Population stability index against all earlier periods. "
+        "Empty in the first period, and for signals never measured before"
+    )
+    shifted: bool | None
+
+
+class PeriodShifts(Response):
+    period: int
+    threshold: float = Field(description="The index above which a shift counts as material")
+    signals: list[SignalShift]
+
 
 class Caution(Response):
     """What the final holdout showed. Sent with every risk, so it cannot be overlooked."""
@@ -97,6 +123,8 @@ class SignalPeriod(Response):
     median: float | None
     high: float | None
     missing: float
+    shift_index: float | None
+    shifted: bool | None
 
 
 class Measurement(Response):

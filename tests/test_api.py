@@ -62,6 +62,29 @@ def test_overview(client: TestClient) -> None:
     assert [shift["period"] for shift in body["shifts"]] == list(range(1, 8))
 
 
+def test_shifts_of_one_period_agree_with_the_count(client: TestClient) -> None:
+    drift = get(client, "/drift")
+    for shift in drift["shifts"]:
+        body = get(client, f"/periods/{shift['period']}/shifts")
+        assert [s["signal"] for s in body["signals"]] == SIGNALS
+        shifted = [s for s in body["signals"] if s["shifted"]]
+        assert len(shifted) == shift["shifted"]
+        assert all(s["shift_index"] > body["threshold"] for s in shifted)
+    first = get(client, "/periods/0/shifts")["signals"]
+    second = get(client, "/periods/1/shifts")["signals"]
+    for earlier, later in zip(first, second, strict=True):
+        assert later["missing_before"] == pytest.approx(earlier["missing"])
+    assert all(s["missing_before"] is None for s in first)
+    assert all(s["shift_index"] is None and s["shifted"] is None for s in first)
+
+
+def test_every_signal_fits_in_one_page(client: TestClient) -> None:
+    body = get(client, "/signals", limit=590)
+    assert len(body["items"]) == body["total"] == 590
+    linked = {s["signal"] for s in body["items"] if s["linked"]}
+    assert linked == {s["signal"] for s in get(client, "/signals", linked_only=True)["items"]}
+
+
 def test_signals_can_be_searched_sorted_and_paged(client: TestClient) -> None:
     assert get(client, "/signals", sort="effect", limit=1)["items"][0]["signal"] == "S001"
     found = get(client, "/signals", search="s00")
@@ -173,6 +196,7 @@ def test_simulation_and_scenarios(client: TestClient) -> None:
     ("method", "path", "body", "status", "code", "mentions"),
     [
         ("GET", "/signals/S999", None, 404, "not_found", "S999"),
+        ("GET", "/periods/99/shifts", None, 404, "not_found", "99"),
         ("GET", "/signals/nonsense", None, 422, "invalid_request", "signal"),
         ("GET", "/signals?limit=1000", None, 422, "invalid_request", "limit"),
         ("GET", "/signals?sort=drop", None, 422, "invalid_request", "sort"),

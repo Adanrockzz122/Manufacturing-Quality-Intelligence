@@ -14,6 +14,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from mqi.analytics.health import recall_for_share
+from mqi.analytics.monitoring import MATERIAL_SHIFT
 from mqi.analytics.queue import capacity_curve
 from mqi.analytics.simulate import Assumptions, simulate
 from mqi.api import errors
@@ -33,7 +34,6 @@ CREDIT = (
     "Semiconductor production data, with columns renamed and times parsed."
 )
 HOLDOUT = "holdout"
-LINKED_Q = 0.05
 KNOWN_SIGNALS = frozenset(SIGNALS)
 
 SignalName = Annotated[str, Path(pattern=r"^S\d{3}$", examples=["S060"])]
@@ -92,7 +92,7 @@ def overview(db: Db) -> m.Overview:
     """Failure rates and shifts through time, and the signals linked to failure."""
     linked = db.scalars(
         select(t.SignalStat)
-        .where(t.SignalStat.effect_q < LINKED_Q)
+        .where(t.SignalStat.effect_q < m.LINKED_Q)
         .order_by(t.SignalStat.effect_q, t.SignalStat.signal)
     ).all()
     drift_result = drift(db)
@@ -126,13 +126,47 @@ def drift(db: Db) -> m.Drift:
     )
 
 
+@router.get("/periods/{period}/shifts", tags=["results"])
+def period_shifts(db: Db, period: Annotated[int, Path(ge=0, le=1000)]) -> m.PeriodShifts:
+    """How far every signal moved in one period, in file order."""
+    rows = db.scalars(
+        select(t.SignalPeriod)
+        .where(t.SignalPeriod.period == period)
+        .order_by(t.SignalPeriod.signal)
+    ).all()
+    if not rows:
+        raise errors.problem(404, f"There is no period {period}.")
+    missing = func.sum(t.SignalPeriod.missing * t.Period.parts) / func.sum(t.Period.parts)
+    earlier = db.execute(
+        select(t.SignalPeriod.signal, missing)
+        .join(t.Period, t.Period.period == t.SignalPeriod.period)
+        .where(t.SignalPeriod.period < period)
+        .group_by(t.SignalPeriod.signal)
+    )
+    before = {row[0]: row[1] for row in earlier}
+    return m.PeriodShifts(
+        period=period,
+        threshold=MATERIAL_SHIFT,
+        signals=[
+            m.SignalShift(
+                signal=row.signal,
+                missing=row.missing,
+                missing_before=before.get(row.signal),
+                shift_index=row.shift_index,
+                shifted=row.shifted,
+            )
+            for row in rows
+        ],
+    )
+
+
 @router.get("/signals", tags=["signals"])
 def signals(
     db: Db,
     search: Annotated[str, Query(max_length=10, description="Part of a signal's name")] = "",
     sort: Literal["signal", "effect", "time_correlation", "missing"] = "signal",
     linked_only: bool = False,
-    limit: Limit = 50,
+    limit: Annotated[int, Query(ge=1, le=len(SIGNALS), description="All of them fit")] = 50,
     offset: Offset = 0,
 ) -> m.SignalPage:
     """Signals, sorted by name or by strength. Those without a value for the sort come last."""
@@ -140,7 +174,7 @@ def signals(
     if search:
         query = query.where(t.SignalStat.signal.icontains(search, autoescape=True))
     if linked_only:
-        query = query.where(t.SignalStat.effect_q < LINKED_Q)
+        query = query.where(t.SignalStat.effect_q < m.LINKED_Q)
     total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
     order = {
         "signal": t.SignalStat.signal.asc(),

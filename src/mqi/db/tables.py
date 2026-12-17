@@ -101,6 +101,9 @@ class SignalPeriod(Base):
     median: Mapped[float | None]
     high: Mapped[float | None]
     missing: Mapped[float]
+    # Distance from everything before. Empty in the first period, and for signals not yet seen.
+    shift_index: Mapped[float | None]
+    shifted: Mapped[bool | None]
 
 
 class DriftStat(Base):

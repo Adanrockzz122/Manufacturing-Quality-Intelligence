@@ -11,6 +11,7 @@ const COLOURS: Colours = {
   muted: "grey",
   line: "silver",
   accent: "teal",
+  "shift-0": "lightgrey",
   "shift-3": "brown",
 };
 
@@ -21,8 +22,10 @@ it("draws each rate with its interval", () => {
 });
 
 it("draws shifts as a share of the signals compared", () => {
-  const { series } = shiftOption(SHIFTS)(COLOURS) as { series: { data: number[] }[] };
-  expect(series[0]?.data[0]).toBeCloseTo(188 / 574);
+  const { series } = shiftOption(SHIFTS)(COLOURS) as {
+    series: { data: { value: number }[] }[];
+  };
+  expect(series[0]?.data[0]?.value).toBeCloseTo(188 / 574);
 });
 
 it("copes with no data", () => {

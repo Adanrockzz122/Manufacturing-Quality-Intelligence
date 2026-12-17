@@ -7,7 +7,7 @@ What the product can say about SECOM, and how far each number can be trusted. Bu
 | `weekly_failures` | Failure rate per week, with intervals |
 | `periods` | The eight time periods: dates and failure rates |
 | `signal_summary` | One row per signal: gaps, link to failure within periods, drift |
-| `signal_by_period` | Spread and gaps of each signal in each period |
+| `signal_by_period` | Spread, gaps and shift of each signal in each period |
 | `shifts` | How many signals moved away from everything seen before |
 | `model_health` | Predicted against actual failures for each scoring model |
 | `capacity` | Failures found at each inspection capacity |
@@ -27,6 +27,7 @@ Within periods, 14 signals stand out across the whole data. They include all eig
 Each period is compared with everything before it, using the population stability index. A signal counts as shifted if the index is above 0.2 and the change is unlikely to be chance.
 
 - Between 147 and 264 of about 590 signals shift in every period.
+- **Being measured more or less often counts as a shift.** Missing values have a bin of their own in the index. In the last period, 90 of the 264 shifted signals changed by more than 10 points in how often they were measured, and so did 9 of the 10 largest. Several went from 73% missing to 8%. The Overview says so, and shows both shares.
 - The process never settles. That is the most consistent finding in this data, and a likely reason why a model fitted on the past struggled.
 - The test treats parts as independent, but parts made close together are alike. The counts are therefore too high as a measure of surprise, and are best compared with each other.
 

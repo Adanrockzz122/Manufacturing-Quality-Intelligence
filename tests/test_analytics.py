@@ -7,7 +7,13 @@ import pytest
 
 from mqi.analytics import __main__ as command
 from mqi.analytics.__main__ import build_tables
-from mqi.analytics.monitoring import shifted_signals, shifts_by_period, stability_index
+from mqi.analytics.monitoring import (
+    replay,
+    shifted_signals,
+    shifts_by_period,
+    signal_shifts,
+    stability_index,
+)
 from mqi.analytics.queue import capacity_curve, inspection_queue
 from mqi.analytics.simulate import Assumptions, simulate
 from mqi.data import synthetic
@@ -43,10 +49,10 @@ def test_only_the_drifting_signal_is_reported(parts: pd.DataFrame) -> None:
 
 def test_timeline_replay_looks_only_backwards(parts: pd.DataFrame) -> None:
     periods = time_blocks(len(parts), 4)
-    full = shifts_by_period(parts, periods)
+    full = shifts_by_period(replay(parts, periods), periods)
     assert full.index.tolist() == [1, 2, 3]
     assert all(synthetic.DRIFTING in worst for worst in full["worst"])
-    cut = shifts_by_period(parts[periods < 3], periods[periods < 3])
+    cut = shifts_by_period(replay(parts[periods < 3], periods[periods < 3]), periods[periods < 3])
     pd.testing.assert_frame_equal(cut, full.loc[[1, 2]])
 
 
@@ -183,3 +189,13 @@ def test_commands(project: Path, parts: pd.DataFrame, capsys: pytest.CaptureFixt
 def test_costs_must_be_supplied() -> None:
     with pytest.raises(SystemExit):
         command.main(POLICY[:-2])
+
+
+def test_signal_shifts_agree_with_the_counts() -> None:
+    parts = synthetic_parts(400, seed=3)
+    periods = time_blocks(len(parts))
+    found = replay(parts, periods)
+    counts = shifts_by_period(found, periods)
+    each = signal_shifts(found)
+    assert each.groupby("period")["shifted"].sum().to_dict() == counts["shifted"].to_dict()
+    assert each.groupby("period").size().to_dict() == counts["compared"].to_dict()
