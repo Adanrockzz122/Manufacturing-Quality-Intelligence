@@ -2,6 +2,7 @@
 
 Usage:
   uv run python -m mqi.analytics build
+  uv run python -m mqi.analytics robustness [--jobs 6]
   uv run python -m mqi.analytics simulate --parts 1000 --failure-rate 0.06 --inspect 0.2
       --inspection-cost 1 --found-cost 10 --escaped-cost 100
 
@@ -10,19 +11,23 @@ Costs are yours to supply. SECOM contains none, and there are no defaults.
 
 import argparse
 import json
+import os
 import sys
 
 import pandas as pd
 
+from mqi.analytics import robustness
 from mqi.analytics.health import model_health, recall_for_share
 from mqi.analytics.monitoring import replay, shifts_by_period, signal_shifts
 from mqi.analytics.queue import capacity_curve
 from mqi.analytics.simulate import Assumptions, simulate
 from mqi.analytics.trends import period_table, signal_by_period, signal_summary, weekly_failures
 from mqi.config import Settings
-from mqi.data.columns import FAILED, PART_ID
+from mqi.data.columns import FAILED, PART_ID, TESTED_AT
 from mqi.data.convert import parts_path
 from mqi.data.periods import time_blocks
+from mqi.models.manifest import Protocol, describe_data, describe_environment
+from mqi.models.split import holdout_start
 
 
 def build_tables(parts: pd.DataFrame, scores: pd.DataFrame, seed: int) -> dict[str, pd.DataFrame]:
@@ -54,6 +59,8 @@ def main(arguments: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="mqi.analytics")
     stages = parser.add_subparsers(dest="stage", required=True)
     stages.add_parser("build")
+    robust = stages.add_parser("robustness")
+    robust.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 1) // 2))
     policy = stages.add_parser("simulate")
     policy.add_argument("--parts", type=int, required=True)
     policy.add_argument("--failure-rate", type=float, required=True)
@@ -65,6 +72,8 @@ def main(arguments: list[str] | None = None) -> int:
 
     settings = Settings()
     parts = pd.read_parquet(parts_path(settings.data_dir))
+    if options.stage == "robustness":
+        return _write_robustness(parts, settings, options.jobs)
     path = settings.artifacts_dir / "scores" / "scores.parquet"
     if not path.exists():
         print(f"error: {path} not found. Build it with: python -m mqi.explain", file=sys.stderr)
@@ -95,6 +104,21 @@ def main(arguments: list[str] | None = None) -> int:
     holdout = scores[scores["scored_by"] == "holdout"].merge(parts[[PART_ID, FAILED]], on=PART_ID)
     recall = recall_for_share(holdout, options.inspect, settings.random_seed)
     print(json.dumps(simulate(assumptions, recall.value, recall.low, recall.high), indent=2))
+    return 0
+
+
+def _write_robustness(parts: pd.DataFrame, settings: Settings, jobs: int) -> int:
+    checks = robustness.Settings(seed=settings.random_seed)
+    development = holdout_start(parts[TESTED_AT], Protocol().holdout_share)
+    record = {
+        "data": describe_data(parts, development),
+        "environment": describe_environment(),
+        **robustness.check(parts, checks, jobs),
+    }
+    path = settings.artifacts_dir / "runs" / "robustness.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({k: record[k] for k in ("links", "shifts", "values_alone")}, indent=1))
     return 0
 
 

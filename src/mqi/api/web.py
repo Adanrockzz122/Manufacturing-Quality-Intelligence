@@ -5,6 +5,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from starlette.exceptions import HTTPException
 from starlette.responses import Response
+from starlette.routing import Match, Mount
 from starlette.staticfiles import StaticFiles
 from starlette.types import Scope
 
@@ -15,8 +16,6 @@ class Interface(StaticFiles):
     async def get_response(self, path: str, scope: Scope) -> Response:
         # Windows gives backslashes here.
         parts = Path(path).parts
-        if parts[:1] == ("api",):
-            raise HTTPException(404, "There is nothing at this address.")
         try:
             response = await super().get_response(path, scope)
         except HTTPException as error:
@@ -33,5 +32,15 @@ class Interface(StaticFiles):
         return response
 
 
+class InterfaceMount(Mount):
+    """Leaves everything under /api to the API, so that it gives its own errors."""
+
+    def matches(self, scope: Scope) -> tuple[Match, Scope]:
+        if scope.get("path", "").startswith("/api/"):
+            return Match.NONE, {}
+        return super().matches(scope)
+
+
 def install(app: FastAPI, folder: Path) -> None:
-    app.mount("/", Interface(directory=folder, html=True), name="interface")
+    files = Interface(directory=folder, html=True)
+    app.router.routes.append(InterfaceMount("/", app=files, name="interface"))

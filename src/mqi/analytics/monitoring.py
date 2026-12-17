@@ -18,17 +18,32 @@ def stability_index(reference: np.ndarray, current: np.ndarray) -> tuple[float, 
     With small samples the index is well above zero even when nothing has changed, so the
     probability matters as much as the size. It uses the index's chi-squared approximation.
     """
+    index, spread, degrees = _index(reference, current)
+    return index, float(stats.chi2.sf(index / spread, degrees)) if degrees else 1.0
+
+
+def _index(reference: np.ndarray, current: np.ndarray) -> tuple[float, float, int]:
+    """The index, its scale without a shift, and its degrees of freedom."""
     edges = np.unique(np.nanquantile(reference, np.linspace(0, 1, N_BINS + 1)[1:-1]))
     before, after = (_counts(values, edges) for values in (reference, current))
     used = (before + after) > 0
     before, after = before[used], after[used]
     if len(before) < 2:
-        return 0.0, 1.0
+        return 0.0, 1.0, 0
     # Half a part is added to each bin, so an empty bin does not give an infinite index.
     p, q = ((c + 0.5) / (c.sum() + 0.5 * len(c)) for c in (before, after))
     index = float(((q - p) * np.log(q / p)).sum())
-    spread = 1 / before.sum() + 1 / after.sum()
-    return index, float(stats.chi2.sf(index / spread, len(before) - 1))
+    return index, float(1 / before.sum() + 1 / after.sum()), len(before) - 1
+
+
+def shift_indices(reference: np.ndarray, current: np.ndarray) -> np.ndarray:
+    """The index of every column alone. Zero where the reference has nothing to compare with."""
+    return np.array(
+        [
+            0.0 if np.isnan(before).all() else _index(before, after)[0]
+            for before, after in zip(reference.T, current.T, strict=True)
+        ]
+    )
 
 
 def _counts(values: np.ndarray, edges: np.ndarray) -> np.ndarray:

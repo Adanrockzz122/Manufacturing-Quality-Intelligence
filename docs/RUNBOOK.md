@@ -63,6 +63,8 @@ Stop it with the same command ending in `down`. The data stays in a Docker volum
 
 `mqi.models.refit` rebuilds the published model from the committed holdout record, and copies the development results beside it. It uses development parts only, and never scores the holdout. The result gives identical scores to the original.
 
+The checks of the monitoring claims take 10 to 20 minutes, so their published record is used. To run them again: `uv run python -m mqi.analytics robustness`.
+
 Loading replaces all results in one transaction, and keeps saved scenarios. It refuses files that were made from different data.
 
 ## API
@@ -100,7 +102,7 @@ Open <http://127.0.0.1:5173>. Every screen needs the database and the API, excep
 | Facts about the real data | `uv run pytest -m secom` |
 | Database and API, using a temporary database | `uv run pytest -m database` |
 
-Browser tests need Chromium once: `pnpm --dir frontend exec playwright install chromium`. Set `PLAYWRIGHT_BROWSERS_PATH` first to choose where it goes. They leave screenshots of the gallery in `frontend/test-results/`.
+Browser tests need three browsers once: `pnpm --dir frontend exec playwright install chromium firefox webkit`. Add `--project chromium` to the test command for a quicker run. Set `PLAYWRIGHT_BROWSERS_PATH` first to choose where it goes. They leave screenshots of the gallery in `frontend/test-results/`.
 
 ## Releasing
 

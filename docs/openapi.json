@@ -116,7 +116,7 @@
           "results"
         ],
         "summary": "Overview",
-        "description": "Failure rates and shifts through time, and the signals linked to failure.",
+        "description": "Failure rates and shifts through time, and the signals that differed in failed parts.",
         "operationId": "overview",
         "responses": {
           "200": {
@@ -295,6 +295,7 @@
             "schema": {
               "type": "string",
               "maxLength": 10,
+              "pattern": "^[^\\x00-\\x1f]*$",
               "description": "Part of a signal's name",
               "default": "",
               "title": "Search"
@@ -481,6 +482,7 @@
             "schema": {
               "type": "string",
               "maxLength": 20,
+              "pattern": "^[^\\x00-\\x1f]*$",
               "default": "holdout",
               "title": "Scored By"
             }
@@ -607,6 +609,7 @@
             "schema": {
               "type": "string",
               "maxLength": 20,
+              "pattern": "^[^\\x00-\\x1f]*$",
               "default": "holdout",
               "title": "Scored By"
             }
@@ -1391,6 +1394,46 @@
         ],
         "title": "Interval"
       },
+      "LinksCheck": {
+        "properties": {
+          "signals": {
+            "type": "integer",
+            "title": "Signals"
+          },
+          "parts": {
+            "type": "integer",
+            "title": "Parts"
+          },
+          "failures": {
+            "type": "integer",
+            "title": "Failures"
+          },
+          "effect": {
+            "$ref": "#/components/schemas/Interval",
+            "description": "Average AUC in the later parts, within periods. 0.5 means no difference"
+          },
+          "p": {
+            "type": "number",
+            "title": "P"
+          },
+          "held": {
+            "type": "boolean",
+            "title": "Held",
+            "description": "By the reading fixed beforehand: p below 0.05"
+          }
+        },
+        "type": "object",
+        "required": [
+          "signals",
+          "parts",
+          "failures",
+          "effect",
+          "p",
+          "held"
+        ],
+        "title": "LinksCheck",
+        "description": "Whether signals linked to failure in earlier parts still were in later ones."
+      },
       "Measurement": {
         "properties": {
           "part_id": {
@@ -1456,7 +1499,7 @@
           "shuffle_p": {
             "type": "number",
             "title": "Shuffle P",
-            "description": "Chance of the validation result if signals said nothing about failure"
+            "description": "Chance of the validation result if signals said nothing about failure. Tested before calibration only"
           },
           "holdout_results": {
             "items": {
@@ -1602,7 +1645,10 @@
             },
             "type": "array",
             "title": "Linked Signals",
-            "description": "Signals linked to failure within time periods, strongest evidence first"
+            "description": "Signals that differed in failed parts from the same period, strongest evidence first. See links_check for whether that lasted"
+          },
+          "links_check": {
+            "$ref": "#/components/schemas/LinksCheck"
           }
         },
         "type": "object",
@@ -1614,7 +1660,8 @@
           "weeks",
           "periods",
           "shifts",
-          "linked_signals"
+          "linked_signals",
+          "links_check"
         ],
         "title": "Overview"
       },
@@ -1765,6 +1812,17 @@
             "type": "integer",
             "title": "Period"
           },
+          "expected": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Interval"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Shifted signals to expect if this period were scattered stretches of the timeline so far. Empty in the first period"
+          },
           "threshold": {
             "type": "number",
             "title": "Threshold",
@@ -1781,6 +1839,7 @@
         "type": "object",
         "required": [
           "period",
+          "expected",
           "threshold",
           "signals"
         ],
@@ -1815,6 +1874,7 @@
             "type": "string",
             "maxLength": 80,
             "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]*$",
             "title": "Name"
           },
           "assumptions": {
@@ -2080,7 +2140,7 @@
           "linked": {
             "type": "boolean",
             "title": "Linked",
-            "description": "Differs between passed and failed parts beyond chance",
+            "description": "Differs between passed and failed parts beyond chance, over the whole data. See links_check for whether such differences lasted",
             "readOnly": true
           }
         },
@@ -2197,7 +2257,7 @@
           "linked": {
             "type": "boolean",
             "title": "Linked",
-            "description": "Differs between passed and failed parts beyond chance",
+            "description": "Differs between passed and failed parts beyond chance, over the whole data. See links_check for whether such differences lasted",
             "readOnly": true
           }
         },
@@ -2220,6 +2280,9 @@
       },
       "SignalPage": {
         "properties": {
+          "links_check": {
+            "$ref": "#/components/schemas/LinksCheck"
+          },
           "total": {
             "type": "integer",
             "title": "Total"
@@ -2234,6 +2297,7 @@
         },
         "type": "object",
         "required": [
+          "links_check",
           "total",
           "items"
         ],

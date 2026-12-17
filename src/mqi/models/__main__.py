@@ -1,8 +1,10 @@
-"""Evaluate the baseline models on the development parts.
+"""Evaluate the baseline models on the development parts, or check a stored result.
 
 Usage:
   uv run python -m mqi.models
-  uv run python -m mqi.models --reproduce artifacts/runs/logistic_regression.json
+  uv run python -m mqi.models --reproduce docs/results/selection/candidate_lightgbm.json
+
+Reproducing never touches the holdout.
 """
 
 import argparse
@@ -11,10 +13,12 @@ import sys
 from pathlib import Path
 
 import pandas as pd
+from sklearn.base import BaseEstimator
 
 from mqi.config import Settings
 from mqi.data.convert import parts_path
 from mqi.models.baselines import TIME_ONLY, baselines
+from mqi.models.candidates import candidates
 from mqi.models.manifest import Manifest, Protocol, describe_data
 from mqi.models.train import advantage, assess
 
@@ -35,7 +39,11 @@ def main(arguments: list[str] | None = None) -> int:
     parts = pd.read_parquet(path)
 
     if options.reproduce:
-        return _reproduce(Manifest.load(options.reproduce), parts, options.jobs)
+        original = Manifest.load(options.reproduce)
+        # Candidates share names with baselines but are prepared differently.
+        candidate = options.reproduce.name.startswith("candidate_")
+        models = (candidates if candidate else baselines)(original.protocol.seed)
+        return _reproduce(original, models[original.model], parts, options.jobs)
     protocol = Protocol(seed=settings.random_seed)
     manifests: dict[str, Manifest] = {}
     for name, model in baselines(protocol.seed).items():
@@ -54,12 +62,11 @@ def _show(manifest: Manifest, time_only: Manifest | None) -> None:
         print(f"  PR-AUC above time alone {advantage(manifest, over=time_only)}", flush=True)
 
 
-def _reproduce(original: Manifest, parts: pd.DataFrame, jobs: int) -> int:
+def _reproduce(original: Manifest, model: BaseEstimator, parts: pd.DataFrame, jobs: int) -> int:
     development = original.data["development_parts"]
     if describe_data(parts, development) != original.data:
         print("error: the data is not the data used in this manifest", file=sys.stderr)
         return 1
-    model = baselines(original.protocol.seed)[original.model]
     again = assess(original.model, model, parts, original.protocol, jobs)
     same = (
         again.stratified == original.stratified

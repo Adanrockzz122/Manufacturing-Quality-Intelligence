@@ -16,7 +16,14 @@ import { Result } from "../../ui/Result";
 import { SimpleTable } from "../../ui/SimpleTable";
 import { Empty } from "../../ui/states";
 import { SIGNAL_NAMES } from "../search";
-import { describeLink, describeShift, headline, shiftSteps } from "../words";
+import {
+  describeLink,
+  describeShift,
+  headline,
+  linksLasted,
+  shiftsExpected,
+  shiftSteps,
+} from "../words";
 
 const route = getRouteApi("/overview");
 
@@ -120,13 +127,14 @@ function Loaded({ data }: { data: OverviewData }) {
 
       <Changes periods={periods} period={period} onPeriod={choose} />
 
-      <Section title="Signals linked to failure">
+      <Section title="Signals that differed in failed parts">
         <p className="mb-4 max-w-prose text-sm text-muted">
           {linked.length === 0
             ? "No signal differs between passed and failed parts beyond what chance would give."
-            : `${count(linked.length)} of ${count(data.signals)} signals differ between passed and ` +
-              "failed parts from the same period. Each difference is small, and none is known to be a cause."}
+            : `${count(linked.length)} of ${count(data.signals)} signals differed between passed and ` +
+              "failed parts from the same period, over the whole three months. Each difference is small, and none is known to be a cause."}
         </p>
+        {linked.length > 0 && <p className="mb-4 max-w-prose">{linksLasted(data.links_check)}</p>}
         {linked.length > 0 && (
           <SimpleTable
             head={["Signal", "Difference", "Adjusted p"]}
@@ -205,7 +213,7 @@ function Shifts({ period }: { period: number }) {
   const navigate = route.useNavigate();
   return (
     <Result query={query} what="the shifts of this period" height={420}>
-      {({ signals, threshold }) => {
+      {({ signals, threshold, expected }) => {
         const compared = signals.filter((s) => s.shift_index !== null);
         const shifted = compared.filter((s) => s.shifted);
         const largest = shifted
@@ -282,11 +290,8 @@ function Shifts({ period }: { period: number }) {
                   Being measured more or less often than before counts as a shift too, even if the
                   values themselves stay the same.
                 </p>
-                <p>
-                  Parts made close together are alike, so these counts overstate how surprising a
-                  shift is. They are best compared between periods.
-                </p>
-                <p>A shift is not a fault. Most shifted signals show no link to failure.</p>
+                {expected && <p>{shiftsExpected(shifted.length, expected)}</p>}
+                <p>A shift is not a fault, and no shift here is known to cause failures.</p>
               </div>
             </div>
           </>

@@ -112,6 +112,18 @@ LightGBM is the only candidate that meets every criterion, and the margins are t
 
 Sigmoid calibration was adopted by its rule. The Brier score is 0.0597 against 0.0603 without it, and PR-AUC changes by +0.011.
 
+**Calibration changes the model, not only its scale.** It averages five fitted models, so it ranks parts differently. The calibrated model is the one that was scored on the holdout, so its results are the ones to compare with it:
+
+| | Before calibration | Chosen: calibrated |
+|---|---|---|
+| ROC-AUC within periods, development | 0.631 (0.571 to 0.691) | 0.644 (0.581 to 0.708) |
+| ROC-AUC within periods, later windows | 0.612 (0.468 to 0.744) | 0.584 (0.424 to 0.729) |
+| Failures found at a 20% budget, later windows | 0.409 (0.187 to 0.591) | 0.273 (0.111 to 0.500) |
+
+- On later production, calibration made every measure of ranking slightly worse, well within the uncertainty. The rule fixed beforehand looked only at development, so this did not count against it. It was not pointed out when the model was chosen.
+- The shuffle test was run before calibration only.
+- The holdout reading below used 0.631. With 0.644 it would also have been inconclusive.
+
 **The risks are still too high for later production.** There the model predicts 8.9% on average, and 3.1% of parts failed. It learned from the early period, when failures were far more common.
 
 ## Holdout
@@ -155,7 +167,7 @@ The model was refitted on 10 training folds to see which signals keep mattering:
 
 ## What this means
 
-Skill appears when parts are shuffled and fades when the model has to predict the future. That pattern fits a process that keeps changing: 283 of 468 signals drift ([EDA_FINDINGS.md](EDA_FINDINGS.md)), and the failure rate fell by three quarters. With 24 failures, bad luck cannot be ruled out either.
+Skill appears when parts are shuffled and fades when the model has to predict the future. That pattern fits a process that keeps changing: 283 of 468 signals drift ([EDA_FINDINGS.md](EDA_FINDINGS.md)), and the failure rate fell by three quarters. The signals themselves tell the same story: those linked to failure in the earlier parts no longer are in the later ones ([ANALYTICS.md](ANALYTICS.md#harder-questions)). With 24 failures, bad luck cannot be ruled out either.
 
 ## Reproduce
 

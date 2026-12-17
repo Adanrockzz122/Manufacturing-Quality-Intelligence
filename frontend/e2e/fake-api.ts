@@ -3,6 +3,7 @@ import type { Page } from "@playwright/test";
 import type {
   CapacityPoint,
   Drift,
+  LinksCheck,
   Measurement,
   ModelDetail,
   Overview,
@@ -50,6 +51,7 @@ function shiftsOf(period: number): PeriodShifts {
   return {
     period,
     threshold: THRESHOLD,
+    expected: period === 0 ? null : { value: 24, low: 5, high: 95 },
     signals: SIGNALS.map(({ signal, missing }, index) => {
       const value = period === 0 || signal === NEW ? null : ((index * 37 * period) % 300) / 100;
       return {
@@ -63,6 +65,14 @@ function shiftsOf(period: number): PeriodShifts {
   };
 }
 
+const links: LinksCheck = {
+  signals: 8,
+  parts: 471,
+  failures: 26,
+  effect: { value: 0.506, low: 0.441, high: 0.569 },
+  p: 0.44,
+  held: false,
+};
 const drift: Drift = { periods: [...PERIODS], shifts: [...SHIFTS] };
 const overview: Overview = {
   credit: "",
@@ -73,6 +83,7 @@ const overview: Overview = {
   periods: drift.periods,
   shifts: drift.shifts,
   linked_signals: signals.filter((s) => s.linked),
+  links_check: links,
 };
 
 function detail(name: string): SignalDetail | undefined {
@@ -289,7 +300,9 @@ export async function fakeApi(page: Page) {
       return route.fulfill(part ? { json: part } : problem(404, `There is no part ${id}.`));
     }
     if (path === "/signals")
-      return route.fulfill({ json: { total: 590, items: signals } satisfies SignalPage });
+      return route.fulfill({
+        json: { links_check: links, total: 590, items: signals } satisfies SignalPage,
+      });
     const found = name ? detail(name) : undefined;
     return route.fulfill(found ? { json: found } : problem(404, `Nothing at ${path}.`));
   });

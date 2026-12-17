@@ -41,6 +41,7 @@ COMPUTED_PER_MINUTE = 240
 KNOWN_SIGNALS = frozenset(SIGNALS)
 
 SignalName = Annotated[str, Path(pattern=r"^S\d{3}$", examples=["S060"])]
+Scorer = Annotated[str, Query(max_length=20, pattern=m.PLAIN_TEXT)]
 Limit = Annotated[int, Query(ge=1, le=200)]
 Offset = Annotated[int, Query(ge=0, le=1_000_000)]
 
@@ -97,7 +98,7 @@ def ready(db: Db) -> m.Status:
 
 @router.get("/overview", tags=["results"])
 def overview(db: Db) -> m.Overview:
-    """Failure rates and shifts through time, and the signals linked to failure."""
+    """Failure rates and shifts through time, and the signals that differed in failed parts."""
     linked = db.scalars(
         select(t.SignalStat)
         .where(t.SignalStat.effect_q < m.LINKED_Q)
@@ -116,6 +117,7 @@ def overview(db: Db) -> m.Overview:
         periods=drift_result.periods,
         shifts=drift_result.shifts,
         linked_signals=[m.Signal.model_validate(s) for s in linked],
+        links_check=_links_check(db),
     )
 
 
@@ -152,8 +154,15 @@ def period_shifts(db: Db, period: Annotated[int, Path(ge=0, le=1000)]) -> m.Peri
         .group_by(t.SignalPeriod.signal)
     )
     before = {row[0]: row[1] for row in earlier}
+    expected = next(
+        (row for row in _active_run(db).record["shifts_expected"] if row["period"] == period), None
+    )
     return m.PeriodShifts(
         period=period,
+        expected=expected
+        and m.Interval(
+            value=expected["expected"], low=expected["expected_low"], high=expected["expected_high"]
+        ),
         threshold=MATERIAL_SHIFT,
         signals=[
             m.SignalShift(
@@ -171,7 +180,9 @@ def period_shifts(db: Db, period: Annotated[int, Path(ge=0, le=1000)]) -> m.Peri
 @router.get("/signals", tags=["signals"])
 def signals(
     db: Db,
-    search: Annotated[str, Query(max_length=10, description="Part of a signal's name")] = "",
+    search: Annotated[
+        str, Query(max_length=10, pattern=m.PLAIN_TEXT, description="Part of a signal's name")
+    ] = "",
     sort: Literal["signal", "effect", "time_correlation", "missing"] = "signal",
     linked_only: bool = False,
     limit: Annotated[int, Query(ge=1, le=len(SIGNALS), description="All of them fit")] = 50,
@@ -191,7 +202,11 @@ def signals(
         "missing": t.SignalStat.missing.desc(),
     }[sort]
     rows = db.scalars(query.order_by(order, t.SignalStat.signal).limit(limit).offset(offset))
-    return m.SignalPage(total=total, items=[m.Signal.model_validate(row) for row in rows])
+    return m.SignalPage(
+        links_check=_links_check(db),
+        total=total,
+        items=[m.Signal.model_validate(row) for row in rows],
+    )
 
 
 @router.get("/signals/{signal}", tags=["signals"])
@@ -223,7 +238,7 @@ def signal_detail(db: Db, signal: SignalName) -> m.SignalDetail:
 @router.get("/parts", tags=["parts"])
 def parts(
     db: Db,
-    scored_by: Annotated[str, Query(max_length=20)] = HOLDOUT,
+    scored_by: Scorer = HOLDOUT,
     min_risk: Annotated[float, Query(ge=0, le=1)] = 0,
     show_results: Annotated[bool, Query(description="Include what testing found")] = False,
     limit: Limit = 50,
@@ -252,7 +267,7 @@ def parts(
 def export_parts(
     db: Db,
     inspected: Annotated[int, Query(ge=1, le=10_000, description="How many, riskiest first")],
-    scored_by: Annotated[str, Query(max_length=20)] = HOLDOUT,
+    scored_by: Scorer = HOLDOUT,
     show_results: Annotated[bool, Query(description="Include what testing found")] = False,
 ) -> Response:
     """The parts an inspection policy would pick, as CSV with the credit and the caution."""
@@ -437,6 +452,22 @@ def _active_run(db: Session) -> t.ModelRun:
     if run is None:
         raise errors.problem(503, "No results are loaded yet. Run: python -m mqi.db")
     return run
+
+
+def _links_check(db: Session) -> m.LinksCheck:
+    found = _active_run(db).record["links_check"]
+    return m.LinksCheck(
+        signals=found["signals"],
+        parts=found["parts"],
+        failures=found["failures"],
+        effect=m.Interval(
+            value=found["average_effect"],
+            low=found["average_effect_low"],
+            high=found["average_effect_high"],
+        ),
+        p=found["p"],
+        held=found["p"] < m.LINKED_Q,
+    )
 
 
 def _caution(db: Session) -> m.Caution:

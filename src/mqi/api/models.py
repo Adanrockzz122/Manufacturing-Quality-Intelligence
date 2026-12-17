@@ -7,6 +7,8 @@ from pydantic import BaseModel, ConfigDict, Field, computed_field
 
 # A signal counts as linked to failure below this adjusted probability.
 LINKED_Q = 0.05
+# No control characters. The database refuses one of them, and none belongs in a name.
+PLAIN_TEXT = r"^[^\x00-\x1f]*$"
 
 
 class Response(BaseModel):
@@ -68,7 +70,10 @@ class Signal(Response):
     time_correlation: float | None
     time_q: float | None
 
-    @computed_field(description="Differs between passed and failed parts beyond chance")
+    @computed_field(
+        description="Differs between passed and failed parts beyond chance, over the whole data. "
+        "See links_check for whether such differences lasted"
+    )
     def linked(self) -> bool:
         return self.effect_q is not None and self.effect_q < LINKED_Q
 
@@ -86,8 +91,25 @@ class SignalShift(Response):
     shifted: bool | None
 
 
+class LinksCheck(Response):
+    """Whether signals linked to failure in earlier parts still were in later ones."""
+
+    signals: int
+    parts: int
+    failures: int
+    effect: Interval = Field(
+        description="Average AUC in the later parts, within periods. 0.5 means no difference"
+    )
+    p: float
+    held: bool = Field(description="By the reading fixed beforehand: p below 0.05")
+
+
 class PeriodShifts(Response):
     period: int
+    expected: Interval | None = Field(
+        description="Shifted signals to expect if this period were scattered stretches of the "
+        "timeline so far. Empty in the first period"
+    )
     threshold: float = Field(description="The index above which a shift counts as material")
     signals: list[SignalShift]
 
@@ -108,11 +130,14 @@ class Overview(Response):
     periods: list[PeriodRate]
     shifts: list[Shift]
     linked_signals: list[Signal] = Field(
-        description="Signals linked to failure within time periods, strongest evidence first"
+        description="Signals that differed in failed parts from the same period, strongest "
+        "evidence first. See links_check for whether that lasted"
     )
+    links_check: LinksCheck
 
 
 class SignalPage(Response):
+    links_check: LinksCheck
     total: int
     items: list[Signal]
 
@@ -243,7 +268,8 @@ class ModelDetail(Response):
     loaded_at: datetime
     evidence: list[Evidence]
     shuffle_p: float = Field(
-        description="Chance of the validation result if signals said nothing about failure"
+        description="Chance of the validation result if signals said nothing about failure. "
+        "Tested before calibration only"
     )
     holdout_results: list[ModelResult]
     calibration: list[CalibrationGroup] = Field(description="On the holdout, lowest risk first")
@@ -309,7 +335,7 @@ class SimulationResponse(Response):
 class ScenarioRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
-    name: str = Field(min_length=1, max_length=80)
+    name: str = Field(min_length=1, max_length=80, pattern=PLAIN_TEXT)
     assumptions: SimulationRequest
 
 

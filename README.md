@@ -1,6 +1,6 @@
 # Manufacturing Quality Intelligence Platform
 
-Shows how a production process drifts over time, which process signals moved with it, and how strongly each finding is supported.
+Shows how a production process changes over time, which signals shifted, and how far each finding can be trusted.
 
 ![The overview: failure rate by period, and which signals shifted](docs/images/overview.png)
 
@@ -9,7 +9,7 @@ Shows how a production process drifts over time, which process signals moved wit
 - **Problem:** a production line measures 590 signals on every part. Few parts fail, and the line keeps changing.
 - **Approach:** rules fixed in advance, time treated as a rival explanation, and the latest parts sealed for one final test.
 - **Finding:** predicting failures did not hold up. The chosen model beat chance in development, then reached a ROC-AUC of 0.539 (0.425 to 0.650) on later production, where 0.5 is chance.
-- **Result:** the product monitors the process instead, which the evidence does support. Between 147 and 264 signals shift in every period. Risk scores remain as a marked experiment, always beside that result.
+- **Result:** the product monitors the process instead, which the evidence does support. Between 147 and 264 signals shift in every period, where scattered stretches of production would give about 17 to 31. Risk scores remain as a marked experiment, always beside that result.
 
 This is an independent portfolio project. It is not affiliated with, commissioned by or endorsed by the SECOM authors, UCI or Rangsons Aerospace.
 
@@ -20,7 +20,7 @@ Read the [case study](docs/CASE_STUDY.md), or follow the [five-minute demo](docs
 | Screen | Question it answers |
 |---|---|
 | Overview | When did failures rise, and what changed? |
-| Signals | Which signals shifted, and which differ in failed parts? |
+| Signals | Which signals shifted, which differed in failed parts, and did that last? |
 | Inspection queue and part detail (experimental) | How would the model rank these parts, and why? |
 | Model (experimental) | Can this model be trusted? |
 | Policy simulator (experimental) | What must an inspection policy achieve to pay off, given costs you enter? |

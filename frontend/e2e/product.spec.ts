@@ -30,7 +30,9 @@ test("overview", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByText(/1,567 parts tested .* of which 104 failed/)).toBeVisible();
   await expect(page.getByText("264 of 590 signals shifted")).toBeVisible();
-  await expect(page.getByText(/14 of 590 signals differ/)).toBeVisible();
+  await expect(page.getByText(/14 of 590 signals differed/)).toBeVisible();
+  await expect(page.getByText(/This did not last\. .* 0\.506 \(0\.440 to 0\.576\)/)).toBeVisible();
+  await expect(page.getByText(/had 24 \(5 to 95\)\. This period stands out\./)).toBeVisible();
   await expect(page.getByText("Results available")).toBeVisible();
   await accessible(page);
 });
@@ -62,6 +64,9 @@ test("model", async ({ page }) => {
   await page.goto("/model");
   await expect(page.getByText(/On later production, that could not be shown again/)).toBeVisible();
   await expect(page.getByRole("cell", { name: "0.613 (0.480 to 0.748)" })).toBeVisible();
+  // Development results of the calibrated model, which is the one the holdout scored.
+  await page.getByRole("button", { name: "Show table" }).first().click();
+  await expect(page.getByRole("cell", { name: "0.644 (0.581 to 0.708)" })).toBeVisible();
   await accessible(page);
 });
 

@@ -32,7 +32,8 @@ def test_documents_say_which_holdout_result_the_model_had(document: str) -> None
 
 def test_case_study_compares_the_same_measure_throughout() -> None:
     text = (ROOT / CASE_STUDY).read_text(encoding="utf-8")
-    development = stored("candidate_lightgbm")
+    # The holdout was scored by the calibrated model, so development must describe it too.
+    development = stored("calibration")
     for stage in ("stratified", "later_production"):
         assert quoted(development[stage]["roc_auc_within_periods"]) in text
 
@@ -58,3 +59,18 @@ def test_public_documents_state_independence_and_credit_the_data(document: str) 
         "endorsed",
     ):
         assert needed in text, needed
+
+
+@pytest.mark.parametrize(
+    "document", [CASE_STUDY, "docs/ANALYTICS.md", "docs/EDA_FINDINGS.md", "docs/DECISIONS.md"]
+)
+def test_documents_say_that_the_links_did_not_last(document: str) -> None:
+    record = json.loads((ROOT / "docs/results/robustness.json").read_text(encoding="utf-8"))
+    links = record["links"]
+    measure = {
+        "value": links["average_effect"],
+        "low": links["average_effect_low"],
+        "high": links["average_effect_high"],
+    }
+    assert links["p"] > 0.05
+    assert quoted(measure) in (ROOT / document).read_text(encoding="utf-8")
