@@ -38,13 +38,23 @@ Stop it with the same command ending in `down`. The data stays in a Docker volum
 
 Loading replaces all results in one transaction, and keeps saved scenarios. It refuses files that were made from different data.
 
+## API
+
+```powershell
+uv run python -m mqi.api serve
+```
+
+It listens on `127.0.0.1:8000`, and its documentation is at <http://127.0.0.1:8000/api/docs>. **There is no login,** so it must not be exposed to other computers as it is.
+
+After changing a route or a response, run `uv run python -m mqi.api openapi`. The interface's types will be generated from `docs/openapi.json`, and a test fails if it is out of date.
+
 ## Checks
 
 | Scope | Command |
 |---|---|
 | Everything that needs no data or database | `uv run python scripts/check.py` |
 | Facts about the real data | `uv run pytest -m secom` |
-| Database, using a temporary one | `uv run pytest -m database` |
+| Database and API, using a temporary database | `uv run pytest -m database` |
 
 ## Changing the schema
 
