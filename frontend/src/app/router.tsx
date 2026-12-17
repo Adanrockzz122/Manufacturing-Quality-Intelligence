@@ -111,6 +111,28 @@ const anyPart = createRoute({
   component: lazyRouteComponent(() => import("../features/queue/Part"), "AnyPart"),
 });
 
+const changes = createRoute({
+  getParentRoute: () => root,
+  path: "/changes",
+  validateSearch: (raw: Record<string, unknown>): { plans?: "all" } => ({
+    plans: raw.plans === "all" ? "all" : undefined,
+  }),
+  component: lazyRouteComponent(() => import("../features/changes/Changes"), "Changes"),
+});
+
+const changeEvent = createRoute({
+  getParentRoute: () => root,
+  path: "/changes/$event",
+  params: {
+    parse: ({ event }: { event: string }) => {
+      const number = Number(event);
+      return Number.isInteger(number) && number >= 1 && number <= 1000 && { event: number };
+    },
+    stringify: ({ event }: { event: number }) => ({ event: String(event) }),
+  },
+  component: lazyRouteComponent(() => import("../features/changes/EventPage"), "EventPage"),
+});
+
 const driftMap = createRoute({
   getParentRoute: () => root,
   path: "/drift",
@@ -177,6 +199,8 @@ export const createAppRouter = () =>
       home,
       overview,
       signals,
+      changes,
+      changeEvent,
       driftMap,
       parts,
       anyPart,

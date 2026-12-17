@@ -5,20 +5,46 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from mqi.analytics.events import REACH, Dated, dated_changes, group_events, operating_states
+from mqi.analytics.failures import failure_monitor
 from mqi.analytics.families import families, twins
 from mqi.analytics.history import likeness
+from mqi.analytics.onsets import MAX_P, changes_in_readings, describe, measuring_plans
+from mqi.analytics.signals import varying_signals
 from mqi.data.columns import PART_ID, SIGNALS, TESTED_AT
 from mqi.data.validate import LONG_GAP, validate
 
 # Every document the interface expects. The loader refuses to continue without one of them.
-DOCUMENTS = ("data_quality", "families")
+DOCUMENTS = ("data_quality", "families", "onsets", "events", "states", "failure_monitor")
 
 
 def build_documents(parts: pd.DataFrame, seed: int) -> dict[str, Any]:
+    grouped = families(parts, seed)
+    readings = changes_in_readings(parts, seed)
+    plans = measuring_plans(parts, seed)
     documents = {
         "data_quality": data_quality(parts),
+        "onsets": {
+            "max_p": MAX_P,
+            "compared": len(varying_signals(parts)),
+            "signals": {
+                signal: [describe(change, parts) for change in changes]
+                for signal, changes in readings.items()
+            },
+            "plans": [
+                {
+                    "signals": list(plan.signals),
+                    "missing": plan.missing,
+                    "changes": [describe(change, parts) for change in plan.changes],
+                }
+                for plan in plans
+            ],
+        },
+        "events": events(parts, dated_changes(readings, plans, grouped), seed),
+        "states": operating_states(parts, grouped, seed),
+        "failure_monitor": failure_monitor(parts, seed),
         "families": {
-            "families": families(parts, seed),
+            "families": grouped,
             "twins": twins(parts),
             "likeness": {
                 str(signal): [float(plain), float(without)]
@@ -28,6 +54,33 @@ def build_documents(parts: pd.DataFrame, seed: int) -> dict[str, Any]:
     }
     assert set(documents) == set(DOCUMENTS)
     return documents
+
+
+def events(parts: pd.DataFrame, changes: list[Dated], seed: int) -> dict[str, Any]:
+    """Events with part numbers and times. Numbered in time order."""
+    part, times = parts[PART_ID].to_numpy(), parts[TESTED_AT]
+    return {
+        "changes": len(changes),
+        "reach": REACH,
+        "events": [
+            {
+                "event": number,
+                "part": int(part[event["position"]]),
+                "part_first": int(part[event["first"]]),
+                "part_last": int(part[event["last"]]),
+                "date": times.iloc[event["position"]].isoformat(),
+                "date_first": times.iloc[event["first"]].isoformat(),
+                "date_last": times.iloc[event["last"]].isoformat(),
+                **{key: event[key] for key in ("families", "limit", "readings", "measuring")},
+            }
+            for number, event in enumerate(group_events(changes, seed), start=1)
+        ],
+        # Every dated change, so that the picture shows more than what was grouped.
+        "dates": [
+            {"part": int(part[d.position]), "kind": d.kind, "signals": len(d.signals)}
+            for d in changes
+        ],
+    }
 
 
 def data_quality(parts: pd.DataFrame, signals: list[str] = SIGNALS) -> dict[str, Any]:

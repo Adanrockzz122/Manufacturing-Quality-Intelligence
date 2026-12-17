@@ -12,7 +12,16 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-const SCREENS = ["drift", "parts", "data", "report/5", "glossary", "parts/12"];
+const SCREENS = [
+  "drift",
+  "parts",
+  "data",
+  "report/5",
+  "glossary",
+  "parts/12",
+  "changes",
+  "changes/1",
+];
 for (const theme of ["light", "dark"] as const) {
   for (const [size, width] of Object.entries({ phone: 375, desktop: 1440 })) {
     test(`${theme}, ${size}: exploring screens are accessible and fit`, async ({
@@ -50,6 +59,17 @@ test("the drift map works from the keyboard and is read aloud", async ({ page })
   await expect(page).toHaveURL(/signal=S002/);
   await page.getByRole("link", { name: "Open S002" }).click();
   await expect(page.getByRole("heading", { level: 2, name: "S002" })).toBeVisible();
+});
+
+test("an event leads to its signals, and claims no cause", async ({ page }) => {
+  await page.goto("/overview");
+  await page.getByRole("link", { name: "Around 23 Apr" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Around 23 Apr" })).toBeVisible();
+  await expect(page.getByText(/That these signals are connected/)).toBeVisible();
+  await page.getByRole("link", { name: "S060" }).click();
+  await expect(page.getByText(/Changed around 23 Apr \(21 Apr to 28 Apr\)/)).toBeVisible();
+  await page.goto("/changes/999");
+  await expect(page.getByRole("alert")).toContainText("Nothing at");
 });
 
 test("any part can be found, and results stay hidden until asked for", async ({ page }) => {

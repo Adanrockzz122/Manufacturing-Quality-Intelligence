@@ -3,7 +3,11 @@ import { getRouteApi, Link } from "@tanstack/react-router";
 import { useMemo } from "react";
 
 import type { Overview as OverviewData, PeriodRate, SignalShift } from "../../api/client";
-import { overviewOptions, periodShiftsOptions } from "../../api/client/@tanstack/react-query.gen";
+import {
+  eventsOptions,
+  overviewOptions,
+  periodShiftsOptions,
+} from "../../api/client/@tanstack/react-query.gen";
 import { Chart } from "../../charts/Chart";
 import { linesOption } from "../../charts/lines";
 import { rateOption, shiftOption, weekOption } from "../../charts/options";
@@ -18,8 +22,10 @@ import { SimpleTable } from "../../ui/SimpleTable";
 import { Empty } from "../../ui/states";
 import { SIGNAL_NAMES } from "../search";
 import {
+  describeEvent,
   describeLink,
   describeShift,
+  eventsHeadline,
   headline,
   KIND_NAMES,
   linksLasted,
@@ -165,6 +171,8 @@ function Loaded({ data }: { data: OverviewData }) {
         </div>
       </Section>
 
+      <Dates />
+
       <Changes periods={periods} period={period} onPeriod={choose} />
 
       <Section title="Signals that differed in failed parts">
@@ -194,6 +202,30 @@ function Loaded({ data }: { data: OverviewData }) {
         )}
       </Section>
     </>
+  );
+}
+
+/** Events say in a line what the counts below say in hundreds of signals. */
+function Dates() {
+  const { data } = useQuery(eventsOptions());
+  if (!data) return null;
+  return (
+    <Section title="Dates that stand out">
+      <p className="mb-3 max-w-prose">{eventsHeadline(data.events)}</p>
+      <ul className="mb-3 space-y-2">
+        {data.events.map((event) => (
+          <li key={event.event} className="max-w-prose text-sm">
+            <Link to="/changes/$event" params={{ event: event.event }} className={LINK}>
+              Around {day(event.date)}
+            </Link>
+            : {describeEvent(event).toLowerCase()}
+          </li>
+        ))}
+      </ul>
+      <Link to="/changes" className={`text-sm ${LINK}`}>
+        See every dated change
+      </Link>
+    </Section>
   );
 }
 

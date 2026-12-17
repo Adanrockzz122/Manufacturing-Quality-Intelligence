@@ -1622,6 +1622,294 @@
           }
         }
       }
+    },
+    "/api/events": {
+      "get": {
+        "tags": [
+          "changes"
+        ],
+        "summary": "Events",
+        "description": "Dates around which more signals changed than chance would gather.",
+        "operationId": "events",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Events"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/events/{event}": {
+      "get": {
+        "tags": [
+          "changes"
+        ],
+        "summary": "One Event",
+        "description": "One event, with the signals that changed around it.",
+        "operationId": "one_event",
+        "parameters": [
+          {
+            "name": "event",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "title": "Event"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Event"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/onsets": {
+      "get": {
+        "tags": [
+          "changes"
+        ],
+        "summary": "Onsets",
+        "description": "When each signal changed, in its readings and in how often it was measured.",
+        "operationId": "onsets",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Onsets"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/onsets/{signal}": {
+      "get": {
+        "tags": [
+          "changes"
+        ],
+        "summary": "Signal Onsets",
+        "description": "When one signal changed. Empty if nothing stood out.",
+        "operationId": "signal_onsets",
+        "parameters": [
+          {
+            "name": "signal",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^S\\d{3}$",
+              "examples": [
+                "S060"
+              ],
+              "title": "Signal"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignalOnsets"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/failure-monitor": {
+      "get": {
+        "tags": [
+          "changes"
+        ],
+        "summary": "Failure Monitor",
+        "description": "The failure rate part by part, when it changed, and when an alarm would have rung.",
+        "operationId": "failure_monitor",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureMonitor"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1660,6 +1948,59 @@
         ],
         "title": "About",
         "description": "What a figure rests on, so that it can be quoted with its source."
+      },
+      "Agreement": {
+        "properties": {
+          "states": {
+            "type": "integer",
+            "title": "States"
+          },
+          "agreement": {
+            "type": "number",
+            "title": "Agreement",
+            "description": "1 if two halves of the signals give the same states"
+          }
+        },
+        "type": "object",
+        "required": [
+          "states",
+          "agreement"
+        ],
+        "title": "Agreement"
+      },
+      "Alarm": {
+        "properties": {
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ],
+            "title": "Direction"
+          },
+          "part": {
+            "type": "integer",
+            "title": "Part"
+          },
+          "date": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Date"
+          },
+          "usual": {
+            "type": "number",
+            "title": "Usual",
+            "description": "The rate it had learned as usual"
+          }
+        },
+        "type": "object",
+        "required": [
+          "direction",
+          "part",
+          "date",
+          "usual"
+        ],
+        "title": "Alarm"
       },
       "CalibrationGroup": {
         "properties": {
@@ -1796,6 +2137,33 @@
           "days"
         ],
         "title": "DataQuality"
+      },
+      "DatedChange": {
+        "properties": {
+          "part": {
+            "type": "integer",
+            "title": "Part"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "readings",
+              "measuring"
+            ],
+            "title": "Kind"
+          },
+          "signals": {
+            "type": "integer",
+            "title": "Signals"
+          }
+        },
+        "type": "object",
+        "required": [
+          "part",
+          "kind",
+          "signals"
+        ],
+        "title": "DatedChange"
       },
       "DayCount": {
         "properties": {
@@ -2037,6 +2405,118 @@
         "title": "ErrorResponse",
         "description": "Every failed request has this shape."
       },
+      "Event": {
+        "properties": {
+          "event": {
+            "type": "integer",
+            "title": "Event"
+          },
+          "part": {
+            "type": "integer",
+            "title": "Part"
+          },
+          "part_first": {
+            "type": "integer",
+            "title": "Part First"
+          },
+          "part_last": {
+            "type": "integer",
+            "title": "Part Last"
+          },
+          "date": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Date"
+          },
+          "date_first": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Date First"
+          },
+          "date_last": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Date Last"
+          },
+          "families": {
+            "type": "integer",
+            "title": "Families",
+            "description": "Families of signals that changed around this date"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit",
+            "description": "Families needed to stand out from a random scatter"
+          },
+          "readings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Readings"
+          },
+          "measuring": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Measuring"
+          }
+        },
+        "type": "object",
+        "required": [
+          "event",
+          "part",
+          "part_first",
+          "part_last",
+          "date",
+          "date_first",
+          "date_last",
+          "families",
+          "limit",
+          "readings",
+          "measuring"
+        ],
+        "title": "Event"
+      },
+      "Events": {
+        "properties": {
+          "changes": {
+            "type": "integer",
+            "title": "Changes"
+          },
+          "reach": {
+            "type": "integer",
+            "title": "Reach"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/Event"
+            },
+            "type": "array",
+            "title": "Events"
+          },
+          "dates": {
+            "items": {
+              "$ref": "#/components/schemas/DatedChange"
+            },
+            "type": "array",
+            "title": "Dates"
+          },
+          "states": {
+            "$ref": "#/components/schemas/States"
+          }
+        },
+        "type": "object",
+        "required": [
+          "changes",
+          "reach",
+          "events",
+          "dates",
+          "states"
+        ],
+        "title": "Events"
+      },
       "Evidence": {
         "properties": {
           "source": {
@@ -2069,6 +2549,66 @@
         ],
         "title": "Evidence",
         "description": "The chosen model on one set of parts, always compared only within time periods."
+      },
+      "FailureMonitor": {
+        "properties": {
+          "window": {
+            "type": "integer",
+            "title": "Window"
+          },
+          "rates": {
+            "items": {
+              "$ref": "#/components/schemas/RollingRate"
+            },
+            "type": "array",
+            "title": "Rates"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/RateChange"
+            },
+            "type": "array",
+            "title": "Changes",
+            "description": "Found with hindsight"
+          },
+          "reference_parts": {
+            "type": "integer",
+            "title": "Reference Parts"
+          },
+          "reference_rate": {
+            "type": "number",
+            "title": "Reference Rate"
+          },
+          "quiet": {
+            "type": "integer",
+            "title": "Quiet",
+            "description": "Parts between false alarms, if the rate never changes"
+          },
+          "ratio": {
+            "type": "number",
+            "title": "Ratio"
+          },
+          "alarms": {
+            "items": {
+              "$ref": "#/components/schemas/Alarm"
+            },
+            "type": "array",
+            "title": "Alarms",
+            "description": "As they would have rung, looking only backwards"
+          }
+        },
+        "type": "object",
+        "required": [
+          "window",
+          "rates",
+          "changes",
+          "reference_parts",
+          "reference_rate",
+          "quiet",
+          "ratio",
+          "alarms"
+        ],
+        "title": "FailureMonitor"
       },
       "Families": {
         "properties": {
@@ -2490,6 +3030,104 @@
         "title": "ModelResult",
         "description": "One model on the holdout."
       },
+      "Onset": {
+        "properties": {
+          "part": {
+            "type": "integer",
+            "title": "Part",
+            "description": "The first part after the change"
+          },
+          "part_low": {
+            "type": "integer",
+            "title": "Part Low"
+          },
+          "part_high": {
+            "type": "integer",
+            "title": "Part High"
+          },
+          "date": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Date"
+          },
+          "date_low": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Date Low"
+          },
+          "date_high": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Date High"
+          },
+          "p": {
+            "type": "number",
+            "title": "P"
+          },
+          "gradual": {
+            "type": "boolean",
+            "title": "Gradual",
+            "description": "A steady drift describes it better than a step"
+          },
+          "before": {
+            "type": "number",
+            "title": "Before"
+          },
+          "after": {
+            "type": "number",
+            "title": "After"
+          }
+        },
+        "type": "object",
+        "required": [
+          "part",
+          "part_low",
+          "part_high",
+          "date",
+          "date_low",
+          "date_high",
+          "p",
+          "gradual",
+          "before",
+          "after"
+        ],
+        "title": "Onset",
+        "description": "A dated change. The range is where the date would fall in resampled data, 95%."
+      },
+      "Onsets": {
+        "properties": {
+          "compared": {
+            "type": "integer",
+            "title": "Compared"
+          },
+          "max_p": {
+            "type": "number",
+            "title": "Max P"
+          },
+          "signals": {
+            "items": {
+              "$ref": "#/components/schemas/SignalOnsets"
+            },
+            "type": "array",
+            "title": "Signals"
+          },
+          "plans": {
+            "items": {
+              "$ref": "#/components/schemas/Plan"
+            },
+            "type": "array",
+            "title": "Plans"
+          }
+        },
+        "type": "object",
+        "required": [
+          "compared",
+          "max_p",
+          "signals",
+          "plans"
+        ],
+        "title": "Onsets"
+      },
       "Overview": {
         "properties": {
           "credit": {
@@ -2821,6 +3459,36 @@
         ],
         "title": "PeriodShifts"
       },
+      "Plan": {
+        "properties": {
+          "signals": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Signals"
+          },
+          "missing": {
+            "type": "number",
+            "title": "Missing"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/Onset"
+            },
+            "type": "array",
+            "title": "Changes",
+            "description": "Levels are shares of parts without a value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "signals",
+          "missing",
+          "changes"
+        ],
+        "title": "Plan"
+      },
       "Progress": {
         "properties": {
           "step": {
@@ -2854,6 +3522,99 @@
         ],
         "title": "Progress"
       },
+      "RateChange": {
+        "properties": {
+          "part": {
+            "type": "integer",
+            "title": "Part",
+            "description": "The first part after the change"
+          },
+          "part_low": {
+            "type": "integer",
+            "title": "Part Low"
+          },
+          "part_high": {
+            "type": "integer",
+            "title": "Part High"
+          },
+          "date": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Date"
+          },
+          "date_low": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Date Low"
+          },
+          "date_high": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Date High"
+          },
+          "p": {
+            "type": "number",
+            "title": "P"
+          },
+          "gradual": {
+            "type": "boolean",
+            "title": "Gradual",
+            "description": "A steady drift describes it better than a step"
+          },
+          "before": {
+            "type": "number",
+            "title": "Before"
+          },
+          "after": {
+            "type": "number",
+            "title": "After"
+          },
+          "before_interval": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Before Interval"
+          },
+          "after_interval": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "After Interval"
+          }
+        },
+        "type": "object",
+        "required": [
+          "part",
+          "part_low",
+          "part_high",
+          "date",
+          "date_low",
+          "date_high",
+          "p",
+          "gradual",
+          "before",
+          "after",
+          "before_interval",
+          "after_interval"
+        ],
+        "title": "RateChange"
+      },
       "Reason": {
         "properties": {
           "position": {
@@ -2876,6 +3637,40 @@
           "contribution"
         ],
         "title": "Reason"
+      },
+      "RollingRate": {
+        "properties": {
+          "part": {
+            "type": "integer",
+            "title": "Part"
+          },
+          "date": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Date"
+          },
+          "rate": {
+            "type": "number",
+            "title": "Rate"
+          },
+          "low": {
+            "type": "number",
+            "title": "Low"
+          },
+          "high": {
+            "type": "number",
+            "title": "High"
+          }
+        },
+        "type": "object",
+        "required": [
+          "part",
+          "date",
+          "rate",
+          "low",
+          "high"
+        ],
+        "title": "RollingRate"
       },
       "ScenarioRequest": {
         "properties": {
@@ -3287,6 +4082,27 @@
         ],
         "title": "SignalDetail"
       },
+      "SignalOnsets": {
+        "properties": {
+          "signal": {
+            "type": "string",
+            "title": "Signal"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/Onset"
+            },
+            "type": "array",
+            "title": "Changes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "signal",
+          "changes"
+        ],
+        "title": "SignalOnsets"
+      },
       "SignalPage": {
         "properties": {
           "links_check": {
@@ -3629,6 +4445,76 @@
           "break_even_recall"
         ],
         "title": "SimulationResponse"
+      },
+      "StateRun": {
+        "properties": {
+          "start_part": {
+            "type": "integer",
+            "title": "Start Part"
+          },
+          "end_part": {
+            "type": "integer",
+            "title": "End Part"
+          },
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "title": "End"
+          },
+          "state": {
+            "type": "integer",
+            "title": "State"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start_part",
+          "end_part",
+          "start",
+          "end",
+          "state"
+        ],
+        "title": "StateRun"
+      },
+      "States": {
+        "properties": {
+          "run": {
+            "type": "integer",
+            "title": "Run"
+          },
+          "states": {
+            "type": "integer",
+            "title": "States",
+            "description": "Zero if no grouping could be found again"
+          },
+          "agreement": {
+            "items": {
+              "$ref": "#/components/schemas/Agreement"
+            },
+            "type": "array",
+            "title": "Agreement"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/StateRun"
+            },
+            "type": "array",
+            "title": "Runs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "run",
+          "states",
+          "agreement",
+          "runs"
+        ],
+        "title": "States"
       },
       "Status": {
         "properties": {

@@ -1,6 +1,7 @@
 /** Monitoring leads the product. Anything resting on the risk model is a marked experiment (D-013). */
 export const MONITORING = [
   { path: "/overview", name: "Overview" },
+  { path: "/changes", name: "Changes" },
   { path: "/signals", name: "Signals" },
   { path: "/drift", name: "Drift map" },
   { path: "/parts", name: "Parts" },

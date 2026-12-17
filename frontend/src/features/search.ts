@@ -33,7 +33,7 @@ export const readOverviewSearch = (raw: Record<string, unknown>): OverviewSearch
 });
 
 export const MEASURES = ["shift", "link"] as const;
-export const COLUMNS = ["signal", "shift", "effect", "trend", "missing"] as const;
+export const COLUMNS = ["signal", "shift", "effect", "trend", "likeness", "missing"] as const;
 
 export interface SignalsSearch {
   signal: string;

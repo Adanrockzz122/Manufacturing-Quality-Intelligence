@@ -3,8 +3,8 @@
 import { type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { about, allParts, capacity, dataQuality, deleteScenario, drift, driftMap, exportParts, health, model, type Options, overview, partDetail, parts, periodShifts, ready, saveScenario, scenarios, score, signalDetail, signalFamilies, signals, simulatePolicy, startProgress } from '../sdk.gen';
-import type { AboutData, AboutError, AboutResponse, AllPartsData, AllPartsError, AllPartsResponse, CapacityData, CapacityError, CapacityResponse, DataQualityData, DataQualityError, DataQualityResponse, DeleteScenarioData, DeleteScenarioError, DeleteScenarioResponse, DriftData, DriftError, DriftMapData, DriftMapError, DriftMapResponse, DriftResponse, ExportPartsData, ExportPartsError, HealthData, HealthError, HealthResponse, ModelData, ModelError, ModelResponse, OverviewData, OverviewError, OverviewResponse, PartDetailData, PartDetailError, PartDetailResponse, PartsData, PartsError, PartsResponse, PeriodShiftsData, PeriodShiftsError, PeriodShiftsResponse, ReadyData, ReadyError, ReadyResponse, SaveScenarioData, SaveScenarioError, SaveScenarioResponse, ScenariosData, ScenariosError, ScenariosResponse, ScoreData, ScoreError, ScoreResponse2, SignalDetailData, SignalDetailError, SignalDetailResponse, SignalFamiliesData, SignalFamiliesError, SignalFamiliesResponse, SignalsData, SignalsError, SignalsResponse, SimulatePolicyData, SimulatePolicyError, SimulatePolicyResponse, StartProgressData, StartProgressError, StartProgressResponse } from '../types.gen';
+import { about, allParts, capacity, dataQuality, deleteScenario, drift, driftMap, events, exportParts, failureMonitor, health, model, oneEvent, onsets, type Options, overview, partDetail, parts, periodShifts, ready, saveScenario, scenarios, score, signalDetail, signalFamilies, signalOnsets, signals, simulatePolicy, startProgress } from '../sdk.gen';
+import type { AboutData, AboutError, AboutResponse, AllPartsData, AllPartsError, AllPartsResponse, CapacityData, CapacityError, CapacityResponse, DataQualityData, DataQualityError, DataQualityResponse, DeleteScenarioData, DeleteScenarioError, DeleteScenarioResponse, DriftData, DriftError, DriftMapData, DriftMapError, DriftMapResponse, DriftResponse, EventsData, EventsError, EventsResponse, ExportPartsData, ExportPartsError, FailureMonitorData, FailureMonitorError, FailureMonitorResponse, HealthData, HealthError, HealthResponse, ModelData, ModelError, ModelResponse, OneEventData, OneEventError, OneEventResponse, OnsetsData, OnsetsError, OnsetsResponse, OverviewData, OverviewError, OverviewResponse, PartDetailData, PartDetailError, PartDetailResponse, PartsData, PartsError, PartsResponse, PeriodShiftsData, PeriodShiftsError, PeriodShiftsResponse, ReadyData, ReadyError, ReadyResponse, SaveScenarioData, SaveScenarioError, SaveScenarioResponse, ScenariosData, ScenariosError, ScenariosResponse, ScoreData, ScoreError, ScoreResponse2, SignalDetailData, SignalDetailError, SignalDetailResponse, SignalFamiliesData, SignalFamiliesError, SignalFamiliesResponse, SignalOnsetsData, SignalOnsetsError, SignalOnsetsResponse, SignalsData, SignalsError, SignalsResponse, SimulatePolicyData, SimulatePolicyError, SimulatePolicyResponse, StartProgressData, StartProgressError, StartProgressResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -618,4 +618,104 @@ export const capacityOptions = (options: Options<CapacityData>) => queryOptions<
         return data;
     },
     queryKey: capacityQueryKey(options)
+});
+
+export const eventsQueryKey = (options?: Options<EventsData>) => createQueryKey('events', options);
+
+/**
+ * Events
+ *
+ * Dates around which more signals changed than chance would gather.
+ */
+export const eventsOptions = (options?: Options<EventsData>) => queryOptions<EventsResponse, EventsError, EventsResponse, ReturnType<typeof eventsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await events({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: eventsQueryKey(options)
+});
+
+export const oneEventQueryKey = (options: Options<OneEventData>) => createQueryKey('oneEvent', options);
+
+/**
+ * One Event
+ *
+ * One event, with the signals that changed around it.
+ */
+export const oneEventOptions = (options: Options<OneEventData>) => queryOptions<OneEventResponse, OneEventError, OneEventResponse, ReturnType<typeof oneEventQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await oneEvent({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: oneEventQueryKey(options)
+});
+
+export const onsetsQueryKey = (options?: Options<OnsetsData>) => createQueryKey('onsets', options);
+
+/**
+ * Onsets
+ *
+ * When each signal changed, in its readings and in how often it was measured.
+ */
+export const onsetsOptions = (options?: Options<OnsetsData>) => queryOptions<OnsetsResponse, OnsetsError, OnsetsResponse, ReturnType<typeof onsetsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await onsets({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: onsetsQueryKey(options)
+});
+
+export const signalOnsetsQueryKey = (options: Options<SignalOnsetsData>) => createQueryKey('signalOnsets', options);
+
+/**
+ * Signal Onsets
+ *
+ * When one signal changed. Empty if nothing stood out.
+ */
+export const signalOnsetsOptions = (options: Options<SignalOnsetsData>) => queryOptions<SignalOnsetsResponse, SignalOnsetsError, SignalOnsetsResponse, ReturnType<typeof signalOnsetsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await signalOnsets({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: signalOnsetsQueryKey(options)
+});
+
+export const failureMonitorQueryKey = (options?: Options<FailureMonitorData>) => createQueryKey('failureMonitor', options);
+
+/**
+ * Failure Monitor
+ *
+ * The failure rate part by part, when it changed, and when an alarm would have rung.
+ */
+export const failureMonitorOptions = (options?: Options<FailureMonitorData>) => queryOptions<FailureMonitorResponse, FailureMonitorError, FailureMonitorResponse, ReturnType<typeof failureMonitorQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await failureMonitor({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: failureMonitorQueryKey(options)
 });

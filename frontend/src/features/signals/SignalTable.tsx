@@ -18,6 +18,8 @@ export interface SignalRow extends Signal {
   kind: ShiftKind;
   /** The median in each period, once known. */
   medians: readonly (number | null)[] | undefined;
+  /** How much each part resembles the one before. */
+  likeness: number | null;
 }
 
 export const filterRows = (rows: readonly SignalRow[], { find, only }: SignalsSearch) =>
@@ -36,6 +38,7 @@ export function sortRows(rows: readonly SignalRow[], { sort, descending }: Signa
       shift: row.shift,
       effect: row.effect === null ? null : Math.abs(row.effect - 0.5),
       trend: row.time_correlation === null ? null : Math.abs(row.time_correlation),
+      likeness: row.likeness,
       missing: row.missing,
     })[sort];
   return rows.toSorted((a, b) => {
@@ -114,12 +117,19 @@ const COLUMNS = [
     header: "Median by period",
     cell: ({ row }) => <Sparkline values={row.original.medians} />,
   }),
+  column.accessor((row) => row.likeness ?? undefined, {
+    id: "likeness",
+    header: "Likeness",
+    sortUndefined: "last",
+    cell: ({ row }) =>
+      row.original.likeness === null ? none("none") : fixed(row.original.likeness, 2),
+  }),
   column.accessor("missing", {
     header: "Not measured",
     cell: ({ getValue }) => percent(getValue()),
   }),
 ];
-const NUMERIC = new Set(["shift", "effect", "trend", "missing"]);
+const NUMERIC = new Set(["shift", "effect", "trend", "likeness", "missing"]);
 
 interface Props {
   rows: readonly SignalRow[];

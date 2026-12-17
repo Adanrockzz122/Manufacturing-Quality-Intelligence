@@ -85,3 +85,24 @@ The process changes in ways that last longer than a stretch of neighbouring part
 ### 3. How many shifts are only changes in how often a signal is measured?
 
 - **Comparison:** the same index on measured values alone, with a Bonferroni limit. The last column above gives the result: between 139 and 204 signals shift in their values alone.
+
+## When did it change?
+
+Added after version 1.0.0. Built into `artifacts/analytics/` as JSON documents, and shown on the Changes screen.
+
+| Question | Method | How it was checked |
+|---|---|---|
+| When did a signal change? | The strongest cut of its ranks, kept if at most 1% of reorderings of its runs of 28 parts have one as strong. Repeated on each side | On series that wander but never change, 1% were dated, for four strengths of likeness between neighbours. A planted step of half a standard deviation was found in 99 of 100, and its range held the true date in 97 |
+| Which changes came together? | Dates within 14 parts of each other, counted in families of signals. The limit is passed by 5% of random scatters | 3 of 60 random scatters gave an event |
+| Are there lasting states? | Runs of 28 parts grouped by the median rank of one signal per family, kept if two halves of the families agree (0.80 or more) | Independent noise gives none. A planted change of level gives two |
+| When did the failure rate change? | The same cut, on passed and failed. Beside it, a CUSUM chart that looks only backwards | A planted rise rings within 60 parts |
+
+**What SECOM shows**
+
+- 307 of 474 varying signals have at least one dated change. At the limit used, about five would by chance.
+- **Two dates stand out:** around 13 August, 33 signals in 19 families, only just past the limit of 19; and around 4 September, 44 signals in 32 groups.
+- Two operating states are found again by both halves of the signals. The boundary is at the second event. Three or more states are not found again. A steady drift could also look like two states.
+- The failure rate fell around 21 August, from 14.5% to 4.4%, with a range from 5 to 29 August. That is before the second event and after the first. Nothing here connects them.
+- Of 35 groups of signals that go missing together, eight changed how often they are measured.
+
+Every one of these looks at the whole record, so they describe it. None was used to change the model.
