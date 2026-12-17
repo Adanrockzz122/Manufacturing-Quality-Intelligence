@@ -350,6 +350,26 @@ export type PeriodRate = {
 };
 
 /**
+ * PeriodShifts
+ */
+export type PeriodShifts = {
+    /**
+     * Period
+     */
+    period: number;
+    /**
+     * Threshold
+     *
+     * The index above which a shift counts as material
+     */
+    threshold: number;
+    /**
+     * Signals
+     */
+    signals: Array<SignalShift>;
+};
+
+/**
  * Reason
  */
 export type Reason = {
@@ -538,6 +558,12 @@ export type Signal = {
      * Time Q
      */
     time_q: number | null;
+    /**
+     * Linked
+     *
+     * Differs between passed and failed parts beyond chance
+     */
+    readonly linked: boolean;
 };
 
 /**
@@ -594,6 +620,12 @@ export type SignalDetail = {
      * Measurements
      */
     measurements: Array<Measurement>;
+    /**
+     * Linked
+     *
+     * Differs between passed and failed parts beyond chance
+     */
+    readonly linked: boolean;
 };
 
 /**
@@ -634,6 +666,46 @@ export type SignalPeriod = {
      * Missing
      */
     missing: number;
+    /**
+     * Shift Index
+     */
+    shift_index: number | null;
+    /**
+     * Shifted
+     */
+    shifted: boolean | null;
+};
+
+/**
+ * SignalShift
+ */
+export type SignalShift = {
+    /**
+     * Signal
+     */
+    signal: string;
+    /**
+     * Missing
+     *
+     * Share of this period's parts without a value
+     */
+    missing: number;
+    /**
+     * Missing Before
+     *
+     * The same share over all earlier parts. A change in it counts as a shift too
+     */
+    missing_before: number | null;
+    /**
+     * Shift Index
+     *
+     * Population stability index against all earlier periods. Empty in the first period, and for signals never measured before
+     */
+    shift_index: number | null;
+    /**
+     * Shifted
+     */
+    shifted: boolean | null;
 };
 
 /**
@@ -728,6 +800,156 @@ export type Week = {
      * Week
      */
     week: string;
+};
+
+/**
+ * Overview
+ */
+export type OverviewWritable = {
+    /**
+     * Credit
+     */
+    credit: string;
+    /**
+     * Parts
+     */
+    parts: number;
+    /**
+     * Failures
+     */
+    failures: number;
+    /**
+     * Signals
+     */
+    signals: number;
+    /**
+     * Weeks
+     */
+    weeks: Array<Week>;
+    /**
+     * Periods
+     */
+    periods: Array<PeriodRate>;
+    /**
+     * Shifts
+     */
+    shifts: Array<Shift>;
+    /**
+     * Linked Signals
+     *
+     * Signals linked to failure within time periods, strongest evidence first
+     */
+    linked_signals: Array<SignalWritable>;
+};
+
+/**
+ * Signal
+ */
+export type SignalWritable = {
+    /**
+     * Signal
+     */
+    signal: string;
+    /**
+     * Missing
+     *
+     * Share of parts without a value
+     */
+    missing: number;
+    /**
+     * Distinct
+     */
+    distinct: number;
+    /**
+     * Effect
+     *
+     * AUC of the signal alone, comparing parts only within time periods
+     */
+    effect: number | null;
+    /**
+     * Effect Q
+     *
+     * Adjusted for testing hundreds of signals
+     */
+    effect_q: number | null;
+    /**
+     * Time Correlation
+     */
+    time_correlation: number | null;
+    /**
+     * Time Q
+     */
+    time_q: number | null;
+};
+
+/**
+ * SignalDetail
+ */
+export type SignalDetailWritable = {
+    /**
+     * Signal
+     */
+    signal: string;
+    /**
+     * Missing
+     *
+     * Share of parts without a value
+     */
+    missing: number;
+    /**
+     * Distinct
+     */
+    distinct: number;
+    /**
+     * Effect
+     *
+     * AUC of the signal alone, comparing parts only within time periods
+     */
+    effect: number | null;
+    /**
+     * Effect Q
+     *
+     * Adjusted for testing hundreds of signals
+     */
+    effect_q: number | null;
+    /**
+     * Time Correlation
+     */
+    time_correlation: number | null;
+    /**
+     * Time Q
+     */
+    time_q: number | null;
+    /**
+     * Passed Median
+     */
+    passed_median: number | null;
+    /**
+     * Passed Spread
+     */
+    passed_spread: number | null;
+    /**
+     * Periods
+     */
+    periods: Array<SignalPeriod>;
+    /**
+     * Measurements
+     */
+    measurements: Array<Measurement>;
+};
+
+/**
+ * SignalPage
+ */
+export type SignalPageWritable = {
+    /**
+     * Total
+     */
+    total: number;
+    /**
+     * Items
+     */
+    items: Array<SignalWritable>;
 };
 
 export type HealthData = {
@@ -846,6 +1068,40 @@ export type DriftResponses = {
 
 export type DriftResponse = DriftResponses[keyof DriftResponses];
 
+export type PeriodShiftsData = {
+    body?: never;
+    path: {
+        /**
+         * Period
+         */
+        period: number;
+    };
+    query?: never;
+    url: '/api/periods/{period}/shifts';
+};
+
+export type PeriodShiftsErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type PeriodShiftsError = PeriodShiftsErrors[keyof PeriodShiftsErrors];
+
+export type PeriodShiftsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PeriodShifts;
+};
+
+export type PeriodShiftsResponse = PeriodShiftsResponses[keyof PeriodShiftsResponses];
+
 export type SignalsData = {
     body?: never;
     path?: never;
@@ -866,6 +1122,8 @@ export type SignalsData = {
         linked_only?: boolean;
         /**
          * Limit
+         *
+         * All of them fit
          */
         limit?: number;
         /**
