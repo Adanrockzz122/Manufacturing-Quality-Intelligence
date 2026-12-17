@@ -346,6 +346,32 @@ class SimulationResponse(Response):
     break_even_recall: float | None
 
 
+class Swing(Response):
+    assumption: str = Field(description="A field of the request, or recall for the model's")
+    low: float = Field(description="Simulated saving at one end")
+    high: float
+    changes_sign: bool = Field(description="Whether the policy goes from paying to costing")
+
+
+class PolicyCell(Response):
+    x: int = Field(description="Step of the inspection cost")
+    y: int = Field(description="Step of the cost of an escaped failure")
+    winner: Literal["model", "random", "none", "unclear"]
+    saving: float
+
+
+class PolicyExploration(Response):
+    caution: Caution
+    simulated: bool
+    saving: float
+    factor: float = Field(
+        description="Each assumption is moved to this many times, and this fraction of, its value"
+    )
+    swings: list[Swing]
+    steps: list[float] = Field(description="Multiples of the given costs along both axes")
+    cells: list[PolicyCell]
+
+
 class ScenarioRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 

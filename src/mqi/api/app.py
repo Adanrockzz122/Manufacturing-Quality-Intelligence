@@ -18,6 +18,7 @@ from mqi.analytics.health import calibration_groups, recall_for_share
 from mqi.analytics.monitoring import MATERIAL_SHIFT
 from mqi.analytics.queue import capacity_curve
 from mqi.analytics.simulate import Assumptions, simulate
+from mqi.analytics.simulate import explore as explore_assumptions
 from mqi.api import (
     changes,
     errors,
@@ -418,6 +419,18 @@ def simulate_policy(db: Db, state: Shared, request: m.SimulationRequest) -> m.Si
     )
     result = simulate(Assumptions(**request.model_dump()), recall.value, recall.low, recall.high)
     return m.SimulationResponse(caution=_caution(db), **result)
+
+
+@router.post("/simulate/explore", tags=["policy"], dependencies=[Depends(computing)])
+def explore_policy(db: Db, state: Shared, request: m.SimulationRequest) -> m.PolicyExploration:
+    """Which assumption decides whether the policy pays, and where each policy wins."""
+    recall = recall_for_share(
+        _scored_frame(db), request.inspected_share, state.settings.random_seed
+    )
+    result = explore_assumptions(
+        Assumptions(**request.model_dump()), recall.value, recall.low, recall.high
+    )
+    return m.PolicyExploration(caution=_caution(db), **result)
 
 
 @router.get("/scenarios", tags=["policy"])

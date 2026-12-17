@@ -19,6 +19,10 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "tests")]
 OUT = ROOT / "frontend" / "e2e" / "recorded.json"
 PARTS = 800
+EXAMPLE_POLICY = {
+    "parts": 10000, "failure_rate": 0.066, "inspected_share": 0.2, "inspection_cost": 12,
+    "found_failure_cost": 40, "escaped_failure_cost": 900,
+}  # fmt: skip
 # Made up, with parts that differ more than the people measuring them.
 GAUGE = [[[p + o / 10 + r / 100 for r in range(2)] for o in range(3)] for p in range(6)]
 
@@ -40,6 +44,8 @@ GET = [
     "/parts/700/neighbours?days=2&show_results=false",
     "/reduction",
     "/methods",
+    "/adaptation",
+    "/ranges?signals=S060,S001,S206",
 ]
 POST: dict[str, Any] = {
     "/alerts": {"watch": "readings", "distance": 2, "hold": 2, "families": 5},
@@ -107,6 +113,8 @@ def main() -> int:
                     "design": "full", "repeats": 2, "centres": 1, "blocks": 2, "effect": 1,
                 },
                 "/gauge-study": {"readings": GAUGE},
+                "/simulate/explore": EXAMPLE_POLICY,
+                "/score": {"signals": {"S060": 1.0, "S001": 3000.0}},
                 "/capability": {"values": [10 + (i % 7) / 10 for i in range(120)],
                                 "lower": 8, "upper": 12},
             }.items():  # fmt: skip
