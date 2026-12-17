@@ -2,7 +2,7 @@
 
 Shows how a production process drifts over time, which process signals moved with it, and how strongly each finding is supported.
 
-> **Status: data pipeline, analysis, model selection, database and API are complete. The interface has its design and components, but no finished screens.** The project also set out to predict failures. Its chosen model showed modest skill in validation and **none on the final holdout**, so risk scores are kept only as a marked experiment. See the [model card](docs/MODEL_CARD.md) and [progress](docs/PROGRESS.md).
+> **Status: data pipeline, analysis, model selection, database and API are complete. The interface has its monitoring screens, but not yet the experimental ones.** The project also set out to predict failures. Its chosen model showed modest skill in validation and **none on the final holdout**, so risk scores are kept only as a marked experiment. See the [model card](docs/MODEL_CARD.md) and [progress](docs/PROGRESS.md).
 
 ## What it will do
 
