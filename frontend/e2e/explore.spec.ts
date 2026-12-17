@@ -43,6 +43,8 @@ const SCREENS = [
   "capability",
   "reduce",
   "methods",
+  "sandbox?part=1200",
+  "refitting",
 ];
 /** A few screens for each test, so that none comes near the time limit on a slow machine. */
 const EACH = 6;
@@ -265,6 +267,31 @@ test("a gauge study and a capability need data from the user", async ({ page }) 
   await page.goto("/capability");
   await expect(page.getByRole("button", { name: "Judge it" })).toBeDisabled();
   await expect(page.getByText(/never from this tool/)).toBeVisible();
+});
+
+test("the queue shows how far each rank could move, and which parts it declines", async ({
+  page,
+}) => {
+  await page.goto("/queue");
+  await expect(page.getByRole("columnheader", { name: "If refitted" })).toBeVisible();
+  await expect(page.getByText("Not scored").first()).toBeVisible();
+  await expect(page.getByText("Unlike what it learned from").first()).toBeVisible();
+});
+
+test("a reading moved in the sandbox is scored again", async ({ page }) => {
+  await page.goto("/sandbox?part=1200");
+  await expect(page.getByRole("status").filter({ hasText: "Risk score" })).toBeVisible();
+  await expect(page.getByRole("slider").first()).toBeVisible();
+  await page.getByRole("slider").first().press("End");
+  await expect(page.getByRole("button", { name: "Put every reading back" })).toBeEnabled();
+});
+
+test("refitting says what could and could not be concluded", async ({ page }) => {
+  await page.goto("/refitting");
+  await expect(
+    page.getByText(/every interval of the difference includes zero|beyond what chance/),
+  ).toBeVisible();
+  await expect(page.getByText(/moved across more than/)).toBeVisible();
 });
 
 test("any part can be found, and results stay hidden until asked for", async ({ page }) => {

@@ -50,6 +50,8 @@ export const EXPERIMENTAL = [
   { path: "/queue", name: "Inspection queue" },
   { path: "/model", name: "Model" },
   { path: "/simulator", name: "Policy simulator" },
+  { path: "/sandbox", name: "Score sandbox" },
+  { path: "/refitting", name: "Refitting" },
 ] as const;
 
 export const GROUPS = [

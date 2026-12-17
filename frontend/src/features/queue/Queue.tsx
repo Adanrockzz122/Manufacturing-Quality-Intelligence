@@ -2,8 +2,10 @@ import { useQuery } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef } from "react";
 
-import type { CapacityPoint, Health, PartPage } from "../../api/client";
+import type { CapacityPoint, Health, PartPage, RankRange } from "../../api/client";
 import {
+  declineOptions,
+  uncertaintyOptions,
   capacityOptions,
   modelOptions,
   partsOptions,
@@ -327,6 +329,16 @@ function Rows({
   }, []);
 
   const cell = "h-9 px-3 whitespace-nowrap";
+  const ranges = useQuery({ ...uncertaintyOptions(), enabled: search.scored === "holdout" });
+  const decline = useQuery(declineOptions());
+  const refits = useMemo(
+    () => new Map((ranges.data?.parts ?? []).map((r) => [r.part, r])),
+    [ranges.data],
+  );
+  const unlike = useMemo(
+    () => new Map((decline.data?.parts ?? []).map((r) => [r.part, r])),
+    [decline.data],
+  );
   return (
     <>
       <div
@@ -350,6 +362,18 @@ function Rows({
               <th scope="col" className={`text-right font-medium ${cell}`}>
                 <Term meaning="The model's estimate of the chance that this part fails. On these parts the estimates were not shown to separate failures from passes.">
                   Risk score
+                </Term>
+              </th>
+              {refits.size > 0 && (
+                <th scope="col" className={`font-medium ${cell}`}>
+                  <Term meaning="Where this part ranks when the model is fitted again on development parts drawn anew: 90% of 40 refits fall in this range.">
+                    If refitted
+                  </Term>
+                </th>
+              )}
+              <th scope="col" className={`font-medium ${cell}`}>
+                <Term meaning="A part unlike every part the model learned from is not given a score it has no basis for. About 5% of ordinary parts are declined by chance.">
+                  Basis
                 </Term>
               </th>
               {search.results && (
@@ -380,7 +404,25 @@ function Rows({
                   )}
                 </td>
                 <td className={cell}>{moment(part.tested_at)}</td>
-                <td className={`text-right ${cell}`}>{percent(part.risk)}</td>
+                <td className={`text-right ${cell}`}>
+                  {unlike.get(part.part_id)?.declined ? (
+                    <span className="text-muted">Not scored</span>
+                  ) : (
+                    percent(part.risk)
+                  )}
+                </td>
+                {refits.size > 0 && (
+                  <td className={cell}>
+                    <RankBar found={refits.get(part.part_id)} total={page.total} />
+                  </td>
+                )}
+                <td className={cell}>
+                  {unlike.get(part.part_id)?.declined
+                    ? "Unlike what it learned from"
+                    : unlike.has(part.part_id)
+                      ? "Like what it learned from"
+                      : ""}
+                </td>
                 {search.results && (
                   <td className={cell}>
                     {part.failed ? <strong className="text-ink">Failed</strong> : "Passed"}
@@ -415,5 +457,27 @@ function Rows({
         </p>
       </nav>
     </>
+  );
+}
+
+/** A rank's range over refits, drawn on the whole queue so that its width can be compared. */
+function RankBar({ found, total }: { found: RankRange | undefined; total: number }) {
+  if (!found) return null;
+  const at = (rank: number) => `${(100 * (rank - 1)) / Math.max(1, total - 1)}%`;
+  return (
+    <span className="flex items-center gap-2">
+      <span aria-hidden="true" className="relative block h-2 w-24 rounded-xs bg-line">
+        <span
+          className="absolute inset-y-0 rounded-xs bg-ink"
+          style={{
+            left: at(found.rank_low),
+            width: `max(2px, calc(${at(found.rank_high)} - ${at(found.rank_low)}))`,
+          }}
+        />
+      </span>
+      <span>
+        {found.rank_low} to {found.rank_high}
+      </span>
+    </span>
   );
 }
