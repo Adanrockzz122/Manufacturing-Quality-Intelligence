@@ -1,0 +1,104 @@
+import type { CustomSeriesRenderItem } from "echarts";
+import type { EChartsCoreOption } from "echarts/core";
+
+import type { PeriodRate, Shift } from "../api/client";
+import { count, day, percent } from "../lib/format";
+import { animate, type Colours } from "./Chart";
+
+const GRID = { left: 4, right: 12, top: 16, bottom: 4, containLabel: true };
+
+/** Colour means "changed", so a plain rate is drawn in ink and its uncertainty in grey. */
+export function rateOption(periods: readonly PeriodRate[]) {
+  const average =
+    periods.reduce((sum, p) => sum + p.failures, 0) /
+    Math.max(
+      1,
+      periods.reduce((sum, p) => sum + p.parts, 0),
+    );
+  const interval: CustomSeriesRenderItem = (_, api) => {
+    const x = api.value(0);
+    const low = api.coord([x, api.value(1)]);
+    const high = api.coord([x, api.value(2)]);
+    return {
+      type: "line",
+      shape: { x1: low[0], y1: low[1], x2: high[0], y2: high[1] },
+      style: { stroke: api.visual("color"), lineWidth: 2 },
+    };
+  };
+  return (colours: Colours): EChartsCoreOption => ({
+    animation: animate(),
+    animationDuration: 180,
+    grid: GRID,
+    xAxis: { type: "category", data: periods.map((p) => day(p.start)) },
+    yAxis: { type: "value", min: 0, axisLabel: { formatter: (v: number) => `${v * 100}%` } },
+    tooltip: {
+      trigger: "axis",
+      formatter: ([first]: { dataIndex: number }[]) => {
+        const p = first && periods[first.dataIndex];
+        return p
+          ? `${day(p.start)} to ${day(p.end)}<br><b>${percent(p.rate)}</b> failed<br>` +
+              `${percent(p.low)} to ${percent(p.high)} (95% interval)<br>` +
+              `${count(p.failures)} of ${count(p.parts)} parts`
+          : "";
+      },
+    },
+    series: [
+      {
+        type: "custom",
+        renderItem: interval,
+        color: colours.muted,
+        data: periods.map((p, i) => [i, p.low, p.high]),
+        encode: { x: 0, y: [1, 2] },
+        silent: true,
+      },
+      {
+        type: "line",
+        color: colours.ink,
+        symbol: "circle",
+        symbolSize: 9,
+        lineStyle: { width: 2 },
+        data: periods.map((p) => p.rate),
+        markLine: {
+          silent: true,
+          symbol: "none",
+          lineStyle: { color: colours.muted, type: "dashed" },
+          label: {
+            position: "insideEndTop",
+            formatter: `Average ${percent(average)}`,
+            color: colours.muted,
+          },
+          data: [{ yAxis: average }],
+        },
+      },
+    ],
+  });
+}
+
+export function shiftOption(shifts: readonly Shift[]) {
+  return (colours: Colours): EChartsCoreOption => ({
+    animation: animate(),
+    animationDuration: 180,
+    grid: GRID,
+    xAxis: { type: "category", data: shifts.map((s) => `Period ${s.period + 1}`) },
+    yAxis: { type: "value", min: 0, axisLabel: { formatter: (v: number) => `${v * 100}%` } },
+    tooltip: {
+      trigger: "axis",
+      formatter: ([first]: { dataIndex: number }[]) => {
+        const s = first && shifts[first.dataIndex];
+        return s
+          ? `Period ${s.period + 1}<br><b>${percent(s.shifted / s.compared)}</b> of signals shifted<br>` +
+              `${count(s.shifted)} of ${count(s.compared)} compared`
+          : "";
+      },
+    },
+    series: [
+      {
+        type: "bar",
+        color: colours["shift-3"],
+        barMaxWidth: 28,
+        itemStyle: { borderRadius: [3, 3, 0, 0] },
+        data: shifts.map((s) => s.shifted / s.compared),
+      },
+    ],
+  });
+}

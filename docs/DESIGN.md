@@ -1,10 +1,10 @@
 # Design direction
 
-Status: proposal. No interface has been built. Contrast ratios below were calculated; everything else is tested in Batch 12.
+Status: built in `frontend/`, waiting for the owner's approval. See it running at `/gallery`: [RUNBOOK.md](RUNBOOK.md#interface).
 
 ## Idea
 
-The interface should feel like a precision inspection record: calm, exact and dense where density helps. Colour is reserved for risk, so anything coloured deserves attention.
+The interface should feel like a precision inspection record: calm, exact and dense where density helps. Colour is reserved for distance from the usual range, so anything coloured deserves attention.
 
 ## Signature element: the signal strip
 
@@ -13,6 +13,8 @@ One thin vertical tick per signal, in the order they appear in the source file. 
 - **A fingerprint:** on a part's page, each tick darkens with how far that part sits from the usual range of passed parts. Two parts can be compared at a glance.
 - **An overview:** across all parts, ticks show which signals differ most between passed and failed parts.
 - **Navigation:** select a tick to open that signal.
+
+Height repeats what colour says, so the strip also works without colour. When a screen is too narrow to give each signal two pixels, the strip folds into rows instead of scrolling.
 
 Missing measurements show as gaps, so missingness is visible instead of hidden. The order is the file's order only. The interface must not suggest that neighbouring signals are physically related.
 
@@ -25,11 +27,27 @@ Missing measurements show as gaps, so missingness is visible instead of hidden. 
 | `ink` | `#16201D` | `#E8EDEA` | Text |
 | `muted` | `#5A6662` | `#9AA8A3` | Secondary text |
 | `line` | `#D9DEDA` | `#2C3633` | Rules |
+| `control` | `#7C8884` | `#6F7D78` | Edges of inputs and buttons |
 | `accent` | `#0B5D66` | `#5CC1C9` | Links, focus, selection |
 
-Text and accent contrast on `bg` and `surface` is at least 5.5:1 in light and 6.7:1 in dark. WCAG AA requires 4.5:1.
+Text and accent contrast on `bg` and `surface` is at least 5.5:1 in light and 6.7:1 in dark. WCAG AA requires 4.5:1. Control edges reach 3.4:1, where 3:1 is required.
 
-Risk ramp, low to high: `#F3E3C3` `#E5B567` `#C9792B` `#96401A` `#5E1F12`. Lightness falls steadily, so it survives greyscale and colour blindness. The two lightest steps are too faint on white to stand alone, so risk always appears with its number.
+Shift ramp, from usual to far from usual:
+
+| Theme | Usual | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|
+| Light | `#B3BCB8` | `#E5B567` | `#C9792B` | `#96401A` | `#5E1F12` |
+| Dark | `#46524E` | `#7A5426` | `#B56A27` | `#E39A4B` | `#FFDCA8` |
+
+- In both themes, further from usual means stronger contrast with the page. Dark has its own steps, not inverted ones.
+- In light, "usual" and step 1 are equally bright and both faint. Height and the value in words tell them apart, so the ramp is never used without them.
+- Risk scores have no colour. A plain rate is drawn in ink, with its interval in grey.
+
+## Labels that must not be missed
+
+- **A dashed edge means "not real data":** Synthetic or Simulated. It survives printing and screenshots.
+- **Experimental** has a solid edge. It marks everything that rests on the risk model.
+- **The holdout result** is a block on the page: the figure, its interval, and where chance lies. It cannot be dismissed.
 
 ## Typography
 
@@ -39,7 +57,7 @@ Risk ramp, low to high: `#F3E3C3` `#E5B567` `#C9792B` `#96401A` `#5E1F12`. Light
 
 ## Structure
 
-- A slim left rail, a page title with its filters, then content. No card grid: panels are separated by rules and space.
+- A slim left rail in two groups, *Monitoring* and *Experimental* (D-013), then a page title with its filters, then content. No card grid: panels are separated by rules and space.
 - Each screen opens with the answer, then the evidence, then the detail.
 - Filters live in the URL, so any view can be shared or reloaded.
 
@@ -47,9 +65,9 @@ Risk ramp, low to high: `#F3E3C3` `#E5B567` `#C9792B` `#96401A` `#5E1F12`. Light
 |---|---|
 | Overview | Failure rate trend, and the signals that shifted most |
 | Signal explorer | Signal strip, then the selected signal for passed and failed parts over time |
-| Inspection queue | Ranked parts, with a capacity slider showing expected catches |
-| Part detail | Risk, fingerprint and top contributions |
-| Model | Precision-recall curve, calibration, drift |
+| Inspection queue | The holdout result, then ranked parts with a capacity slider |
+| Part detail | Fingerprint, then the score beside the holdout result, and its contributions |
+| Model | The holdout result, then calibration and drift |
 | Policy simulator | Assumptions beside the result, marked "Simulated" |
 
 ## Interaction

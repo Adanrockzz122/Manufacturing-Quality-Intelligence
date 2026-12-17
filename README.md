@@ -1,15 +1,21 @@
 # Manufacturing Quality Intelligence Platform
 
-Predicts which manufactured parts are likely to fail quality control, ranks them for inspection, and explains each prediction.
+Shows how a production process drifts over time, which process signals moved with it, and how strongly each finding is supported.
 
-> **Status: data pipeline, analysis, model selection, database and API are complete. No interface yet.** The chosen model showed modest skill in validation and **none on the final holdout**, so it should not be read as a working failure predictor. See the [model card](docs/MODEL_CARD.md) and [progress](docs/PROGRESS.md).
+> **Status: data pipeline, analysis, model selection, database and API are complete. The interface has its design and components, but no finished screens.** The project also set out to predict failures. Its chosen model showed modest skill in validation and **none on the final holdout**, so risk scores are kept only as a marked experiment. See the [model card](docs/MODEL_CARD.md) and [progress](docs/PROGRESS.md).
 
 ## What it will do
 
-- Score parts for failure risk, using models evaluated on later production than they were trained on.
-- Show which process signals differ between passed and failed parts, and how they shift over time.
-- Explain predictions with SHAP.
-- Rank parts for a limited inspection capacity.
+**Monitoring**
+
+- Show how the failure rate moved, with its uncertainty.
+- Show which process signals shifted in each period, and by how much.
+- Show which signals differ between passed and failed parts once timing is accounted for.
+
+**Experimental**
+
+- Score and rank parts for failure risk, beside the model's real result on later production.
+- Explain each score with SHAP.
 - Simulate the financial effect of an inspection policy from assumptions you enter.
 
 ## Data
@@ -51,6 +57,18 @@ Run every check:
 ```powershell
 uv run python scripts/check.py
 ```
+
+See the interface's components, using pnpm 10.14 or later:
+
+```powershell
+pnpm --dir frontend install --frozen-lockfile
+```
+
+```powershell
+pnpm --dir frontend dev
+```
+
+Then open <http://127.0.0.1:5173/gallery>.
 
 Download and prepare the dataset:
 

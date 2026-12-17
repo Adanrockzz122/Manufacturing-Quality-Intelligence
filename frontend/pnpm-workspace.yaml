@@ -1,0 +1,16 @@
+# Refuse packages published less than a day ago, when a hijacked release is most
+# likely to slip through. Strict mode fails instead of quietly adding exemptions.
+minimumReleaseAge: 1440
+minimumReleaseAgeStrict: true
+
+# @hey-api/openapi-ts 0.99.0 pins versions with known vulnerabilities. Remove
+# these once it has moved on: `pnpm audit` must stay clean either way.
+overrides:
+  "@hey-api/json-schema-ref-parser>js-yaml": ^4.3.2
+  "@hey-api/shared>cross-spawn": ^7.1.1
+  "@hey-api/shared>semver": ^7.8.6
+permissions:
+  "@tanstack/react-router":
+    skills: false
+  "@tanstack/react-table":
+    skills: false

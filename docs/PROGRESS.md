@@ -1,11 +1,11 @@
 # Progress
 
-**Current state:** Batch 11 complete: data, analysis, models, database and API are built. The chosen model met the go criteria narrowly, then showed no skill on the final holdout.
-**Next:** Batch 12, the design system and application shell. It waits for D-013, because the answer decides what the product leads with.
+**Current state:** Batch 12 is built and waits for the owner's approval of the look. Data, analysis, models, database and API are complete.
+**Next:** Batch 13, Overview and Signal explorer, once the look is approved.
 
 ## Waiting on the owner
 
-1. **D-013: how to position the product.** The recommendation is to lead with process monitoring and keep the risk scores as a clearly marked experiment. See [DECISIONS.md](DECISIONS.md).
+1. **Approve the visual direction.** Run `pnpm --dir frontend dev` and open <http://127.0.0.1:5173/gallery>.
 
 ---
 
@@ -402,3 +402,35 @@ The rehearsal also confirmed that a run reproduces exactly from its manifest.
 `uv run python -m mqi.models.refit` rebuilds the published model on any computer without touching the holdout. Its scores and decision threshold are identical to the original's on all 1,567 parts.
 
 A fresh clone of the public repository was rebuilt from nothing, from the SECOM download to the analytics tables. It took six and a half minutes, and all nine result files were identical.
+
+## Batch 12: Design system and application shell (2026-12-17)
+
+**Implemented**
+
+- D-013 accepted: the product leads with process monitoring. README, specification, roadmap and design now say so.
+- `frontend/`: design tokens, light and dark themes, navigation in two groups, signal strip, sortable table, filters held in the address, two charts with a table view, labels, loading, empty and failed states, About panel with the SECOM credit.
+- The API client is generated. Operation names in `docs/openapi.json` were shortened for it; no route or response changed.
+- A component gallery at `/gallery`, on synthetic data. Unbuilt screens say which batch brings them.
+- A frontend job in CI.
+
+**Bugs found while testing**
+
+| Bug | How it was found | Now covered by |
+|---|---|---|
+| With reduced motion on, every tick and chart was drawn in one wrong colour | Looking at screenshots. Every test passed | A test of the pixels and fills drawn, confirmed to fail without the fix |
+| Switching a chart to its table showed an empty table | Browser test | The same test |
+| The navigation rail was outside any landmark | axe | The same scan |
+
+**Tests**
+
+| Check | Result |
+|---|---|
+| Component tests | 35 pass |
+| Browser tests | 17 pass, including axe with no violations at three widths in both themes |
+| Python checks | 193 pass |
+
+**Known limitations**
+
+- Nothing shows real data yet, apart from the published holdout figure.
+- Not tested with a real screen reader, or in Firefox or Safari.
+- `Ctrl+K` search is left for Batch 13, when there is something to search.

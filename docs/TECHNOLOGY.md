@@ -22,7 +22,7 @@ This is a standing owner requirement. It applies to every batch.
 
 ## Selected versions
 
-Checked on 2026-12-17 against PyPI, npm, nodejs.org and endoflife.date. Batches 1 and 12 check again before installing.
+Checked on 2026-12-17 against PyPI, npm, nodejs.org and endoflife.date. Batches 1 and 12 checked again before installing.
 
 ### Runtimes
 
@@ -51,9 +51,11 @@ All were the latest stable release when locked. `uv.lock` is the authority for e
 | Purpose | Versions |
 |---|---|
 | Core | React 19.3.1, Vite 8.4.4, **TypeScript 6.0.3** (latest is 7.0.2) |
-| Interface | Tailwind CSS 4.3.5, Radix UI 1.9.0, ECharts 6.1.0 |
+| Interface | Tailwind CSS 4.3.5, **Radix UI 1.8.4** (latest is 1.9.0), ECharts 6.1.0, IBM Plex from Fontsource 5.3 |
 | Data | TanStack Query 5.108.7, Table 9.3.1, Router 1.171.0, `@hey-api/openapi-ts` 0.99.0 |
-| Quality | ESLint 10.17.0, typescript-eslint 8.76.0, Vitest 5.1.2, Playwright 1.66.0 |
+| Quality | ESLint 10.17.0, typescript-eslint 8.76.0, Prettier 3.10.3, Vitest 5.1.2, Testing Library 16.3.3, Playwright 1.66.0, axe 4.14.1 |
+
+`frontend/pnpm-lock.yaml` is the authority for exact versions.
 
 ## Evidence so far
 
@@ -67,16 +69,23 @@ All were the latest stable release when locked. `uv.lock` is the authority for e
 | LightGBM model trained, saved, reloaded and explained by SHAP | Pass |
 | Same checks in a fresh clone, from the lockfile alone | Pass |
 | Same checks on Linux, in CI | Pass |
-| Full frontend build | Not done; Batch 12 |
+| pnpm supplies Node.js 26.15.0 to this project on Windows, beside the system's 24.14.1 | Pass |
+| Full frontend: build, 35 component tests, 17 browser tests | Pass on Windows |
+| Known vulnerabilities in the frontend packages (`pnpm audit`) | None, after the overrides below |
 
 The resolution and TypeScript checks ran in a temporary folder.
 
 ## Compatibility notes
 
 - **Starlette's test client now needs `httpx2`.** Its name resembles a lookalike package, so it was checked first: the Pydantic organisation publishes it, httpx's author is credited, and both Starlette and FastAPI list it.
-- **TypeScript 7.** typescript-eslint supports versions below 6.1. `openapi-typescript`, our first choice of generator, stops at 5. `@hey-api/openapi-ts` says it accepts 7 but fails on it. We use 6.0.3 with that generator, and look again in Batch 12.
+- **TypeScript 7.** typescript-eslint supports versions below 6.1. `openapi-typescript`, our first choice of generator, stops at 5. `@hey-api/openapi-ts` says it accepts 7 but fails on it. We use 6.0.3 with that generator. Checked again in Batch 12: the generator and typescript-eslint have no newer release, so nothing has changed.
 - **`@hey-api/openapi-ts` is below version 1.0**, so it is pinned exactly and its output is committed and reviewed.
 - **FastAPI, Uvicorn, SHAP, Pandera and Ruff are also below 1.0.** They are mature, but minor updates can break things, so they are upgraded deliberately.
+- **Radix UI 1.9.0** was eleven hours old when Batch 12 began. pnpm waits a day before accepting a release, because hijacked packages are usually caught quickly. By default it quietly exempted this one, so strict mode is now on and it refuses instead. Upgrade when convenient.
+- **Seven known vulnerabilities, one critical,** came with `@hey-api/openapi-ts` through old copies of `cross-spawn`, `js-yaml` and `semver`. It is a build tool that only reads our own file, and none of it reaches users. Overrides in `frontend/pnpm-workspace.yaml` use the fixed versions.
+- **TanStack packages offer instructions for AI agents** at install. They were declined: they are not needed, and they could change with any update.
+- **`eslint-plugin-jsx-a11y`** does not support ESLint 10. axe checks the rendered pages instead.
+- **TanStack Table 9** replaced its version 8 interface. Most examples online are for version 8.
 - **LightGBM** has no CUDA support on Windows. Its OpenCL GPU mode would need checking, and possibly a source build.
 - **Python 3.15** can replace 3.14 once it has had a few more releases. Nothing found so far blocks it.
 
@@ -96,7 +105,7 @@ The resolution and TypeScript checks ran in a temporary folder.
 
 On Windows, run `uv python install` from a normal terminal, not from inside a packaged desktop app. Such an app can keep new AppData folders to itself, and VS Code would then not find the interpreter.
 
-Node.js works the same way: `devEngines.runtime` in `frontend/package.json` pins the version, and pnpm downloads it for the project. pnpm's documentation does not mention Windows for this feature, so Batch 12 tests it first.
+Node.js works the same way: `devEngines.runtime` in `frontend/package.json` pins the version, and pnpm downloads it for the project. `packageManager` pins pnpm itself. npm refuses to run in that folder.
 
 ## Hardware
 
