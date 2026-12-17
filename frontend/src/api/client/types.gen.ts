@@ -226,6 +226,40 @@ export type Interval = {
 };
 
 /**
+ * LinksCheck
+ *
+ * Whether signals linked to failure in earlier parts still were in later ones.
+ */
+export type LinksCheck = {
+    /**
+     * Signals
+     */
+    signals: number;
+    /**
+     * Parts
+     */
+    parts: number;
+    /**
+     * Failures
+     */
+    failures: number;
+    /**
+     * Average AUC in the later parts, within periods. 0.5 means no difference
+     */
+    effect: Interval;
+    /**
+     * P
+     */
+    p: number;
+    /**
+     * Held
+     *
+     * By the reading fixed beforehand: p below 0.05
+     */
+    held: boolean;
+};
+
+/**
  * Measurement
  */
 export type Measurement = {
@@ -377,6 +411,7 @@ export type Overview = {
      * Signals linked to failure within time periods, strongest evidence first
      */
     linked_signals: Array<Signal>;
+    links_check: LinksCheck;
 };
 
 /**
@@ -479,6 +514,10 @@ export type PeriodShifts = {
      * Period
      */
     period: number;
+    /**
+     * Shifted signals to expect if this period were scattered stretches of the timeline so far. Empty in the first period
+     */
+    expected: Interval | null;
     /**
      * Threshold
      *
@@ -683,7 +722,7 @@ export type Signal = {
     /**
      * Linked
      *
-     * Differs between passed and failed parts beyond chance
+     * Differs between passed and failed parts beyond chance, over the whole data. See links_check for whether such differences lasted
      */
     readonly linked: boolean;
 };
@@ -745,7 +784,7 @@ export type SignalDetail = {
     /**
      * Linked
      *
-     * Differs between passed and failed parts beyond chance
+     * Differs between passed and failed parts beyond chance, over the whole data. See links_check for whether such differences lasted
      */
     readonly linked: boolean;
 };
@@ -754,6 +793,7 @@ export type SignalDetail = {
  * SignalPage
  */
 export type SignalPage = {
+    links_check: LinksCheck;
     /**
      * Total
      */
@@ -962,6 +1002,7 @@ export type OverviewWritable = {
      * Signals linked to failure within time periods, strongest evidence first
      */
     linked_signals: Array<SignalWritable>;
+    links_check: LinksCheck;
 };
 
 /**
@@ -1064,6 +1105,7 @@ export type SignalDetailWritable = {
  * SignalPage
  */
 export type SignalPageWritable = {
+    links_check: LinksCheck;
     /**
      * Total
      */

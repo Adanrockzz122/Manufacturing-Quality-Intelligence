@@ -117,6 +117,7 @@ def overview(db: Db) -> m.Overview:
         periods=drift_result.periods,
         shifts=drift_result.shifts,
         linked_signals=[m.Signal.model_validate(s) for s in linked],
+        links_check=_links_check(db),
     )
 
 
@@ -153,8 +154,15 @@ def period_shifts(db: Db, period: Annotated[int, Path(ge=0, le=1000)]) -> m.Peri
         .group_by(t.SignalPeriod.signal)
     )
     before = {row[0]: row[1] for row in earlier}
+    expected = next(
+        (row for row in _active_run(db).record["shifts_expected"] if row["period"] == period), None
+    )
     return m.PeriodShifts(
         period=period,
+        expected=expected
+        and m.Interval(
+            value=expected["expected"], low=expected["expected_low"], high=expected["expected_high"]
+        ),
         threshold=MATERIAL_SHIFT,
         signals=[
             m.SignalShift(
@@ -194,7 +202,11 @@ def signals(
         "missing": t.SignalStat.missing.desc(),
     }[sort]
     rows = db.scalars(query.order_by(order, t.SignalStat.signal).limit(limit).offset(offset))
-    return m.SignalPage(total=total, items=[m.Signal.model_validate(row) for row in rows])
+    return m.SignalPage(
+        links_check=_links_check(db),
+        total=total,
+        items=[m.Signal.model_validate(row) for row in rows],
+    )
 
 
 @router.get("/signals/{signal}", tags=["signals"])
@@ -440,6 +452,22 @@ def _active_run(db: Session) -> t.ModelRun:
     if run is None:
         raise errors.problem(503, "No results are loaded yet. Run: python -m mqi.db")
     return run
+
+
+def _links_check(db: Session) -> m.LinksCheck:
+    found = _active_run(db).record["links_check"]
+    return m.LinksCheck(
+        signals=found["signals"],
+        parts=found["parts"],
+        failures=found["failures"],
+        effect=m.Interval(
+            value=found["average_effect"],
+            low=found["average_effect_low"],
+            high=found["average_effect_high"],
+        ),
+        p=found["p"],
+        held=found["p"] < m.LINKED_Q,
+    )
 
 
 def _caution(db: Session) -> m.Caution:

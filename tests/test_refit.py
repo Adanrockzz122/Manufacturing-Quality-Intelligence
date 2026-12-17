@@ -21,6 +21,9 @@ def published(finished_run: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatc
     monkeypatch.setenv("MQI_DATA_DIR", str(finished_run / "data"))
     monkeypatch.setenv("MQI_ARTIFACTS_DIR", str(tmp_path / "artifacts"))
     monkeypatch.setattr(refit, "PUBLISHED", finished_run / "artifacts" / "runs" / "holdout.json")
+    monkeypatch.setattr(
+        refit, "ROBUSTNESS", finished_run / "artifacts" / "runs" / "robustness.json"
+    )
     return finished_run
 
 
@@ -47,7 +50,7 @@ def test_refit_cannot_see_the_holdout(tmp_path: Path, monkeypatch: pytest.Monkey
     assert refit.main() == 0
     record = json.loads(refit.PUBLISHED.read_text(encoding="utf-8"))
     assert seen == [record["data"]["development_parts"]]
-    for name in ("holdout", "candidate_logistic_regression"):
+    for name in ("holdout", "candidate_logistic_regression", "robustness"):
         assert (tmp_path / "artifacts" / "runs" / f"{name}.json").exists()
 
 

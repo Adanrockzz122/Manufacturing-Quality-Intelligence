@@ -11,6 +11,7 @@ from psycopg import Connection as PostgresConnection
 from psycopg import sql
 from sqlalchemy import Connection, Engine, insert, text
 
+from mqi.analytics.robustness import MAIN_RUN
 from mqi.config import Settings
 from mqi.data.columns import FAILED, PART_ID, SIGNALS, TESTED_AT
 from mqi.data.convert import parts_path
@@ -35,6 +36,7 @@ class Inputs:
     explanations: dict[str, Any]
     holdout: dict[str, Any]
     development: dict[str, Any]
+    robustness: dict[str, Any]
 
 
 def read_inputs(settings: Settings) -> Inputs:
@@ -55,6 +57,7 @@ def read_inputs(settings: Settings) -> Inputs:
             explanations=_read_json(artifacts / "runs" / "explanations.json"),
             holdout=_read_json(artifacts / "runs" / "holdout.json"),
             development=development_results(artifacts / "runs", model),
+            robustness=_read_json(artifacts / "runs" / "robustness.json"),
         )
     except FileNotFoundError as error:
         raise LoadError(f"missing file: {error.filename or error}") from error
@@ -63,7 +66,7 @@ def read_inputs(settings: Settings) -> Inputs:
     if missing:
         raise LoadError(f"missing analytics tables: {sorted(missing)}")
     current = describe_data(parts, inputs.model["data"]["development_parts"])
-    for name in ("model", "explanations", "holdout", "development"):
+    for name in ("model", "explanations", "holdout", "development", "robustness"):
         if getattr(inputs, name)["data"] != current:
             raise LoadError(f"the {name} file was made from different data than the parts table")
     return inputs
@@ -150,6 +153,10 @@ def _model_run(inputs: Inputs) -> dict[str, Any]:
                 name: inputs.development[name]
                 for name in ("stratified", "later_production", "permutation_p")
             },
+            "links_check": inputs.robustness["links"],
+            "shifts_expected": [
+                row for row in inputs.robustness["shifts"] if row["run"] == MAIN_RUN
+            ],
             "explanation_scale": inputs.explanations["scale"],
             "explanation_folds": inputs.explanations["folds"],
             "signals_ever_in_top_10": inputs.explanations["ever_in_top_10"],

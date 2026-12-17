@@ -54,6 +54,18 @@ def finished_run(tmp_path_factory: pytest.TempPathFactory) -> Path:
     (runs / "candidate_logistic_regression.json").write_text(
         json.dumps(record | development), encoding="utf-8"
     )
+    # Invented figures: the real checks take minutes, and are tested on their own.
+    links = {
+        "signals": 8, "parts": 120, "failures": 12, "p": 0.4,
+        "average_effect": 0.51, "average_effect_low": 0.45, "average_effect_high": 0.57,
+    }  # fmt: skip
+    shifts = [
+        {"period": p, "run": run, "expected": 20.0, "expected_low": 5.0, "expected_high": 90.0}
+        for run in (14, 28, 49)
+        for p in range(1, 8)
+    ]
+    checks = {"data": record["data"], "links": links, "shifts": shifts}
+    (runs / "robustness.json").write_text(json.dumps(checks), encoding="utf-8")
     with pytest.MonkeyPatch.context() as patch:
         patch.chdir(folder)
         patch.setenv("MQI_DATA_DIR", str(folder / "data"))

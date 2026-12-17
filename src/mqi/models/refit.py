@@ -22,6 +22,8 @@ from mqi.models.manifest import Protocol, describe_data, describe_environment
 from mqi.models.registry import save_model
 
 PUBLISHED = Path(__file__).resolve().parents[3] / "docs" / "results" / "selection" / "holdout.json"
+# Checks of the monitoring claims. They take minutes and do not depend on the model.
+ROBUSTNESS = PUBLISHED.parents[1] / "robustness.json"
 
 
 def main() -> int:
@@ -56,6 +58,7 @@ def main() -> int:
         names.append("calibration.json")
     for name in names:
         shutil.copyfile(PUBLISHED.with_name(name), runs / name)
+    shutil.copyfile(ROBUSTNESS, runs / ROBUSTNESS.name)
     print(f"{record['chosen']} fitted on {end} development parts. The holdout was not scored.")
     return 0
 
