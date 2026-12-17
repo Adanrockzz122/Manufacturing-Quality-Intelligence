@@ -2,21 +2,30 @@
 
 Shows how a production process drifts over time, which process signals moved with it, and how strongly each finding is supported.
 
-> **Status: data pipeline, analysis, model selection, database and API are complete. So are all six screens, and one command starts everything.** The project also set out to predict failures. Its chosen model showed modest skill in validation and **none on the final holdout**, so risk scores are kept only as a marked experiment. See the [model card](docs/MODEL_CARD.md) and [progress](docs/PROGRESS.md).
+![The overview: failure rate by period, and which signals shifted](docs/images/overview.png)
 
-## What it will do
+## In short
 
-**Monitoring**
+- **Problem:** a production line measures 590 signals on every part. Few parts fail, and the line keeps changing.
+- **Approach:** rules fixed in advance, time treated as a rival explanation, and the latest parts sealed for one final test.
+- **Finding:** predicting failures did not hold up. The chosen model beat chance in development, then reached a ROC-AUC of 0.539 (0.425 to 0.650) on later production, where 0.5 is chance.
+- **Result:** the product monitors the process instead, which the evidence does support. Between 147 and 264 signals shift in every period. Risk scores remain as a marked experiment, always beside that result.
 
-- Show how the failure rate moved, with its uncertainty.
-- Show which process signals shifted in each period, and by how much.
-- Show which signals differ between passed and failed parts once timing is accounted for.
+This is an independent portfolio project. It is not affiliated with, commissioned by or endorsed by the SECOM authors, UCI or Rangsons Aerospace.
 
-**Experimental**
+Read the [case study](docs/CASE_STUDY.md), or follow the [five-minute demo](docs/DEMO.md).
 
-- Score and rank parts for failure risk, beside the model's real result on later production.
-- Explain each score with SHAP.
-- Simulate the financial effect of an inspection policy from assumptions you enter.
+## What it does
+
+| Screen | Question it answers |
+|---|---|
+| Overview | When did failures rise, and what changed? |
+| Signals | Which signals shifted, and which differ in failed parts? |
+| Inspection queue and part detail (experimental) | How would the model rank these parts, and why? |
+| Model (experimental) | Can this model be trusted? |
+| Policy simulator (experimental) | What must an inspection policy achieve to pay off, given costs you enter? |
+
+![One signal, part by part through time, with failed parts marked](docs/images/signals.png)
 
 ## Data
 
@@ -28,6 +37,8 @@ Shows how a production process drifts over time, which process signals moved wit
 
 | Document | Contents |
 |---|---|
+| [Case study](docs/CASE_STUDY.md) | The problem, the approach, what was found, what went wrong |
+| [Demo](docs/DEMO.md) | Five minutes, step by step |
 | [Specification](docs/PROJECT_SPEC.md) | Scope, users, success criteria |
 | [Architecture](docs/ARCHITECTURE.md) | Stack and structure |
 | [Design](docs/DESIGN.md) | Visual identity and interaction |
@@ -48,7 +59,7 @@ With [Docker](https://docs.docker.com/get-started/get-docker/) installed:
 docker compose -f deploy/product.yaml up --build --wait
 ```
 
-Then open <http://localhost:8080>. The first start takes about ten minutes: it downloads SECOM, rebuilds the published model and loads the database. Nothing is reachable from other computers. The [runbook](docs/RUNBOOK.md) covers stopping it, removing it, and starting without the download.
+Then open <http://localhost:8080>. The first start takes about three to ten minutes, depending on your connection: it downloads SECOM, rebuilds the published model and loads the database. Nothing is reachable from other computers. The [runbook](docs/RUNBOOK.md) covers stopping it, removing it, and starting without the download.
 
 ## Develop it
 
@@ -89,7 +100,3 @@ uv run python -m mqi.data
 ## Licence
 
 The code in this repository is under the [MIT Licence](LICENSE). It does not cover the SECOM dataset, which stays under CC BY 4.0 and belongs to its authors. Credit is given under [Data](#data).
-
-## Independence
-
-This is an independent portfolio project, informed by publicly available information about aerospace precision manufacturing. It is not affiliated with, commissioned by or endorsed by the SECOM authors, UCI or Rangsons Aerospace.
