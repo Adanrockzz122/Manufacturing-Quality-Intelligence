@@ -116,7 +116,7 @@
           "results"
         ],
         "summary": "Overview",
-        "description": "Failure rates and shifts through time, and the signals linked to failure.",
+        "description": "Failure rates and shifts through time, and the signals that differed in failed parts.",
         "operationId": "overview",
         "responses": {
           "200": {
@@ -1645,7 +1645,7 @@
             },
             "type": "array",
             "title": "Linked Signals",
-            "description": "Signals linked to failure within time periods, strongest evidence first"
+            "description": "Signals that differed in failed parts from the same period, strongest evidence first. See links_check for whether that lasted"
           },
           "links_check": {
             "$ref": "#/components/schemas/LinksCheck"

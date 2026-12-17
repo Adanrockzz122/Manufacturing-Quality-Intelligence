@@ -84,7 +84,7 @@ export const overviewQueryKey = (options?: Options<OverviewData>) => createQuery
 /**
  * Overview
  *
- * Failure rates and shifts through time, and the signals linked to failure.
+ * Failure rates and shifts through time, and the signals that differed in failed parts.
  */
 export const overviewOptions = (options?: Options<OverviewData>) => queryOptions<OverviewResponse, OverviewError, OverviewResponse, ReturnType<typeof overviewQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {

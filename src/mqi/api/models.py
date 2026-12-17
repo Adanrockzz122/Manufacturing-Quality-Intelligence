@@ -130,7 +130,8 @@ class Overview(Response):
     periods: list[PeriodRate]
     shifts: list[Shift]
     linked_signals: list[Signal] = Field(
-        description="Signals linked to failure within time periods, strongest evidence first"
+        description="Signals that differed in failed parts from the same period, strongest "
+        "evidence first. See links_check for whether that lasted"
     )
     links_check: LinksCheck
 

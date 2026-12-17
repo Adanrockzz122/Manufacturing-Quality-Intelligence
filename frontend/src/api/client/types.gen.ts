@@ -408,7 +408,7 @@ export type Overview = {
     /**
      * Linked Signals
      *
-     * Signals linked to failure within time periods, strongest evidence first
+     * Signals that differed in failed parts from the same period, strongest evidence first. See links_check for whether that lasted
      */
     linked_signals: Array<Signal>;
     links_check: LinksCheck;
@@ -999,7 +999,7 @@ export type OverviewWritable = {
     /**
      * Linked Signals
      *
-     * Signals linked to failure within time periods, strongest evidence first
+     * Signals that differed in failed parts from the same period, strongest evidence first. See links_check for whether that lasted
      */
     linked_signals: Array<SignalWritable>;
     links_check: LinksCheck;
