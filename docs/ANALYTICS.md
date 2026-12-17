@@ -99,7 +99,7 @@ Added after version 1.0.0. Built into `artifacts/analytics/` as JSON documents, 
 
 **What SECOM shows**
 
-- 307 of 474 varying signals have at least one dated change. At the limit used, about five would by chance.
+- 306 of 474 varying signals have at least one dated change. At the limit used, about five would by chance.
 - **Two dates stand out:** around 13 August, 33 signals in 19 families, only just past the limit of 19; and around 4 September, 44 signals in 32 groups.
 - Two operating states are found again by both halves of the signals. The boundary is at the second event. Three or more states are not found again. A steady drift could also look like two states.
 - The failure rate fell around 21 August, from 14.5% to 4.4%, with a range from 5 to 29 August. That is before the second event and after the first. Nothing here connects them.
