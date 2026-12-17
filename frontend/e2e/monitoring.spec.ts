@@ -100,10 +100,15 @@ test("a period or signal that does not exist falls back", async ({ page }) => {
 });
 
 test("differences never appear without saying that they did not last", async ({ page }) => {
-  for (const address of ["/overview", "/signals?measure=link", "/signals?only=linked"]) {
+  for (const address of [
+    "/overview",
+    "/signals",
+    "/signals?measure=link",
+    "/signals?only=linked",
+  ]) {
     await open(page, address);
     await expect(
-      page.getByText(/This did not last\. .* 0\.506 \(0\.441 to 0\.569\)/),
+      page.getByText(/This did not last\. .* 0\.506 \(0\.441 to 0\.569\)/).first(),
     ).toBeVisible();
   }
 });

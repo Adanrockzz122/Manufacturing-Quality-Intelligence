@@ -39,7 +39,7 @@ export function Signals() {
   return (
     <>
       <PageHeader title="Signals">
-        Which signals shifted, and which differ in failed parts? Names are column positions: what
+        Which signals shifted, and which differed in failed parts? Names are column positions: what
         each one measured was not published.
       </PageHeader>
       {failed ? (
@@ -171,7 +171,13 @@ function Loaded({
 
       <div id="signal" className="scroll-mt-14 lg:scroll-mt-2">
         <Section title={search.signal}>
-          <SignalDetail signal={search.signal} periods={periods} threshold={threshold} />
+          <SignalDetail
+            signal={search.signal}
+            periods={periods}
+            threshold={threshold}
+            // Not repeated when the strip above already says it.
+            lasted={search.measure === "link" ? undefined : lasted}
+          />
         </Section>
       </div>
 

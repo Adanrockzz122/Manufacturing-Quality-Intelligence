@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState, type ReactNode } from "react";
 
-import type { PeriodRate, SignalDetail as Detail } from "../../api/client";
+import type { LinksCheck, PeriodRate, SignalDetail as Detail } from "../../api/client";
 import { signalDetailOptions } from "../../api/client/@tanstack/react-query.gen";
 import { Chart } from "../../charts/Chart";
 import { count, fixed, percent, periodName, reading, span } from "../../lib/format";
@@ -10,16 +10,18 @@ import { Term } from "../../ui/labels";
 import { Result } from "../../ui/Result";
 import { SimpleTable } from "../../ui/SimpleTable";
 import { Empty } from "../../ui/states";
-import { describeLink } from "../words";
+import { describeLink, linksLasted } from "../words";
 import { driftOption, rangeOf, shareByBin, spreadOption, timeOption } from "./options";
 
 interface Props {
   signal: string;
   periods: readonly PeriodRate[];
   threshold: number;
+  /** Whether such differences lasted. Shown if this signal differs in failed parts. */
+  lasted: LinksCheck | undefined;
 }
 
-export function SignalDetail({ signal, periods, threshold }: Props) {
+export function SignalDetail({ signal, periods, threshold, lasted }: Props) {
   const query = useQuery(signalDetailOptions({ path: { signal } }));
   return (
     <Result query={query} what={signal} height={700}>
@@ -31,7 +33,13 @@ export function SignalDetail({ signal, periods, threshold }: Props) {
               : "No part has a value for it."}
           </Empty>
         ) : (
-          <Loaded key={signal} detail={detail} periods={periods} threshold={threshold} />
+          <Loaded
+            key={signal}
+            detail={detail}
+            periods={periods}
+            threshold={threshold}
+            lasted={lasted}
+          />
         )
       }
     </Result>
@@ -42,11 +50,8 @@ function Loaded({
   detail,
   periods,
   threshold,
-}: {
-  detail: Detail;
-  periods: readonly PeriodRate[];
-  threshold: number;
-}) {
+  lasted,
+}: Omit<Props, "signal"> & { detail: Detail }) {
   const { signal, measurements, periods: spread } = detail;
   const [every, setEvery] = useState(false);
   const values = useMemo(() => measurements.map((m) => m.value), [measurements]);
@@ -81,6 +86,7 @@ function Loaded({
           {count(measurements.length)} parts. {percent(detail.missing)} have no value
         </Fact>
       </dl>
+      {lasted && detail.linked && <p className="mb-6 max-w-prose text-sm">{linksLasted(lasted)}</p>}
 
       <Chart
         title="Every part over time"
