@@ -1,6 +1,6 @@
 # Architecture
 
-Status: direction approved on 2026-12-17. The toolchain, `config.py`, `data`, `features`, the first part of `analytics`, and `models` exist so far.
+Status: direction approved on 2026-12-17. The toolchain, `config.py`, `data`, `features`, the first part of `analytics`, `models` and `explain` exist so far.
 
 ## Shape
 
