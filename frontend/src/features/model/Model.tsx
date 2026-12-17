@@ -18,9 +18,9 @@ import {
   healthOption,
   precisionOption,
   precisionRecall,
-  SCORERS,
   SOURCES,
 } from "./options";
+import { range, SCORERS } from "./names";
 
 export function Model() {
   const query = useQuery(modelOptions());
@@ -54,10 +54,6 @@ const NAMES: Record<string, string> = {
   no_skill: "No skill",
 };
 const named = (model: string) => NAMES[model] ?? model;
-const range = ({ value, low, high }: Interval) =>
-  fixed(low, 3) === fixed(high, 3)
-    ? fixed(value, 3)
-    : `${fixed(value, 3)} (${fixed(low, 3)} to ${fixed(high, 3)})`;
 const shares = ({ value, low, high }: Interval) =>
   percent(low) === percent(high)
     ? percent(value)

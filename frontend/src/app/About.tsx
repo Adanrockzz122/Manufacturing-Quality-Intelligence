@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { Dialog } from "radix-ui";
 
 import { Close } from "../ui/icons";
@@ -41,6 +42,12 @@ export function About() {
                 CC BY 4.0
               </a>
               . Columns were renamed and times parsed.
+            </p>
+            <p className="text-sm text-muted">
+              <Link className={LINK} to="/reference">
+                API reference
+              </Link>{" "}
+              for reading the results from other programs on this computer.
             </p>
             <p className="text-sm text-muted">
               An independent portfolio project, not affiliated with or endorsed by the SECOM authors

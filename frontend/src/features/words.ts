@@ -34,6 +34,27 @@ export function describeLink({ effect, linked }: Pick<Signal, "effect" | "linked
   return `${effect > 0.5 ? "higher" : "lower"} in failed parts, AUC ${fixed(effect, 3)}`;
 }
 
+export type ShiftKind = "readings" | "measuring" | "both" | "unclear" | "none";
+
+/** What changed about a shifted signal. A change only the combined index sees has no clear kind. */
+export function shiftKind(shift: {
+  shifted: boolean | null;
+  readings_shifted: boolean | null;
+  measuring_changed: boolean | null;
+}): ShiftKind {
+  if (!shift.shifted) return "none";
+  if (shift.readings_shifted) return shift.measuring_changed ? "both" : "readings";
+  return shift.measuring_changed ? "measuring" : "unclear";
+}
+
+export const KIND_NAMES: Record<ShiftKind, string> = {
+  readings: "Readings",
+  measuring: "Measuring",
+  both: "Both",
+  unclear: "Unclear",
+  none: "Did not shift",
+};
+
 export function describeSpread(distance: number): string {
   const size = fixed(Math.abs(distance), 1);
   if (size === "0.0") return "at the usual level";

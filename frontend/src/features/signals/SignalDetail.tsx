@@ -1,16 +1,24 @@
 import { useQuery } from "@tanstack/react-query";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState, type ReactNode } from "react";
 
 import type { LinksCheck, PeriodRate, SignalDetail as Detail } from "../../api/client";
-import { signalDetailOptions } from "../../api/client/@tanstack/react-query.gen";
+import {
+  dataQualityOptions,
+  signalDetailOptions,
+  signalFamiliesOptions,
+} from "../../api/client/@tanstack/react-query.gen";
 import { Chart } from "../../charts/Chart";
 import { count, fixed, percent, periodName, reading, span } from "../../lib/format";
-import { SwitchField } from "../../ui/filters";
+import { Button } from "../../ui/Button";
+import { ChoiceField, SwitchField } from "../../ui/filters";
 import { Term } from "../../ui/labels";
+import { LINK } from "../../ui/link";
 import { Result } from "../../ui/Result";
 import { SimpleTable } from "../../ui/SimpleTable";
 import { Empty } from "../../ui/states";
-import { describeLink, linksLasted } from "../words";
+import type { SignalsSearch } from "../search";
+import { describeLink, KIND_NAMES, linksLasted, shiftKind } from "../words";
 import { driftOption, rangeOf, shareByBin, spreadOption, timeOption } from "./options";
 
 interface Props {
@@ -19,9 +27,14 @@ interface Props {
   threshold: number;
   /** Whether such differences lasted. Shown if this signal differs in failed parts. */
   lasted: LinksCheck | undefined;
+  axis: "time" | "order";
+  pins: readonly string[];
+  pinned: boolean;
+  canPin: boolean;
+  set: (change: Partial<SignalsSearch>) => void;
 }
 
-export function SignalDetail({ signal, periods, threshold, lasted }: Props) {
+export function SignalDetail({ signal, ...rest }: Props) {
   const query = useQuery(signalDetailOptions({ path: { signal } }));
   return (
     <Result query={query} what={signal} height={700}>
@@ -33,13 +46,7 @@ export function SignalDetail({ signal, periods, threshold, lasted }: Props) {
               : "No part has a value for it."}
           </Empty>
         ) : (
-          <Loaded
-            key={signal}
-            detail={detail}
-            periods={periods}
-            threshold={threshold}
-            lasted={lasted}
-          />
+          <Loaded key={signal} detail={detail} {...rest} />
         )
       }
     </Result>
@@ -51,16 +58,29 @@ function Loaded({
   periods,
   threshold,
   lasted,
+  axis,
+  pins,
+  pinned,
+  canPin,
+  set,
 }: Omit<Props, "signal"> & { detail: Detail }) {
   const { signal, measurements, periods: spread } = detail;
   const [every, setEvery] = useState(false);
+  // Extra facts. The page does not wait for them.
+  const families = useQuery(signalFamiliesOptions()).data;
+  const gaps = useQuery(dataQualityOptions()).data?.gaps;
+  const twins = families?.twins[signal] ?? [];
+  const alike = families?.likeness[signal]?.[0];
   const values = useMemo(() => measurements.map((m) => m.value), [measurements]);
   const usual = useMemo(() => rangeOf(values, false), [values]);
   const range = useMemo(() => (every ? rangeOf(values, true) : usual), [values, every, usual]);
   const overTime = useMemo(
-    () => timeOption(measurements, periods, spread, range),
-    [measurements, periods, spread, range],
+    () => timeOption(measurements, periods, spread, range, axis, gaps),
+    [measurements, periods, spread, range, axis, gaps],
   );
+  const navigate = useNavigate();
+  const openPart = (id: number) =>
+    void navigate({ to: "/parts/$partId", params: { partId: id }, hash: signal });
   const bins = useMemo(() => shareByBin(measurements, range), [measurements, range]);
   const shares = useMemo(() => spreadOption(bins), [bins]);
   const drift = useMemo(() => driftOption(spread, threshold), [spread, threshold]);
@@ -72,6 +92,25 @@ function Loaded({
 
   return (
     <>
+      {twins.length > 0 && (
+        <p className="mb-5 max-w-prose text-sm">
+          Moves with{" "}
+          {twins.map((name, index) => (
+            <span key={name}>
+              {index > 0 && (index === twins.length - 1 ? " and " : ", ")}
+              <Link
+                from="/signals"
+                to="/signals"
+                search={(old) => ({ ...old, signal: name })}
+                className={`font-mono ${LINK}`}
+              >
+                {name}
+              </Link>
+            </span>
+          ))}
+          . What they show together counts once, not {count(twins.length + 1)} times.
+        </p>
+      )}
       <dl className="mb-6 grid gap-x-10 gap-y-3 text-sm sm:grid-cols-3">
         <Fact term="Failed against passed, over all periods">
           <Term meaning="AUC is the chance that a failed part reads higher than a passed part from the same period. 0.5 means no difference.">
@@ -84,6 +123,15 @@ function Loaded({
         </Fact>
         <Fact term="Measured on">
           {count(measurements.length)} parts. {percent(detail.missing)} have no value
+          {alike !== undefined && (
+            <>
+              .{" "}
+              <Term meaning="How strongly each part resembles the one before it: 0 is not at all, 1 is completely. Tests that treat parts as independent are too confident when this is high.">
+                Likeness
+              </Term>{" "}
+              to the part before: {fixed(alike, 2)}
+            </>
+          )}
         </Fact>
       </dl>
       {lasted && detail.linked && <p className="mb-6 max-w-prose text-sm">{linksLasted(lasted)}</p>}
@@ -94,6 +142,9 @@ function Loaded({
         height={320}
         option={overTime}
         dense
+        onMark={(value) => {
+          if (value[2] !== undefined) openPart(value[2]);
+        }}
         table={
           <SimpleTable
             head={["Period", "Dates", "Lower tenth", "Median", "Upper tenth", "Not measured"]}
@@ -113,6 +164,27 @@ function Loaded({
       />
       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
         <TimeLegend />
+        <div className="flex flex-wrap items-end gap-3 print:hidden">
+          <ChoiceField
+            label="Across"
+            value={axis}
+            onChange={(next) => {
+              set({ axis: next });
+            }}
+            options={[
+              { value: "time", label: "Calendar" },
+              { value: "order", label: "Part order" },
+            ]}
+          />
+          <Button
+            disabled={!pinned && !canPin}
+            onClick={() => {
+              set({ pins: pinned ? pins.filter((p) => p !== signal) : [...pins, signal] });
+            }}
+          >
+            {pinned ? "Unpin" : "Pin to compare"}
+          </Button>
+        </div>
         {usual.beyond > 0 && (
           <div className="flex flex-wrap items-center gap-x-4">
             {!every && (
@@ -125,6 +197,8 @@ function Loaded({
           </div>
         )}
       </div>
+
+      <Extremes detail={detail} />
 
       <div className="mt-8 grid gap-x-10 gap-y-8 lg:grid-cols-2">
         <div>
@@ -157,11 +231,11 @@ function Loaded({
             option={drift}
             table={
               <SimpleTable
-                head={["Period", "Shift index", "Result"]}
+                head={["Period", "Shift index", "What changed"]}
                 rows={compared.map((s) => [
                   periodName(s.period),
                   fixed(s.shift_index ?? 0, 2),
-                  s.shifted ? "Shifted" : "Did not shift",
+                  KIND_NAMES[shiftKind(s)],
                 ])}
               />
             }
@@ -173,6 +247,36 @@ function Loaded({
         </div>
       </div>
     </>
+  );
+}
+
+/** The parts furthest from the middle. It also gives the keyboard a way to what a click on a dot does. */
+function Extremes({ detail }: { detail: Detail }) {
+  const furthest = useMemo(() => {
+    const sorted = detail.measurements.map((m) => m.value).toSorted((a, b) => a - b);
+    const middle = sorted[Math.floor(sorted.length / 2)] ?? 0;
+    return detail.measurements
+      .toSorted((a, b) => Math.abs(b.value - middle) - Math.abs(a.value - middle))
+      .slice(0, 6);
+  }, [detail]);
+  return (
+    <p className="mt-3 text-sm text-muted">
+      Select a dot to open its part. Furthest from the middle:{" "}
+      {furthest.map((m, index) => (
+        <span key={m.part_id}>
+          {index > 0 && ", "}
+          <Link
+            to="/parts/$partId"
+            params={{ partId: m.part_id }}
+            className={`font-mono ${LINK}`}
+            aria-label={`Part ${m.part_id}, ${reading(m.value)}`}
+          >
+            {m.part_id}
+          </Link>
+        </span>
+      ))}
+      .
+    </p>
   );
 }
 

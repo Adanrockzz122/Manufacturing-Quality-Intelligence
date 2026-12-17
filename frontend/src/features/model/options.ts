@@ -4,6 +4,7 @@ import type { EChartsCoreOption } from "echarts/core";
 import type { CalibrationGroup, CapacityPoint, Evidence, Health } from "../../api/client";
 import { animate, type Colours } from "../../charts/Chart";
 import { count, fixed, percent } from "../../lib/format";
+import { SCORERS } from "./names";
 
 const GRID = { left: 4, right: 16, top: 16, bottom: 4, containLabel: true };
 const asPercent = (value: number) => `${Math.round(value * 100)}%`;
@@ -11,12 +12,6 @@ const asPercent = (value: number) => `${Math.round(value * 100)}%`;
 export const SOURCES: Record<Evidence["source"], string> = {
   validation: "Development",
   later_windows: "Two later windows",
-  holdout: "Final holdout",
-};
-
-export const SCORERS: Record<string, string> = {
-  window_1: "First later window",
-  window_2: "Second later window",
   holdout: "Final holdout",
 };
 

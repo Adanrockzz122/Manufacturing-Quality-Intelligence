@@ -544,7 +544,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         version=version("mqi"),
         description=f"Quality analytics on SECOM. Risk scores are experimental.\n\n{CREDIT}",
         lifespan=lifespan,
-        docs_url="/api/docs",
+        # The usual page loads its viewer from a public address. The interface has its own.
+        docs_url=None,
         redoc_url=None,
         openapi_url="/api/openapi.json",
         # Short operation names, because the generated client uses them as function names.

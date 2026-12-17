@@ -3,8 +3,8 @@
 import { type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { deleteScenario, drift, exportParts, health, model, type Options, overview, partDetail, parts, periodShifts, ready, saveScenario, scenarios, score, signalDetail, signals, simulatePolicy } from '../sdk.gen';
-import type { DeleteScenarioData, DeleteScenarioError, DeleteScenarioResponse, DriftData, DriftError, DriftResponse, ExportPartsData, ExportPartsError, HealthData, HealthError, HealthResponse, ModelData, ModelError, ModelResponse, OverviewData, OverviewError, OverviewResponse, PartDetailData, PartDetailError, PartDetailResponse, PartsData, PartsError, PartsResponse, PeriodShiftsData, PeriodShiftsError, PeriodShiftsResponse, ReadyData, ReadyError, ReadyResponse, SaveScenarioData, SaveScenarioError, SaveScenarioResponse, ScenariosData, ScenariosError, ScenariosResponse, ScoreData, ScoreError, ScoreResponse2, SignalDetailData, SignalDetailError, SignalDetailResponse, SignalsData, SignalsError, SignalsResponse, SimulatePolicyData, SimulatePolicyError, SimulatePolicyResponse } from '../types.gen';
+import { about, allParts, capacity, dataQuality, deleteScenario, drift, driftMap, exportParts, health, model, type Options, overview, partDetail, parts, periodShifts, ready, saveScenario, scenarios, score, signalDetail, signalFamilies, signals, simulatePolicy, startProgress } from '../sdk.gen';
+import type { AboutData, AboutError, AboutResponse, AllPartsData, AllPartsError, AllPartsResponse, CapacityData, CapacityError, CapacityResponse, DataQualityData, DataQualityError, DataQualityResponse, DeleteScenarioData, DeleteScenarioError, DeleteScenarioResponse, DriftData, DriftError, DriftMapData, DriftMapError, DriftMapResponse, DriftResponse, ExportPartsData, ExportPartsError, HealthData, HealthError, HealthResponse, ModelData, ModelError, ModelResponse, OverviewData, OverviewError, OverviewResponse, PartDetailData, PartDetailError, PartDetailResponse, PartsData, PartsError, PartsResponse, PeriodShiftsData, PeriodShiftsError, PeriodShiftsResponse, ReadyData, ReadyError, ReadyResponse, SaveScenarioData, SaveScenarioError, SaveScenarioResponse, ScenariosData, ScenariosError, ScenariosResponse, ScoreData, ScoreError, ScoreResponse2, SignalDetailData, SignalDetailError, SignalDetailResponse, SignalFamiliesData, SignalFamiliesError, SignalFamiliesResponse, SignalsData, SignalsError, SignalsResponse, SimulatePolicyData, SimulatePolicyError, SimulatePolicyResponse, StartProgressData, StartProgressError, StartProgressResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -447,3 +447,175 @@ export const deleteScenarioMutation = (options?: Partial<Options<DeleteScenarioD
     };
     return mutationOptions;
 };
+
+export const aboutQueryKey = (options?: Options<AboutData>) => createQueryKey('about', options);
+
+/**
+ * About
+ *
+ * The version, the data and the credit behind every figure.
+ */
+export const aboutOptions = (options?: Options<AboutData>) => queryOptions<AboutResponse, AboutError, AboutResponse, ReturnType<typeof aboutQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await about({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: aboutQueryKey(options)
+});
+
+export const startProgressQueryKey = (options?: Options<StartProgressData>) => createQueryKey('startProgress', options);
+
+/**
+ * Start Progress
+ *
+ * How far the first start has come. It needs no database.
+ */
+export const startProgressOptions = (options?: Options<StartProgressData>) => queryOptions<StartProgressResponse, StartProgressError, StartProgressResponse, ReturnType<typeof startProgressQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await startProgress({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: startProgressQueryKey(options)
+});
+
+export const allPartsQueryKey = (options?: Options<AllPartsData>) => createQueryKey('allParts', options);
+
+/**
+ * All Parts
+ *
+ * Every part, scored or not. Choosing by result also shows results.
+ */
+export const allPartsOptions = (options?: Options<AllPartsData>) => queryOptions<AllPartsResponse, AllPartsError, AllPartsResponse, ReturnType<typeof allPartsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await allParts({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: allPartsQueryKey(options)
+});
+
+export const allPartsInfiniteQueryKey = (options?: Options<AllPartsData>): QueryKey<Options<AllPartsData>> => createQueryKey('allParts', options, true);
+
+/**
+ * All Parts
+ *
+ * Every part, scored or not. Choosing by result also shows results.
+ */
+export const allPartsInfiniteOptions = (options?: Options<AllPartsData>) => {
+    const opts = infiniteQueryOptions<AllPartsResponse, AllPartsError, InfiniteData<AllPartsResponse>, QueryKey<Options<AllPartsData>>, string | null | Pick<QueryKey<Options<AllPartsData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<AllPartsData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    start: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await allParts({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: allPartsInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
+};
+
+export const driftMapQueryKey = (options?: Options<DriftMapData>) => createQueryKey('driftMap', options);
+
+/**
+ * Drift Map
+ *
+ * Every signal in every period at once.
+ */
+export const driftMapOptions = (options?: Options<DriftMapData>) => queryOptions<DriftMapResponse, DriftMapError, DriftMapResponse, ReturnType<typeof driftMapQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await driftMap({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: driftMapQueryKey(options)
+});
+
+export const dataQualityQueryKey = (options?: Options<DataQualityData>) => createQueryKey('dataQuality', options);
+
+/**
+ * Data Quality
+ *
+ * What was checked before anything else was worked out, and what stood out.
+ */
+export const dataQualityOptions = (options?: Options<DataQualityData>) => queryOptions<DataQualityResponse, DataQualityError, DataQualityResponse, ReturnType<typeof dataQualityQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await dataQuality({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: dataQualityQueryKey(options)
+});
+
+export const signalFamiliesQueryKey = (options?: Options<SignalFamiliesData>) => createQueryKey('signalFamilies', options);
+
+/**
+ * Signal Families
+ *
+ * Signals that move together. A family is a statistical group, not a machine or a step.
+ */
+export const signalFamiliesOptions = (options?: Options<SignalFamiliesData>) => queryOptions<SignalFamiliesResponse, SignalFamiliesError, SignalFamiliesResponse, ReturnType<typeof signalFamiliesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await signalFamilies({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: signalFamiliesQueryKey(options)
+});
+
+export const capacityQueryKey = (options: Options<CapacityData>) => createQueryKey('capacity', options);
+
+/**
+ * Capacity
+ *
+ * Failures found for each number of inspections, for one group of scored parts.
+ */
+export const capacityOptions = (options: Options<CapacityData>) => queryOptions<CapacityResponse, CapacityError, CapacityResponse, ReturnType<typeof capacityQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await capacity({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: capacityQueryKey(options)
+});

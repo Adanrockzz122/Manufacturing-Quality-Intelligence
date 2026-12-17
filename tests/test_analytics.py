@@ -178,7 +178,7 @@ def test_commands(project: Path, parts: pd.DataFrame, capsys: pytest.CaptureFixt
 
     write_table(scored_like(parts), project / "scores" / "scores.parquet")
     assert command.main(["build"]) == 0
-    assert len(list((project / "analytics").glob("*.parquet"))) == 7
+    assert len(list((project / "analytics").glob("*.parquet"))) == 8
     capsys.readouterr()
 
     assert command.main(POLICY) == 0
@@ -219,6 +219,16 @@ def test_calibration_groups_stay_equal_when_risks_tie() -> None:
     assert sorted(calibration_groups(scored)["parts"]) == [2, 2, 3, 3, 3]
 
 
+def test_imperfect_inspection_by_hand() -> None:
+    policy = Assumptions(1000, 0.1, 0.2, 2, 10, 110, 0.5, 0.1, 20)
+    result = simulate(policy, 0.4, 0.4, 0.4)
+    # 40 failures inspected and 20 caught; 160 good parts inspected and 16 false alarms.
+    assert result["saving"]["value"] == pytest.approx(20 * 100 - 200 * 2 - 16 * 20)
+    assert simulate(policy, result["break_even_recall"], 0, 1)["saving"]["value"] == pytest.approx(
+        0
+    )
+
+
 CASES = Path(__file__).parent / "simulator_cases.json"
 
 
@@ -231,6 +241,7 @@ def simulator_cases() -> list[dict[str, Any]]:
         Assumptions(1000, 0.05, 0.2, 0, 10, 110),
         Assumptions(1000, 0.05, 0.2, 3, 110, 10),
         Assumptions(500, 0, 1, 1, 1, 2),
+        Assumptions(1000, 0.066, 0.2, 2, 10, 110, 0.7, 0.05, 20),
     ]
     return [simulate(policy, 0.3, 0.1, 0.5) for policy in policies]
 

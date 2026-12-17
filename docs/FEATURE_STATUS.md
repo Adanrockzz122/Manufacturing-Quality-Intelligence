@@ -1,0 +1,88 @@
+# Status of the 75 proposed features
+
+What exists from [the proposal](FEATURE_DISCOVERY_AND_PRODUCT_EVOLUTION.md), and what does not. `tests/test_claims.py` checks that every feature is listed.
+
+| Status | Meaning |
+|---|---|
+| Built | Works on SECOM as proposed |
+| Demonstration | Works, on synthetic or user data only, because SECOM lacks what it needs |
+| Foundation | A working part, with something named still missing |
+| Planned | Not started |
+
+| ID | Feature | Status | Where, and what is missing |
+|---|---|---|---|
+| S01 | A usual range without hindsight | Built | Part pages, with a switch to the whole record |
+| S02 | Find and browse any part | Built | Parts screen. Ctrl+K for parts comes with M21 |
+| S03 | Open a part from its dot | Built | Signals, by click or from the list under the chart |
+| S04 | Calendar view of failures | Built | Overview, Rate by: Weeks |
+| S05 | Signal family badge | Built | Signals, under the name |
+| S06 | Cite this figure | Built | Save menu on every chart and table |
+| S07 | Pin and compare signals | Built | Signals, Pin to compare |
+| S08 | Step through the largest shifts | Built | Signals, buttons and J and K |
+| S09 | Honest time axis | Built | Signals, Across: Part order, with gaps marked |
+| S10 | Data quality panel | Built | Data screen |
+| S11 | Guided tour | Built | Take the tour, in the side rail |
+| S12 | Glossary with worked examples | Built | Glossary screen |
+| S13 | One-page period report | Built | Overview, One-page report |
+| S14 | Split a shift into readings and measuring | Built | Overview, Signals and Drift map |
+| S15 | How much does the threshold matter? | Built | Overview, under the shifts |
+| S16 | Download any table | Built | Save menu on every table |
+| S17 | Compare saved scenarios | Built | Policy simulator, Compare |
+| S18 | Inspections that miss things | Built | Policy simulator, the last three fields |
+| S19 | API documentation that works offline | Built | API reference, from About the data |
+| S20 | A first start you can watch | Built | Shown by itself during the first start |
+| S21 | Sparklines in the signal table | Built | Signals, Median by period |
+| S22 | See the other scored periods | Built | Inspection queue, Parts |
+| M01 | Onset finder | Planned |  |
+| M02 | Control chart workbench | Planned |  |
+| M03 | Alarm budget | Planned |  |
+| M04 | Any period against any other | Planned |  |
+| M05 | Reference manager | Planned |  |
+| M06 | Signal family explorer | Planned |  |
+| M07 | Measurement coverage monitor | Planned |  |
+| M08 | Compare two parts | Planned |  |
+| M09 | Nearest neighbours | Planned |  |
+| M10 | Notes and findings | Planned |  |
+| M11 | Evidence ledger | Planned |  |
+| M12 | How much data would settle it? | Planned |  |
+| M13 | Score sandbox | Planned |  |
+| M14 | How sure is this score? | Planned |  |
+| M15 | Failure rate monitor | Planned |  |
+| M16 | Drift map | Built | Drift map screen |
+| M17 | Fool yourself | Planned |  |
+| M18 | Inspection policy explorer | Planned |  |
+| M19 | Alert rules and daily digest | Planned |  |
+| M20 | Likeness between neighbours | Planned |  |
+| M21 | Workspaces and command palette | Planned |  |
+| M22 | Reproduce it here | Planned |  |
+| L01 | Change events | Planned |  |
+| L02 | Time machine | Planned |  |
+| L03 | Multivariate monitor that does not cry wolf | Planned |  |
+| L04 | Operating states | Planned |  |
+| L05 | Bring your own data | Planned |  |
+| L06 | Planted fault laboratory | Planned |  |
+| L07 | Investigation workbench | Planned |  |
+| L08 | Detector league | Planned |  |
+| L09 | Adaptation study | Planned |  |
+| L10 | A model that can decline | Planned |  |
+| L11 | Experiment planner | Planned |  |
+| L12 | Measurement system study | Planned |  |
+| L13 | Capability and tolerance view | Planned |  |
+| L14 | Part history and traceability | Planned |  |
+| L15 | Live connection | Planned |  |
+| L16 | Report studio | Planned |  |
+| L17 | People, roles and audit trail | Planned |  |
+| L18 | Measure less, know the same | Planned |  |
+| X01 | The sceptic | Planned |  |
+| X02 | Virtual factory | Planned |  |
+| X03 | Quality gym | Planned |  |
+| X04 | Sealed prediction registry | Planned |  |
+| X05 | Guided experiment loop | Planned |  |
+| X06 | Investigation assistant with receipts | Planned |  |
+| X07 | Process landscape | Planned |  |
+| X08 | Process memory | Planned |  |
+| X09 | Causal readiness studio | Planned |  |
+| X10 | Plug-in workshop | Planned |  |
+| X11 | Fleet view | Planned |  |
+| X12 | Validation dossier | Planned |  |
+| X13 | Shared learning without shared data | Planned |  |

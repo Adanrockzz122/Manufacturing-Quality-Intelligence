@@ -88,7 +88,7 @@ test("typing a policy gives a labelled result that the address restores", async 
     ["Cost of a failure that escapes", "110"],
   ] as const)
     await page.getByLabel(label, { exact: true }).fill(value);
-  await expect(page.getByText(/must find at least 6.1% of the failures/)).toBeVisible();
+  await expect(page.getByText(/must reach at least 6.1% of the failures/)).toBeVisible();
   await expect(page.getByText("Simulated", { exact: true })).toBeVisible();
   await expect(page.getByText("920", { exact: true })).toBeVisible();
   await page.reload();

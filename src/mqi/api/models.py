@@ -331,6 +331,9 @@ class SimulationRequest(BaseModel):
     inspection_cost: Cost
     found_failure_cost: Cost
     escaped_failure_cost: Cost
+    caught_share: Share = Field(default=1, description="Of the failures inspected")
+    false_alarm_share: Share = Field(default=0, description="Of the good parts inspected")
+    false_alarm_cost: Cost = 0
 
 
 class SimulationResponse(Response):

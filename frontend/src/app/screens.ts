@@ -2,6 +2,9 @@
 export const MONITORING = [
   { path: "/overview", name: "Overview" },
   { path: "/signals", name: "Signals" },
+  { path: "/drift", name: "Drift map" },
+  { path: "/parts", name: "Parts" },
+  { path: "/data", name: "Data" },
 ] as const;
 
 export const EXPERIMENTAL = [
@@ -9,3 +12,10 @@ export const EXPERIMENTAL = [
   { path: "/model", name: "Model" },
   { path: "/simulator", name: "Policy simulator" },
 ] as const;
+
+export const GROUPS = [
+  { title: "Monitoring", screens: MONITORING },
+  { title: "Experimental", screens: EXPERIMENTAL },
+] as const;
+
+export type ScreenPath = (typeof GROUPS)[number]["screens"][number]["path"];
