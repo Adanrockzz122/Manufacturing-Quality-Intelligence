@@ -13,7 +13,7 @@ The full run covers repository hygiene, lint, formatting, types, module boundari
 
 The hygiene check confirms the required documents exist, internal links resolve, every roadmap batch is complete, and no data, oversized files or recognisable secrets would be committed. Its secret patterns are a safety net, not a full scanner.
 
-## Planned layers
+## Layers
 
 | Layer | Tool | Covers | From |
 |---|---|---|---|
@@ -21,11 +21,11 @@ The hygiene check confirms the required documents exist, internal links resolve,
 | Data contract | Pandera | Column names, types, ranges, row alignment | Batch 3 |
 | Leakage | pytest | See below | Batch 5 |
 | Model behaviour | pytest | Reproducibility, beats baseline on planted signal | Batch 5 |
-| API | pytest, httpx | Contracts, errors, paging | Batch 11 |
+| API | pytest | Contracts, errors, paging, hostile input | Batch 11 |
 | Database | pytest against PostgreSQL | Migrations, loader | Batch 10 |
 | Component | Vitest | Logic and states | Batch 12 |
 | Product | Playwright against the containers | The real API and data, starting from empty, restarting | Batch 16 |
-| End to end | Playwright with axe | Main journeys, accessibility, colours as drawn | Batch 12 |
+| End to end | Playwright in Chromium, Firefox and WebKit, with axe | Main journeys, accessibility, colours as drawn | Batch 12 |
 
 ## Leakage tests
 
@@ -130,5 +130,5 @@ A complex model must also beat logistic regression beyond the uncertainty, or lo
 - Unit tests use the synthetic fixture and never the network. A separate CI job runs the pipeline on SECOM, downloaded once, checked by checksum and cached.
 - Tests that need the real data fail when it is missing, so they cannot be skipped unnoticed.
 - Warnings are errors in tests.
-- Coverage target: 85% on `features`, `models` and `analytics`. No target elsewhere.
+- Coverage of `features`, `models` and `analytics` together must stay at 85% or more. `scripts/check.py` enforces it. No target elsewhere.
 - A bug fix starts with a failing test.

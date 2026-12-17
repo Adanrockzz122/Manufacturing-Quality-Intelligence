@@ -24,6 +24,8 @@ From `notebooks/01_exploration.ipynb`, run on 2026-12-17. Data: SECOM (McCann & 
 
 ## 3. Some signals do carry information
 
+> **Later check:** this did not last. In the parts made after these, the eight signals show no difference on average: AUC 0.506 (0.440 to 0.576). See [ANALYTICS.md](ANALYTICS.md#harder-questions).
+
 - **Evidence:** S022, S060, S198, S206, S334, S342, S470 and S478. Each alone separates failed from passed parts with an AUC of 0.63 to 0.65 within periods.
 - **They are about four separate signals, not eight.** S206, S342 and S478 move together, and so do S198, S334 and S470.
 - **Uncertainty:** shuffling the results within periods 200 times never produced eight finds, and produced any find only 1.5% of the time. These AUCs are still optimistic, because they are the best of 468. Expect less on new parts.
@@ -47,4 +49,4 @@ From `notebooks/01_exploration.ipynb`, run on 2026-12-17. Data: SECOM (McCann & 
 
 ## Split date
 
-Failure counts alone favour holding out the latest 25%, from 29 September 2008: 392 parts with 24 failures. The reasoning is in D-012. It is the owner's decision and is still open.
+Failure counts alone favour holding out the latest 25%, from 29 September 2008: 392 parts with 24 failures. The reasoning is in D-012, which the owner accepted.
