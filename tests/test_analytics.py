@@ -1,11 +1,17 @@
+import json
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import pytest
 
+from mqi.analytics import __main__ as command
+from mqi.analytics.__main__ import build_tables
 from mqi.analytics.monitoring import shifted_signals, shifts_by_period, stability_index
 from mqi.analytics.queue import capacity_curve, inspection_queue
 from mqi.analytics.simulate import Assumptions, simulate
 from mqi.data import synthetic
+from mqi.data.convert import parts_path, write_table
 from mqi.data.periods import time_blocks
 from mqi.data.synthetic import synthetic_parts
 
@@ -102,3 +108,78 @@ def test_impossible_assumptions_are_rejected(field: str, value: float) -> None:
 def test_recall_outside_its_interval_is_rejected() -> None:
     with pytest.raises(ValueError, match="interval"):
         simulate(EXAMPLE, 0.7, 0.4, 0.6)
+
+
+def scored_like(parts: pd.DataFrame) -> pd.DataFrame:
+    """Scores for the later parts, higher for failures."""
+    later = parts.iloc[200:]
+    rng = np.random.default_rng(0)
+    risk = np.clip(0.05 + 0.2 * later["failed"] + rng.normal(scale=0.03, size=len(later)), 0, 1)
+    return pd.DataFrame(
+        {
+            "part_id": later["part_id"],
+            "scored_by": np.where(np.arange(len(later)) < 200, "window_1", "holdout"),
+            "risk": risk,
+        }
+    ).reset_index(drop=True)
+
+
+def test_every_table_is_complete(parts: pd.DataFrame) -> None:
+    tables = build_tables(parts, scored_like(parts), seed=0)
+    assert tables["weekly_failures"]["parts"].sum() == len(parts)
+    assert tables["periods"]["parts"].sum() == len(parts)
+    assert (tables["periods"]["start"] <= tables["periods"]["end"]).all()
+
+    summary = tables["signal_summary"].set_index("signal")
+    assert len(summary) == 590
+    assert summary["effect"].idxmax() == synthetic.PREDICTIVE
+    assert summary["time_correlation"].abs().idxmax() == synthetic.DRIFTING
+    assert np.isnan(summary["effect"].to_dict()[synthetic.CONSTANT])
+
+    spread = tables["signal_by_period"]
+    assert len(spread) == 590 * 8
+    known = spread.dropna()
+    assert ((known["low"] <= known["median"]) & (known["median"] <= known["high"])).all()
+
+    health = tables["model_health"]
+    assert health["scored_by"].tolist() == ["window_1", "holdout"]
+    assert (health["roc_auc_low"] <= health["roc_auc"]).all()
+    assert (health["roc_auc"] <= health["roc_auc_high"]).all()
+    assert len(tables["capacity"]) == 400
+
+
+@pytest.fixture
+def project(parts: pd.DataFrame, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("MQI_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("MQI_ARTIFACTS_DIR", str(tmp_path / "artifacts"))
+    write_table(parts, parts_path(tmp_path / "data"))
+    return tmp_path / "artifacts"
+
+
+POLICY = [
+    "simulate", "--parts", "1000", "--failure-rate", "0.05", "--inspect", "0.2",
+    "--inspection-cost", "2", "--found-cost", "10", "--escaped-cost", "110",
+]  # fmt: skip
+
+
+def test_commands(project: Path, parts: pd.DataFrame, capsys: pytest.CaptureFixture[str]) -> None:
+    assert command.main(["build"]) == 1
+    assert "python -m mqi.explain" in capsys.readouterr().err
+
+    write_table(scored_like(parts), project / "scores" / "scores.parquet")
+    assert command.main(["build"]) == 0
+    assert len(list((project / "analytics").glob("*.parquet"))) == 7
+    capsys.readouterr()
+
+    assert command.main(POLICY) == 0
+    result = json.loads(capsys.readouterr().out)
+    assert result["simulated"] is True
+    assert result["recall"]["low"] <= result["recall"]["value"] <= result["recall"]["high"]
+    assert command.main([*POLICY, "--inspect", "1.5"]) == 1
+    assert "inspected_share" in capsys.readouterr().err
+
+
+def test_costs_must_be_supplied() -> None:
+    with pytest.raises(SystemExit):
+        command.main(POLICY[:-2])

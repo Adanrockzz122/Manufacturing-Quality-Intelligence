@@ -1,0 +1,96 @@
+"""Produce every number the interface needs, or simulate an inspection policy.
+
+Usage:
+  uv run python -m mqi.analytics build
+  uv run python -m mqi.analytics simulate --parts 1000 --failure-rate 0.06 --inspect 0.2
+      --inspection-cost 1 --found-cost 10 --escaped-cost 100
+
+Costs are yours to supply. SECOM contains none, and there are no defaults.
+"""
+
+import argparse
+import json
+import sys
+
+import pandas as pd
+
+from mqi.analytics.health import model_health, recall_for_share
+from mqi.analytics.monitoring import shifts_by_period
+from mqi.analytics.queue import capacity_curve
+from mqi.analytics.simulate import Assumptions, simulate
+from mqi.analytics.trends import period_table, signal_by_period, signal_summary, weekly_failures
+from mqi.config import Settings
+from mqi.data.columns import FAILED, PART_ID
+from mqi.data.convert import parts_path
+from mqi.data.periods import time_blocks
+
+
+def build_tables(parts: pd.DataFrame, scores: pd.DataFrame, seed: int) -> dict[str, pd.DataFrame]:
+    """Every table behind the interface, by name."""
+    scored = scores.merge(parts[[PART_ID, FAILED]], on=PART_ID, validate="one_to_one")
+    shifts = shifts_by_period(parts, time_blocks(len(parts))).rename_axis("period").reset_index()
+    curves = [
+        capacity_curve(group["risk"].to_numpy(), group[FAILED].to_numpy()).assign(scored_by=name)
+        for name, group in scored.groupby("scored_by", sort=False)
+    ]
+    return {
+        "weekly_failures": weekly_failures(parts),
+        "periods": period_table(parts),
+        "signal_summary": signal_summary(parts),
+        "signal_by_period": signal_by_period(parts),
+        "shifts": shifts.assign(worst=shifts["worst"].map(list)),
+        "model_health": model_health(scored, seed),
+        "capacity": pd.concat(curves, ignore_index=True),
+    }
+
+
+def main(arguments: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="mqi.analytics")
+    stages = parser.add_subparsers(dest="stage", required=True)
+    stages.add_parser("build")
+    policy = stages.add_parser("simulate")
+    policy.add_argument("--parts", type=int, required=True)
+    policy.add_argument("--failure-rate", type=float, required=True)
+    policy.add_argument("--inspect", type=float, required=True, help="share of parts inspected")
+    policy.add_argument("--inspection-cost", type=float, required=True)
+    policy.add_argument("--found-cost", type=float, required=True)
+    policy.add_argument("--escaped-cost", type=float, required=True)
+    options = parser.parse_args(arguments)
+
+    settings = Settings()
+    parts = pd.read_parquet(parts_path(settings.data_dir))
+    path = settings.artifacts_dir / "scores" / "scores.parquet"
+    if not path.exists():
+        print(f"error: {path} not found. Build it with: python -m mqi.explain", file=sys.stderr)
+        return 1
+    scores = pd.read_parquet(path)
+
+    if options.stage == "build":
+        folder = settings.artifacts_dir / "analytics"
+        folder.mkdir(parents=True, exist_ok=True)
+        for name, table in build_tables(parts, scores, settings.random_seed).items():
+            table.to_parquet(folder / f"{name}.parquet", index=False)
+            print(f"{name}: {len(table)} rows")
+        return 0
+
+    try:
+        assumptions = Assumptions(
+            parts=options.parts,
+            failure_rate=options.failure_rate,
+            inspected_share=options.inspect,
+            inspection_cost=options.inspection_cost,
+            found_failure_cost=options.found_cost,
+            escaped_failure_cost=options.escaped_cost,
+        )
+    except ValueError as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+    # Only the holdout gives an honest view of what the final model finds.
+    holdout = scores[scores["scored_by"] == "holdout"].merge(parts[[PART_ID, FAILED]], on=PART_ID)
+    recall = recall_for_share(holdout, options.inspect, settings.random_seed)
+    print(json.dumps(simulate(assumptions, recall.value, recall.low, recall.high), indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
