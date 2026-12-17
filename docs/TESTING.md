@@ -100,6 +100,14 @@ Fixed on 2026-12-17, before any candidate was run.
 
 **Holdout.** Scored once, after everything above is settled, for the chosen model and the baselines together. The code refuses a second run. It is too small to decide alone, so it cannot rescue a failed model. If it clearly contradicts the development results, that is reported as a reason for no-go.
 
+How the holdout will be read, written before it was scored. It uses the chosen model's ROC-AUC, whose interval should be about ±0.12 wide:
+
+| Reading | Condition |
+|---|---|
+| Supports | The whole interval is above 0.5 |
+| Contradicts | The whole interval is below 0.631, LightGBM's result within periods in development |
+| Inconclusive | Anything else |
+
 ### Decision points
 
 **After Batch 5, feasibility.** If no baseline can be told apart from shuffled signals, stop and discuss before investing in complex models. **Passed:** the random forest can.
