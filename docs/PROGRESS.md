@@ -1,11 +1,12 @@
 # Progress
 
-**Current state:** Batch 17 complete, so every batch on the roadmap is built. Version 1.0.0 is not released.
+**Current state:** every batch on the roadmap is built, and the whole project has been audited. One published claim was wrong and has been corrected. Version 1.0.0 is not released.
 **Next:** the owner's decision on the release.
 
 ## Waiting on the owner
 
 1. **Release v1.0.0.** It would set the version in both packages, push a tag, and draft a release on GitHub for the owner to publish. See [RUNBOOK.md](RUNBOOK.md#releasing).
+2. **The repository's description on GitHub** still says the project "predicts and explains" failures.
 
 ---
 
@@ -596,3 +597,48 @@ The owner chose local only, with no public demo (D-014).
 **Known limitations**
 
 - The figures about shifts and linked signals are checked by the real-data browser tests, not by `test_claims.py`, because they need the dataset.
+
+## Audit of the finished project (2026-12-17)
+
+**Claims**
+
+| Finding | What was done |
+|---|---|
+| **Wrong claim.** The product presented 14 signals as linked to failure, and ANALYTICS.md said the links had persisted. A check planned and committed before it ran shows they did not: an average AUC of 0.506 (0.440 to 0.576) in later parts, p = 0.44 | Corrected on every screen and in every document (D-015) |
+| **Mismatched models.** Development results came from the model before calibration, the holdout result from the model after it. Calibration changes the ranking, although a comment said it did not | Both now describe the calibrated model. The model card shows both, and says that calibration made later production slightly worse |
+| **Untested assumption.** The shift test treats neighbouring parts as independent | Tested against scattered stretches of the same timeline. Every period still stands out, for three stretch lengths. The Overview shows the expected count |
+
+Nothing about the model, its criteria, its evaluation or its holdout result changed. The holdout was not scored again.
+
+**Engineering**
+
+| Finding | What was done |
+|---|---|
+| A null character in a search, a filter or a scenario name caused an internal error | Refused as invalid |
+| With the interface installed, a wrong method on an API address gave 404 instead of 405 | The interface leaves API addresses alone |
+| `--reproduce` worked for the baselines only | Works for the candidates too |
+| The interface was tested in one browser engine | Chromium, Firefox and WebKit, also in CI. No fault was found in the product, one in a test |
+| The coverage target was written down but not enforced | Enforced by `scripts/check.py`. Features, models and analytics are at 92% or more each |
+| Stale statements in five documents | Corrected |
+
+**Checked and found sound:** fitting inside folds, tied scores, inspection budgets, interval and comparison methods, the sealed holdout, data parsing and checksums, hostile API input, response times (95th percentile at most 98 ms), upgrading an existing installation in place, and each batch's acceptance criteria.
+
+**Reproduced**
+
+| Record | Result |
+|---|---|
+| Robustness checks, run twice | Identical |
+| Five model records: both logistic regressions, both random forests and LightGBM | Identical, recomputed from scratch |
+| Calibration of LightGBM | Identical, recomputed from scratch |
+
+**Tests**
+
+| Check | Result |
+|---|---|
+| Python checks | 234 pass |
+| Database and API | 41 pass |
+| Component tests | 71 pass |
+| Browser tests, with made-up answers | 59 in each of three engines |
+| Real product with real data | 6 in each of three engines |
+
+**Not tested:** a real screen reader, a Mac, or ARM.

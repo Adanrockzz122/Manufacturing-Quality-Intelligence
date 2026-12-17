@@ -1,6 +1,6 @@
 # Manufacturing Quality Intelligence Platform
 
-Shows how a production process drifts over time, which process signals moved with it, and how strongly each finding is supported.
+Shows how a production process changes over time, which signals shifted, and how far each finding can be trusted.
 
 ![The overview: failure rate by period, and which signals shifted](docs/images/overview.png)
 
