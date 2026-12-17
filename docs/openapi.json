@@ -498,6 +498,79 @@
         }
       }
     },
+    "/api/parts/export": {
+      "get": {
+        "tags": [
+          "parts"
+        ],
+        "summary": "Export Parts",
+        "description": "The parts an inspection policy would pick, as CSV with the credit and the caution.",
+        "operationId": "export_parts",
+        "parameters": [
+          {
+            "name": "inspected",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 1,
+              "description": "How many, riskiest first",
+              "title": "Inspected"
+            },
+            "description": "How many, riskiest first"
+          },
+          {
+            "name": "scored_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 20,
+              "default": "holdout",
+              "title": "Scored By"
+            }
+          },
+          {
+            "name": "show_results",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Include what testing found",
+              "default": false,
+              "title": "Show Results"
+            },
+            "description": "Include what testing found"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/parts/{part_id}": {
       "get": {
         "tags": [

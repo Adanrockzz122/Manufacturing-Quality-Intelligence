@@ -1,16 +1,21 @@
 import type { Page } from "@playwright/test";
 
 import type {
+  CapacityPoint,
   Drift,
   Measurement,
+  ModelDetail,
   Overview,
+  PartDetail,
+  PartPage,
   PeriodShifts,
+  ScoredPart,
   Signal,
   SignalDetail,
   SignalPage,
   SignalPeriod,
 } from "../src/api/client";
-import { PERIODS, SHIFTS, SIGNALS } from "../src/gallery/sample";
+import { CAUTION, PART_A, PERIODS, SHIFTS, SIGNALS } from "../src/gallery/sample";
 
 /** Answers for the API, made from the gallery's synthetic data. The generated types keep their
  * shape honest: if the API changes, this stops compiling. */
@@ -94,6 +99,85 @@ function detail(name: string): SignalDetail | undefined {
   return { ...signal, passed_median: 0, passed_spread: 5, periods, measurements };
 }
 
+/** The earliest parts have no score. */
+export const UNSCORED = 12;
+const PARTS = 392;
+const FAILURES = 24;
+
+const queue: ScoredPart[] = Array.from({ length: PARTS }, (_, index) => ({
+  part_id: 1176 + ((index * 151) % PARTS),
+  tested_at: `2030-05-${String(1 + (index % 28)).padStart(2, "0")}T08:30:00`,
+  scored_by: "holdout",
+  risk: 0.2 / (1 + index / 40),
+  risk_rank: index + 1,
+  failed: index % 16 === 15,
+}));
+const capacity: CapacityPoint[] = [];
+for (const part of queue) {
+  const before = capacity.at(-1);
+  capacity.push({
+    inspected: part.risk_rank,
+    expected_found: (before?.expected_found ?? 0) + part.risk,
+    found_at_random: 0,
+    actually_found: (before?.actually_found ?? 0) + Number(part.failed),
+  });
+}
+export const model: ModelDetail = {
+  caution: CAUTION,
+  model: "lightgbm",
+  calibrated: true,
+  commit: "0".repeat(40),
+  loaded_at: "2030-06-14T09:00:00Z",
+  record: {},
+  health: [
+    {
+      scored_by: "holdout",
+      parts: PARTS,
+      failures: FAILURES,
+      predicted_rate: 0.046,
+      actual_rate: FAILURES / PARTS,
+      roc_auc: 0.539,
+      roc_auc_low: 0.425,
+      roc_auc_high: 0.65,
+    },
+  ],
+  capacity,
+};
+
+function partPage(query: URLSearchParams): PartPage {
+  const [limit, offset] = [Number(query.get("limit")), Number(query.get("offset"))];
+  const shown = query.get("show_results") === "true";
+  return {
+    caution: CAUTION,
+    total: PARTS,
+    items: queue
+      .slice(offset, offset + limit)
+      .map((part) => ({ ...part, failed: shown ? part.failed : null })),
+  };
+}
+
+function partDetail(id: number): PartDetail | undefined {
+  const score = queue.find((part) => part.part_id === id) ?? null;
+  if (!score && id !== UNSCORED) return undefined;
+  return {
+    caution: CAUTION,
+    part_id: id,
+    tested_at: score?.tested_at ?? "2030-03-04T08:30:00",
+    failed: score?.failed ?? false,
+    period: score ? 7 : 0,
+    score,
+    reasons: score
+      ? ["S060", "S001", "S206"].map((signal, index) => ({
+          position: index + 1,
+          signal,
+          contribution: [0.31, -0.2, 0.1][index] ?? 0,
+        }))
+      : [],
+    reasons_scale: "log-odds",
+    fingerprint: PART_A.map(({ signal, value }) => ({ signal, value, deviation: value })),
+  };
+}
+
 const problem = (status: number, message: string) => ({
   status,
   json: { error: { code: "not_found", message, details: [] } },
@@ -102,13 +186,21 @@ const problem = (status: number, message: string) => ({
 /** Catches every request, so that no test can quietly rely on a real API that happens to run. */
 export async function fakeApi(page: Page) {
   await page.route("**/api/**", (route) => {
-    const path = new URL(route.request().url()).pathname.replace("/api", "");
+    const url = new URL(route.request().url());
+    const path = url.pathname.replace("/api", "");
+    const [, id] = /^\/parts\/(\d+)$/.exec(path) ?? [];
     const [, shiftPeriod] = /^\/periods\/(\d+)\/shifts$/.exec(path) ?? [];
     const [, name] = /^\/signals\/(S\d{3})$/.exec(path) ?? [];
     if (path === "/ready") return route.fulfill({ json: { status: "ready" } });
     if (path === "/overview") return route.fulfill({ json: overview });
     if (path === "/drift") return route.fulfill({ json: drift });
     if (shiftPeriod) return route.fulfill({ json: shiftsOf(Number(shiftPeriod)) });
+    if (path === "/model") return route.fulfill({ json: model });
+    if (path === "/parts") return route.fulfill({ json: partPage(url.searchParams) });
+    if (id) {
+      const part = partDetail(Number(id));
+      return route.fulfill(part ? { json: part } : problem(404, `There is no part ${id}.`));
+    }
     if (path === "/signals")
       return route.fulfill({ json: { total: 590, items: signals } satisfies SignalPage });
     const found = name ? detail(name) : undefined;
