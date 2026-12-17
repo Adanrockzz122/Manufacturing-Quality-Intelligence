@@ -683,6 +683,22 @@
               "minimum": 1,
               "title": "Part Id"
             }
+          },
+          {
+            "name": "usual",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "before",
+                "whole"
+              ],
+              "type": "string",
+              "description": "Compare with earlier periods only, or with the whole record",
+              "default": "before",
+              "title": "Usual"
+            },
+            "description": "Compare with earlier periods only, or with the whole record"
           }
         ],
         "responses": {
@@ -1078,10 +1094,573 @@
           }
         }
       }
+    },
+    "/api/about": {
+      "get": {
+        "tags": [
+          "status"
+        ],
+        "summary": "About",
+        "description": "The version, the data and the credit behind every figure.",
+        "operationId": "about",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/About"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/progress": {
+      "get": {
+        "tags": [
+          "status"
+        ],
+        "summary": "Start Progress",
+        "description": "How far the first start has come. It needs no database.",
+        "operationId": "start_progress",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Progress"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/all-parts": {
+      "get": {
+        "tags": [
+          "parts"
+        ],
+        "summary": "All Parts",
+        "description": "Every part, scored or not. Choosing by result also shows results.",
+        "operationId": "all_parts",
+        "parameters": [
+          {
+            "name": "number",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 2147483647,
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "One part",
+              "title": "Number"
+            },
+            "description": "One part"
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 1000,
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Period"
+            }
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Start"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "End"
+            }
+          },
+          {
+            "name": "result",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "all",
+                "failed",
+                "passed"
+              ],
+              "type": "string",
+              "default": "all",
+              "title": "Result"
+            }
+          },
+          {
+            "name": "show_results",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Show Results"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "time",
+                "far"
+              ],
+              "type": "string",
+              "default": "time",
+              "title": "Sort"
+            }
+          },
+          {
+            "name": "descending",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Descending"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartList"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/drift-map": {
+      "get": {
+        "tags": [
+          "results"
+        ],
+        "summary": "Drift Map",
+        "description": "Every signal in every period at once.",
+        "operationId": "drift_map",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DriftMap"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/data-quality": {
+      "get": {
+        "tags": [
+          "results"
+        ],
+        "summary": "Data Quality",
+        "description": "What was checked before anything else was worked out, and what stood out.",
+        "operationId": "data_quality",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataQuality"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/families": {
+      "get": {
+        "tags": [
+          "signals"
+        ],
+        "summary": "Signal Families",
+        "description": "Signals that move together. A family is a statistical group, not a machine or a step.",
+        "operationId": "signal_families",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Families"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/capacity/{scored_by}": {
+      "get": {
+        "tags": [
+          "parts"
+        ],
+        "summary": "Capacity",
+        "description": "Failures found for each number of inspections, for one group of scored parts.",
+        "operationId": "capacity",
+        "parameters": [
+          {
+            "name": "scored_by",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 20,
+              "pattern": "^[^\\x00-\\x1f]*$",
+              "title": "Scored By"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CapacityPoint"
+                  },
+                  "title": "Response Capacity"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "About": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "commit": {
+            "type": "string",
+            "title": "Commit",
+            "description": "The code that scored the published model"
+          },
+          "data_sha256": {
+            "type": "string",
+            "title": "Data Sha256"
+          },
+          "parts": {
+            "type": "integer",
+            "title": "Parts"
+          },
+          "credit": {
+            "type": "string",
+            "title": "Credit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "commit",
+          "data_sha256",
+          "parts",
+          "credit"
+        ],
+        "title": "About",
+        "description": "What a figure rests on, so that it can be quoted with its source."
+      },
       "CalibrationGroup": {
         "properties": {
           "parts": {
@@ -1166,6 +1745,77 @@
         "title": "Caution",
         "description": "What the final holdout showed. Sent with every risk, so it cannot be overlooked."
       },
+      "DataQuality": {
+        "properties": {
+          "parts": {
+            "type": "integer",
+            "title": "Parts"
+          },
+          "signals": {
+            "type": "integer",
+            "title": "Signals"
+          },
+          "missing_share": {
+            "type": "number",
+            "title": "Missing Share"
+          },
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/Finding"
+            },
+            "type": "array",
+            "title": "Findings"
+          },
+          "gaps": {
+            "items": {
+              "$ref": "#/components/schemas/Gap"
+            },
+            "type": "array",
+            "title": "Gaps"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/DayCount"
+            },
+            "type": "array",
+            "title": "Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "parts",
+          "signals",
+          "missing_share",
+          "ok",
+          "findings",
+          "gaps",
+          "days"
+        ],
+        "title": "DataQuality"
+      },
+      "DayCount": {
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "parts": {
+            "type": "integer",
+            "title": "Parts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "parts"
+        ],
+        "title": "DayCount"
+      },
       "Deviation": {
         "properties": {
           "signal": {
@@ -1227,6 +1877,103 @@
           "shifts"
         ],
         "title": "Drift"
+      },
+      "DriftMap": {
+        "properties": {
+          "threshold": {
+            "type": "number",
+            "title": "Threshold"
+          },
+          "signals": {
+            "items": {
+              "$ref": "#/components/schemas/DriftRow"
+            },
+            "type": "array",
+            "title": "Signals"
+          }
+        },
+        "type": "object",
+        "required": [
+          "threshold",
+          "signals"
+        ],
+        "title": "DriftMap"
+      },
+      "DriftRow": {
+        "properties": {
+          "signal": {
+            "type": "string",
+            "title": "Signal"
+          },
+          "median": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Median"
+          },
+          "missing": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Missing"
+          },
+          "shift_index": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Shift Index"
+          },
+          "shifted": {
+            "items": {
+              "type": "boolean"
+            },
+            "type": "array",
+            "title": "Shifted"
+          },
+          "readings_shifted": {
+            "items": {
+              "type": "boolean"
+            },
+            "type": "array",
+            "title": "Readings Shifted"
+          },
+          "measuring_changed": {
+            "items": {
+              "type": "boolean"
+            },
+            "type": "array",
+            "title": "Measuring Changed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "signal",
+          "median",
+          "missing",
+          "shift_index",
+          "shifted",
+          "readings_shifted",
+          "measuring_changed"
+        ],
+        "title": "DriftRow",
+        "description": "One signal in every period. The first period has nothing to compare with."
       },
       "Driver": {
         "properties": {
@@ -1322,6 +2069,149 @@
         ],
         "title": "Evidence",
         "description": "The chosen model on one set of parts, always compared only within time periods."
+      },
+      "Families": {
+        "properties": {
+          "families": {
+            "items": {
+              "$ref": "#/components/schemas/Family"
+            },
+            "type": "array",
+            "title": "Families"
+          },
+          "twins": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Twins",
+            "description": "Signals that nearly repeat each one"
+          },
+          "likeness": {
+            "additionalProperties": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Likeness",
+            "description": "How much each part resembles the one before, as it is and without the trend"
+          }
+        },
+        "type": "object",
+        "required": [
+          "families",
+          "twins",
+          "likeness"
+        ],
+        "title": "Families"
+      },
+      "Family": {
+        "properties": {
+          "family": {
+            "type": "integer",
+            "title": "Family"
+          },
+          "signals": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Signals"
+          },
+          "representative": {
+            "type": "string",
+            "title": "Representative"
+          },
+          "likeness": {
+            "type": "number",
+            "title": "Likeness",
+            "description": "Average rank correlation between members, within periods"
+          },
+          "stability": {
+            "type": "number",
+            "title": "Stability",
+            "description": "How often two members stay together when half of the parts are drawn again"
+          }
+        },
+        "type": "object",
+        "required": [
+          "family",
+          "signals",
+          "representative",
+          "likeness",
+          "stability"
+        ],
+        "title": "Family"
+      },
+      "Finding": {
+        "properties": {
+          "severity": {
+            "type": "string",
+            "enum": [
+              "error",
+              "warning"
+            ],
+            "title": "Severity"
+          },
+          "rule": {
+            "type": "string",
+            "title": "Rule"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "affected": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Affected"
+          }
+        },
+        "type": "object",
+        "required": [
+          "severity",
+          "rule",
+          "message",
+          "affected"
+        ],
+        "title": "Finding"
+      },
+      "Gap": {
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "title": "End"
+          },
+          "hours": {
+            "type": "number",
+            "title": "Hours"
+          },
+          "next_part": {
+            "type": "integer",
+            "title": "Next Part"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "hours",
+          "next_part"
+        ],
+        "title": "Gap"
       },
       "Health": {
         "properties": {
@@ -1670,6 +2560,15 @@
           "caution": {
             "$ref": "#/components/schemas/Caution"
           },
+          "usual": {
+            "type": "string",
+            "enum": [
+              "before",
+              "whole"
+            ],
+            "title": "Usual",
+            "description": "Whether the fingerprint compares with earlier periods only, or with the whole record, which includes parts made later"
+          },
           "part_id": {
             "type": "integer",
             "title": "Part Id"
@@ -1720,6 +2619,7 @@
         "type": "object",
         "required": [
           "caution",
+          "usual",
           "part_id",
           "tested_at",
           "failed",
@@ -1730,6 +2630,27 @@
           "fingerprint"
         ],
         "title": "PartDetail"
+      },
+      "PartList": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PartRow"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "items"
+        ],
+        "title": "PartList"
       },
       "PartPage": {
         "properties": {
@@ -1755,6 +2676,61 @@
           "items"
         ],
         "title": "PartPage"
+      },
+      "PartRow": {
+        "properties": {
+          "part_id": {
+            "type": "integer",
+            "title": "Part Id"
+          },
+          "tested_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Tested At"
+          },
+          "period": {
+            "type": "integer",
+            "title": "Period"
+          },
+          "measured": {
+            "type": "integer",
+            "title": "Measured"
+          },
+          "far_signals": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Far Signals",
+            "description": "Signals more than three spreads from what was usual before its period"
+          },
+          "failed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failed",
+            "description": "Hidden unless results are asked for"
+          }
+        },
+        "type": "object",
+        "required": [
+          "part_id",
+          "tested_at",
+          "period",
+          "measured",
+          "far_signals",
+          "failed"
+        ],
+        "title": "PartRow"
       },
       "PeriodRate": {
         "properties": {
@@ -1844,6 +2820,39 @@
           "signals"
         ],
         "title": "PeriodShifts"
+      },
+      "Progress": {
+        "properties": {
+          "step": {
+            "type": "integer",
+            "title": "Step"
+          },
+          "steps": {
+            "type": "integer",
+            "title": "Steps"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "done": {
+            "type": "boolean",
+            "title": "Done"
+          },
+          "failed": {
+            "type": "boolean",
+            "title": "Failed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "step",
+          "steps",
+          "title",
+          "done",
+          "failed"
+        ],
+        "title": "Progress"
       },
       "Reason": {
         "properties": {
@@ -2367,6 +3376,28 @@
               }
             ],
             "title": "Shifted"
+          },
+          "readings_shifted": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Readings Shifted"
+          },
+          "measuring_changed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Measuring Changed"
           }
         },
         "type": "object",
@@ -2377,7 +3408,9 @@
           "high",
           "missing",
           "shift_index",
-          "shifted"
+          "shifted",
+          "readings_shifted",
+          "measuring_changed"
         ],
         "title": "SignalPeriod"
       },
@@ -2426,6 +3459,41 @@
               }
             ],
             "title": "Shifted"
+          },
+          "readings_index": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Readings Index",
+            "description": "The same index, on readings alone"
+          },
+          "readings_shifted": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Readings Shifted"
+          },
+          "measuring_changed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Measuring Changed",
+            "description": "Measured on a share of parts that differs by more than 10 points"
           }
         },
         "type": "object",
@@ -2434,7 +3502,10 @@
           "missing",
           "missing_before",
           "shift_index",
-          "shifted"
+          "shifted",
+          "readings_index",
+          "readings_shifted",
+          "measuring_changed"
         ],
         "title": "SignalShift"
       },

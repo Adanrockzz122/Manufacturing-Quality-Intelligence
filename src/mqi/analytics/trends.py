@@ -16,12 +16,12 @@ def weekly_failures(parts: pd.DataFrame) -> pd.DataFrame:
     return failure_rates(parts, week).rename_axis("week").reset_index()
 
 
-def signal_summary(parts: pd.DataFrame) -> pd.DataFrame:
+def signal_summary(parts: pd.DataFrame, signals: list[str] = SIGNALS) -> pd.DataFrame:
     """One row per signal: how it varies, and how it relates to failure and to time.
 
     The effect is the AUC of the signal alone, comparing parts only within time periods.
     """
-    values = parts[SIGNALS]
+    values = parts[signals]
     summary = pd.DataFrame(
         {"missing": values.isna().mean(), "distinct": values.nunique()}
     ).rename_axis("signal")
@@ -29,8 +29,8 @@ def signal_summary(parts: pd.DataFrame) -> pd.DataFrame:
     # middle half of values, so that a few extreme ones do not inflate it.
     passed = values[~parts[FAILED]]
     middle = passed.quantile(0.75) - passed.quantile(0.25)
-    within = compare_outcomes(parts, time_blocks(len(parts)))
-    trend = drift(parts)
+    within = compare_outcomes(parts, time_blocks(len(parts)), signals)
+    trend = drift(parts, signals)
     return summary.assign(
         passed_median=passed.median(),
         passed_spread=middle / 1.349,
@@ -41,12 +41,12 @@ def signal_summary(parts: pd.DataFrame) -> pd.DataFrame:
     ).reset_index()
 
 
-def signal_by_period(parts: pd.DataFrame) -> pd.DataFrame:
+def signal_by_period(parts: pd.DataFrame, signals: list[str] = SIGNALS) -> pd.DataFrame:
     """Spread and missing share of every signal in each period, in long form."""
     periods = time_blocks(len(parts))
     frames = []
     for period in np.unique(periods):
-        chosen = parts.loc[periods == period, SIGNALS]
+        chosen = parts.loc[periods == period, signals]
         frame = pd.DataFrame(
             {name: chosen.quantile(q) for name, q in QUANTILES.items()}
             | {"missing": chosen.isna().mean()}

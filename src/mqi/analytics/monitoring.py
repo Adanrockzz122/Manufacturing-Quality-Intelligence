@@ -52,13 +52,15 @@ def _counts(values: np.ndarray, edges: np.ndarray) -> np.ndarray:
     return np.append(binned, len(values) - len(present)).astype(float)
 
 
-def shifted_signals(reference: pd.DataFrame, current: pd.DataFrame) -> pd.DataFrame:
+def shifted_signals(
+    reference: pd.DataFrame, current: pd.DataFrame, names: list[str] = SIGNALS
+) -> pd.DataFrame:
     """Compare every signal with the reference, worst first.
 
     A shift is reported only if it is both material in size and unlikely to be chance
     after allowing for the number of signals tested.
     """
-    signals = [s for s in SIGNALS if reference[s].notna().any()]
+    signals = [s for s in names if reference[s].notna().any()]
     rows = [stability_index(reference[s].to_numpy(), current[s].to_numpy()) for s in signals]
     result = pd.DataFrame(rows, index=signals, columns=["index", "p"])
     result["q"] = stats.false_discovery_control(result["p"])
@@ -66,10 +68,12 @@ def shifted_signals(reference: pd.DataFrame, current: pd.DataFrame) -> pd.DataFr
     return result.sort_values("index", ascending=False)
 
 
-def replay(parts: pd.DataFrame, periods: np.ndarray) -> dict[int, pd.DataFrame]:
+def replay(
+    parts: pd.DataFrame, periods: np.ndarray, names: list[str] = SIGNALS
+) -> dict[int, pd.DataFrame]:
     """Replay the timeline: compare each period with all the periods before it."""
     return {
-        int(period): shifted_signals(parts[periods < period], parts[periods == period])
+        int(period): shifted_signals(parts[periods < period], parts[periods == period], names)
         for period in np.unique(periods)[1:]
     }
 
