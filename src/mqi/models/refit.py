@@ -51,7 +51,10 @@ def main() -> int:
     runs = settings.artifacts_dir / "runs"
     runs.mkdir(parents=True, exist_ok=True)
     # The development results go with it, so that the two can always be shown together.
-    for name in (PUBLISHED.name, f"candidate_{record['chosen']}.json"):
+    names = [PUBLISHED.name, f"candidate_{record['chosen']}.json"]
+    if record["calibrated"]:
+        names.append("calibration.json")
+    for name in names:
         shutil.copyfile(PUBLISHED.with_name(name), runs / name)
     print(f"{record['chosen']} fitted on {end} development parts. The holdout was not scored.")
     return 0

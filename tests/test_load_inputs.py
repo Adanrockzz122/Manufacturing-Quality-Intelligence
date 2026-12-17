@@ -10,7 +10,7 @@ from mqi.config import Settings
 from mqi.data.convert import parts_path, write_table
 from mqi.data.synthetic import synthetic_parts
 from mqi.db.engine import database_url
-from mqi.db.load import LoadError, read_inputs
+from mqi.db.load import LoadError, development_results, read_inputs
 
 
 @pytest.fixture
@@ -63,3 +63,22 @@ def test_password_is_not_shown_when_settings_are_printed() -> None:
     settings = Settings(db_password="hunter2hunter2")  # type: ignore[arg-type]
     assert "hunter2" not in repr(settings)
     assert "hunter2" not in str(database_url(settings))
+
+
+def test_development_results_describe_the_model_that_was_scored(tmp_path: Path) -> None:
+    """Calibration changes the ranking, so the plain model's results must not stand in."""
+    data = {"sha256": "a"}
+    plain = {"data": data, "stratified": 1, "later_production": 2, "permutation_p": 0.3}
+    final = {"data": data, "model": "x", "stratified": 10, "later_production": 20}
+    (tmp_path / "candidate_x.json").write_text(json.dumps(plain), encoding="utf-8")
+    uncalibrated = development_results(tmp_path, {"chosen": "x", "calibrated": False})
+    assert uncalibrated["stratified"] == 1
+
+    (tmp_path / "calibration.json").write_text(json.dumps(final), encoding="utf-8")
+    chosen = {"chosen": "x", "calibrated": True}
+    used = development_results(tmp_path, chosen)
+    assert (used["stratified"], used["later_production"], used["permutation_p"]) == (10, 20, 0.3)
+
+    (tmp_path / "calibration.json").write_text(json.dumps(final | {"model": "y"}), encoding="utf-8")
+    with pytest.raises(LoadError, match="another model"):
+        development_results(tmp_path, chosen)
