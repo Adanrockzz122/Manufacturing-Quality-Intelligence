@@ -75,6 +75,70 @@ export type Alarm = {
 };
 
 /**
+ * AlarmBudget
+ */
+export type AlarmBudget = {
+    /**
+     * Per Day
+     */
+    per_day: number;
+    /**
+     * Parts Per Day
+     */
+    parts_per_day: number;
+    /**
+     * Families
+     */
+    families: number;
+    /**
+     * Quiet
+     *
+     * Parts between false alarms that each family is allowed
+     */
+    quiet: number;
+    /**
+     * Charts
+     *
+     * For independent readings with a bell shape
+     */
+    charts: Array<BudgetChart>;
+    /**
+     * Three Spreads
+     *
+     * Alarms for each part at the usual three spreads
+     */
+    three_spreads: number;
+    /**
+     * Budgeted
+     *
+     * Alarms for each part at this budget's limit
+     */
+    budgeted: number;
+    /**
+     * Reference Parts
+     */
+    reference_parts: number;
+};
+
+/**
+ * BudgetChart
+ */
+export type BudgetChart = {
+    /**
+     * Kind
+     */
+    kind: 'individuals' | 'ewma' | 'cusum';
+    /**
+     * Limit
+     */
+    limit: number;
+    /**
+     * Delays
+     */
+    delays: Array<Delay>;
+};
+
+/**
  * CalibrationGroup
  */
 export type CalibrationGroup = {
@@ -140,6 +204,236 @@ export type Caution = {
 };
 
 /**
+ * ChartAlarm
+ */
+export type ChartAlarm = {
+    /**
+     * Part Id
+     */
+    part_id: number;
+    /**
+     * Rule
+     */
+    rule: string;
+};
+
+/**
+ * ChartPoint
+ */
+export type ChartPoint = {
+    /**
+     * Part Id
+     */
+    part_id: number;
+    /**
+     * Tested At
+     */
+    tested_at: string;
+    /**
+     * Value
+     */
+    value: number;
+    /**
+     * Point
+     *
+     * What the chart draws: the value, its average or its sum
+     */
+    point: number;
+    /**
+     * Lower
+     */
+    lower: number;
+    /**
+     * Upper
+     */
+    upper: number;
+};
+
+/**
+ * Checkpoint
+ */
+export type Checkpoint = {
+    /**
+     * Parts
+     */
+    parts: number;
+    /**
+     * Part
+     */
+    part: number;
+    /**
+     * Date
+     */
+    date: string;
+    /**
+     * Window
+     */
+    window: number;
+    /**
+     * Window Start
+     */
+    window_start: number;
+    /**
+     * Shifted
+     */
+    shifted: number;
+    expected: Interval | null;
+    /**
+     * Changes
+     */
+    changes: number;
+    /**
+     * Events
+     */
+    events: Array<SeenEvent>;
+};
+
+/**
+ * ComparedSignal
+ */
+export type ComparedSignal = {
+    /**
+     * Signal
+     */
+    signal: string;
+    /**
+     * Missing
+     *
+     * Share of this period's parts without a value
+     */
+    missing: number;
+    /**
+     * Missing Before
+     *
+     * The same share over all earlier parts. A change in it counts as a shift too
+     */
+    missing_before: number | null;
+    /**
+     * Shift Index
+     *
+     * Population stability index against all earlier periods. Empty in the first period, and for signals never measured before
+     */
+    shift_index: number | null;
+    /**
+     * Shifted
+     */
+    shifted: boolean | null;
+    /**
+     * Readings Index
+     *
+     * The same index, on readings alone
+     */
+    readings_index: number | null;
+    /**
+     * Readings Shifted
+     */
+    readings_shifted: boolean | null;
+    /**
+     * Measuring Changed
+     *
+     * Measured on a share of parts that differs by more than 10 points
+     */
+    measuring_changed: boolean | null;
+};
+
+/**
+ * Comparison
+ *
+ * Exploratory: the user chose the stretches, so a striking result may be a chosen one.
+ */
+export type Comparison = {
+    reference: Stretch;
+    now: Stretch;
+    /**
+     * Overlap
+     */
+    overlap: boolean;
+    /**
+     * Threshold
+     */
+    threshold: number;
+    /**
+     * Shifted
+     */
+    shifted: number;
+    expected: Interval | null;
+    /**
+     * Signals
+     */
+    signals: Array<ComparedSignal>;
+};
+
+/**
+ * ControlChart
+ */
+export type ControlChart = {
+    /**
+     * Signal
+     */
+    signal: string;
+    /**
+     * Kind
+     */
+    kind: 'individuals' | 'ewma' | 'cusum';
+    /**
+     * Limits
+     */
+    limits: 'textbook' | 'resampled';
+    /**
+     * Centre
+     */
+    centre: number;
+    /**
+     * Spread
+     */
+    spread: number;
+    /**
+     * Limit
+     *
+     * In spreads of what the chart draws
+     */
+    limit: number;
+    /**
+     * Quiet
+     *
+     * Parts between false alarms that the limit aims for
+     */
+    quiet: number;
+    /**
+     * Reference Parts
+     */
+    reference_parts: number;
+    /**
+     * Reference From
+     */
+    reference_from: number;
+    /**
+     * Reference To
+     */
+    reference_to: number;
+    /**
+     * Likeness
+     *
+     * How much each reference part resembles the one before
+     */
+    likeness: number;
+    /**
+     * Points
+     */
+    points: Array<ChartPoint>;
+    /**
+     * Alarms
+     */
+    alarms: Array<ChartAlarm>;
+    /**
+     * Rules
+     */
+    rules: {
+        [key: string]: string;
+    };
+};
+
+/**
  * DataQuality
  */
 export type DataQuality = {
@@ -201,6 +495,24 @@ export type DayCount = {
     day: string;
     /**
      * Parts
+     */
+    parts: number;
+};
+
+/**
+ * Delay
+ */
+export type Delay = {
+    /**
+     * Shift
+     *
+     * Size of the change, in spreads
+     */
+    shift: number;
+    /**
+     * Parts
+     *
+     * Average parts until the alarm
      */
     parts: number;
 };
@@ -633,6 +945,32 @@ export type Interval = {
 };
 
 /**
+ * KnownRate
+ */
+export type KnownRate = {
+    /**
+     * Parts
+     */
+    parts: number;
+    /**
+     * Failures
+     */
+    failures: number;
+    /**
+     * Rate
+     */
+    rate: number;
+    /**
+     * Low
+     */
+    low: number;
+    /**
+     * High
+     */
+    high: number;
+};
+
+/**
  * LinksCheck
  *
  * Whether signals linked to failure in earlier parts still were in later ones.
@@ -778,6 +1116,66 @@ export type ModelResult = {
     roc_auc: Interval;
     pr_auc: Interval;
     found_at_20_percent: Interval;
+};
+
+/**
+ * Moment
+ *
+ * What was known at one checkpoint, and nothing later.
+ */
+export type Moment = {
+    /**
+     * Parts
+     */
+    parts: number;
+    /**
+     * Part
+     */
+    part: number;
+    /**
+     * Date
+     */
+    date: string;
+    /**
+     * Window
+     */
+    window: number;
+    /**
+     * Window Start
+     */
+    window_start: number;
+    /**
+     * Shifted
+     */
+    shifted: number;
+    expected: Interval | null;
+    /**
+     * Changes
+     */
+    changes: number;
+    /**
+     * Events
+     */
+    events: Array<SeenEvent>;
+    /**
+     * Delay
+     *
+     * Days from testing until a result is known. An assumption
+     */
+    delay: number;
+    /**
+     * Results Until
+     */
+    results_until: string;
+    so_far: KnownRate | null;
+    /**
+     * Among the latest 196 parts with results
+     */
+    recent: KnownRate | null;
+    /**
+     * Signals
+     */
+    signals: Array<SignalShift>;
 };
 
 /**
@@ -1220,6 +1618,78 @@ export type RollingRate = {
 };
 
 /**
+ * RuleAlert
+ */
+export type RuleAlert = {
+    /**
+     * Part
+     */
+    part: number;
+    /**
+     * Date
+     */
+    date: string;
+    /**
+     * Signals
+     *
+     * One signal for each family that moved
+     */
+    signals: Array<string>;
+};
+
+/**
+ * RuleReplay
+ */
+export type RuleReplay = {
+    /**
+     * Run
+     *
+     * Parts in one run
+     */
+    run: number;
+    /**
+     * Learning
+     *
+     * Parts before the rule can start
+     */
+    learning: number;
+    /**
+     * Alerts
+     */
+    alerts: Array<RuleAlert>;
+    /**
+     * Alerts when the same runs come in a random order, so that nothing lasts
+     */
+    by_chance: Interval;
+};
+
+/**
+ * RuleRequest
+ */
+export type RuleRequest = {
+    /**
+     * Distance
+     *
+     * Standard deviations of earlier runs
+     */
+    distance: number;
+    /**
+     * Hold
+     *
+     * Runs in a row
+     */
+    hold: number;
+    /**
+     * Families
+     */
+    families: number;
+    /**
+     * Watch
+     */
+    watch?: 'readings' | 'measuring';
+};
+
+/**
  * ScenarioRequest
  */
 export type ScenarioRequest = {
@@ -1324,6 +1794,28 @@ export type ScoredPart = {
      * Hidden unless results are asked for
      */
     failed: boolean | null;
+};
+
+/**
+ * SeenEvent
+ */
+export type SeenEvent = {
+    /**
+     * Part
+     */
+    part: number;
+    /**
+     * Date
+     */
+    date: string;
+    /**
+     * Families
+     */
+    families: number;
+    /**
+     * Limit
+     */
+    limit: number;
 };
 
 /**
@@ -1707,6 +2199,48 @@ export type Status = {
      * Status
      */
     status: string;
+};
+
+/**
+ * Stretch
+ */
+export type Stretch = {
+    /**
+     * First Part
+     */
+    first_part: number;
+    /**
+     * Last Part
+     */
+    last_part: number;
+    /**
+     * Start
+     */
+    start: string;
+    /**
+     * End
+     */
+    end: string;
+    /**
+     * Parts
+     */
+    parts: number;
+    /**
+     * Failures
+     */
+    failures: number;
+    /**
+     * Rate
+     */
+    rate: number;
+    /**
+     * Low
+     */
+    low: number;
+    /**
+     * High
+     */
+    high: number;
 };
 
 /**
@@ -2966,3 +3500,271 @@ export type FailureMonitorResponses = {
 };
 
 export type FailureMonitorResponse = FailureMonitorResponses[keyof FailureMonitorResponses];
+
+export type ControlChartData = {
+    body?: never;
+    path: {
+        /**
+         * Signal
+         */
+        signal: string;
+    };
+    query?: {
+        /**
+         * Kind
+         */
+        kind?: 'individuals' | 'ewma' | 'cusum';
+        /**
+         * Limits
+         */
+        limits?: 'textbook' | 'resampled';
+        /**
+         * First
+         */
+        first?: number;
+        /**
+         * Last
+         */
+        last?: number;
+        /**
+         * Quiet
+         */
+        quiet?: number;
+    };
+    url: '/api/control-chart/{signal}';
+};
+
+export type ControlChartErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type ControlChartError = ControlChartErrors[keyof ControlChartErrors];
+
+export type ControlChartResponses = {
+    /**
+     * Successful Response
+     */
+    200: ControlChart;
+};
+
+export type ControlChartResponse = ControlChartResponses[keyof ControlChartResponses];
+
+export type AlarmBudgetData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Per Day
+         */
+        per_day?: number;
+    };
+    url: '/api/alarm-budget';
+};
+
+export type AlarmBudgetErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type AlarmBudgetError = AlarmBudgetErrors[keyof AlarmBudgetErrors];
+
+export type AlarmBudgetResponses = {
+    /**
+     * Successful Response
+     */
+    200: AlarmBudget;
+};
+
+export type AlarmBudgetResponse = AlarmBudgetResponses[keyof AlarmBudgetResponses];
+
+export type CompareStretchesData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * First
+         */
+        first: number;
+        /**
+         * Last
+         */
+        last: number;
+        /**
+         * Reference
+         */
+        reference?: 'before' | 'previous' | 'window' | 'range';
+        /**
+         * Window
+         */
+        window?: number;
+        /**
+         * Reference First
+         */
+        reference_first?: number;
+        /**
+         * Reference Last
+         */
+        reference_last?: number;
+    };
+    url: '/api/compare';
+};
+
+export type CompareStretchesErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type CompareStretchesError = CompareStretchesErrors[keyof CompareStretchesErrors];
+
+export type CompareStretchesResponses = {
+    /**
+     * Successful Response
+     */
+    200: Comparison;
+};
+
+export type CompareStretchesResponse = CompareStretchesResponses[keyof CompareStretchesResponses];
+
+export type ReplayData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/replay';
+};
+
+export type ReplayErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type ReplayError = ReplayErrors[keyof ReplayErrors];
+
+export type ReplayResponses = {
+    /**
+     * Response Replay
+     *
+     * Successful Response
+     */
+    200: Array<Checkpoint>;
+};
+
+export type ReplayResponse = ReplayResponses[keyof ReplayResponses];
+
+export type ReplayMomentData = {
+    body?: never;
+    path: {
+        /**
+         * Parts
+         */
+        parts: number;
+    };
+    query?: {
+        /**
+         * Delay
+         *
+         * Days until a result is known
+         */
+        delay?: number;
+    };
+    url: '/api/replay/{parts}';
+};
+
+export type ReplayMomentErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type ReplayMomentError = ReplayMomentErrors[keyof ReplayMomentErrors];
+
+export type ReplayMomentResponses = {
+    /**
+     * Successful Response
+     */
+    200: Moment;
+};
+
+export type ReplayMomentResponse = ReplayMomentResponses[keyof ReplayMomentResponses];
+
+export type ReplayRuleData = {
+    body: RuleRequest;
+    path?: never;
+    query?: never;
+    url: '/api/alerts';
+};
+
+export type ReplayRuleErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type ReplayRuleError = ReplayRuleErrors[keyof ReplayRuleErrors];
+
+export type ReplayRuleResponses = {
+    /**
+     * Successful Response
+     */
+    200: RuleReplay;
+};
+
+export type ReplayRuleResponse = ReplayRuleResponses[keyof ReplayRuleResponses];

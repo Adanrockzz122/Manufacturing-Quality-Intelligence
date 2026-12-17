@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AboutData, AboutErrors, AboutResponses, AllPartsData, AllPartsErrors, AllPartsResponses, CapacityData, CapacityErrors, CapacityResponses, DataQualityData, DataQualityErrors, DataQualityResponses, DeleteScenarioData, DeleteScenarioErrors, DeleteScenarioResponses, DriftData, DriftErrors, DriftMapData, DriftMapErrors, DriftMapResponses, DriftResponses, EventsData, EventsErrors, EventsResponses, ExportPartsData, ExportPartsErrors, ExportPartsResponses, FailureMonitorData, FailureMonitorErrors, FailureMonitorResponses, HealthData, HealthErrors, HealthResponses, ModelData, ModelErrors, ModelResponses, OneEventData, OneEventErrors, OneEventResponses, OnsetsData, OnsetsErrors, OnsetsResponses, OverviewData, OverviewErrors, OverviewResponses, PartDetailData, PartDetailErrors, PartDetailResponses, PartsData, PartsErrors, PartsResponses, PeriodShiftsData, PeriodShiftsErrors, PeriodShiftsResponses, ReadyData, ReadyErrors, ReadyResponses, SaveScenarioData, SaveScenarioErrors, SaveScenarioResponses, ScenariosData, ScenariosErrors, ScenariosResponses, ScoreData, ScoreErrors, ScoreResponses, SignalDetailData, SignalDetailErrors, SignalDetailResponses, SignalFamiliesData, SignalFamiliesErrors, SignalFamiliesResponses, SignalOnsetsData, SignalOnsetsErrors, SignalOnsetsResponses, SignalsData, SignalsErrors, SignalsResponses, SimulatePolicyData, SimulatePolicyErrors, SimulatePolicyResponses, StartProgressData, StartProgressErrors, StartProgressResponses } from './types.gen';
+import type { AboutData, AboutErrors, AboutResponses, AlarmBudgetData, AlarmBudgetErrors, AlarmBudgetResponses, AllPartsData, AllPartsErrors, AllPartsResponses, CapacityData, CapacityErrors, CapacityResponses, CompareStretchesData, CompareStretchesErrors, CompareStretchesResponses, ControlChartData, ControlChartErrors, ControlChartResponses, DataQualityData, DataQualityErrors, DataQualityResponses, DeleteScenarioData, DeleteScenarioErrors, DeleteScenarioResponses, DriftData, DriftErrors, DriftMapData, DriftMapErrors, DriftMapResponses, DriftResponses, EventsData, EventsErrors, EventsResponses, ExportPartsData, ExportPartsErrors, ExportPartsResponses, FailureMonitorData, FailureMonitorErrors, FailureMonitorResponses, HealthData, HealthErrors, HealthResponses, ModelData, ModelErrors, ModelResponses, OneEventData, OneEventErrors, OneEventResponses, OnsetsData, OnsetsErrors, OnsetsResponses, OverviewData, OverviewErrors, OverviewResponses, PartDetailData, PartDetailErrors, PartDetailResponses, PartsData, PartsErrors, PartsResponses, PeriodShiftsData, PeriodShiftsErrors, PeriodShiftsResponses, ReadyData, ReadyErrors, ReadyResponses, ReplayData, ReplayErrors, ReplayMomentData, ReplayMomentErrors, ReplayMomentResponses, ReplayResponses, ReplayRuleData, ReplayRuleErrors, ReplayRuleResponses, SaveScenarioData, SaveScenarioErrors, SaveScenarioResponses, ScenariosData, ScenariosErrors, ScenariosResponses, ScoreData, ScoreErrors, ScoreResponses, SignalDetailData, SignalDetailErrors, SignalDetailResponses, SignalFamiliesData, SignalFamiliesErrors, SignalFamiliesResponses, SignalOnsetsData, SignalOnsetsErrors, SignalOnsetsResponses, SignalsData, SignalsErrors, SignalsResponses, SimulatePolicyData, SimulatePolicyErrors, SimulatePolicyResponses, StartProgressData, StartProgressErrors, StartProgressResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -234,3 +234,53 @@ export const signalOnsets = <ThrowOnError extends boolean = false>(options: Opti
  * The failure rate part by part, when it changed, and when an alarm would have rung.
  */
 export const failureMonitor = <ThrowOnError extends boolean = false>(options?: Options<FailureMonitorData, ThrowOnError>): RequestResult<FailureMonitorResponses, FailureMonitorErrors, ThrowOnError> => (options?.client ?? client).get<FailureMonitorResponses, FailureMonitorErrors, ThrowOnError>({ url: '/api/failure-monitor', ...options });
+
+/**
+ * Control Chart
+ *
+ * One signal as a control chart, with limits learned from the parts `first` to `last`.
+ */
+export const controlChart = <ThrowOnError extends boolean = false>(options: Options<ControlChartData, ThrowOnError>): RequestResult<ControlChartResponses, ControlChartErrors, ThrowOnError> => (options.client ?? client).get<ControlChartResponses, ControlChartErrors, ThrowOnError>({ url: '/api/control-chart/{signal}', ...options });
+
+/**
+ * Alarm Budget
+ *
+ * How strict the limits must be for a number of false alarms a day, and what that costs.
+ */
+export const alarmBudget = <ThrowOnError extends boolean = false>(options?: Options<AlarmBudgetData, ThrowOnError>): RequestResult<AlarmBudgetResponses, AlarmBudgetErrors, ThrowOnError> => (options?.client ?? client).get<AlarmBudgetResponses, AlarmBudgetErrors, ThrowOnError>({ url: '/api/alarm-budget', ...options });
+
+/**
+ * Compare Stretches
+ *
+ * Compare any stretch of parts with a reference: everything before it, as many parts just
+ * before it, a window of a chosen length just before it, or any other stretch.
+ */
+export const compareStretches = <ThrowOnError extends boolean = false>(options: Options<CompareStretchesData, ThrowOnError>): RequestResult<CompareStretchesResponses, CompareStretchesErrors, ThrowOnError> => (options.client ?? client).get<CompareStretchesResponses, CompareStretchesErrors, ThrowOnError>({ url: '/api/compare', ...options });
+
+/**
+ * Replay
+ *
+ * The moments at which the record can be seen as it stood then.
+ */
+export const replay = <ThrowOnError extends boolean = false>(options?: Options<ReplayData, ThrowOnError>): RequestResult<ReplayResponses, ReplayErrors, ThrowOnError> => (options?.client ?? client).get<ReplayResponses, ReplayErrors, ThrowOnError>({ url: '/api/replay', ...options });
+
+/**
+ * Replay Moment
+ *
+ * What was known once this many parts had been measured. Nothing later is used.
+ */
+export const replayMoment = <ThrowOnError extends boolean = false>(options: Options<ReplayMomentData, ThrowOnError>): RequestResult<ReplayMomentResponses, ReplayMomentErrors, ThrowOnError> => (options.client ?? client).get<ReplayMomentResponses, ReplayMomentErrors, ThrowOnError>({ url: '/api/replay/{parts}', ...options });
+
+/**
+ * Replay Rule
+ *
+ * When a rule would have alerted, and how often it would have without any lasting change.
+ */
+export const replayRule = <ThrowOnError extends boolean = false>(options: Options<ReplayRuleData, ThrowOnError>): RequestResult<ReplayRuleResponses, ReplayRuleErrors, ThrowOnError> => (options.client ?? client).post<ReplayRuleResponses, ReplayRuleErrors, ThrowOnError>({
+    url: '/api/alerts',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});

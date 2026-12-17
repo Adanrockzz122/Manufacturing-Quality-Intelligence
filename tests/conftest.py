@@ -31,9 +31,12 @@ ROOT = Path(__file__).resolve().parent.parent
 
 @pytest.fixture(scope="session")
 def finished_run(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    return synthetic_run(tmp_path_factory.mktemp("run"), 400)
+
+
+def synthetic_run(folder: Path, n_parts: int) -> Path:
     """Every file the loader needs, made from synthetic parts with a quick model."""
-    folder = tmp_path_factory.mktemp("run")
-    parts = synthetic_parts(400, seed=2)
+    parts = synthetic_parts(n_parts, seed=2)
     protocol = Protocol(folds=3, repeats=1, resamples=10, permutations=1, seed=0)
     end = holdout_start(parts[TESTED_AT], protocol.holdout_share)
     record = {

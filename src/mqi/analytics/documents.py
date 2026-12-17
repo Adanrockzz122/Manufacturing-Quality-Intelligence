@@ -10,12 +10,13 @@ from mqi.analytics.failures import failure_monitor
 from mqi.analytics.families import families, twins
 from mqi.analytics.history import likeness
 from mqi.analytics.onsets import MAX_P, changes_in_readings, describe, measuring_plans
+from mqi.analytics.replay import replay_timeline
 from mqi.analytics.signals import varying_signals
 from mqi.data.columns import PART_ID, SIGNALS, TESTED_AT
 from mqi.data.validate import LONG_GAP, validate
 
 # Every document the interface expects. The loader refuses to continue without one of them.
-DOCUMENTS = ("data_quality", "families", "onsets", "events", "states", "failure_monitor")
+DOCUMENTS = ("data_quality", "families", "onsets", "events", "states", "failure_monitor", "replay")
 
 
 def build_documents(parts: pd.DataFrame, seed: int) -> dict[str, Any]:
@@ -43,6 +44,7 @@ def build_documents(parts: pd.DataFrame, seed: int) -> dict[str, Any]:
         "events": events(parts, dated_changes(readings, plans, grouped), seed),
         "states": operating_states(parts, grouped, seed),
         "failure_monitor": failure_monitor(parts, seed),
+        "replay": {"checkpoints": replay_timeline(parts, seed)},
         "families": {
             "families": grouped,
             "twins": twins(parts),
