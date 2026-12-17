@@ -3,8 +3,8 @@
 import { type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { deleteScenario, drift, health, model, type Options, overview, partDetail, parts, periodShifts, ready, saveScenario, scenarios, score, signalDetail, signals, simulatePolicy } from '../sdk.gen';
-import type { DeleteScenarioData, DeleteScenarioError, DeleteScenarioResponse, DriftData, DriftError, DriftResponse, HealthData, HealthError, HealthResponse, ModelData, ModelError, ModelResponse, OverviewData, OverviewError, OverviewResponse, PartDetailData, PartDetailError, PartDetailResponse, PartsData, PartsError, PartsResponse, PeriodShiftsData, PeriodShiftsError, PeriodShiftsResponse, ReadyData, ReadyError, ReadyResponse, SaveScenarioData, SaveScenarioError, SaveScenarioResponse, ScenariosData, ScenariosError, ScenariosResponse, ScoreData, ScoreError, ScoreResponse2, SignalDetailData, SignalDetailError, SignalDetailResponse, SignalsData, SignalsError, SignalsResponse, SimulatePolicyData, SimulatePolicyError, SimulatePolicyResponse } from '../types.gen';
+import { deleteScenario, drift, exportParts, health, model, type Options, overview, partDetail, parts, periodShifts, ready, saveScenario, scenarios, score, signalDetail, signals, simulatePolicy } from '../sdk.gen';
+import type { DeleteScenarioData, DeleteScenarioError, DeleteScenarioResponse, DriftData, DriftError, DriftResponse, ExportPartsData, ExportPartsError, HealthData, HealthError, HealthResponse, ModelData, ModelError, ModelResponse, OverviewData, OverviewError, OverviewResponse, PartDetailData, PartDetailError, PartDetailResponse, PartsData, PartsError, PartsResponse, PeriodShiftsData, PeriodShiftsError, PeriodShiftsResponse, ReadyData, ReadyError, ReadyResponse, SaveScenarioData, SaveScenarioError, SaveScenarioResponse, ScenariosData, ScenariosError, ScenariosResponse, ScoreData, ScoreError, ScoreResponse2, SignalDetailData, SignalDetailError, SignalDetailResponse, SignalsData, SignalsError, SignalsResponse, SimulatePolicyData, SimulatePolicyError, SimulatePolicyResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -291,6 +291,26 @@ export const partsInfiniteOptions = (options?: Options<PartsData>) => {
     });
     return opts as Omit<typeof opts, 'initialData'>;
 };
+
+export const exportPartsQueryKey = (options: Options<ExportPartsData>) => createQueryKey('exportParts', options);
+
+/**
+ * Export Parts
+ *
+ * The parts an inspection policy would pick, as CSV with the credit and the caution.
+ */
+export const exportPartsOptions = (options: Options<ExportPartsData>) => queryOptions<unknown, ExportPartsError, unknown, ReturnType<typeof exportPartsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await exportParts({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: exportPartsQueryKey(options)
+});
 
 export const partDetailQueryKey = (options: Options<PartDetailData>) => createQueryKey('partDetail', options);
 

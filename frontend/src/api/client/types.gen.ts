@@ -1242,6 +1242,50 @@ export type PartsResponses = {
 
 export type PartsResponse = PartsResponses[keyof PartsResponses];
 
+export type ExportPartsData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Inspected
+         *
+         * How many, riskiest first
+         */
+        inspected: number;
+        /**
+         * Scored By
+         */
+        scored_by?: string;
+        /**
+         * Show Results
+         *
+         * Include what testing found
+         */
+        show_results?: boolean;
+    };
+    url: '/api/parts/export';
+};
+
+export type ExportPartsErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type ExportPartsError = ExportPartsErrors[keyof ExportPartsErrors];
+
+export type ExportPartsResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
+
 export type PartDetailData = {
     body?: never;
     path: {
