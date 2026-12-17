@@ -40,9 +40,9 @@ What exists from [the proposal](FEATURE_DISCOVERY_AND_PRODUCT_EVOLUTION.md), and
 | M05 | Reference manager | Built | Compare, Compared with. Approved stretches can be typed in; saving them comes with M21 |
 | M06 | Signal family explorer | Built | Drift map by family, the badge on each signal, and families on each event |
 | M07 | Measurement coverage monitor | Built | Changes, What was measured |
-| M08 | Compare two parts | Planned |  |
-| M09 | Nearest neighbours | Planned |  |
-| M10 | Notes and findings | Planned |  |
+| M08 | Compare two parts | Built | Compare parts, also from any part's page |
+| M09 | Nearest neighbours | Built | Compare parts, Parts most like |
+| M10 | Notes and findings | Built | On every signal, part and event, and Notes |
 | M11 | Evidence ledger | Built | Claims |
 | M12 | How much data would settle it? | Built | How much data? |
 | M13 | Score sandbox | Planned |  |
@@ -53,7 +53,7 @@ What exists from [the proposal](FEATURE_DISCOVERY_AND_PRODUCT_EVOLUTION.md), and
 | M18 | Inspection policy explorer | Planned |  |
 | M19 | Alert rules and daily digest | Built | Alert rules, with a digest inside the product. Nothing is sent, and real alerts need live data |
 | M20 | Likeness between neighbours | Built | Signals, the Likeness column and each signal's facts |
-| M21 | Workspaces and command palette | Planned |  |
+| M21 | Workspaces and command palette | Built | Ctrl+K for anything, Save this view, and Saved views |
 | M22 | Reproduce it here | Built | Claims, Work it out again. LightGBM takes 48 minutes and is left to the command line |
 | L01 | Change events | Built | Overview, Changes, and a page for each event |
 | L02 | Time machine | Built | Time machine |
@@ -61,7 +61,7 @@ What exists from [the proposal](FEATURE_DISCOVERY_AND_PRODUCT_EVOLUTION.md), and
 | L04 | Operating states | Built | Changes, Operating states. Two states were found again, others were not |
 | L05 | Bring your own data | Planned |  |
 | L06 | Planted fault laboratory | Built | Fault lab. A broken relationship between signals is tested but cannot be planted on the screen |
-| L07 | Investigation workbench | Planned |  |
+| L07 | Investigation workbench | Built | Cases. Explanations are people's entries. SECOM has no process knowledge to fill a real one |
 | L08 | Detector league | Built | Fault lab, Six methods |
 | L09 | Adaptation study | Planned |  |
 | L10 | A model that can decline | Planned |  |
@@ -70,8 +70,8 @@ What exists from [the proposal](FEATURE_DISCOVERY_AND_PRODUCT_EVOLUTION.md), and
 | L13 | Capability and tolerance view | Planned |  |
 | L14 | Part history and traceability | Planned |  |
 | L15 | Live connection | Planned |  |
-| L16 | Report studio | Planned |  |
-| L17 | People, roles and audit trail | Planned |  |
+| L16 | Report studio | Built | Reports. Sections are chosen from a fixed list |
+| L17 | People, roles and audit trail | Foundation | Accounts, roles and an unalterable history. Missing: a company's own sign-in (OpenID Connect) and encryption |
 | L18 | Measure less, know the same | Planned |  |
 | X01 | The sceptic | Built | Challenge a claim. Verdicts are not filed in the ledger, which lists the project's own claims |
 | X02 | Virtual factory | Planned |  |
@@ -80,7 +80,7 @@ What exists from [the proposal](FEATURE_DISCOVERY_AND_PRODUCT_EVOLUTION.md), and
 | X05 | Guided experiment loop | Planned |  |
 | X06 | Investigation assistant with receipts | Planned |  |
 | X07 | Process landscape | Planned |  |
-| X08 | Process memory | Planned |  |
+| X08 | Process memory | Foundation | Events, What we know already. Earlier cases keep their signals and decision. Real memory needs years of cases |
 | X09 | Causal readiness studio | Planned |  |
 | X10 | Plug-in workshop | Planned |  |
 | X11 | Fleet view | Planned |  |

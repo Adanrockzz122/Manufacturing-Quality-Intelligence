@@ -1,21 +1,35 @@
-import { useNavigate } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useRouter } from "@tanstack/react-router";
 import { Dialog } from "radix-ui";
 import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 
-import { matchSignals } from "../features/search";
+import { recordsOptions } from "../api/client/@tanstack/react-query.gen";
 import { SearchIcon } from "../ui/icons";
+import { lookUp, type Found } from "./lookup";
 
 const SHOWN = 8;
 
-/** Opens any signal by name, from any screen. */
-export function SignalSearch({ onNavigate }: { onNavigate?: () => void }) {
+/** Opens anything by name, from any screen. */
+export function Palette({ onNavigate }: { onNavigate?: () => void }) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [active, setActive] = useState(0);
   const trigger = useRef<HTMLButtonElement>(null);
-  const navigate = useNavigate();
+  const router = useRouter();
   const id = useId();
-  const all = matchSignals(text);
+  const records = useQuery({ ...recordsOptions({ query: {} }), enabled: open, retry: false }).data;
+  const saved = (records ?? []).map(({ id: number, title, kind }): Found => {
+    const address =
+      kind === "case"
+        ? `/cases/${number}`
+        : kind === "edition"
+          ? `/reports/${number}`
+          : kind === "note"
+            ? "/notes"
+            : "/saved";
+    return { key: `record ${number}`, title, kind, address };
+  });
+  const all = lookUp(text, saved);
   const found = all.slice(0, SHOWN);
 
   const onShortcut = useEffectEvent((event: KeyboardEvent) => {
@@ -40,16 +54,16 @@ export function SignalSearch({ onNavigate }: { onNavigate?: () => void }) {
     setText("");
     setActive(0);
   };
-  const go = (signal: string | undefined) => {
-    if (!signal) return;
+  const go = (chosen: Found | undefined) => {
+    if (!chosen) return;
     change(false);
     onNavigate?.();
-    void navigate({ to: "/signals", search: { signal }, hash: "signal" });
+    router.history.push(chosen.address);
   };
 
   let status = `${all.length} found`;
-  if (text.trim() === "") status = "Names are column positions, from S001 to S590.";
-  else if (all.length === 0) status = "No signal has that name.";
+  if (text.trim() === "") status = "A signal, a part, a period, a screen, or something you saved.";
+  else if (all.length === 0) status = "Nothing has that name.";
   else if (all.length > SHOWN)
     status = `First ${SHOWN} of ${all.length}. Keep typing to narrow them.`;
 
@@ -60,7 +74,7 @@ export function SignalSearch({ onNavigate }: { onNavigate?: () => void }) {
         className="flex h-8 w-full items-center gap-2 rounded-sm border border-control bg-surface px-2 text-sm text-muted hover:border-ink"
       >
         <SearchIcon />
-        Find a signal
+        Find anything
         <kbd className="ml-auto font-sans text-xs">Ctrl K</kbd>
       </Dialog.Trigger>
       <Dialog.Portal>
@@ -69,16 +83,16 @@ export function SignalSearch({ onNavigate }: { onNavigate?: () => void }) {
           aria-describedby={undefined}
           className="fixed top-[15vh] left-1/2 z-50 w-[min(24rem,calc(100vw-2rem))] -translate-x-1/2 rounded-md border border-control bg-surface p-2"
         >
-          <Dialog.Title className="sr-only">Find a signal</Dialog.Title>
+          <Dialog.Title className="sr-only">Find anything</Dialog.Title>
           <input
             role="combobox"
-            aria-label="Signal name or number"
+            aria-label="Name or number"
             aria-expanded={found.length > 0}
             aria-controls={`${id}-list`}
             aria-activedescendant={found.length > 0 ? `${id}-${active}` : undefined}
             autoComplete="off"
             value={text}
-            placeholder="S060, or just 60"
+            placeholder="S060, part 1400, period 7, drift"
             onChange={(event) => {
               setText(event.target.value);
               setActive(0);
@@ -94,10 +108,10 @@ export function SignalSearch({ onNavigate }: { onNavigate?: () => void }) {
             className="h-9 w-full rounded-sm px-2 placeholder:text-muted"
           />
           {found.length > 0 && (
-            <ul id={`${id}-list`} role="listbox" aria-label="Signals" className="mt-1 font-mono">
-              {found.map((signal, index) => (
+            <ul id={`${id}-list`} role="listbox" aria-label="Found" className="mt-1">
+              {found.map((item, index) => (
                 <li
-                  key={signal}
+                  key={item.key}
                   id={`${id}-${index}`}
                   role="option"
                   aria-selected={index === active}
@@ -105,11 +119,14 @@ export function SignalSearch({ onNavigate }: { onNavigate?: () => void }) {
                     setActive(index);
                   }}
                   onClick={() => {
-                    go(signal);
+                    go(item);
                   }}
-                  className="flex h-8 items-center rounded-xs px-2 aria-selected:bg-accent-soft"
+                  className="flex h-8 items-center justify-between gap-4 rounded-xs px-2 aria-selected:bg-accent-soft"
                 >
-                  {signal}
+                  <span className={`truncate ${item.kind === "signal" ? "font-mono" : ""}`}>
+                    {item.title}
+                  </span>
+                  <span className="text-xs text-muted">{item.kind}</span>
                 </li>
               ))}
             </ul>

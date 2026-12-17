@@ -197,7 +197,7 @@ function Loaded({ chart }: { chart: ControlChart }) {
           />
         }
       />
-      <div className="mt-6 grid gap-x-10 gap-y-6 lg:grid-cols-2">
+      <div className="mt-6 grid *:min-w-0 gap-x-10 gap-y-6 lg:grid-cols-2">
         <dl className="space-y-3 text-sm">
           <div>
             <dt className="text-muted">Learned from</dt>

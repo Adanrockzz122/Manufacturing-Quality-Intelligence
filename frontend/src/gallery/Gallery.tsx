@@ -127,7 +127,7 @@ export function Gallery() {
       </Section>
 
       <Section title="Charts">
-        <div className="grid gap-x-10 gap-y-8 xl:grid-cols-[3fr_2fr]">
+        <div className="grid *:min-w-0 gap-x-10 gap-y-8 xl:grid-cols-[3fr_2fr]">
           <Chart
             title="Failure rate by period"
             summary="It falls from 13.3% to 3.1%, rises again to 9.2%, and ends at 2.6%."

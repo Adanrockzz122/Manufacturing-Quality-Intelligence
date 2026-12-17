@@ -5,7 +5,9 @@ import { useId, useState } from "react";
 import { ChevronDown, Close, Menu } from "../ui/icons";
 import { About } from "./About";
 import { ApiStatus } from "./ApiStatus";
-import { SignalSearch } from "./SignalSearch";
+import { SaveView } from "../features/records/Saved";
+import { Palette } from "./Palette";
+import { SignInGate, WhoAmI } from "./SignIn";
 import { GROUPS, type ScreenPath } from "./screens";
 import { StartGate } from "./StartGate";
 import { Tour, TourLink } from "./Tour";
@@ -54,7 +56,9 @@ export function AppShell() {
 
       <main id="main" tabIndex={-1} className="px-4 py-6 outline-none md:px-8 md:py-8">
         <StartGate>
-          <Outlet />
+          <SignInGate>
+            <Outlet />
+          </SignInGate>
         </StartGate>
         <Tour />
       </main>
@@ -87,7 +91,7 @@ function Rail({ onNavigate }: { onNavigate?: () => void }) {
     <div className="flex h-full flex-col overflow-y-auto px-4 py-5">
       <Wordmark />
       <div className="mt-6">
-        <SignalSearch onNavigate={onNavigate} />
+        <Palette onNavigate={onNavigate} />
       </div>
       <nav aria-label="Main" className="mt-5 space-y-3">
         {GROUPS.map((group) => (
@@ -103,10 +107,12 @@ function Rail({ onNavigate }: { onNavigate?: () => void }) {
             Design gallery
           </RailLink>
         </div>
+        <SaveView onNavigate={onNavigate} />
         <TourLink onNavigate={onNavigate} />
         <About />
         <ThemeSelect />
         <ApiStatus />
+        <WhoAmI />
       </div>
     </div>
   );

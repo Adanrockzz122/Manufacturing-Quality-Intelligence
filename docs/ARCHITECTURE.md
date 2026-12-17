@@ -87,7 +87,9 @@ Dependencies run one way: `api -> db, analytics, features, models`. The `data`, 
 | `signal_stat`, `signal_period` | Each signal's difference in failed parts, drift, and spread and shift per period |
 | `period`, `weekly_failure`, `drift_stat` | Failure rates and shifts through time |
 | `model_run`, `model_health` | The model, its published results, and how its scores held up |
-| `scenario` | Saved simulator assumptions. The only table users write to |
+| `analysis`, `capacity` | Results that are read whole, such as events and families, and the capacity curves |
+| `scenario`, `record`, `history` | What people write: assumptions, notes, cases, views and reports, with every change. Never cleared |
+| `account`, `signed_in` | Only used with sign-in on |
 
 The schema is in `src/mqi/db/tables.py`.
 
@@ -102,7 +104,7 @@ Risk is stored only for parts the scoring model was not trained on: each fold's 
 
 - Secrets come from environment variables. Only `.env.example` is committed.
 - The API validates all input, uses parameterised queries, and limits page sizes, request sizes and how often it computes.
-- It has no login. It listens on this computer only, and answers only to `localhost`, so that other web pages cannot reach it through a browser.
+- Sign-in is optional and off by default (D-014, D-016). It listens on this computer only, and answers only to `localhost`, so that other web pages cannot reach it through a browser.
 - Pages carry a content security policy: no inline scripts, nothing from other sites, no framing.
 - The container runs without root, without extra rights, and with a read-only file system. The database has no port outside Docker.
 - Model files are loaded only from our own `artifacts/`, with a checksum from the manifest, because pickled models can run code.

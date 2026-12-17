@@ -108,6 +108,22 @@ Browser tests need three browsers once: `pnpm --dir frontend exec playwright ins
 
 Set the same version in `pyproject.toml` and `frontend/package.json`, merge, then push a tag such as `v1.0.0`. GitHub runs every check and drafts a release. Publishing it is the owner's decision.
 
+## Sign-in
+
+Off by default, because the product answers on one computer only. To try it, set `MQI_SIGN_IN` to `true` for the API and make an account. The password is typed, not given on the command line:
+
+```powershell
+uv run python -m mqi.api account --name NAME --role approver
+```
+
+| Role | May |
+|---|---|
+| viewer | Look at everything, and ask the product to work things out |
+| engineer | Also write notes, cases, saved views and reports |
+| approver | Also accept a stretch as normal, and close or reopen a case |
+
+It does not make the product safe to expose to a network: there is no encryption, and no connection to a company's own sign-in.
+
 ## Changing the schema
 
 Edit `src/mqi/db/tables.py`, then:

@@ -67,3 +67,21 @@ export const readRuleSearch = (raw: Record<string, unknown>): RuleSearch => ({
   day: typeof raw.day === "string" && /^\d{4}-\d\d-\d\d$/.test(raw.day) ? raw.day : undefined,
 });
 export const RULE_DEFAULTS = readRuleSearch({});
+
+export interface PairSearch {
+  first: number;
+  /** Undefined means the passed parts of the first one's period. */
+  second?: number;
+  days: number;
+  results: boolean;
+}
+export const readPairSearch = (raw: Record<string, unknown>): PairSearch => {
+  const second = whole(raw.second, 1, LAST, 0);
+  return {
+    first: whole(raw.first, 1, LAST, 1398),
+    second: second || undefined,
+    days: whole(raw.days, 1, 30, 2),
+    results: raw.results === true,
+  };
+};
+export const PAIR_DEFAULTS = readPairSearch({});

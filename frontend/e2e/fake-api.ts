@@ -10,6 +10,7 @@ import type {
   FailureMonitor,
   Families,
   LinksCheck,
+  Me,
   Measurement,
   ModelDetail,
   Onset,
@@ -20,6 +21,7 @@ import type {
   PartPage,
   PeriodShifts,
   Progress,
+  Record as StoredRecord,
   Reproduction,
   ScenarioRequest,
   ScenarioResponse,
@@ -435,6 +437,34 @@ function allParts(query: URLSearchParams): PartList {
   };
 }
 
+const STAMP = {
+  version: 1,
+  by: "",
+  created_at: "2030-06-14T09:00:00Z",
+  updated_at: "2030-06-14T09:00:00Z",
+};
+const EDITION: Omit<StoredRecord, keyof typeof STAMP | "id" | "title"> = {
+  kind: "edition",
+  about: "period:7",
+  status: "closed",
+  content: {
+    kind: "edition",
+    period: 7,
+    version: "0.0.0",
+    data_sha256: "0".repeat(64),
+    changed: ["This is the first edition."],
+    sections: [
+      {
+        key: "failures",
+        title: "Failures",
+        lines: ["4 of 196 parts failed."],
+        table: { head: ["Period", "Parts"], rows: [["Period 1", "196"]] },
+      },
+      { key: "limits", title: "Limits", lines: ["A shift is not a fault."], table: null },
+    ],
+  },
+};
+
 const running = {
   name: "events",
   title: "",
@@ -446,8 +476,9 @@ const running = {
 const recorded = recordedAnswers as Record<string, unknown>;
 /** An answer for the same address with other settings, if there is none for these. */
 const nearest = (asked: string) => {
-  const [path] = asked.split("?");
-  return Object.keys(recorded).find((key) => key.split("?")[0] === path) ?? "";
+  const plain = (address = "") =>
+    (address.split("?")[0] ?? "").replace(/^(\/pairs|\/parts)\/\d+/, "$1");
+  return Object.keys(recorded).find((key) => plain(key) === plain(asked)) ?? "";
 };
 
 const problem = (status: number, message: string) => ({
@@ -458,6 +489,7 @@ const problem = (status: number, message: string) => ({
 /** Catches every request, so that no test can quietly rely on a real API that happens to run. */
 export async function fakeApi(page: Page) {
   let scenarios: ScenarioResponse[] = [];
+  let records: StoredRecord[] = [];
   await page.route("**/api/**", (route) => {
     const url = new URL(route.request().url());
     const path = url.pathname.replace("/api", "");
@@ -468,8 +500,51 @@ export async function fakeApi(page: Page) {
     if (path === "/overview") return route.fulfill({ json: overview });
     if (path === "/drift") return route.fulfill({ json: drift });
     if (shiftPeriod) return route.fulfill({ json: shiftsOf(Number(shiftPeriod)) });
+    if (path.endsWith("/similar")) return route.fulfill({ json: [] });
     const asked = path + url.search;
     const answer = recorded[asked] ?? recorded[nearest(asked)];
+    if (path === "/me")
+      return route.fulfill({ json: { sign_in: false, name: null, role: null } satisfies Me });
+    if (path === "/records" && route.request().method() === "POST") {
+      const body = route.request().postDataJSON() as StoredRecord;
+      const saved = { ...body, ...STAMP, id: records.length + 1, kind: body.content.kind };
+      records = [{ ...saved, about: body.about ?? null }, ...records];
+      return route.fulfill({ status: 201, json: records[0] });
+    }
+    if (path === "/editions") {
+      const { period } = route.request().postDataJSON() as { period: number };
+      const made = {
+        ...EDITION,
+        ...STAMP,
+        id: records.length + 1,
+        title: `Period ${period + 1} report`,
+      };
+      records = [made, ...records];
+      return route.fulfill({ status: 201, json: made });
+    }
+    const [, recordId, rest] = /^\/records\/(\d+)(\/history)?$/.exec(path) ?? [];
+    if (recordId) {
+      const row = records.find((r) => r.id === Number(recordId));
+      if (!row) return route.fulfill(problem(404, `There is no record ${recordId}.`));
+      if (rest) return route.fulfill({ json: [] });
+      if (route.request().method() === "DELETE") {
+        records = records.filter((r) => r !== row);
+        return route.fulfill({ status: 204 });
+      }
+      if (route.request().method() === "PUT") {
+        const body = route.request().postDataJSON() as StoredRecord;
+        Object.assign(row, body, { version: row.version + 1 });
+      }
+      return route.fulfill({ json: row });
+    }
+    if (path === "/records") {
+      const asked = (name: "kind" | "about" | "status") => url.searchParams.get(name);
+      return route.fulfill({
+        json: records.filter((r) =>
+          (["kind", "about", "status"] as const).every((n) => !asked(n) || asked(n) === r[n]),
+        ),
+      });
+    }
     if (path === "/challenge") {
       const { claim } = route.request().postDataJSON() as { claim: string };
       return route.fulfill({ json: recorded[`/challenge#${claim}`] });
