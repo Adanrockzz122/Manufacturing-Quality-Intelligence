@@ -130,6 +130,29 @@ The latest 392 parts with 24 failures, scored once at commit `b4c4c16`.
 - **In practice, no skill was seen.** Inspecting the riskiest 20% of parts would have found 4 of the 24 failures. Choosing at random would find about 5.
 - **The logistic regression baseline scored higher here.** It is not adopted. It failed the criteria in development, and choosing a model by its holdout result would make the holdout meaningless. Its interval also includes chance.
 
+## What drives the scores
+
+SHAP values say how much each signal moved a part's score. They describe the model, not the cause of a failure, and they explain a model that showed no skill on the holdout.
+
+The model was refitted on 10 training folds to see which signals keep mattering:
+
+| Signal | Among the 10 most important | Median rank | Linked to failure within periods in exploration? |
+|---|---|---|---|
+| S060 | 10 of 10 | 1 | Yes |
+| S001 | 10 of 10 | 4 | No |
+| S206 | 9 of 10 | 6 | Yes |
+| S248 | 8 of 10 | 8 | No: its link was to time |
+| S022 | 6 of 10 | 10 | Yes |
+| S461 | 5 of 10 | 8 | No |
+| S034 | 5 of 10 | 13.5 | No |
+| S153 | 5 of 10 | 17 | No |
+
+- **Only S060 and S001 matter every time.** Across the folds, 31 different signals reach the top ten. A list of "top signals" from one fit would be largely luck.
+- **S248 is a warning.** Exploration showed that its link to failure disappears within time periods, yet the model leans on it. Part of what the model learned is the calendar.
+- Redundant signals were removed first, so a signal here may stand for others that move with it. S206 stands for S342 and S478.
+
+`uv run python -m mqi.explain` scores every later part with a model fitted only on earlier ones, and stores each part's ten largest contributions.
+
 ## What this means
 
 Skill appears when parts are shuffled and fades when the model has to predict the future. That pattern fits a process that keeps changing: 283 of 468 signals drift ([EDA_FINDINGS.md](EDA_FINDINGS.md)), and the failure rate fell by three quarters. With 24 failures, bad luck cannot be ruled out either.
