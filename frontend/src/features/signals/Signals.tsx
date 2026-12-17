@@ -2,7 +2,7 @@ import { useQueries, useQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import { useMemo } from "react";
 
-import type { PeriodRate, PeriodShifts, Signal } from "../../api/client";
+import type { LinksCheck, PeriodRate, PeriodShifts, Signal } from "../../api/client";
 import {
   driftOptions,
   periodShiftsOptions,
@@ -15,7 +15,7 @@ import { PageHeader, Section } from "../../ui/page";
 import { problemIn } from "../../ui/Result";
 import { Failed, Loading } from "../../ui/states";
 import { SIGNAL_NAMES, type SignalsSearch } from "../search";
-import { describeLink, describeShift, LINK_STEPS, shiftSteps } from "../words";
+import { describeLink, describeShift, LINK_STEPS, linksLasted, shiftSteps } from "../words";
 import { SignalDetail } from "./SignalDetail";
 import { SignalTable, type SignalRow } from "./SignalTable";
 
@@ -50,7 +50,12 @@ export function Signals() {
           {problemIn(failed.error)}
         </Failed>
       ) : signals.isSuccess && drift.isSuccess && shifts.isSuccess ? (
-        <Loaded signals={signals.data.items} periods={drift.data.periods} shifts={shifts.data} />
+        <Loaded
+          signals={signals.data.items}
+          lasted={signals.data.links_check}
+          periods={drift.data.periods}
+          shifts={shifts.data}
+        />
       ) : (
         <Loading label="Loading signals" height={900} />
       )}
@@ -60,10 +65,12 @@ export function Signals() {
 
 function Loaded({
   signals,
+  lasted,
   periods,
   shifts,
 }: {
   signals: readonly Signal[];
+  lasted: LinksCheck;
   periods: readonly PeriodRate[];
   shifts: PeriodShifts;
 }) {
@@ -106,7 +113,7 @@ function Loaded({
             }}
             options={[
               { value: "shift", label: "Shift" },
-              { value: "link", label: "Link to failure" },
+              { value: "link", label: "Difference in failed parts" },
             ]}
           />
           <SelectField
@@ -150,12 +157,15 @@ function Loaded({
               { level: 0, text: "No clear difference, however tall" },
               {
                 level: 3,
-                text: `Differs in failed parts (${rows.filter((row) => row.linked).length})`,
+                text: `Differed in failed parts (${rows.filter((row) => row.linked).length})`,
               },
             ]}
             selected={selected}
             onSelect={select}
           />
+        )}
+        {search.measure === "link" && (
+          <p className="mt-4 max-w-prose text-sm">{linksLasted(lasted)}</p>
         )}
       </Section>
 
@@ -165,7 +175,7 @@ function Loaded({
         </Section>
       </div>
 
-      <SignalTable rows={rows} period={period} search={search} set={set} />
+      <SignalTable rows={rows} lasted={lasted} period={period} search={search} set={set} />
     </>
   );
 }

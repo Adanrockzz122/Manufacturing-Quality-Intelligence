@@ -19,6 +19,8 @@ import {
   describeSpread,
   headline,
   LINK_STEPS,
+  linksLasted,
+  shiftsExpected,
   shiftSteps,
 } from "./words";
 
@@ -56,6 +58,20 @@ describe("addresses", () => {
 });
 
 describe("wording", () => {
+  it("never softens a difference that did not last", () => {
+    const check = { signals: 8, parts: 471, failures: 26, p: 0.44, held: false };
+    const effect = { value: 0.506, low: 0.44, high: 0.57 };
+    expect(linksLasted({ ...check, effect })).toMatch(/^This did not last/);
+    expect(linksLasted({ ...check, effect, held: true })).not.toContain("did not last");
+  });
+
+  it("says a period stands out only beyond what was to be expected", () => {
+    const usual = { value: 24, low: 5, high: 95 };
+    expect(shiftsExpected(264, usual)).toContain("This period stands out");
+    expect(shiftsExpected(95, usual)).toContain("does not stand out");
+    expect(shiftsExpected(2, usual)).toContain("changed less");
+  });
+
   it("gives distances a direction", () => {
     expect([2.44, -1, 0.04].map(describeSpread)).toEqual([
       "2.4 spreads above usual",
