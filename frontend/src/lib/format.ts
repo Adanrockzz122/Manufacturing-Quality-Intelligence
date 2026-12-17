@@ -4,6 +4,7 @@ const percentFormat = new Intl.NumberFormat("en-GB", {
   maximumFractionDigits: 1,
 });
 const countFormat = new Intl.NumberFormat("en-GB");
+const readingFormat = new Intl.NumberFormat("en-GB", { maximumSignificantDigits: 4 });
 const dayFormat = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
   month: "short",
@@ -14,6 +15,21 @@ export const percent = (share: number) => percentFormat.format(share);
 export const count = (n: number) => countFormat.format(n);
 export const fixed = (n: number, digits: number) => n.toFixed(digits);
 
-/** SECOM times carry no zone. They are shown exactly as recorded. */
-export const day = (iso: string) =>
-  dayFormat.format(new Date(/(Z|[+-]\d\d:\d\d)$/.test(iso) || iso.length === 10 ? iso : `${iso}Z`));
+/** SECOM times carry no zone. Reading them as UTC shows them exactly as recorded. */
+export const asDate = (iso: string) =>
+  new Date(/(Z|[+-]\d\d:\d\d)$/.test(iso) || iso.length === 10 ? iso : `${iso}Z`);
+
+export const day = (iso: string) => dayFormat.format(asDate(iso));
+export const span = (start: string, end: string) => `${day(start)} to ${day(end)}`;
+
+/** Signals differ by many orders of magnitude, so each value keeps four significant digits. */
+export const reading = (value: number) => readingFormat.format(value);
+
+/** Periods count from zero in the data and from one for people. */
+export const periodName = (period: number) => `Period ${period + 1}`;
+
+/** Two decimals with a sign, except that anything rounding to zero has none. */
+export function signed(value: number) {
+  const size = Math.abs(value).toFixed(2);
+  return size === "0.00" ? size : `${value > 0 ? "+" : "−"}${size}`;
+}

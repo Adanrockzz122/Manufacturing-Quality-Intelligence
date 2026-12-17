@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Close, Menu } from "../ui/icons";
 import { About } from "./About";
 import { ApiStatus } from "./ApiStatus";
+import { SignalSearch } from "./SignalSearch";
 import { EXPERIMENTAL, MONITORING } from "./screens";
 import { setTheme, THEMES, useTheme } from "./theme";
 
@@ -80,7 +81,10 @@ function Rail({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex h-full flex-col overflow-y-auto px-4 py-5">
       <Wordmark />
-      <nav aria-label="Main" className="mt-8 space-y-6">
+      <div className="mt-6">
+        <SignalSearch onNavigate={onNavigate} />
+      </div>
+      <nav aria-label="Main" className="mt-6 space-y-6">
         <Group title="Monitoring" screens={MONITORING} onNavigate={onNavigate} />
         <Group title="Experimental" screens={EXPERIMENTAL} onNavigate={onNavigate} />
       </nav>
@@ -135,6 +139,8 @@ function RailLink({
   return (
     <Link
       to={to}
+      // A screen stays current whatever its address holds.
+      activeOptions={{ includeSearch: false }}
       onClick={onNavigate}
       className="-mx-2 flex h-8 items-center rounded-sm px-2 transition-colors duration-150 hover:bg-accent-soft aria-[current=page]:bg-accent-soft aria-[current=page]:font-medium"
     >

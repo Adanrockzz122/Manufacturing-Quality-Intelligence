@@ -1,5 +1,5 @@
 import { getRouteApi } from "@tanstack/react-router";
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState } from "react";
 
 import { Chart } from "../charts/Chart";
 import { rateOption, shiftOption } from "../charts/options";
@@ -12,6 +12,7 @@ import { ChoiceField, RangeField, SearchField, SelectField, SwitchField } from "
 import { HoldoutResult } from "../ui/HoldoutResult";
 import { Experimental, NotReal, Term } from "../ui/labels";
 import { PageHeader, Section } from "../ui/page";
+import { SimpleTable } from "../ui/SimpleTable";
 import { Empty, Failed, Loading } from "../ui/states";
 import {
   CAUTION,
@@ -355,36 +356,5 @@ function Foundations() {
         </ul>
       </div>
     </Section>
-  );
-}
-
-function SimpleTable({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
-  return (
-    <table className="w-full text-sm tabular-nums">
-      <thead>
-        <tr>
-          {head.map((label) => (
-            <th
-              key={label}
-              scope="col"
-              className="border-b border-line py-1.5 text-left font-medium"
-            >
-              {label}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((row, index) => (
-          <tr key={index} className="border-b border-line last:border-0">
-            {row.map((cell, position) => (
-              <td key={head[position]} className="py-1.5 pr-4 whitespace-nowrap">
-                {cell}
-              </td>
-            ))}
-          </tr>
-        ))}
-      </tbody>
-    </table>
   );
 }

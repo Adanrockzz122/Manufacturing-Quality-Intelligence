@@ -2,7 +2,7 @@ import { BarChart, CustomChart, LineChart, ScatterChart } from "echarts/charts";
 import { GridComponent, MarkLineComponent, TooltipComponent } from "echarts/components";
 import { init, use as register, type EChartsCoreOption } from "echarts/core";
 import { SVGRenderer } from "echarts/renderers";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 
 import { readTokens, useAppearance, type Token } from "../app/theme";
 import { Button } from "../ui/Button";
@@ -18,7 +18,7 @@ register([
   SVGRenderer,
 ]);
 
-const TOKENS = ["surface", "ink", "muted", "line", "accent", "shift-3"] as const;
+const TOKENS = ["surface", "ink", "muted", "line", "accent", "shift-0", "shift-3"] as const;
 export type Colours = Record<(typeof TOKENS)[number] & Token, string>;
 
 interface Props {
@@ -30,26 +30,45 @@ interface Props {
   option: (colours: Colours) => EChartsCoreOption;
   /** The same numbers, for anyone who would rather read them. */
   table: ReactNode;
+  /** Makes columns clickable. Always offer the same choice as a control, for keyboards. */
+  onPick?: (index: number) => void;
 }
 
-export function Chart({ title, summary, height, option, table }: Props) {
+export function Chart({ title, summary, height, option, table, onPick }: Props) {
   const box = useRef<HTMLDivElement>(null);
+  const drawn = useRef<ReturnType<typeof init>>(null);
   const [asTable, setAsTable] = useState(false);
   const appearance = useAppearance();
 
+  const pick = useEffectEvent((index: number) => onPick?.(index));
+  const pickable = onPick !== undefined;
+
   useEffect(() => {
     if (asTable || !box.current) return;
-    const colours = readTokens(TOKENS);
-    const chart = init(box.current, themeFrom(colours), { renderer: "svg" });
-    chart.setOption(option(colours));
+    const element = box.current;
+    const chart = init(element, themeFrom(readTokens(TOKENS)), { renderer: "svg" });
+    drawn.current = chart;
+    if (pickable) {
+      // The whole column counts as the mark, not just the thin line inside it.
+      chart.getZr().on("click", ({ offsetX, offsetY }) => {
+        if (!chart.containPixel("grid", [offsetX, offsetY])) return;
+        pick(Math.round(chart.convertFromPixel({ xAxisIndex: 0 }, offsetX)));
+      });
+    }
     const observer = new ResizeObserver(() => {
       chart.resize();
     });
-    observer.observe(box.current);
+    observer.observe(element);
     return () => {
       observer.disconnect();
       chart.dispose();
+      drawn.current = null;
     };
+  }, [appearance, asTable, pickable]);
+
+  // Separate from the set-up above, so that a new selection updates the chart in place.
+  useEffect(() => {
+    drawn.current?.setOption(option(readTokens(TOKENS)), { replaceMerge: ["series"] });
   }, [option, appearance, asTable]);
 
   return (
@@ -83,6 +102,7 @@ export function Chart({ title, summary, height, option, table }: Props) {
           role="img"
           aria-label={`${title}. ${summary}`}
           style={{ height }}
+          className={pickable ? "cursor-pointer" : ""}
         />
       )}
     </figure>
@@ -100,6 +120,7 @@ function themeFrom(colours: Colours) {
   return {
     textStyle: { fontFamily: "IBM Plex Sans, system-ui, sans-serif", color: colours.ink },
     categoryAxis: { ...axis, splitLine: { show: false } },
+    timeAxis: { ...axis, splitLine: { show: false } },
     valueAxis: { ...axis, axisLine: { show: false } },
     tooltip: {
       backgroundColor: colours.surface,

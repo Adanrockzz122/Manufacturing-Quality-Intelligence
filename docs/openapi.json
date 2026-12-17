@@ -174,6 +174,61 @@
         }
       }
     },
+    "/api/periods/{period}/shifts": {
+      "get": {
+        "tags": [
+          "results"
+        ],
+        "summary": "Period Shifts",
+        "description": "How far every signal moved in one period, in file order.",
+        "operationId": "period_shifts",
+        "parameters": [
+          {
+            "name": "period",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 0,
+              "title": "Period"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeriodShifts"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/signals": {
       "get": {
         "tags": [
@@ -228,11 +283,13 @@
             "required": false,
             "schema": {
               "type": "integer",
-              "maximum": 200,
+              "maximum": 590,
               "minimum": 1,
+              "description": "All of them fit",
               "default": 50,
               "title": "Limit"
-            }
+            },
+            "description": "All of them fit"
           },
           {
             "name": "offset",
@@ -1294,6 +1351,33 @@
         ],
         "title": "PeriodRate"
       },
+      "PeriodShifts": {
+        "properties": {
+          "period": {
+            "type": "integer",
+            "title": "Period"
+          },
+          "threshold": {
+            "type": "number",
+            "title": "Threshold",
+            "description": "The index above which a shift counts as material"
+          },
+          "signals": {
+            "items": {
+              "$ref": "#/components/schemas/SignalShift"
+            },
+            "type": "array",
+            "title": "Signals"
+          }
+        },
+        "type": "object",
+        "required": [
+          "period",
+          "threshold",
+          "signals"
+        ],
+        "title": "PeriodShifts"
+      },
       "Reason": {
         "properties": {
           "position": {
@@ -1584,6 +1668,12 @@
               }
             ],
             "title": "Time Q"
+          },
+          "linked": {
+            "type": "boolean",
+            "title": "Linked",
+            "description": "Differs between passed and failed parts beyond chance",
+            "readOnly": true
           }
         },
         "type": "object",
@@ -1594,7 +1684,8 @@
           "effect",
           "effect_q",
           "time_correlation",
-          "time_q"
+          "time_q",
+          "linked"
         ],
         "title": "Signal"
       },
@@ -1694,6 +1785,12 @@
             },
             "type": "array",
             "title": "Measurements"
+          },
+          "linked": {
+            "type": "boolean",
+            "title": "Linked",
+            "description": "Differs between passed and failed parts beyond chance",
+            "readOnly": true
           }
         },
         "type": "object",
@@ -1708,7 +1805,8 @@
           "passed_median",
           "passed_spread",
           "periods",
-          "measurements"
+          "measurements",
+          "linked"
         ],
         "title": "SignalDetail"
       },
@@ -1775,6 +1873,28 @@
           "missing": {
             "type": "number",
             "title": "Missing"
+          },
+          "shift_index": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shift Index"
+          },
+          "shifted": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shifted"
           }
         },
         "type": "object",
@@ -1783,9 +1903,68 @@
           "low",
           "median",
           "high",
-          "missing"
+          "missing",
+          "shift_index",
+          "shifted"
         ],
         "title": "SignalPeriod"
+      },
+      "SignalShift": {
+        "properties": {
+          "signal": {
+            "type": "string",
+            "title": "Signal"
+          },
+          "missing": {
+            "type": "number",
+            "title": "Missing",
+            "description": "Share of this period's parts without a value"
+          },
+          "missing_before": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Missing Before",
+            "description": "The same share over all earlier parts. A change in it counts as a shift too"
+          },
+          "shift_index": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shift Index",
+            "description": "Population stability index against all earlier periods. Empty in the first period, and for signals never measured before"
+          },
+          "shifted": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shifted"
+          }
+        },
+        "type": "object",
+        "required": [
+          "signal",
+          "missing",
+          "missing_before",
+          "shift_index",
+          "shifted"
+        ],
+        "title": "SignalShift"
       },
       "SimulationRequest": {
         "properties": {

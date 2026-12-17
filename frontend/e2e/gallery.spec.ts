@@ -1,12 +1,13 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
+import { fakeApi } from "./fake-api";
+
 const WIDTHS = { phone: 375, tablet: 820, desktop: 1440 };
 const READY = { status: "ready" };
 
-/** The gallery needs no results, so the API is answered here. Anything unexpected in the console fails. */
 test.beforeEach(async ({ page }) => {
-  await page.route("**/api/ready", (route) => route.fulfill({ json: READY }));
+  await fakeApi(page);
   page.on("pageerror", (error) => {
     throw error;
   });
@@ -135,7 +136,7 @@ test("the shell says when results are unavailable, and recovers", async ({ page 
   await expect(page).toHaveURL(/\/overview$/);
   await expect(page.getByText("Results unavailable.")).toBeVisible();
   up = true;
-  await page.getByRole("button", { name: "Try again" }).click();
+  await page.getByRole("banner").getByRole("button", { name: "Try again" }).click();
   await expect(page.getByText("Results available")).toBeVisible();
 });
 

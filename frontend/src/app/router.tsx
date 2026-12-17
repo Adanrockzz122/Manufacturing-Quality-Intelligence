@@ -5,13 +5,21 @@ import {
   Link,
   lazyRouteComponent,
   redirect,
+  stripSearchParams,
+  type SearchSchemaInput,
 } from "@tanstack/react-router";
 
-import { readGallerySearch } from "../gallery/search";
+import {
+  readOverviewSearch,
+  readSignalsSearch,
+  SIGNALS_DEFAULTS,
+  type SignalsSearch,
+} from "../features/search";
+import { GALLERY_DEFAULTS, readGallerySearch } from "../gallery/search";
 import { PageHeader } from "../ui/page";
 import { AppShell } from "./AppShell";
 import { Planned } from "./Planned";
-import { EXPERIMENTAL, MONITORING } from "./screens";
+import { EXPERIMENTAL } from "./screens";
 
 const root = createRootRoute({
   component: AppShell,
@@ -34,15 +42,33 @@ const home = createRoute({
   },
 });
 
-const [overview, signals] = MONITORING;
 const [queue, model, simulator] = EXPERIMENTAL;
 const planned = <P extends string>(path: P) =>
   createRoute({ getParentRoute: () => root, path, component: () => <Planned path={path} /> });
 
-export const galleryRoute = createRoute({
+const overview = createRoute({
+  getParentRoute: () => root,
+  path: "/overview",
+  validateSearch: readOverviewSearch,
+  component: lazyRouteComponent(() => import("../features/overview/Overview"), "Overview"),
+});
+
+// Defaults are left out of the address, which keeps shared links short.
+const signals = createRoute({
+  getParentRoute: () => root,
+  path: "/signals",
+  // The marker lets links leave out anything that has a default.
+  validateSearch: (raw: Partial<SignalsSearch> & SearchSchemaInput) =>
+    readSignalsSearch({ ...raw }),
+  search: { middlewares: [stripSearchParams(SIGNALS_DEFAULTS)] },
+  component: lazyRouteComponent(() => import("../features/signals/Signals"), "Signals"),
+});
+
+const gallery = createRoute({
   getParentRoute: () => root,
   path: "/gallery",
   validateSearch: readGallerySearch,
+  search: { middlewares: [stripSearchParams(GALLERY_DEFAULTS)] },
   component: lazyRouteComponent(() => import("../gallery/Gallery"), "Gallery"),
 });
 
@@ -50,12 +76,12 @@ export const createAppRouter = () =>
   createRouter({
     routeTree: root.addChildren([
       home,
-      planned(overview.path),
-      planned(signals.path),
+      overview,
+      signals,
       planned(queue.path),
       planned(model.path),
       planned(simulator.path),
-      galleryRoute,
+      gallery,
     ]),
     scrollRestoration: true,
   });
