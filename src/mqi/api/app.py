@@ -18,7 +18,7 @@ from mqi.analytics.health import calibration_groups, recall_for_share
 from mqi.analytics.monitoring import MATERIAL_SHIFT
 from mqi.analytics.queue import capacity_curve
 from mqi.analytics.simulate import Assumptions, simulate
-from mqi.api import errors, explore, guard, progress, web
+from mqi.api import changes, errors, explore, guard, progress, web
 from mqi.api import models as m
 from mqi.api.deps import Db, Shared, SignalName, State, active_run, computing
 from mqi.config import Settings
@@ -558,6 +558,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.include_router(router)
     app.include_router(explore.router)
+    app.include_router(changes.router)
     app.dependency_overrides[computing] = guard.RateLimit(COMPUTED_PER_MINUTE)
     errors.install(app)
     guard.install(app)

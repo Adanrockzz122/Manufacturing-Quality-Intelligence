@@ -117,7 +117,9 @@ export function linesOption(lines: readonly Line[], settings: Settings) {
           lineStyle: { color: colours.muted, type: "dashed", width: 1 },
           label: { color: colours.muted, formatter: "{b}", position: "insideEndTop" },
           data: marks.map(({ name = "", ...at }) =>
-            at.x === undefined ? { yAxis: at.y, name } : { xAxis: at.x, name },
+            at.x === undefined
+              ? { yAxis: at.y, name }
+              : { xAxis: at.x, name, label: { position: "end" } },
           ),
         },
         markArea: {

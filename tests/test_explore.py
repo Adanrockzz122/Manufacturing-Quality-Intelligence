@@ -74,6 +74,22 @@ def test_whole_results(client: TestClient) -> None:
     assert get(client, "/about")["parts"] == 400
 
 
+def test_dated_changes(client: TestClient) -> None:
+    body = get(client, "/onsets")
+    assert "S002" in [row["signal"] for row in body["signals"]], "the drifting signal"
+    assert get(client, "/onsets/S002")["changes"] == next(
+        row["changes"] for row in body["signals"] if row["signal"] == "S002"
+    )
+    assert get(client, "/onsets/S003")["changes"] == []
+    events = get(client, "/events")
+    assert events["states"]["states"] == 0
+    for event in events["events"]:
+        assert get(client, f"/events/{event['event']}") == event
+    assert client.get("/api/events/999").status_code == 404
+    monitor = get(client, "/failure-monitor")
+    assert len(monitor["rates"]) > 100
+
+
 def test_capacity_for_every_scored_group(client: TestClient) -> None:
     curve = get(client, "/capacity/window_1")
     assert [point["inspected"] for point in curve] == list(range(1, len(curve) + 1))

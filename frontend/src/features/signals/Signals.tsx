@@ -7,6 +7,7 @@ import {
   driftMapOptions,
   driftOptions,
   periodShiftsOptions,
+  signalFamiliesOptions,
   signalsOptions,
 } from "../../api/client/@tanstack/react-query.gen";
 import { day, periodName } from "../../lib/format";
@@ -38,6 +39,7 @@ export function Signals() {
   });
   // Extra detail in the table. The page does not wait for it.
   const history = useQuery(driftMapOptions()).data?.signals;
+  const likeness = useQuery(signalFamiliesOptions()).data?.likeness;
   const latest = (drift.data?.periods.length ?? 1) - 1;
   const period = Math.min((search.period ?? latest + 1) - 1, latest);
   const shifts = useQuery({
@@ -68,6 +70,7 @@ export function Signals() {
           periods={drift.data.periods}
           shifts={shifts.data}
           history={history}
+          likeness={likeness}
         />
       ) : (
         <Loading label="Loading signals" height={900} />
@@ -82,12 +85,14 @@ function Loaded({
   periods,
   shifts,
   history,
+  likeness,
 }: {
   signals: readonly Signal[];
   lasted: LinksCheck;
   periods: readonly PeriodRate[];
   shifts: PeriodShifts;
   history: readonly DriftRow[] | undefined;
+  likeness: Record<string, number[]> | undefined;
 }) {
   const search = route.useSearch();
   const navigate = route.useNavigate();
@@ -110,9 +115,10 @@ function Loaded({
         shifted: shift?.shifted ?? false,
         kind: shift ? shiftKind(shift) : "none",
         medians: medians.get(signal.signal),
+        likeness: likeness?.[signal.signal]?.[0] ?? null,
       };
     });
-  }, [signals, shifts, history]);
+  }, [signals, shifts, history, likeness]);
   const shown = useMemo(() => filterRows(rows, search), [rows, search]);
   // The order of the table below, so that stepping through follows what the reader sees.
   const queue = useMemo(() => sortRows(shown, search).map((row) => row.signal), [shown, search]);

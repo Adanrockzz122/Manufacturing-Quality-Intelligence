@@ -6,10 +6,14 @@ import type {
   DataQuality,
   Drift,
   DriftMap,
+  Events,
+  FailureMonitor,
   Families,
   LinksCheck,
   Measurement,
   ModelDetail,
+  Onset,
+  Onsets,
   Overview,
   PartDetail,
   PartList,
@@ -306,6 +310,91 @@ const families: Families = {
   twins: { [LINKED]: ["S300", "S301"] },
   likeness: { [LINKED]: [0.21, 0.08] },
 };
+const onset: Onset = {
+  part: 301,
+  part_low: 290,
+  part_high: 330,
+  date: "2030-04-23T00:00:00",
+  date_low: "2030-04-21T00:00:00",
+  date_high: "2030-04-28T00:00:00",
+  p: 0.005,
+  gradual: false,
+  before: 1.5,
+  after: 2.5,
+};
+const onsets: Onsets = {
+  compared: 474,
+  max_p: 0.01,
+  signals: [LINKED, "S300", "S301", "S100"].map((signal) => ({ signal, changes: [onset] })),
+  plans: [
+    {
+      signals: ["S073", "S074"],
+      missing: 0.5,
+      changes: [{ ...onset, before: 0.8, after: 0.1 }],
+    },
+    { signals: ["S110"], missing: 0.2, changes: [] },
+  ],
+};
+const events: Events = {
+  changes: 40,
+  reach: 14,
+  events: [
+    {
+      event: 1,
+      part: 301,
+      part_first: 290,
+      part_last: 310,
+      date: onset.date,
+      date_first: onset.date_low,
+      date_last: onset.date_high,
+      families: 20,
+      limit: 12,
+      readings: [LINKED, "S300", "S301", "S100"],
+      measuring: ["S073", "S074"],
+    },
+  ],
+  dates: Array.from({ length: 40 }, (_, index) => ({
+    part: index < 20 ? 290 + index : index * 30,
+    kind: "readings" as const,
+    signals: 1 + (index % 3),
+  })),
+  states: {
+    run: 28,
+    states: 2,
+    agreement: [2, 3, 4, 5, 6].map((states) => ({ states, agreement: states === 2 ? 1 : 0.5 })),
+    runs: [0, 1].map((state) => ({
+      start_part: 1 + state * 784,
+      end_part: 784 + state * 784,
+      start: PERIODS[state * 4]?.start ?? "",
+      end: PERIODS[3 + state * 4]?.end ?? "",
+      state,
+    })),
+  },
+};
+const failureMonitor: FailureMonitor = {
+  window: 100,
+  rates: Array.from({ length: 60 }, (_, index) => ({
+    part: 100 + index * 20,
+    date: new Date(Date.parse("2030-03-20T00:00:00Z") + index * 8.64e7).toISOString().slice(0, 19),
+    rate: index < 25 ? 0.14 : 0.04,
+    low: index < 25 ? 0.09 : 0.02,
+    high: index < 25 ? 0.2 : 0.09,
+  })),
+  changes: [
+    {
+      ...onset,
+      before: 0.14,
+      after: 0.04,
+      before_interval: [0.11, 0.18],
+      after_interval: [0.03, 0.06],
+    },
+  ],
+  reference_parts: 196,
+  reference_rate: 0.14,
+  quiet: 1000,
+  ratio: 2,
+  alarms: [{ direction: "down", part: 340, date: "2030-04-30T00:00:00", usual: 0.14 }],
+};
 const dataQuality: DataQuality = {
   parts: 1568,
   signals: 590,
@@ -362,6 +451,15 @@ export async function fakeApi(page: Page) {
     if (path === "/overview") return route.fulfill({ json: overview });
     if (path === "/drift") return route.fulfill({ json: drift });
     if (shiftPeriod) return route.fulfill({ json: shiftsOf(Number(shiftPeriod)) });
+    if (path === "/events") return route.fulfill({ json: events });
+    if (path === "/events/1") return route.fulfill({ json: events.events[0] });
+    if (path === "/onsets") return route.fulfill({ json: onsets });
+    if (path.startsWith("/onsets/")) {
+      const signal = path.slice(8);
+      const found = onsets.signals.find((s) => s.signal === signal);
+      return route.fulfill({ json: found ?? { signal, changes: [] } });
+    }
+    if (path === "/failure-monitor") return route.fulfill({ json: failureMonitor });
     if (path === "/about") return route.fulfill({ json: about });
     if (path === "/progress") return route.fulfill({ json: progress });
     if (path === "/drift-map") return route.fulfill({ json: driftMap });

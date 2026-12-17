@@ -33,13 +33,13 @@ What exists from [the proposal](FEATURE_DISCOVERY_AND_PRODUCT_EVOLUTION.md), and
 | S20 | A first start you can watch | Built | Shown by itself during the first start |
 | S21 | Sparklines in the signal table | Built | Signals, Median by period |
 | S22 | See the other scored periods | Built | Inspection queue, Parts |
-| M01 | Onset finder | Planned |  |
+| M01 | Onset finder | Built | Changes, and Dated changes on each signal |
 | M02 | Control chart workbench | Planned |  |
 | M03 | Alarm budget | Planned |  |
 | M04 | Any period against any other | Planned |  |
 | M05 | Reference manager | Planned |  |
-| M06 | Signal family explorer | Planned |  |
-| M07 | Measurement coverage monitor | Planned |  |
+| M06 | Signal family explorer | Built | Drift map by family, the badge on each signal, and families on each event |
+| M07 | Measurement coverage monitor | Built | Changes, What was measured |
 | M08 | Compare two parts | Planned |  |
 | M09 | Nearest neighbours | Planned |  |
 | M10 | Notes and findings | Planned |  |
@@ -47,18 +47,18 @@ What exists from [the proposal](FEATURE_DISCOVERY_AND_PRODUCT_EVOLUTION.md), and
 | M12 | How much data would settle it? | Planned |  |
 | M13 | Score sandbox | Planned |  |
 | M14 | How sure is this score? | Planned |  |
-| M15 | Failure rate monitor | Planned |  |
+| M15 | Failure rate monitor | Built | Changes, When did the failure rate change? |
 | M16 | Drift map | Built | Drift map screen |
 | M17 | Fool yourself | Planned |  |
 | M18 | Inspection policy explorer | Planned |  |
 | M19 | Alert rules and daily digest | Planned |  |
-| M20 | Likeness between neighbours | Planned |  |
+| M20 | Likeness between neighbours | Built | Signals, the Likeness column and each signal's facts |
 | M21 | Workspaces and command palette | Planned |  |
 | M22 | Reproduce it here | Planned |  |
-| L01 | Change events | Planned |  |
+| L01 | Change events | Built | Overview, Changes, and a page for each event |
 | L02 | Time machine | Planned |  |
 | L03 | Multivariate monitor that does not cry wolf | Planned |  |
-| L04 | Operating states | Planned |  |
+| L04 | Operating states | Built | Changes, Operating states. Two states were found again, others were not |
 | L05 | Bring your own data | Planned |  |
 | L06 | Planted fault laboratory | Planned |  |
 | L07 | Investigation workbench | Planned |  |

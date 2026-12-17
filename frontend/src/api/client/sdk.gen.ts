@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AboutData, AboutErrors, AboutResponses, AllPartsData, AllPartsErrors, AllPartsResponses, CapacityData, CapacityErrors, CapacityResponses, DataQualityData, DataQualityErrors, DataQualityResponses, DeleteScenarioData, DeleteScenarioErrors, DeleteScenarioResponses, DriftData, DriftErrors, DriftMapData, DriftMapErrors, DriftMapResponses, DriftResponses, ExportPartsData, ExportPartsErrors, ExportPartsResponses, HealthData, HealthErrors, HealthResponses, ModelData, ModelErrors, ModelResponses, OverviewData, OverviewErrors, OverviewResponses, PartDetailData, PartDetailErrors, PartDetailResponses, PartsData, PartsErrors, PartsResponses, PeriodShiftsData, PeriodShiftsErrors, PeriodShiftsResponses, ReadyData, ReadyErrors, ReadyResponses, SaveScenarioData, SaveScenarioErrors, SaveScenarioResponses, ScenariosData, ScenariosErrors, ScenariosResponses, ScoreData, ScoreErrors, ScoreResponses, SignalDetailData, SignalDetailErrors, SignalDetailResponses, SignalFamiliesData, SignalFamiliesErrors, SignalFamiliesResponses, SignalsData, SignalsErrors, SignalsResponses, SimulatePolicyData, SimulatePolicyErrors, SimulatePolicyResponses, StartProgressData, StartProgressErrors, StartProgressResponses } from './types.gen';
+import type { AboutData, AboutErrors, AboutResponses, AllPartsData, AllPartsErrors, AllPartsResponses, CapacityData, CapacityErrors, CapacityResponses, DataQualityData, DataQualityErrors, DataQualityResponses, DeleteScenarioData, DeleteScenarioErrors, DeleteScenarioResponses, DriftData, DriftErrors, DriftMapData, DriftMapErrors, DriftMapResponses, DriftResponses, EventsData, EventsErrors, EventsResponses, ExportPartsData, ExportPartsErrors, ExportPartsResponses, FailureMonitorData, FailureMonitorErrors, FailureMonitorResponses, HealthData, HealthErrors, HealthResponses, ModelData, ModelErrors, ModelResponses, OneEventData, OneEventErrors, OneEventResponses, OnsetsData, OnsetsErrors, OnsetsResponses, OverviewData, OverviewErrors, OverviewResponses, PartDetailData, PartDetailErrors, PartDetailResponses, PartsData, PartsErrors, PartsResponses, PeriodShiftsData, PeriodShiftsErrors, PeriodShiftsResponses, ReadyData, ReadyErrors, ReadyResponses, SaveScenarioData, SaveScenarioErrors, SaveScenarioResponses, ScenariosData, ScenariosErrors, ScenariosResponses, ScoreData, ScoreErrors, ScoreResponses, SignalDetailData, SignalDetailErrors, SignalDetailResponses, SignalFamiliesData, SignalFamiliesErrors, SignalFamiliesResponses, SignalOnsetsData, SignalOnsetsErrors, SignalOnsetsResponses, SignalsData, SignalsErrors, SignalsResponses, SimulatePolicyData, SimulatePolicyErrors, SimulatePolicyResponses, StartProgressData, StartProgressErrors, StartProgressResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -199,3 +199,38 @@ export const signalFamilies = <ThrowOnError extends boolean = false>(options?: O
  * Failures found for each number of inspections, for one group of scored parts.
  */
 export const capacity = <ThrowOnError extends boolean = false>(options: Options<CapacityData, ThrowOnError>): RequestResult<CapacityResponses, CapacityErrors, ThrowOnError> => (options.client ?? client).get<CapacityResponses, CapacityErrors, ThrowOnError>({ url: '/api/capacity/{scored_by}', ...options });
+
+/**
+ * Events
+ *
+ * Dates around which more signals changed than chance would gather.
+ */
+export const events = <ThrowOnError extends boolean = false>(options?: Options<EventsData, ThrowOnError>): RequestResult<EventsResponses, EventsErrors, ThrowOnError> => (options?.client ?? client).get<EventsResponses, EventsErrors, ThrowOnError>({ url: '/api/events', ...options });
+
+/**
+ * One Event
+ *
+ * One event, with the signals that changed around it.
+ */
+export const oneEvent = <ThrowOnError extends boolean = false>(options: Options<OneEventData, ThrowOnError>): RequestResult<OneEventResponses, OneEventErrors, ThrowOnError> => (options.client ?? client).get<OneEventResponses, OneEventErrors, ThrowOnError>({ url: '/api/events/{event}', ...options });
+
+/**
+ * Onsets
+ *
+ * When each signal changed, in its readings and in how often it was measured.
+ */
+export const onsets = <ThrowOnError extends boolean = false>(options?: Options<OnsetsData, ThrowOnError>): RequestResult<OnsetsResponses, OnsetsErrors, ThrowOnError> => (options?.client ?? client).get<OnsetsResponses, OnsetsErrors, ThrowOnError>({ url: '/api/onsets', ...options });
+
+/**
+ * Signal Onsets
+ *
+ * When one signal changed. Empty if nothing stood out.
+ */
+export const signalOnsets = <ThrowOnError extends boolean = false>(options: Options<SignalOnsetsData, ThrowOnError>): RequestResult<SignalOnsetsResponses, SignalOnsetsErrors, ThrowOnError> => (options.client ?? client).get<SignalOnsetsResponses, SignalOnsetsErrors, ThrowOnError>({ url: '/api/onsets/{signal}', ...options });
+
+/**
+ * Failure Monitor
+ *
+ * The failure rate part by part, when it changed, and when an alarm would have rung.
+ */
+export const failureMonitor = <ThrowOnError extends boolean = false>(options?: Options<FailureMonitorData, ThrowOnError>): RequestResult<FailureMonitorResponses, FailureMonitorErrors, ThrowOnError> => (options?.client ?? client).get<FailureMonitorResponses, FailureMonitorErrors, ThrowOnError>({ url: '/api/failure-monitor', ...options });

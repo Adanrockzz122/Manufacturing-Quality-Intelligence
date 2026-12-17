@@ -35,6 +35,46 @@ export type About = {
 };
 
 /**
+ * Agreement
+ */
+export type Agreement = {
+    /**
+     * States
+     */
+    states: number;
+    /**
+     * Agreement
+     *
+     * 1 if two halves of the signals give the same states
+     */
+    agreement: number;
+};
+
+/**
+ * Alarm
+ */
+export type Alarm = {
+    /**
+     * Direction
+     */
+    direction: 'up' | 'down';
+    /**
+     * Part
+     */
+    part: number;
+    /**
+     * Date
+     */
+    date: string;
+    /**
+     * Usual
+     *
+     * The rate it had learned as usual
+     */
+    usual: number;
+};
+
+/**
  * CalibrationGroup
  */
 export type CalibrationGroup = {
@@ -131,6 +171,24 @@ export type DataQuality = {
      * Days
      */
     days: Array<DayCount>;
+};
+
+/**
+ * DatedChange
+ */
+export type DatedChange = {
+    /**
+     * Part
+     */
+    part: number;
+    /**
+     * Kind
+     */
+    kind: 'readings' | 'measuring';
+    /**
+     * Signals
+     */
+    signals: number;
 };
 
 /**
@@ -277,6 +335,83 @@ export type ErrorResponse = {
 };
 
 /**
+ * Event
+ */
+export type Event = {
+    /**
+     * Event
+     */
+    event: number;
+    /**
+     * Part
+     */
+    part: number;
+    /**
+     * Part First
+     */
+    part_first: number;
+    /**
+     * Part Last
+     */
+    part_last: number;
+    /**
+     * Date
+     */
+    date: string;
+    /**
+     * Date First
+     */
+    date_first: string;
+    /**
+     * Date Last
+     */
+    date_last: string;
+    /**
+     * Families
+     *
+     * Families of signals that changed around this date
+     */
+    families: number;
+    /**
+     * Limit
+     *
+     * Families needed to stand out from a random scatter
+     */
+    limit: number;
+    /**
+     * Readings
+     */
+    readings: Array<string>;
+    /**
+     * Measuring
+     */
+    measuring: Array<string>;
+};
+
+/**
+ * Events
+ */
+export type Events = {
+    /**
+     * Changes
+     */
+    changes: number;
+    /**
+     * Reach
+     */
+    reach: number;
+    /**
+     * Events
+     */
+    events: Array<Event>;
+    /**
+     * Dates
+     */
+    dates: Array<DatedChange>;
+    states: States;
+};
+
+/**
  * Evidence
  *
  * The chosen model on one set of parts, always compared only within time periods.
@@ -295,6 +430,50 @@ export type Evidence = {
      */
     failures: number;
     roc_auc: Interval;
+};
+
+/**
+ * FailureMonitor
+ */
+export type FailureMonitor = {
+    /**
+     * Window
+     */
+    window: number;
+    /**
+     * Rates
+     */
+    rates: Array<RollingRate>;
+    /**
+     * Changes
+     *
+     * Found with hindsight
+     */
+    changes: Array<RateChange>;
+    /**
+     * Reference Parts
+     */
+    reference_parts: number;
+    /**
+     * Reference Rate
+     */
+    reference_rate: number;
+    /**
+     * Quiet
+     *
+     * Parts between false alarms, if the rate never changes
+     */
+    quiet: number;
+    /**
+     * Ratio
+     */
+    ratio: number;
+    /**
+     * Alarms
+     *
+     * As they would have rung, looking only backwards
+     */
+    alarms: Array<Alarm>;
 };
 
 /**
@@ -602,6 +781,80 @@ export type ModelResult = {
 };
 
 /**
+ * Onset
+ *
+ * A dated change. The range is where the date would fall in resampled data, 95%.
+ */
+export type Onset = {
+    /**
+     * Part
+     *
+     * The first part after the change
+     */
+    part: number;
+    /**
+     * Part Low
+     */
+    part_low: number;
+    /**
+     * Part High
+     */
+    part_high: number;
+    /**
+     * Date
+     */
+    date: string;
+    /**
+     * Date Low
+     */
+    date_low: string;
+    /**
+     * Date High
+     */
+    date_high: string;
+    /**
+     * P
+     */
+    p: number;
+    /**
+     * Gradual
+     *
+     * A steady drift describes it better than a step
+     */
+    gradual: boolean;
+    /**
+     * Before
+     */
+    before: number;
+    /**
+     * After
+     */
+    after: number;
+};
+
+/**
+ * Onsets
+ */
+export type Onsets = {
+    /**
+     * Compared
+     */
+    compared: number;
+    /**
+     * Max P
+     */
+    max_p: number;
+    /**
+     * Signals
+     */
+    signals: Array<SignalOnsets>;
+    /**
+     * Plans
+     */
+    plans: Array<Plan>;
+};
+
+/**
  * Overview
  */
 export type Overview = {
@@ -813,6 +1066,26 @@ export type PeriodShifts = {
 };
 
 /**
+ * Plan
+ */
+export type Plan = {
+    /**
+     * Signals
+     */
+    signals: Array<string>;
+    /**
+     * Missing
+     */
+    missing: number;
+    /**
+     * Changes
+     *
+     * Levels are shares of parts without a value
+     */
+    changes: Array<Onset>;
+};
+
+/**
  * Progress
  */
 export type Progress = {
@@ -839,6 +1112,70 @@ export type Progress = {
 };
 
 /**
+ * RateChange
+ */
+export type RateChange = {
+    /**
+     * Part
+     *
+     * The first part after the change
+     */
+    part: number;
+    /**
+     * Part Low
+     */
+    part_low: number;
+    /**
+     * Part High
+     */
+    part_high: number;
+    /**
+     * Date
+     */
+    date: string;
+    /**
+     * Date Low
+     */
+    date_low: string;
+    /**
+     * Date High
+     */
+    date_high: string;
+    /**
+     * P
+     */
+    p: number;
+    /**
+     * Gradual
+     *
+     * A steady drift describes it better than a step
+     */
+    gradual: boolean;
+    /**
+     * Before
+     */
+    before: number;
+    /**
+     * After
+     */
+    after: number;
+    /**
+     * Before Interval
+     */
+    before_interval: [
+        number,
+        number
+    ];
+    /**
+     * After Interval
+     */
+    after_interval: [
+        number,
+        number
+    ];
+};
+
+/**
  * Reason
  */
 export type Reason = {
@@ -854,6 +1191,32 @@ export type Reason = {
      * Contribution
      */
     contribution: number;
+};
+
+/**
+ * RollingRate
+ */
+export type RollingRate = {
+    /**
+     * Part
+     */
+    part: number;
+    /**
+     * Date
+     */
+    date: string;
+    /**
+     * Rate
+     */
+    rate: number;
+    /**
+     * Low
+     */
+    low: number;
+    /**
+     * High
+     */
+    high: number;
 };
 
 /**
@@ -1098,6 +1461,20 @@ export type SignalDetail = {
 };
 
 /**
+ * SignalOnsets
+ */
+export type SignalOnsets = {
+    /**
+     * Signal
+     */
+    signal: string;
+    /**
+     * Changes
+     */
+    changes: Array<Onset>;
+};
+
+/**
  * SignalPage
  */
 export type SignalPage = {
@@ -1270,6 +1647,56 @@ export type SimulationResponse = {
      * Break Even Recall
      */
     break_even_recall: number | null;
+};
+
+/**
+ * StateRun
+ */
+export type StateRun = {
+    /**
+     * Start Part
+     */
+    start_part: number;
+    /**
+     * End Part
+     */
+    end_part: number;
+    /**
+     * Start
+     */
+    start: string;
+    /**
+     * End
+     */
+    end: string;
+    /**
+     * State
+     */
+    state: number;
+};
+
+/**
+ * States
+ */
+export type States = {
+    /**
+     * Run
+     */
+    run: number;
+    /**
+     * States
+     *
+     * Zero if no grouping could be found again
+     */
+    states: number;
+    /**
+     * Agreement
+     */
+    agreement: Array<Agreement>;
+    /**
+     * Runs
+     */
+    runs: Array<StateRun>;
 };
 
 /**
@@ -2364,3 +2791,178 @@ export type CapacityResponses = {
 };
 
 export type CapacityResponse = CapacityResponses[keyof CapacityResponses];
+
+export type EventsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/events';
+};
+
+export type EventsErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type EventsError = EventsErrors[keyof EventsErrors];
+
+export type EventsResponses = {
+    /**
+     * Successful Response
+     */
+    200: Events;
+};
+
+export type EventsResponse = EventsResponses[keyof EventsResponses];
+
+export type OneEventData = {
+    body?: never;
+    path: {
+        /**
+         * Event
+         */
+        event: number;
+    };
+    query?: never;
+    url: '/api/events/{event}';
+};
+
+export type OneEventErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type OneEventError = OneEventErrors[keyof OneEventErrors];
+
+export type OneEventResponses = {
+    /**
+     * Successful Response
+     */
+    200: Event;
+};
+
+export type OneEventResponse = OneEventResponses[keyof OneEventResponses];
+
+export type OnsetsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/onsets';
+};
+
+export type OnsetsErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type OnsetsError = OnsetsErrors[keyof OnsetsErrors];
+
+export type OnsetsResponses = {
+    /**
+     * Successful Response
+     */
+    200: Onsets;
+};
+
+export type OnsetsResponse = OnsetsResponses[keyof OnsetsResponses];
+
+export type SignalOnsetsData = {
+    body?: never;
+    path: {
+        /**
+         * Signal
+         */
+        signal: string;
+    };
+    query?: never;
+    url: '/api/onsets/{signal}';
+};
+
+export type SignalOnsetsErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type SignalOnsetsError = SignalOnsetsErrors[keyof SignalOnsetsErrors];
+
+export type SignalOnsetsResponses = {
+    /**
+     * Successful Response
+     */
+    200: SignalOnsets;
+};
+
+export type SignalOnsetsResponse = SignalOnsetsResponses[keyof SignalOnsetsResponses];
+
+export type FailureMonitorData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/failure-monitor';
+};
+
+export type FailureMonitorErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type FailureMonitorError = FailureMonitorErrors[keyof FailureMonitorErrors];
+
+export type FailureMonitorResponses = {
+    /**
+     * Successful Response
+     */
+    200: FailureMonitor;
+};
+
+export type FailureMonitorResponse = FailureMonitorResponses[keyof FailureMonitorResponses];

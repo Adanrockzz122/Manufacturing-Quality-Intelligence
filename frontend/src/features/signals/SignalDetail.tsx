@@ -7,6 +7,7 @@ import {
   dataQualityOptions,
   signalDetailOptions,
   signalFamiliesOptions,
+  signalOnsetsOptions,
 } from "../../api/client/@tanstack/react-query.gen";
 import { Chart } from "../../charts/Chart";
 import { count, fixed, percent, periodName, reading, span } from "../../lib/format";
@@ -18,7 +19,7 @@ import { Result } from "../../ui/Result";
 import { SimpleTable } from "../../ui/SimpleTable";
 import { Empty } from "../../ui/states";
 import type { SignalsSearch } from "../search";
-import { describeLink, KIND_NAMES, linksLasted, shiftKind } from "../words";
+import { describeLink, describeOnset, KIND_NAMES, linksLasted, shiftKind } from "../words";
 import { driftOption, rangeOf, shareByBin, spreadOption, timeOption } from "./options";
 
 interface Props {
@@ -69,14 +70,15 @@ function Loaded({
   // Extra facts. The page does not wait for them.
   const families = useQuery(signalFamiliesOptions()).data;
   const gaps = useQuery(dataQualityOptions()).data?.gaps;
+  const changes = useQuery(signalOnsetsOptions({ path: { signal } })).data?.changes;
   const twins = families?.twins[signal] ?? [];
   const alike = families?.likeness[signal]?.[0];
   const values = useMemo(() => measurements.map((m) => m.value), [measurements]);
   const usual = useMemo(() => rangeOf(values, false), [values]);
   const range = useMemo(() => (every ? rangeOf(values, true) : usual), [values, every, usual]);
   const overTime = useMemo(
-    () => timeOption(measurements, periods, spread, range, axis, gaps),
-    [measurements, periods, spread, range, axis, gaps],
+    () => timeOption(measurements, periods, spread, range, axis, gaps, changes),
+    [measurements, periods, spread, range, axis, gaps, changes],
   );
   const navigate = useNavigate();
   const openPart = (id: number) =>
@@ -121,6 +123,17 @@ function Loaded({
         <Fact term="Shifts">
           Shifted in {shifted} of {compared.length} periods
         </Fact>
+        {changes && (
+          <Fact term="Dated changes">
+            {changes.length === 0
+              ? "None stands out"
+              : changes.map((c) => (
+                  <span key={c.part} className="block">
+                    {sentence(describeOnset(c))}
+                  </span>
+                ))}
+          </Fact>
+        )}
         <Fact term="Measured on">
           {count(measurements.length)} parts. {percent(detail.missing)} have no value
           {alike !== undefined && (
@@ -303,6 +316,10 @@ function TimeLegend() {
           <span className="h-0.5 w-full bg-muted" />
         </span>
         Middle 80% of each period, with its median
+      </li>
+      <li className="flex items-center gap-1.5">
+        <span className="h-3 border-l-2 border-dashed border-accent" aria-hidden="true" /> Dated
+        change
       </li>
     </ul>
   );

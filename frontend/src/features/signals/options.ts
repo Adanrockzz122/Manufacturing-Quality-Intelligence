@@ -1,7 +1,7 @@
 import type { CustomSeriesRenderItem } from "echarts";
 import type { EChartsCoreOption } from "echarts/core";
 
-import type { Gap, Measurement, PeriodRate, SignalPeriod } from "../../api/client";
+import type { Gap, Measurement, Onset, PeriodRate, SignalPeriod } from "../../api/client";
 import { animate, type Colours } from "../../charts/Chart";
 import { asDate, day, fixed, percent, periodName, reading } from "../../lib/format";
 
@@ -47,6 +47,7 @@ export function timeOption(
   range: Range,
   axis: "time" | "order" = "time",
   gaps: readonly Gap[] = [],
+  changes: readonly Onset[] = [],
 ) {
   const ordered = axis === "order";
   const point = (m: Measurement) => {
@@ -138,7 +139,13 @@ export function timeOption(
             symbol: "none",
             label: { show: false },
             lineStyle: { color: colours.line, type: "solid", width: 1 },
-            data: ordered ? gaps.map((gap) => ({ xAxis: gap.next_part - 0.5 })) : [],
+            data: [
+              ...(ordered ? gaps.map((gap) => ({ xAxis: gap.next_part - 0.5 })) : []),
+              ...changes.map((change) => ({
+                xAxis: ordered ? change.part : asDate(change.date).getTime(),
+                lineStyle: { color: colours.accent, width: 2, type: "dashed" },
+              })),
+            ],
           },
         },
         {

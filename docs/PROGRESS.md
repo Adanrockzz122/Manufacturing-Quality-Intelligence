@@ -1,7 +1,7 @@
 # Progress
 
 **Current state:** [version 1.0.0](https://github.com/Adanrockzz122/Manufacturing-Quality-Intelligence/releases/tag/v1.0.0) is published. The 75 proposed features are being built in batches 18 to 25 (D-016). [FEATURE_STATUS.md](FEATURE_STATUS.md) lists each one.
-**Next:** Batch 19 in [the roadmap](IMPLEMENTATION_ROADMAP.md).
+**Next:** Batch 20 in [the roadmap](IMPLEMENTATION_ROADMAP.md).
 
 ---
 
@@ -663,3 +663,16 @@ No result, model or evaluation changed.
 
 - The usual range moves in steps, one period at a time, not part by part.
 - Families are found over the whole record, so they describe it and do not predict.
+
+## Batch 19: Dated changes (2026-12-18)
+
+**Implemented:** M01, M06, M07, M15, M20, L01, L04. The Overview now leads to two dated events instead of only counts per period.
+
+- The method was tried on data without changes before it was used on SECOM. False dates came out at 1%, the rate it aims for.
+- The first failure rate alarm kept ringing for ever after one lasting change, because it compared with the start of the record. It now learns the usual rate again after each alarm.
+
+**Known limitations**
+
+- An event says that signals changed together. SECOM has no log that could say why.
+- The first event only just passes its limit. It should be read with care.
+- Building the results takes about 80 seconds longer.
