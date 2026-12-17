@@ -1,4 +1,4 @@
-"""Run every check that CI runs.
+"""Run every check that needs no real data or database. CI runs those two separately.
 
 Usage: uv run python scripts/check.py
 """

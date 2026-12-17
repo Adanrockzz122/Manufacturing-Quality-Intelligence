@@ -32,7 +32,7 @@ Checked on 2026-12-17 against PyPI, npm, nodejs.org and endoflife.date. Batches 
 | uv | 0.13.16 | 0.13.16 | Current |
 | Node.js | **26.15.0 LTS** | 26.15.0 LTS | The active LTS line, supported to April 2029. The installed 24.14.1 is in maintenance and behind on patches |
 | pnpm | 12.29.0 | 12.29.0 | Can pin and download Node.js for one project |
-| PostgreSQL | **18.7** | 19.0 | 19.0 is a first release, one month old, and we need nothing new in it. 18 is supported to November 2030 |
+| PostgreSQL | **18.7**, pinned by image digest | 19.0 | 19.0 is a first release, one month old, and we need nothing new in it. 18 is supported to November 2030 |
 
 ### Python libraries
 
