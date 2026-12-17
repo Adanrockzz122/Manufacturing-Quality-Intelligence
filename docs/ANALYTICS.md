@@ -167,3 +167,22 @@ One signal stands for each family. The distance of a part from usual takes in ho
 | On parts left out while learning, in runs of 14 | 0.8%, where 1% is the aim |
 
 Against the first 391 parts, a growing share of later ones lies beyond the limit: 11% overall. Against the parts just before, 1 to 3% do. So the process moves away slowly, and sudden odd parts are few.
+
+## Two studies of the model, planned before they were run
+
+Written and committed on 2026-12-18 before either study was first run. Neither changes the model, its criteria, its evaluation or its published results. Both fit models on development parts only, and neither reads a result of a holdout part. The code is `src/mqi/models/studies.py`.
+
+### How sure is each risk score?
+
+- **Question:** how much would a holdout part's rank move if the published model had been fitted again on slightly different development parts?
+- **Method:** the calibrated LightGBM, fitted 40 times on development parts drawn with replacement. Each fit scores the 392 holdout parts. Each part gets the 5th and 95th percentile of its rank and risk.
+- **Reading:** a part's rank is called stable if that range spans fewer than 40 places, a tenth of the queue. The screen gives the share of stable parts in the top 20%.
+- **What it cannot say:** whether the ranges are right. That would need the holdout results, which are not read.
+
+### Would refitting have coped better?
+
+- **Question:** the process kept changing. Would a model that was refitted, or that learned only from recent parts, have ranked later parts better?
+- **Method:** the chosen kind of model, LightGBM with its usual settings, so that only its training parts differ. The development parts after the first 40% are cut into 4 blocks. Three ways of keeping it up to date: never refit, refit before each block on everything so far, refit on the latest 470 parts only. Each block is scored by the model the policy would have had then.
+- **Measures:** ROC-AUC within the 4 blocks, and the share of failures in the riskiest 20%, each with a 95% interval from 1,000 resamples of parts.
+- **Reading:** a way is better than never refitting if the interval of its difference in ROC-AUC lies wholly above zero. With 22 failures in those blocks, the likely answer is that no difference can be told.
+- **Consequence:** none for the published model. Its holdout has been used, so no change could be confirmed on SECOM.
