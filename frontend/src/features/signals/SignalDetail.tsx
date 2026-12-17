@@ -68,7 +68,7 @@ function Loaded({
   return (
     <>
       <dl className="mb-6 grid gap-x-10 gap-y-3 text-sm sm:grid-cols-3">
-        <Fact term="Failed against passed">
+        <Fact term="Failed against passed, over all periods">
           <Term meaning="AUC is the chance that a failed part reads higher than a passed part from the same period. 0.5 means no difference.">
             {link}
           </Term>

@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useMemo } from "react";
 
-import type { Signal } from "../../api/client";
+import type { LinksCheck, Signal } from "../../api/client";
 import { count, fixed, percent, periodName, signed } from "../../lib/format";
 import { columnsFor, DataTable } from "../../ui/DataTable";
 import { ChoiceField, SearchField } from "../../ui/filters";
@@ -9,6 +9,7 @@ import { LINK } from "../../ui/link";
 import { Section } from "../../ui/page";
 import { Empty } from "../../ui/states";
 import { COLUMNS as SORTABLE, type SignalsSearch } from "../search";
+import { linksLasted } from "../words";
 
 export interface SignalRow extends Signal {
   /** In the chosen period. Empty if there was nothing to compare with. */
@@ -86,12 +87,13 @@ const NUMERIC = new Set(["shift", "effect", "trend", "missing"]);
 
 interface Props {
   rows: readonly SignalRow[];
+  lasted: LinksCheck;
   period: number;
   search: SignalsSearch;
   set: (change: Partial<SignalsSearch>) => void;
 }
 
-export function SignalTable({ rows, period, search, set }: Props) {
+export function SignalTable({ rows, lasted, period, search, set }: Props) {
   const { find, only } = search;
   const shown = useMemo(
     () =>
@@ -122,7 +124,7 @@ export function SignalTable({ rows, period, search, set }: Props) {
           options={[
             { value: "all", label: "All" },
             { value: "shifted", label: "Shifted" },
-            { value: "linked", label: "Linked to failure" },
+            { value: "linked", label: "Differed in failed parts" },
           ]}
         />
         <p className="flex h-8 items-center text-sm text-muted" role="status">
@@ -155,6 +157,7 @@ export function SignalTable({ rows, period, search, set }: Props) {
           </Empty>
         }
       />
+      {only === "linked" && <p className="mt-3 max-w-prose text-sm">{linksLasted(lasted)}</p>}
       <p className="mt-3 max-w-prose text-sm text-muted">
         Shifts are for {periodName(period).toLowerCase()}. Failed parts are compared only with
         passed parts from the same period. A difference marked unclear could be chance, given how
