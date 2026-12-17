@@ -14,11 +14,13 @@ import argparse
 import json
 import os
 import sys
+from typing import Any
 
 import numpy as np
 import pandas as pd
 
 from mqi.analytics import faults, robustness
+from mqi.analytics.decline import declined
 from mqi.analytics.documents import build_documents
 from mqi.analytics.families import families
 from mqi.analytics.health import model_health, recall_for_share
@@ -32,7 +34,7 @@ from mqi.data.columns import FAILED, PART_ID, TESTED_AT
 from mqi.data.convert import parts_path
 from mqi.data.periods import time_blocks
 from mqi.models.manifest import Protocol, describe_data, describe_environment
-from mqi.models.split import holdout_start
+from mqi.models.split import expanding_windows, holdout_start
 
 
 def build_tables(parts: pd.DataFrame, scores: pd.DataFrame, seed: int) -> dict[str, pd.DataFrame]:
@@ -100,7 +102,9 @@ def main(arguments: list[str] | None = None) -> int:
         for name, table in build_tables(parts, scores, settings.random_seed).items():
             table.to_parquet(folder / f"{name}.parquet", index=False)
             print(f"{name}: {len(table)} rows")
-        for name, content in build_documents(parts, settings.random_seed).items():
+        documents = build_documents(parts, settings.random_seed)
+        documents["decline"] = decline_document(parts, scores, documents)
+        for name, content in documents.items():
             text = json.dumps(content, allow_nan=False)
             (folder / f"{name}.json").write_text(text, encoding="utf-8")
             print(f"{name}: {len(text) // 1000} kB")
@@ -123,6 +127,20 @@ def main(arguments: list[str] | None = None) -> int:
     recall = recall_for_share(holdout, options.inspect, settings.random_seed)
     print(json.dumps(simulate(assumptions, recall.value, recall.low, recall.high), indent=2))
     return 0
+
+
+def decline_document(
+    parts: pd.DataFrame, scores: pd.DataFrame, documents: dict[str, Any]
+) -> dict[str, Any]:
+    """Which scored parts are unlike what their model learned from."""
+    protocol = Protocol()
+    end = holdout_start(parts[TESTED_AT], protocol.holdout_share)
+    [windows] = expanding_windows(
+        parts[FAILED].to_numpy()[:end], protocol.windows, protocol.first_train_share
+    )
+    training = {f"window_{i}": len(train) for i, (train, _) in enumerate(windows, start=1)}
+    stand_ins = [f["representative"] for f in documents["families"]["families"]]
+    return declined(parts, scores, stand_ins, training | {"holdout": end})
 
 
 def _write_league(parts: pd.DataFrame, settings: Settings) -> int:
