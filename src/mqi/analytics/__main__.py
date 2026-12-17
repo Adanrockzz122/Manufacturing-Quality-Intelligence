@@ -17,7 +17,9 @@ import sys
 import pandas as pd
 
 from mqi.analytics import robustness
+from mqi.analytics.documents import build_documents
 from mqi.analytics.health import model_health, recall_for_share
+from mqi.analytics.history import part_summary, shift_kinds, usual_before
 from mqi.analytics.monitoring import replay, shifts_by_period, signal_shifts
 from mqi.analytics.queue import capacity_curve
 from mqi.analytics.simulate import Assumptions, simulate
@@ -40,6 +42,11 @@ def build_tables(parts: pd.DataFrame, scores: pd.DataFrame, seed: int) -> dict[s
     by_period = signal_by_period(parts).merge(
         signal_shifts(found), on=["signal", "period"], how="left", validate="one_to_one"
     )
+    usual = usual_before(parts)
+    for extra in (shift_kinds(parts), usual):
+        by_period = by_period.merge(
+            extra, on=["signal", "period"], how="left", validate="one_to_one"
+        )
     curves = [
         capacity_curve(group["risk"].to_numpy(), group[FAILED].to_numpy()).assign(scored_by=name)
         for name, group in scored.groupby("scored_by", sort=False)
@@ -52,6 +59,7 @@ def build_tables(parts: pd.DataFrame, scores: pd.DataFrame, seed: int) -> dict[s
         "shifts": shifts.assign(worst=shifts["worst"].map(list)),
         "model_health": model_health(scored, seed),
         "capacity": pd.concat(curves, ignore_index=True),
+        "part_summary": part_summary(parts, usual),
     }
 
 
@@ -86,6 +94,10 @@ def main(arguments: list[str] | None = None) -> int:
         for name, table in build_tables(parts, scores, settings.random_seed).items():
             table.to_parquet(folder / f"{name}.parquet", index=False)
             print(f"{name}: {len(table)} rows")
+        for name, content in build_documents(parts, settings.random_seed).items():
+            text = json.dumps(content, allow_nan=False)
+            (folder / f"{name}.json").write_text(text, encoding="utf-8")
+            print(f"{name}: {len(text) // 1000} kB")
         return 0
 
     try:

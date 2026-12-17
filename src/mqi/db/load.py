@@ -11,12 +11,13 @@ from psycopg import Connection as PostgresConnection
 from psycopg import sql
 from sqlalchemy import Connection, Engine, insert, text
 
+from mqi.analytics.documents import DOCUMENTS
 from mqi.analytics.robustness import MAIN_RUN
 from mqi.config import Settings
 from mqi.data.columns import FAILED, PART_ID, SIGNALS, TESTED_AT
 from mqi.data.convert import parts_path
 from mqi.data.periods import time_blocks
-from mqi.db.tables import Base, ModelRun, Scenario
+from mqi.db.tables import Analysis, Base, ModelRun, Scenario
 from mqi.models.manifest import describe_data
 
 KEPT = {Scenario.__tablename__}
@@ -37,6 +38,7 @@ class Inputs:
     holdout: dict[str, Any]
     development: dict[str, Any]
     robustness: dict[str, Any]
+    documents: dict[str, Any]
 
 
 def read_inputs(settings: Settings) -> Inputs:
@@ -58,11 +60,14 @@ def read_inputs(settings: Settings) -> Inputs:
             holdout=_read_json(artifacts / "runs" / "holdout.json"),
             development=development_results(artifacts / "runs", model),
             robustness=_read_json(artifacts / "runs" / "robustness.json"),
+            documents={
+                name: _read_json(artifacts / "analytics" / f"{name}.json") for name in DOCUMENTS
+            },
         )
     except FileNotFoundError as error:
         raise LoadError(f"missing file: {error.filename or error}") from error
     expected = {"periods", "weekly_failures", "signal_summary", "signal_by_period", "shifts"}
-    missing = (expected | {"model_health"}) - set(inputs.tables)
+    missing = (expected | {"model_health", "capacity", "part_summary"}) - set(inputs.tables)
     if missing:
         raise LoadError(f"missing analytics tables: {sorted(missing)}")
     current = describe_data(parts, inputs.model["data"]["development_parts"])
@@ -101,6 +106,10 @@ def load(engine: Engine, inputs: Inputs) -> dict[str, int]:
         for table, frame in _frames(inputs):
             _copy(connection, table, frame)
         connection.execute(insert(ModelRun).values(_model_run(inputs)))
+        connection.execute(
+            insert(Analysis),
+            [{"name": name, "content": content} for name, content in inputs.documents.items()],
+        )
         connection.execute(text("ANALYZE"))
         return {
             name: connection.execute(text(f"SELECT count(*) FROM {name}")).scalar_one()
@@ -113,12 +122,14 @@ def _frames(inputs: Inputs) -> Iterator[tuple[str, pd.DataFrame]]:
     parts, tables = inputs.parts, inputs.tables
     yield "period", tables["periods"]
     yield "weekly_failure", tables["weekly_failures"]
-    yield "part", parts[[PART_ID, TESTED_AT, FAILED]].assign(period=time_blocks(len(parts)))
+    described = parts[[PART_ID, TESTED_AT, FAILED]].assign(period=time_blocks(len(parts)))
+    yield "part", described.merge(tables["part_summary"], on=PART_ID, validate="one_to_one")
     yield "signal_stat", tables["signal_summary"]
     yield "signal_period", tables["signal_by_period"]
     yield "drift_stat", tables["shifts"]
     health = tables["model_health"]
     yield "model_health", health.assign(position=range(len(health)))
+    yield "capacity", tables["capacity"]
     yield "part_score", inputs.scores
     yield "part_explanation", inputs.contributions
     measured = parts.melt(PART_ID, SIGNALS, var_name="signal", value_name="value")

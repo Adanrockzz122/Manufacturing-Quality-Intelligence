@@ -2,16 +2,14 @@
 
 import csv
 import io
-from collections.abc import AsyncIterator, Iterator
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from functools import cached_property
 from importlib.metadata import version
 from typing import Annotated, Any, Literal
 
 import numpy as np
 import pandas as pd
-from fastapi import APIRouter, Depends, FastAPI, Path, Query, Request, Response
-from sklearn.base import BaseEstimator
+from fastapi import APIRouter, Depends, FastAPI, Path, Query, Response
 from sqlalchemy import func, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -20,16 +18,15 @@ from mqi.analytics.health import calibration_groups, recall_for_share
 from mqi.analytics.monitoring import MATERIAL_SHIFT
 from mqi.analytics.queue import capacity_curve
 from mqi.analytics.simulate import Assumptions, simulate
-from mqi.api import errors, guard, web
+from mqi.api import errors, explore, guard, progress, web
 from mqi.api import models as m
+from mqi.api.deps import Db, Shared, SignalName, State, active_run, computing
 from mqi.config import Settings
 from mqi.data.columns import SIGNALS
-from mqi.data.convert import parts_path
 from mqi.db import tables as t
-from mqi.db.engine import make_engine
 from mqi.explain.contributions import explain
 from mqi.explain.scoring import TOP
-from mqi.models.registry import RegistryError, load_model
+from mqi.models.registry import RegistryError
 
 CREDIT = (
     "McCann, M. & Johnston, A. (2008). SECOM [Dataset]. UCI Machine Learning Repository. "
@@ -41,45 +38,11 @@ HOLDOUT = "holdout"
 COMPUTED_PER_MINUTE = 240
 KNOWN_SIGNALS = frozenset(SIGNALS)
 
-SignalName = Annotated[str, Path(pattern=r"^S\d{3}$", examples=["S060"])]
 Scorer = Annotated[str, Query(max_length=20, pattern=m.PLAIN_TEXT)]
 Limit = Annotated[int, Query(ge=1, le=200)]
 Offset = Annotated[int, Query(ge=0, le=1_000_000)]
 
 
-class State:
-    """What requests share: the database engine, and the model once someone needs it."""
-
-    def __init__(self, settings: Settings) -> None:
-        self.settings = settings
-        self.engine = make_engine(settings)
-
-    @cached_property
-    def model(self) -> tuple[BaseEstimator, dict[str, Any]]:
-        return load_model(self.settings.artifacts_dir / "models" / "chosen")
-
-    @cached_property
-    def background(self) -> np.ndarray:
-        """Parts that a linear model's explanation is relative to. Tree models ignore it."""
-        return pd.read_parquet(parts_path(self.settings.data_dir))[SIGNALS].to_numpy()
-
-
-def get_state(request: Request) -> State:
-    state: State = request.app.state.shared
-    return state
-
-
-def get_session(state: Annotated[State, Depends(get_state)]) -> Iterator[Session]:
-    with Session(state.engine) as session:
-        yield session
-
-
-def computing() -> None:
-    """Marks an endpoint that computes each time. Each app replaces it with its own limit."""
-
-
-Db = Annotated[Session, Depends(get_session)]
-Shared = Annotated[State, Depends(get_state)]
 router = APIRouter(prefix="/api")
 
 
@@ -90,10 +53,12 @@ def health() -> m.Status:
 
 
 @router.get("/ready", tags=["status"])
-def ready(db: Db) -> m.Status:
+def ready(state: Shared, db: Db) -> m.Status:
     """The service can reach a database that holds results."""
+    if not progress.read(state.settings.artifacts_dir)["done"]:
+        raise errors.problem(503, "The results are still being prepared.")
     db.execute(text("SELECT 1"))
-    _active_run(db)
+    active_run(db)
     return m.Status(status="ready")
 
 
@@ -156,7 +121,7 @@ def period_shifts(db: Db, period: Annotated[int, Path(ge=0, le=1000)]) -> m.Peri
     )
     before = {row[0]: row[1] for row in earlier}
     expected = next(
-        (row for row in _active_run(db).record["shifts_expected"] if row["period"] == period), None
+        (row for row in active_run(db).record["shifts_expected"] if row["period"] == period), None
     )
     return m.PeriodShifts(
         period=period,
@@ -172,6 +137,9 @@ def period_shifts(db: Db, period: Annotated[int, Path(ge=0, le=1000)]) -> m.Peri
                 missing_before=before.get(row.signal),
                 shift_index=row.shift_index,
                 shifted=row.shifted,
+                readings_index=row.readings_index,
+                readings_shifted=row.readings_shifted,
+                measuring_changed=row.measuring_changed,
             )
             for row in rows
         ],
@@ -302,7 +270,14 @@ def export_parts(
 
 
 @router.get("/parts/{part_id}", tags=["parts"])
-def part_detail(db: Db, part_id: Annotated[int, Path(ge=1, le=2**31 - 1)]) -> m.PartDetail:
+def part_detail(
+    db: Db,
+    part_id: Annotated[int, Path(ge=1, le=2**31 - 1)],
+    usual: Annotated[
+        Literal["before", "whole"],
+        Query(description="Compare with earlier periods only, or with the whole record"),
+    ] = "before",
+) -> m.PartDetail:
     """One part: its score, the reasons for it, and how far each signal is from usual."""
     part = db.get(t.Part, part_id)
     if part is None:
@@ -314,7 +289,19 @@ def part_detail(db: Db, part_id: Annotated[int, Path(ge=1, le=2**31 - 1)]) -> m.
         .order_by(t.PartExplanation.position)
     )
     values = db.execute(
-        select(t.SignalStat, t.PartSignal.value)
+        select(
+            t.SignalStat.signal,
+            t.PartSignal.value,
+            *(
+                (t.SignalPeriod.usual_level, t.SignalPeriod.usual_spread)
+                if usual == "before"
+                else (t.SignalStat.passed_median, t.SignalStat.passed_spread)
+            ),
+        )
+        .join(
+            t.SignalPeriod,
+            (t.SignalPeriod.signal == t.SignalStat.signal) & (t.SignalPeriod.period == part.period),
+        )
         .outerjoin(
             t.PartSignal,
             (t.PartSignal.signal == t.SignalStat.signal) & (t.PartSignal.part_id == part_id),
@@ -323,16 +310,17 @@ def part_detail(db: Db, part_id: Annotated[int, Path(ge=1, le=2**31 - 1)]) -> m.
     )
     return m.PartDetail(
         caution=_caution(db),
+        usual=usual,
         part_id=part.part_id,
         tested_at=part.tested_at,
         failed=part.failed,
         period=part.period,
         score=_scored(score, part.tested_at, part.failed) if score else None,
         reasons=[m.Reason.model_validate(r) for r in reasons],
-        reasons_scale=_active_run(db).record["explanation_scale"],
+        reasons_scale=active_run(db).record["explanation_scale"],
         fingerprint=[
-            m.Deviation(signal=stat.signal, value=value, deviation=_deviation(stat, value))
-            for stat, value in values
+            m.Deviation(signal=signal, value=value, deviation=_deviation(value, level, spread))
+            for signal, value, level, spread in values
         ],
     )
 
@@ -340,7 +328,7 @@ def part_detail(db: Db, part_id: Annotated[int, Path(ge=1, le=2**31 - 1)]) -> m.
 @router.get("/model", tags=["model"])
 def model(db: Db) -> m.ModelDetail:
     """The chosen model, its published results, and how its scores held up."""
-    run = _active_run(db)
+    run = active_run(db)
     scored = _scored_frame(db)
     curve = capacity_curve(scored["risk"].to_numpy(), scored["failed"].to_numpy())
     health = [
@@ -448,15 +436,8 @@ def delete_scenario(db: Db, scenario_id: Annotated[int, Path(ge=1, le=2**31 - 1)
     db.commit()
 
 
-def _active_run(db: Session) -> t.ModelRun:
-    run = db.scalar(select(t.ModelRun).order_by(t.ModelRun.id.desc()).limit(1))
-    if run is None:
-        raise errors.problem(503, "No results are loaded yet. Run: python -m mqi.db")
-    return run
-
-
 def _links_check(db: Session) -> m.LinksCheck:
-    found = _active_run(db).record["links_check"]
+    found = active_run(db).record["links_check"]
     return m.LinksCheck(
         signals=found["signals"],
         parts=found["parts"],
@@ -472,7 +453,7 @@ def _links_check(db: Session) -> m.LinksCheck:
 
 
 def _caution(db: Session) -> m.Caution:
-    auc = m.Interval(**_active_run(db).record["holdout"]["chosen"]["roc_auc"])
+    auc = m.Interval(**active_run(db).record["holdout"]["chosen"]["roc_auc"])
     if auc.low > 0.5:
         message = "On parts it had never seen, the model did better than chance."
     else:
@@ -530,13 +511,13 @@ def _known_scorer(db: Session, scored_by: str) -> None:
         raise errors.problem(404, f"No parts were scored by {scored_by!r}.")
 
 
-def _deviation(stat: t.SignalStat, value: float | None) -> float | None:
-    if value is None or stat.passed_median is None or stat.passed_spread is None:
+def _deviation(value: float | None, level: float | None, spread: float | None) -> float | None:
+    if value is None or level is None or spread is None:
         return None
-    if stat.passed_spread == 0:
+    if spread == 0:
         # Most passed parts read the same, so any other value has no scale to be measured on.
-        return 0.0 if value == stat.passed_median else None
-    return (value - stat.passed_median) / stat.passed_spread
+        return 0.0 if value == level else None
+    return (value - level) / spread
 
 
 def _scored_frame(db: Session) -> pd.DataFrame:
@@ -575,6 +556,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         },
     )
     app.include_router(router)
+    app.include_router(explore.router)
     app.dependency_overrides[computing] = guard.RateLimit(COMPUTED_PER_MINUTE)
     errors.install(app)
     guard.install(app)

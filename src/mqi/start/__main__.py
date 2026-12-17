@@ -18,6 +18,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from mqi.analytics import __main__ as analytics
+from mqi.api import progress
 from mqi.config import Settings
 from mqi.data import __main__ as data
 from mqi.db import __main__ as db
@@ -60,6 +61,7 @@ def main(arguments: list[str] | None = None) -> int:
     current = fingerprint()
     prepared = marker.exists() and marker.read_text(encoding="utf-8") == current
     if prepared and results_loaded(settings):
+        progress.finish(settings.artifacts_dir)
         print("Everything is ready. Nothing to do.")
         return 0
     marker.unlink(missing_ok=True)
@@ -75,7 +77,9 @@ def main(arguments: list[str] | None = None) -> int:
     ]
     for number, (title, step) in enumerate(steps, start=1):
         print(f"[{number}/{len(steps)}] {title}", flush=True)
+        progress.write(settings.artifacts_dir, number, len(steps), title)
         if step() != 0:
+            progress.write(settings.artifacts_dir, number, len(steps), title, failed=True)
             if number == 1 and options.local_copy is not None:
                 print(
                     "With Docker, save secom.zip in deploy/local instead, and start again. "
@@ -84,6 +88,7 @@ def main(arguments: list[str] | None = None) -> int:
                 )
             return 1
     marker.write_text(current, encoding="utf-8")
+    progress.finish(settings.artifacts_dir)
     print("Everything is ready.")
     return 0
 
