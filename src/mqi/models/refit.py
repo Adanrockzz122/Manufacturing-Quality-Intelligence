@@ -50,7 +50,9 @@ def main() -> int:
     save_model(fitted, details, settings.artifacts_dir / "models" / "chosen")
     runs = settings.artifacts_dir / "runs"
     runs.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(PUBLISHED, runs / "holdout.json")
+    # The development results go with it, so that the two can always be shown together.
+    for name in (PUBLISHED.name, f"candidate_{record['chosen']}.json"):
+        shutil.copyfile(PUBLISHED.with_name(name), runs / name)
     print(f"{record['chosen']} fitted on {end} development parts. The holdout was not scored.")
     return 0
 

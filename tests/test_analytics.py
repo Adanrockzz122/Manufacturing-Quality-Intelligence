@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -7,6 +8,7 @@ import pytest
 
 from mqi.analytics import __main__ as command
 from mqi.analytics.__main__ import build_tables
+from mqi.analytics.health import calibration_groups
 from mqi.analytics.monitoring import (
     replay,
     shifted_signals,
@@ -17,6 +19,7 @@ from mqi.analytics.monitoring import (
 from mqi.analytics.queue import capacity_curve, inspection_queue
 from mqi.analytics.simulate import Assumptions, simulate
 from mqi.data import synthetic
+from mqi.data.columns import FAILED
 from mqi.data.convert import parts_path, write_table
 from mqi.data.periods import time_blocks
 from mqi.data.synthetic import synthetic_parts
@@ -199,3 +202,43 @@ def test_signal_shifts_agree_with_the_counts() -> None:
     each = signal_shifts(found)
     assert each.groupby("period")["shifted"].sum().to_dict() == counts["shifted"].to_dict()
     assert each.groupby("period").size().to_dict() == counts["compared"].to_dict()
+
+
+def test_calibration_groups_run_from_low_to_high_risk() -> None:
+    risk = np.repeat([0.5, 0.1, 0.3, 0.2, 0.4], 20)
+    failed = np.tile(np.arange(20), 5) < risk * 20
+    groups = calibration_groups(pd.DataFrame({"risk": risk, FAILED: failed}))
+    assert groups["parts"].tolist() == [20] * 5
+    assert groups["failures"].tolist() == [2, 4, 6, 8, 10]
+    np.testing.assert_allclose(groups["predicted"], groups["rate"])
+    assert ((groups["low"] < groups["rate"]) & (groups["rate"] < groups["high"])).all()
+
+
+def test_calibration_groups_stay_equal_when_risks_tie() -> None:
+    scored = pd.DataFrame({"risk": np.full(13, 0.1), FAILED: np.arange(13) == 0})
+    assert sorted(calibration_groups(scored)["parts"]) == [2, 2, 3, 3, 3]
+
+
+CASES = Path(__file__).parent / "simulator_cases.json"
+
+
+def simulator_cases() -> list[dict[str, Any]]:
+    """Results the interface's own arithmetic must match: frontend/src/features/simulator."""
+    policies = [
+        Assumptions(1000, 0.066, 0.2, 2, 10, 110),
+        Assumptions(250_000, 0.01, 0.05, 12.5, 300, 4_000),
+        Assumptions(1000, 0.05, 0.2, 10, 50, 60),
+        Assumptions(1000, 0.05, 0.2, 0, 10, 110),
+        Assumptions(1000, 0.05, 0.2, 3, 110, 10),
+        Assumptions(500, 0, 1, 1, 1, 2),
+    ]
+    return [simulate(policy, 0.3, 0.1, 0.5) for policy in policies]
+
+
+def test_shared_simulator_cases_are_current() -> None:
+    """If this fails on purpose, run: uv run python tests/test_analytics.py"""
+    assert json.loads(CASES.read_text(encoding="utf-8")) == simulator_cases()
+
+
+if __name__ == "__main__":
+    CASES.write_text(json.dumps(simulator_cases(), indent=2) + "\n", encoding="utf-8", newline="\n")

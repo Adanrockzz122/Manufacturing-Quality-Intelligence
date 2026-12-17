@@ -5,6 +5,7 @@ from collections.abc import Callable
 import numpy as np
 import pandas as pd
 
+from mqi.analytics.signals import failure_rates
 from mqi.data.columns import FAILED
 from mqi.models.metrics import Estimate, recall_at, roc_auc
 
@@ -30,6 +31,17 @@ def model_health(scored: pd.DataFrame, seed: int) -> pd.DataFrame:
             }
         )
     return pd.DataFrame(rows)
+
+
+def calibration_groups(scored: pd.DataFrame, groups: int = 5) -> pd.DataFrame:
+    """Predicted against actual failure rates, for equal groups from lowest to highest risk.
+
+    With few failures, each group's actual rate is uncertain, so it comes with an interval.
+    """
+    order = scored["risk"].rank(method="first")
+    group = ((order - 1) * groups // len(scored)).astype(int)
+    rates = failure_rates(scored, group)
+    return rates.assign(predicted=scored["risk"].groupby(group).mean())
 
 
 def recall_for_share(scored: pd.DataFrame, share: float, seed: int) -> Estimate:
