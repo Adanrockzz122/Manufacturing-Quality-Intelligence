@@ -2,7 +2,7 @@
 
 Shows how a production process drifts over time, which process signals moved with it, and how strongly each finding is supported.
 
-> **Status: data pipeline, analysis, model selection, database and API are complete. So are all six screens. It is not packaged for deployment yet.** The project also set out to predict failures. Its chosen model showed modest skill in validation and **none on the final holdout**, so risk scores are kept only as a marked experiment. See the [model card](docs/MODEL_CARD.md) and [progress](docs/PROGRESS.md).
+> **Status: data pipeline, analysis, model selection, database and API are complete. So are all six screens, and one command starts everything.** The project also set out to predict failures. Its chosen model showed modest skill in validation and **none on the final holdout**, so risk scores are kept only as a marked experiment. See the [model card](docs/MODEL_CARD.md) and [progress](docs/PROGRESS.md).
 
 ## What it will do
 
@@ -40,7 +40,17 @@ Shows how a production process drifts over time, which process signals moved wit
 | [Runbook](docs/RUNBOOK.md) | Rebuild the results and run the database |
 | [Workflow](docs/WORKFLOW.md) | Git, Trail-Code and Claude Code |
 
-## Set up
+## Run it
+
+With [Docker](https://docs.docker.com/get-started/get-docker/) installed:
+
+```powershell
+docker compose -f deploy/product.yaml up --build --wait
+```
+
+Then open <http://localhost:8080>. The first start takes about ten minutes: it downloads SECOM, rebuilds the published model and loads the database. Nothing is reachable from other computers. The [runbook](docs/RUNBOOK.md) covers stopping it, removing it, and starting without the download.
+
+## Develop it
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) 0.13.16 or a later 0.13 release. It downloads the right Python for this project and leaves any other Python alone.
 

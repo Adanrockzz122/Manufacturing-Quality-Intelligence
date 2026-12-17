@@ -17,6 +17,7 @@ One entry per decision. Newest last. Change a decision by adding an entry that s
 | D-011 | GitHub: public, `Manufacturing-Quality-Intelligence`, no-reply commit email | Accepted (owner); published 2026-12-17 |
 | D-012 | Adjust the evaluation for the falling failure rate | Accepted (owner, 2026-12-17) |
 | D-013 | How to position the product after the holdout result | Accepted (owner, 2026-12-17): option A, process monitoring |
+| D-014 | Run on one computer only, with no public demo | Accepted (owner, 2026-12-17) |
 
 ## D-002: One package, one frontend
 
@@ -125,3 +126,16 @@ The data, explanation, storage and API work in Batches 8 to 11 is needed for bot
 3. Every screen showing a risk score also shows the holdout result. This is part of the page, not a tooltip.
 4. Colour marks how far something sits from its usual range. Risk scores get no colour of their own, because a warm colour would suggest a confidence the evidence does not support.
 5. No analysis, criterion or published result changes.
+
+## D-014: Local only
+
+The product is delivered as something anyone can run on their own computer, not as a hosted site. A public site would cost money, and would need a login or the removal of saved scenarios, because anyone could delete them.
+
+| Choice | Why | Not chosen |
+|---|---|---|
+| One image serves the API and the interface | One address, one thing to build, scan and start | A separate web server in front: useful with many users, or for encryption |
+| A setup container prepares everything on the first start | Docker is the only requirement. The app itself can then run without permission to write | Shipping the data or the model: the repository commits neither |
+| The password is made inside Docker | Nothing to copy or leak, and no setup step | A `.env` file, which needs a tool to create it |
+| Only `localhost` is answered | Without a login, a web page elsewhere could otherwise reach the app through the visitor's browser | |
+
+To publish a demo later, decide who may write, add limits for each visitor, and serve it over HTTPS under an allowed name.
