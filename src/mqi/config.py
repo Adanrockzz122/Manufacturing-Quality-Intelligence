@@ -23,3 +23,8 @@ class Settings(BaseSettings):
     db_user: str = "mqi"
     # No default: a missing password should fail clearly, not connect by accident.
     db_password: SecretStr | None = None
+    # Used if there is no password above. Containers share the password this way.
+    db_password_file: Path | None = None
+
+    # The built interface. Without it, only the API is served.
+    web_dir: Path | None = None
