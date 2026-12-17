@@ -18,10 +18,10 @@ from mqi.data.columns import FAILED, PART_ID, SIGNALS, TESTED_AT
 from mqi.data.convert import parts_path
 from mqi.data.periods import time_blocks
 from mqi.db.ledger import ledger, published_league
-from mqi.db.tables import Analysis, Base, ModelRun, Scenario
+from mqi.db.tables import WRITTEN_BY_PEOPLE, Analysis, Base, ModelRun
 from mqi.models.manifest import describe_data
 
-KEPT = {Scenario.__tablename__}
+KEPT = set(WRITTEN_BY_PEOPLE)
 
 
 class LoadError(Exception):

@@ -6,6 +6,912 @@
     "version": "1.0.0"
   },
   "paths": {
+    "/api/me": {
+      "get": {
+        "tags": [
+          "people"
+        ],
+        "summary": "Me",
+        "description": "Whether sign-in is on, and who is signed in.",
+        "operationId": "me",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sign-in": {
+      "post": {
+        "tags": [
+          "people"
+        ],
+        "summary": "Sign In",
+        "description": "Start a session of twelve hours.",
+        "operationId": "sign_in",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sign-out": {
+      "post": {
+        "tags": [
+          "people"
+        ],
+        "summary": "Sign Out",
+        "description": "End the session on the server as well as in the browser.",
+        "operationId": "sign_out",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/records": {
+      "get": {
+        "tags": [
+          "workbench"
+        ],
+        "summary": "Records",
+        "description": "Everything written down that matches, latest change first.",
+        "operationId": "records",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "note",
+                    "case",
+                    "workspace",
+                    "stretch",
+                    "edition"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "name": "about",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 40,
+                  "pattern": "^[^\\x00-\\x1f]*$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "About"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "open",
+                    "closed"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 200,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Record"
+                  },
+                  "title": "Response Records"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "workbench"
+        ],
+        "summary": "Write Record",
+        "description": "Write something down.",
+        "operationId": "write_record",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Record"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/records/{record_id}": {
+      "get": {
+        "tags": [
+          "workbench"
+        ],
+        "summary": "One Record",
+        "description": "One note, case, workspace, stretch or edition.",
+        "operationId": "one_record",
+        "parameters": [
+          {
+            "name": "record_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Record Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Record"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "workbench"
+        ],
+        "summary": "Change Record",
+        "description": "Change it, unless someone else has changed it since it was read.",
+        "operationId": "change_record",
+        "parameters": [
+          {
+            "name": "record_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Record Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Record"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "workbench"
+        ],
+        "summary": "Remove Record",
+        "description": "Take it out of every list. Its history stays.",
+        "operationId": "remove_record",
+        "parameters": [
+          {
+            "name": "record_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Record Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/records/{record_id}/history": {
+      "get": {
+        "tags": [
+          "workbench"
+        ],
+        "summary": "Record History",
+        "description": "Every change, latest first. It stays after the record is removed.",
+        "operationId": "record_history",
+        "parameters": [
+          {
+            "name": "record_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Record Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Change"
+                  },
+                  "title": "Response Record History"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/editions": {
+      "post": {
+        "tags": [
+          "workbench"
+        ],
+        "summary": "Publish Edition",
+        "description": "Fix a report as it is now, and say what differs from the one before it.",
+        "operationId": "publish_edition",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Record"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pairs/{first}": {
+      "get": {
+        "tags": [
+          "comparing"
+        ],
+        "summary": "Compare Parts",
+        "description": "Two parts signal by signal, or one part and the passed parts of its period.",
+        "operationId": "compare_parts",
+        "parameters": [
+          {
+            "name": "first",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "First"
+            }
+          },
+          {
+            "name": "second",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 2147483647,
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Second"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pair"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/parts/{part_id}/neighbours": {
+      "get": {
+        "tags": [
+          "comparing"
+        ],
+        "summary": "Neighbours",
+        "description": "The parts most like this one, from around the same time, by one signal per family.",
+        "operationId": "neighbours",
+        "parameters": [
+          {
+            "name": "part_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Part Id"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 90,
+              "minimum": 1,
+              "default": 2,
+              "title": "Days"
+            }
+          },
+          {
+            "name": "show_results",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Show Results"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Neighbours"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/events/{event}/similar": {
+      "get": {
+        "tags": [
+          "comparing"
+        ],
+        "summary": "Similar Events",
+        "description": "Earlier events and cases that involved the same signals, most alike first.",
+        "operationId": "similar_events",
+        "parameters": [
+          {
+            "name": "event",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "title": "Event"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SimilarEvent"
+                  },
+                  "title": "Response Similar Events"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/health": {
       "get": {
         "tags": [
@@ -3086,6 +3992,28 @@
         "title": "About",
         "description": "What a figure rests on, so that it can be quoted with its source."
       },
+      "Action": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]*$",
+            "title": "Text"
+          },
+          "done": {
+            "type": "boolean",
+            "title": "Done",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "Action"
+      },
       "Agreement": {
         "properties": {
           "states": {
@@ -3291,6 +4219,73 @@
         ],
         "title": "CapacityPoint"
       },
+      "Case": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "case",
+            "title": "Kind",
+            "default": "case"
+          },
+          "question": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]*$",
+            "title": "Question"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceItem"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Evidence",
+            "default": []
+          },
+          "explanations": {
+            "items": {
+              "$ref": "#/components/schemas/Explanation"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Explanations",
+            "default": []
+          },
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/Action"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Actions",
+            "default": []
+          },
+          "decision": {
+            "type": "string",
+            "maxLength": 4000,
+            "pattern": "^[^\\x00-\\x08\\x0b-\\x1f]*$",
+            "title": "Decision",
+            "default": ""
+          },
+          "signature": {
+            "items": {
+              "type": "string",
+              "pattern": "^S\\d{3}$"
+            },
+            "type": "array",
+            "maxItems": 600,
+            "title": "Signature",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "title": "Case"
+      },
       "Caution": {
         "properties": {
           "message": {
@@ -3345,6 +4340,50 @@
           "claim"
         ],
         "title": "ChallengeRequest"
+      },
+      "Change": {
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          },
+          "by": {
+            "type": "string",
+            "title": "By"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "created",
+              "changed",
+              "removed"
+            ],
+            "title": "Action"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "at",
+          "by",
+          "action",
+          "version",
+          "title",
+          "status"
+        ],
+        "title": "Change"
       },
       "ChartAlarm": {
         "properties": {
@@ -3640,10 +4679,10 @@
       "Comparison": {
         "properties": {
           "reference": {
-            "$ref": "#/components/schemas/Stretch"
+            "$ref": "#/components/schemas/mqi__api__monitor__Stretch"
           },
           "now": {
-            "$ref": "#/components/schemas/Stretch"
+            "$ref": "#/components/schemas/mqi__api__monitor__Stretch"
           },
           "overlap": {
             "type": "boolean",
@@ -4087,6 +5126,87 @@
         ],
         "title": "Driver"
       },
+      "Edition": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "edition",
+            "title": "Kind",
+            "default": "edition"
+          },
+          "period": {
+            "type": "integer",
+            "title": "Period"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "data_sha256": {
+            "type": "string",
+            "title": "Data Sha256"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/ReportSection"
+            },
+            "type": "array",
+            "title": "Sections"
+          },
+          "changed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Changed",
+            "description": "What differs from the edition before it"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "period",
+          "version",
+          "data_sha256",
+          "sections",
+          "changed"
+        ],
+        "title": "Edition",
+        "description": "A report as it was on one day. It cannot be changed afterwards."
+      },
+      "EditionRequest": {
+        "properties": {
+          "period": {
+            "type": "integer",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Period"
+          },
+          "sections": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "failures",
+                "shifts",
+                "events",
+                "cases",
+                "notes",
+                "limits"
+              ]
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Sections"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "period",
+          "sections"
+        ],
+        "title": "EditionRequest"
+      },
       "ErrorDetail": {
         "properties": {
           "code": {
@@ -4270,6 +5390,71 @@
         ],
         "title": "Evidence",
         "description": "The chosen model on one set of parts, always compared only within time periods."
+      },
+      "EvidenceItem": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]*$",
+            "title": "Title"
+          },
+          "address": {
+            "type": "string",
+            "pattern": "^/[^/\\\\\\x00-\\x1f][^\\\\\\x00-\\x1f]{0,1500}$",
+            "title": "Address"
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 4000,
+            "pattern": "^[^\\x00-\\x08\\x0b-\\x1f]*$",
+            "title": "Summary",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "address"
+        ],
+        "title": "EvidenceItem"
+      },
+      "Explanation": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]*$",
+            "title": "Text"
+          },
+          "against": {
+            "type": "string",
+            "maxLength": 4000,
+            "pattern": "^[^\\x00-\\x08\\x0b-\\x1f]*$",
+            "title": "Against",
+            "default": ""
+          },
+          "standing": {
+            "type": "string",
+            "enum": [
+              "open",
+              "ruled out",
+              "supported"
+            ],
+            "title": "Standing",
+            "default": "open"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "Explanation",
+        "description": "A person's idea of why, and what would count against it. Never the product's."
       },
       "FailureMonitor": {
         "properties": {
@@ -4874,6 +6059,49 @@
         "title": "LinksCheck",
         "description": "Whether signals linked to failure in earlier parts still were in later ones."
       },
+      "Me": {
+        "properties": {
+          "sign_in": {
+            "type": "boolean",
+            "title": "Sign In",
+            "description": "Whether this product asks people to sign in"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "viewer",
+                  "engineer",
+                  "approver"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sign_in",
+          "name",
+          "role"
+        ],
+        "title": "Me"
+      },
       "Measurement": {
         "properties": {
           "part_id": {
@@ -5147,6 +6375,101 @@
         "title": "Moment",
         "description": "What was known at one checkpoint, and nothing later."
       },
+      "Neighbour": {
+        "properties": {
+          "part_id": {
+            "type": "integer",
+            "title": "Part Id"
+          },
+          "tested_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Tested At"
+          },
+          "distance": {
+            "type": "number",
+            "title": "Distance",
+            "description": "1 is the typical distance between parts of that time"
+          },
+          "failed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "part_id",
+          "tested_at",
+          "distance",
+          "failed"
+        ],
+        "title": "Neighbour"
+      },
+      "Neighbours": {
+        "properties": {
+          "part_id": {
+            "type": "integer",
+            "title": "Part Id"
+          },
+          "days": {
+            "type": "integer",
+            "title": "Days"
+          },
+          "candidates": {
+            "type": "integer",
+            "title": "Candidates"
+          },
+          "families": {
+            "type": "integer",
+            "title": "Families"
+          },
+          "nearest": {
+            "items": {
+              "$ref": "#/components/schemas/Neighbour"
+            },
+            "type": "array",
+            "title": "Nearest"
+          }
+        },
+        "type": "object",
+        "required": [
+          "part_id",
+          "days",
+          "candidates",
+          "families",
+          "nearest"
+        ],
+        "title": "Neighbours"
+      },
+      "Note": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "note",
+            "title": "Kind",
+            "default": "note"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 4000,
+            "pattern": "^[^\\x00-\\x08\\x0b-\\x1f]*$",
+            "title": "Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "Note"
+      },
       "Onset": {
         "properties": {
           "part": {
@@ -5309,6 +6632,106 @@
           "links_check"
         ],
         "title": "Overview"
+      },
+      "Pair": {
+        "properties": {
+          "first": {
+            "type": "integer",
+            "title": "First"
+          },
+          "second": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Second",
+            "description": "Empty when compared with passed parts of its period"
+          },
+          "against": {
+            "type": "string",
+            "title": "Against"
+          },
+          "apart": {
+            "type": "integer",
+            "title": "Apart",
+            "description": "Signals that differ by more than three spreads"
+          },
+          "usual_apart": {
+            "$ref": "#/components/schemas/Interval",
+            "description": "The same for random pairs made close in time"
+          },
+          "signals": {
+            "items": {
+              "$ref": "#/components/schemas/PairSignal"
+            },
+            "type": "array",
+            "title": "Signals"
+          }
+        },
+        "type": "object",
+        "required": [
+          "first",
+          "second",
+          "against",
+          "apart",
+          "usual_apart",
+          "signals"
+        ],
+        "title": "Pair"
+      },
+      "PairSignal": {
+        "properties": {
+          "signal": {
+            "type": "string",
+            "title": "Signal"
+          },
+          "first": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First"
+          },
+          "second": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Second"
+          },
+          "difference": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Difference",
+            "description": "In spreads of passed parts over the record"
+          }
+        },
+        "type": "object",
+        "required": [
+          "signal",
+          "first",
+          "second",
+          "difference"
+        ],
+        "title": "PairSignal"
       },
       "PartDetail": {
         "properties": {
@@ -5904,6 +7327,312 @@
         ],
         "title": "Reason"
       },
+      "Record": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "note",
+              "case",
+              "workspace",
+              "stretch",
+              "edition"
+            ],
+            "title": "Kind"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "about": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "About"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "closed"
+            ],
+            "title": "Status"
+          },
+          "content": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Note"
+              },
+              {
+                "$ref": "#/components/schemas/Case"
+              },
+              {
+                "$ref": "#/components/schemas/Workspace"
+              },
+              {
+                "$ref": "#/components/schemas/mqi__api__records__Stretch"
+              },
+              {
+                "$ref": "#/components/schemas/Edition"
+              }
+            ],
+            "title": "Content",
+            "discriminator": {
+              "propertyName": "kind",
+              "mapping": {
+                "case": "#/components/schemas/Case",
+                "edition": "#/components/schemas/Edition",
+                "note": "#/components/schemas/Note",
+                "stretch": "#/components/schemas/mqi__api__records__Stretch",
+                "workspace": "#/components/schemas/Workspace"
+              }
+            }
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "by": {
+            "type": "string",
+            "title": "By",
+            "description": "Empty unless sign-in is on"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "about",
+          "status",
+          "content",
+          "version",
+          "created_at",
+          "updated_at",
+          "by"
+        ],
+        "title": "Record"
+      },
+      "RecordRequest": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]*$",
+            "title": "Title"
+          },
+          "about": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(signal:S\\d{3}|part:\\d{1,10}|period:\\d{1,4}|event:\\d{1,4})$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "About"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "closed"
+            ],
+            "title": "Status",
+            "default": "open"
+          },
+          "content": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Note"
+              },
+              {
+                "$ref": "#/components/schemas/Case"
+              },
+              {
+                "$ref": "#/components/schemas/Workspace"
+              },
+              {
+                "$ref": "#/components/schemas/Stretch-Input"
+              }
+            ],
+            "title": "Content",
+            "discriminator": {
+              "propertyName": "kind",
+              "mapping": {
+                "case": "#/components/schemas/Case",
+                "note": "#/components/schemas/Note",
+                "stretch": "#/components/schemas/Stretch-Input",
+                "workspace": "#/components/schemas/Workspace"
+              }
+            }
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "content"
+        ],
+        "title": "RecordRequest"
+      },
+      "RecordUpdate": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]*$",
+            "title": "Title"
+          },
+          "about": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(signal:S\\d{3}|part:\\d{1,10}|period:\\d{1,4}|event:\\d{1,4})$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "About"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "closed"
+            ],
+            "title": "Status",
+            "default": "open"
+          },
+          "content": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Note"
+              },
+              {
+                "$ref": "#/components/schemas/Case"
+              },
+              {
+                "$ref": "#/components/schemas/Workspace"
+              },
+              {
+                "$ref": "#/components/schemas/Stretch-Input"
+              }
+            ],
+            "title": "Content",
+            "discriminator": {
+              "propertyName": "kind",
+              "mapping": {
+                "case": "#/components/schemas/Case",
+                "note": "#/components/schemas/Note",
+                "stretch": "#/components/schemas/Stretch-Input",
+                "workspace": "#/components/schemas/Workspace"
+              }
+            }
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version",
+            "description": "The version this change was made from"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "content",
+          "version"
+        ],
+        "title": "RecordUpdate"
+      },
+      "ReportSection": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "lines": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "table": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReportTable"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "title",
+          "lines"
+        ],
+        "title": "ReportSection"
+      },
+      "ReportTable": {
+        "properties": {
+          "head": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Head"
+          },
+          "rows": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Rows"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "head",
+          "rows"
+        ],
+        "title": "ReportTable"
+      },
       "Reproduction": {
         "properties": {
           "name": {
@@ -6369,6 +8098,31 @@
         ],
         "title": "Shift"
       },
+      "SignIn": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]*$",
+            "title": "Name"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 200,
+            "format": "password",
+            "title": "Password",
+            "writeOnly": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "password"
+        ],
+        "title": "SignIn"
+      },
       "Signal": {
         "properties": {
           "signal": {
@@ -6814,6 +8568,70 @@
         ],
         "title": "SignalShift"
       },
+      "SimilarEvent": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "case": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case"
+          },
+          "event": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event"
+          },
+          "shared": {
+            "type": "integer",
+            "title": "Shared"
+          },
+          "of": {
+            "type": "integer",
+            "title": "Of"
+          },
+          "by_chance": {
+            "type": "number",
+            "title": "By Chance",
+            "description": "Signals shared on average by unrelated events this size"
+          },
+          "p": {
+            "type": "number",
+            "title": "P"
+          },
+          "decision": {
+            "type": "string",
+            "title": "Decision"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "case",
+          "event",
+          "shared",
+          "of",
+          "by_chance",
+          "p",
+          "decision"
+        ],
+        "title": "SimilarEvent",
+        "description": "Something that happened before, and how much of it is the same."
+      },
       "SimulationRequest": {
         "properties": {
           "parts": {
@@ -7018,60 +8836,42 @@
         ],
         "title": "Status"
       },
-      "Stretch": {
+      "Stretch-Input": {
         "properties": {
-          "first_part": {
-            "type": "integer",
-            "title": "First Part"
-          },
-          "last_part": {
-            "type": "integer",
-            "title": "Last Part"
-          },
-          "start": {
+          "kind": {
             "type": "string",
-            "format": "date-time",
-            "title": "Start"
+            "const": "stretch",
+            "title": "Kind",
+            "default": "stretch"
           },
-          "end": {
+          "first": {
+            "type": "integer",
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "First"
+          },
+          "last": {
+            "type": "integer",
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Last"
+          },
+          "reason": {
             "type": "string",
-            "format": "date-time",
-            "title": "End"
-          },
-          "parts": {
-            "type": "integer",
-            "title": "Parts"
-          },
-          "failures": {
-            "type": "integer",
-            "title": "Failures"
-          },
-          "rate": {
-            "type": "number",
-            "title": "Rate"
-          },
-          "low": {
-            "type": "number",
-            "title": "Low"
-          },
-          "high": {
-            "type": "number",
-            "title": "High"
+            "maxLength": 4000,
+            "pattern": "^[^\\x00-\\x08\\x0b-\\x1f]*$",
+            "title": "Reason",
+            "default": ""
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
-          "first_part",
-          "last_part",
-          "start",
-          "end",
-          "parts",
-          "failures",
-          "rate",
-          "low",
-          "high"
+          "first",
+          "last"
         ],
-        "title": "Stretch"
+        "title": "Stretch",
+        "description": "A stretch of production that someone accepts as normal."
       },
       "Verdict": {
         "properties": {
@@ -7103,6 +8903,29 @@
           "answers"
         ],
         "title": "Verdict"
+      },
+      "View": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]*$",
+            "title": "Title"
+          },
+          "address": {
+            "type": "string",
+            "pattern": "^/[^/\\\\\\x00-\\x1f][^\\\\\\x00-\\x1f]{0,1500}$",
+            "title": "Address"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "address"
+        ],
+        "title": "View"
       },
       "Week": {
         "properties": {
@@ -7223,6 +9046,122 @@
           "furthest"
         ],
         "title": "WholeProcess"
+      },
+      "Workspace": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "workspace",
+            "title": "Kind",
+            "default": "workspace"
+          },
+          "views": {
+            "items": {
+              "$ref": "#/components/schemas/View"
+            },
+            "type": "array",
+            "maxItems": 30,
+            "title": "Views"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "views"
+        ],
+        "title": "Workspace"
+      },
+      "mqi__api__monitor__Stretch": {
+        "properties": {
+          "first_part": {
+            "type": "integer",
+            "title": "First Part"
+          },
+          "last_part": {
+            "type": "integer",
+            "title": "Last Part"
+          },
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "title": "End"
+          },
+          "parts": {
+            "type": "integer",
+            "title": "Parts"
+          },
+          "failures": {
+            "type": "integer",
+            "title": "Failures"
+          },
+          "rate": {
+            "type": "number",
+            "title": "Rate"
+          },
+          "low": {
+            "type": "number",
+            "title": "Low"
+          },
+          "high": {
+            "type": "number",
+            "title": "High"
+          }
+        },
+        "type": "object",
+        "required": [
+          "first_part",
+          "last_part",
+          "start",
+          "end",
+          "parts",
+          "failures",
+          "rate",
+          "low",
+          "high"
+        ],
+        "title": "Stretch"
+      },
+      "mqi__api__records__Stretch": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "stretch",
+            "title": "Kind",
+            "default": "stretch"
+          },
+          "first": {
+            "type": "integer",
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "First"
+          },
+          "last": {
+            "type": "integer",
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Last"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 4000,
+            "pattern": "^[^\\x00-\\x08\\x0b-\\x1f]*$",
+            "title": "Reason",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "first",
+          "last"
+        ],
+        "title": "Stretch",
+        "description": "A stretch of production that someone accepts as normal."
       }
     }
   }

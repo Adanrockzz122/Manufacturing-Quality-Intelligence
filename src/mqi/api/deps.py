@@ -46,13 +46,13 @@ class State:
             raise errors.problem(503, "The parts are not available here.") from error
 
     @cached_property
-    def values(self) -> np.ndarray:
+    def readings(self) -> np.ndarray:
         return self.parts[SIGNALS].to_numpy(dtype=float)
 
     @property
     def background(self) -> np.ndarray:
         """Parts that a linear model's explanation is relative to. Tree models ignore it."""
-        return self.values
+        return self.readings
 
     @cached_property
     def sceptic(self) -> Sceptic:
