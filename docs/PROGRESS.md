@@ -1,7 +1,7 @@
 # Progress
 
 **Current state:** [version 1.0.0](https://github.com/Adanrockzz122/Manufacturing-Quality-Intelligence/releases/tag/v1.0.0) is published. The 75 proposed features are being built in batches 18 to 25 (D-016). [FEATURE_STATUS.md](FEATURE_STATUS.md) lists each one.
-**Next:** Batch 21 in [the roadmap](IMPLEMENTATION_ROADMAP.md).
+**Next:** Batch 24 in [the roadmap](IMPLEMENTATION_ROADMAP.md).
 
 ---
 
@@ -690,3 +690,49 @@ No result, model or evaluation changed.
 - The alarm budget's table assumes independent readings with a bell shape. The screen says what really happens on this record beside it.
 - Checkpoints are about a week apart.
 - The first start takes about two minutes longer.
+
+## Batch 21: The evidence engine (2026-12-18)
+
+**Implemented:** M11, M12, M17, M22, L03, L06, L08, X01.
+
+- **The textbook multivariate chart flags 93% of unseen parts here.** Limits set on left-out parts flag 0.8%. Both are shown on the screen.
+- **No method beat the stability index** on planted faults, so it stays.
+- **A lapse:** the plan for that comparison was written before the run, but a style check refused the commit and the results were read before it went through. ANALYTICS.md and the ledger both say so. A plan now has to be in the log before a run starts.
+- Results can be worked out again inside the product, in a process of its own. Dated changes and events came out identical to nine digits.
+
+**Known limitations**
+
+- The sceptic handles two kinds of claim.
+- The whole-process chart treats a missing reading as usual, so it does not see a silent sensor.
+- Reproductions are forgotten when the product restarts.
+
+## Batch 22: The quality workbench (2026-12-18)
+
+**Implemented:** M08, M09, M10, M21, L07, L16, L17, X08.
+
+- **Notes, cases, saved views, accepted stretches and report editions** share one table. A reload never clears it. Every change is kept in a history that a database trigger refuses to alter, also for whoever runs the database commands by hand.
+- **A report edition is fixed on the server** from stored values, in fixed sentences, and says what differs from the one before.
+- **Sign-in is off unless someone turns it on.** With it on, nothing is read without an account. Passwords are stored with scrypt, and sessions only as hashes.
+- One page was wider than a phone in Firefox only. Columns in a grid may now shrink everywhere.
+
+**Known limitations**
+
+- Two people editing one case: the second is told to load it again. Nothing is merged.
+- There is no connection to a company's own sign-in, and no encryption. The product must stay on one computer.
+- Process memory compares signals only. With two events in SECOM it has little to remember.
+
+## Batch 23: Other data and plant tools (2026-12-18)
+
+**Implemented:** L05, L11, L12, L13, L14, L15, L18, X10, X11, X13.
+
+- **Any table of parts can be brought in** as a CSV file and gets the Monitoring screens. SECOM brought in this way gives the published shift counts exactly, and the same two events.
+- **The plant tools were checked against published examples:** the gauge study against the AIAG manual (four mean squares and three variance components), and fractional designs against Box, Hunter and Hunter (runs, resolution and balance).
+- I first remembered one of the published gauge figures wrongly (0.04588 for 0.04598). The pooled figure, also published, is only consistent with the second.
+- Simulated lines are labelled Simulated everywhere. They exist so that the fleet, traceability and private summaries can be shown, and describe no real plant.
+- A table brought in is worked out in a process of its own. Its first test showed that the process used another database: it now gets the app's own settings.
+
+**Known limitations**
+
+- Gauge studies, capability, traceability and the fleet cannot be shown on SECOM, which has no repeated readings, limits, machines or second line.
+- Live parts arrive through the API or a watched folder. There are no adapters for MQTT or OPC UA.
+- Plug-ins run inside the product. Only install ones you trust.

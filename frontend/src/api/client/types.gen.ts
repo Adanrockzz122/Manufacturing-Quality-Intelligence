@@ -35,6 +35,44 @@ export type About = {
 };
 
 /**
+ * AcceptedStretch
+ *
+ * A stretch of production that someone accepts as normal.
+ */
+export type AcceptedStretch = {
+    /**
+     * Kind
+     */
+    kind?: 'stretch';
+    /**
+     * First
+     */
+    first: number;
+    /**
+     * Last
+     */
+    last: number;
+    /**
+     * Reason
+     */
+    reason?: string;
+};
+
+/**
+ * Action
+ */
+export type Action = {
+    /**
+     * Text
+     */
+    text: string;
+    /**
+     * Done
+     */
+    done?: boolean;
+};
+
+/**
  * Agreement
  */
 export type Agreement = {
@@ -121,6 +159,16 @@ export type AlarmBudget = {
 };
 
 /**
+ * Body_preview
+ */
+export type BodyPreview = {
+    /**
+     * Csv
+     */
+    csv: string;
+};
+
+/**
  * BudgetChart
  */
 export type BudgetChart = {
@@ -169,6 +217,66 @@ export type CalibrationGroup = {
 };
 
 /**
+ * Capability
+ */
+export type Capability = {
+    /**
+     * Readings
+     */
+    readings: number;
+    /**
+     * Steady
+     */
+    steady: boolean;
+    /**
+     * Reasons
+     */
+    reasons: Array<string>;
+    /**
+     * Index
+     */
+    index: number | null;
+    /**
+     * Low
+     */
+    low: number | null;
+    /**
+     * High
+     */
+    high: number | null;
+    /**
+     * Outside
+     */
+    outside: number;
+    /**
+     * Middle
+     */
+    middle: number;
+    /**
+     * Bell Shaped
+     */
+    bell_shaped: boolean;
+};
+
+/**
+ * CapabilityRequest
+ */
+export type CapabilityRequest = {
+    /**
+     * Values
+     */
+    values: Array<number>;
+    /**
+     * Lower
+     */
+    lower?: number | null;
+    /**
+     * Upper
+     */
+    upper?: number | null;
+};
+
+/**
  * CapacityPoint
  */
 export type CapacityPoint = {
@@ -191,6 +299,40 @@ export type CapacityPoint = {
 };
 
 /**
+ * Case
+ */
+export type Case = {
+    /**
+     * Kind
+     */
+    kind?: 'case';
+    /**
+     * Question
+     */
+    question: string;
+    /**
+     * Evidence
+     */
+    evidence?: Array<EvidenceItem>;
+    /**
+     * Explanations
+     */
+    explanations?: Array<Explanation>;
+    /**
+     * Actions
+     */
+    actions?: Array<Action>;
+    /**
+     * Decision
+     */
+    decision?: string;
+    /**
+     * Signature
+     */
+    signature?: Array<string>;
+};
+
+/**
  * Caution
  *
  * What the final holdout showed. Sent with every risk, so it cannot be overlooked.
@@ -201,6 +343,54 @@ export type Caution = {
      */
     message: string;
     holdout_roc_auc: Interval;
+};
+
+/**
+ * ChallengeRequest
+ */
+export type ChallengeRequest = {
+    /**
+     * Signal
+     */
+    signal: string;
+    /**
+     * Claim
+     */
+    claim: 'differs' | 'shifted';
+    /**
+     * Period
+     */
+    period?: number | null;
+};
+
+/**
+ * Change
+ */
+export type Change = {
+    /**
+     * At
+     */
+    at: string;
+    /**
+     * By
+     */
+    by: string;
+    /**
+     * Action
+     */
+    action: 'created' | 'changed' | 'removed';
+    /**
+     * Version
+     */
+    version: number;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Status
+     */
+    status: string;
 };
 
 /**
@@ -286,6 +476,78 @@ export type Checkpoint = {
      * Events
      */
     events: Array<SeenEvent>;
+};
+
+/**
+ * Claim
+ */
+export type Claim = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Claim
+     */
+    claim: string;
+    /**
+     * Test
+     */
+    test: string;
+    /**
+     * Result
+     */
+    result: string;
+    /**
+     * Status
+     *
+     * Explored means it was noticed in the data, not predicted beforehand
+     */
+    status: 'held' | 'failed' | 'unclear' | 'explored';
+    /**
+     * Planned
+     *
+     * The commit that fixed the test before it was run
+     */
+    planned: string | null;
+    /**
+     * Record
+     */
+    record: string | null;
+    /**
+     * Consequence
+     */
+    consequence: string;
+    /**
+     * Screen
+     */
+    screen: string;
+};
+
+/**
+ * ColumnGuess
+ */
+export type ColumnGuess = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Kind
+     */
+    kind: 'number' | 'time' | 'text' | 'empty';
+    /**
+     * Distinct
+     */
+    distinct: number;
+    /**
+     * Empty
+     */
+    empty: number;
+    /**
+     * Examples
+     */
+    examples: Array<string>;
 };
 
 /**
@@ -468,6 +730,137 @@ export type DataQuality = {
 };
 
 /**
+ * Dataset
+ */
+export type Dataset = {
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Origin
+     */
+    origin: 'upload' | 'simulated' | 'live';
+    /**
+     * Status
+     */
+    status: 'waiting' | 'working' | 'ready' | 'failed';
+    /**
+     * Detail
+     */
+    detail: string;
+    /**
+     * Parts
+     */
+    parts: number;
+    /**
+     * Signals
+     */
+    signals: number;
+    /**
+     * Notes
+     */
+    notes: Array<string>;
+    /**
+     * Received At
+     */
+    received_at: string | null;
+    /**
+     * Late
+     */
+    late: number;
+    /**
+     * Repeated
+     */
+    repeated: number;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
+ * DatasetRequest
+ */
+export type DatasetRequest = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Csv
+     */
+    csv: string;
+    mapping: MappingRequest;
+};
+
+/**
+ * DatasetResult
+ */
+export type DatasetResult = {
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Origin
+     */
+    origin: 'upload' | 'simulated' | 'live';
+    /**
+     * Status
+     */
+    status: 'waiting' | 'working' | 'ready' | 'failed';
+    /**
+     * Detail
+     */
+    detail: string;
+    /**
+     * Parts
+     */
+    parts: number;
+    /**
+     * Signals
+     */
+    signals: number;
+    /**
+     * Notes
+     */
+    notes: Array<string>;
+    /**
+     * Received At
+     */
+    received_at: string | null;
+    /**
+     * Late
+     */
+    late: number;
+    /**
+     * Repeated
+     */
+    repeated: number;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Result
+     *
+     * The same shape for every table
+     */
+    result: {
+        [key: string]: unknown;
+    } | null;
+};
+
+/**
  * DatedChange
  */
 export type DatedChange = {
@@ -620,6 +1013,94 @@ export type Driver = {
 };
 
 /**
+ * Edition
+ *
+ * A report as it was on one day. It cannot be changed afterwards.
+ */
+export type Edition = {
+    /**
+     * Kind
+     */
+    kind?: 'edition';
+    /**
+     * Period
+     */
+    period: number;
+    /**
+     * Version
+     */
+    version: string;
+    /**
+     * Data Sha256
+     */
+    data_sha256: string;
+    /**
+     * Sections
+     */
+    sections: Array<ReportSection>;
+    /**
+     * Changed
+     *
+     * What differs from the edition before it
+     */
+    changed: Array<string>;
+};
+
+/**
+ * EditionRequest
+ */
+export type EditionRequest = {
+    /**
+     * Period
+     */
+    period: number;
+    /**
+     * Sections
+     */
+    sections: Array<'failures' | 'shifts' | 'events' | 'cases' | 'notes' | 'limits'>;
+};
+
+/**
+ * Effect
+ */
+export type Effect = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Effect
+     */
+    effect: number;
+    /**
+     * Low
+     */
+    low: number;
+    /**
+     * High
+     */
+    high: number;
+};
+
+/**
+ * EffectsRequest
+ */
+export type EffectsRequest = {
+    /**
+     * Names
+     */
+    names: Array<string>;
+    /**
+     * Settings
+     */
+    settings: Array<Array<number>>;
+    /**
+     * Response
+     */
+    response: Array<number>;
+};
+
+/**
  * ErrorDetail
  */
 export type ErrorDetail = {
@@ -745,6 +1226,62 @@ export type Evidence = {
 };
 
 /**
+ * EvidenceItem
+ */
+export type EvidenceItem = {
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Address
+     */
+    address: string;
+    /**
+     * Summary
+     */
+    summary?: string;
+};
+
+/**
+ * Explanation
+ *
+ * A person's idea of why, and what would count against it. Never the product's.
+ */
+export type Explanation = {
+    /**
+     * Text
+     */
+    text: string;
+    /**
+     * Against
+     */
+    against?: string;
+    /**
+     * Standing
+     */
+    standing?: 'open' | 'ruled out' | 'supported';
+};
+
+/**
+ * Factor
+ */
+export type Factor = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Low
+     */
+    low: number;
+    /**
+     * High
+     */
+    high: number;
+};
+
+/**
  * FailureMonitor
  */
 export type FailureMonitor = {
@@ -786,6 +1323,42 @@ export type FailureMonitor = {
      * As they would have rung, looking only backwards
      */
     alarms: Array<Alarm>;
+};
+
+/**
+ * FalseAlarmCheck
+ */
+export type FalseAlarmCheck = {
+    /**
+     * Textbook
+     */
+    textbook: number;
+    /**
+     * Honest
+     */
+    honest: number;
+};
+
+/**
+ * FalseAlarms
+ */
+export type FalseAlarms = {
+    /**
+     * Detector
+     */
+    detector: string;
+    /**
+     * Rate
+     */
+    rate: number;
+    /**
+     * Low
+     */
+    low: number;
+    /**
+     * High
+     */
+    high: number;
 };
 
 /**
@@ -845,6 +1418,20 @@ export type Family = {
 };
 
 /**
+ * FamilyShare
+ */
+export type FamilyShare = {
+    /**
+     * Signal
+     */
+    signal: string;
+    /**
+     * Share
+     */
+    share: number;
+};
+
+/**
  * Finding
  */
 export type Finding = {
@@ -867,6 +1454,54 @@ export type Finding = {
 };
 
 /**
+ * Fleet
+ */
+export type Fleet = {
+    /**
+     * Lines
+     */
+    lines: Array<Line>;
+    /**
+     * Overall
+     */
+    overall: number;
+    /**
+     * Events
+     */
+    events: Array<SharedEvent>;
+    /**
+     * Budget
+     */
+    budget: number;
+    /**
+     * Private
+     */
+    private: Array<PrivateSummary>;
+};
+
+/**
+ * FurthestPart
+ */
+export type FurthestPart = {
+    /**
+     * Part
+     */
+    part: number;
+    /**
+     * Date
+     */
+    date: string;
+    /**
+     * Distance
+     */
+    distance: number;
+    /**
+     * Families
+     */
+    families: Array<FamilyShare>;
+};
+
+/**
  * Gap
  */
 export type Gap = {
@@ -886,6 +1521,54 @@ export type Gap = {
      * Next Part
      */
     next_part: number;
+};
+
+/**
+ * GaugeRequest
+ *
+ * Readings by part, then operator, then repeat.
+ */
+export type GaugeRequest = {
+    /**
+     * Readings
+     */
+    readings: Array<Array<Array<number>>>;
+};
+
+/**
+ * GaugeStudy
+ */
+export type GaugeStudy = {
+    /**
+     * Shares
+     */
+    shares: Array<Share>;
+    /**
+     * Groups
+     *
+     * Groups of parts the gauge can tell apart
+     */
+    groups: number;
+    /**
+     * P Interaction
+     */
+    p_interaction: number;
+    /**
+     * Repeatability
+     */
+    repeatability: number;
+    /**
+     * Operator
+     */
+    operator: number;
+    /**
+     * Interaction
+     */
+    interaction: number;
+    /**
+     * Part
+     */
+    part: number;
 };
 
 /**
@@ -927,6 +1610,28 @@ export type Health = {
 };
 
 /**
+ * Intake
+ */
+export type Intake = {
+    /**
+     * Accepted
+     */
+    accepted: number;
+    /**
+     * Repeated
+     */
+    repeated: number;
+    /**
+     * Late
+     */
+    late: number;
+    /**
+     * Parts
+     */
+    parts: number;
+};
+
+/**
  * Interval
  */
 export type Interval = {
@@ -942,6 +1647,48 @@ export type Interval = {
      * High
      */
     high: number;
+};
+
+/**
+ * Kept
+ */
+export type Kept = {
+    /**
+     * Strictness
+     */
+    strictness: number;
+    /**
+     * Kept
+     */
+    kept: number;
+    /**
+     * Dropped
+     */
+    dropped: number;
+    /**
+     * Follows
+     *
+     * Median rank correlation with the stand-in, later
+     */
+    follows: number | null;
+    /**
+     * Follows Low
+     *
+     * The tenth of dropped signals that follow least
+     */
+    follows_low: number | null;
+    /**
+     * Changes
+     *
+     * Dated changes of the dropped signals
+     */
+    changes: number;
+    /**
+     * Caught
+     *
+     * Of those, how many the stand-in shows within 28 parts
+     */
+    caught: number;
 };
 
 /**
@@ -968,6 +1715,170 @@ export type KnownRate = {
      * High
      */
     high: number;
+};
+
+/**
+ * League
+ */
+export type League = {
+    /**
+     * Trials
+     */
+    trials: number;
+    /**
+     * Rate
+     */
+    rate: number;
+    /**
+     * Reference
+     */
+    reference: number;
+    /**
+     * Signals
+     */
+    signals: number;
+    /**
+     * Faults
+     */
+    faults: {
+        [key: string]: string;
+    };
+    /**
+     * False Alarms
+     */
+    false_alarms: Array<FalseAlarms>;
+    /**
+     * Results
+     */
+    results: Array<LeagueRow>;
+};
+
+/**
+ * LeagueRow
+ */
+export type LeagueRow = {
+    /**
+     * Detector
+     */
+    detector: string;
+    /**
+     * Fault
+     */
+    fault: string;
+    /**
+     * Size
+     */
+    size: number;
+    /**
+     * Parts
+     */
+    parts: number;
+    /**
+     * Found
+     */
+    found: number;
+    /**
+     * Low
+     */
+    low: number;
+    /**
+     * High
+     */
+    high: number;
+};
+
+/**
+ * Ledger
+ */
+export type Ledger = {
+    /**
+     * Claims
+     */
+    claims: Array<Claim>;
+};
+
+/**
+ * Lesson
+ *
+ * Made from random numbers. Nothing here describes SECOM.
+ */
+export type Lesson = {
+    /**
+     * Seed
+     */
+    seed: number;
+    /**
+     * Searching
+     */
+    searching: Array<Safeguard>;
+    later: SecondLook;
+    /**
+     * Chosen Outside
+     */
+    chosen_outside: number;
+    /**
+     * Chosen Inside
+     */
+    chosen_inside: number;
+    /**
+     * Peeked
+     */
+    peeked: Array<number>;
+    /**
+     * First Look
+     */
+    first_look: number;
+};
+
+/**
+ * Line
+ */
+export type Line = {
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Simulated
+     */
+    simulated: boolean;
+    /**
+     * Parts
+     */
+    parts: number;
+    /**
+     * Failures
+     */
+    failures: number;
+    /**
+     * Rate
+     */
+    rate: number;
+    /**
+     * Shrunken
+     */
+    shrunken: number;
+    /**
+     * Low
+     */
+    low: number;
+    /**
+     * High
+     */
+    high: number;
+    /**
+     * Own Weight
+     */
+    own_weight: number;
+    /**
+     * Latest Shifted
+     */
+    latest_shifted: number | null;
+    latest_expected: Interval | null;
 };
 
 /**
@@ -1005,6 +1916,56 @@ export type LinksCheck = {
 };
 
 /**
+ * MappingRequest
+ */
+export type MappingRequest = {
+    /**
+     * Time
+     */
+    time: string;
+    /**
+     * Signals
+     */
+    signals: Array<string>;
+    /**
+     * Result
+     */
+    result?: string | null;
+    /**
+     * Failed Value
+     */
+    failed_value?: string | null;
+    /**
+     * Part
+     */
+    part?: string | null;
+    /**
+     * Traces
+     */
+    traces?: Array<string>;
+};
+
+/**
+ * Me
+ */
+export type Me = {
+    /**
+     * Sign In
+     *
+     * Whether this product asks people to sign in
+     */
+    sign_in: boolean;
+    /**
+     * Name
+     */
+    name: string | null;
+    /**
+     * Role
+     */
+    role: 'viewer' | 'engineer' | 'approver' | null;
+};
+
+/**
  * Measurement
  */
 export type Measurement = {
@@ -1024,6 +1985,42 @@ export type Measurement = {
      * Value
      */
     value: number;
+};
+
+/**
+ * Method
+ */
+export type Method = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Source
+     *
+     * Built in, or the package it came from
+     */
+    source: string;
+    /**
+     * Examined
+     */
+    examined: boolean;
+    /**
+     * False Alarms
+     */
+    false_alarms: number | null;
+    /**
+     * Found
+     *
+     * Share of planted faults found, over every case
+     */
+    found: number | null;
+    /**
+     * Found In Use
+     *
+     * The same for the method in use
+     */
+    found_in_use: number | null;
 };
 
 /**
@@ -1179,6 +2176,70 @@ export type Moment = {
 };
 
 /**
+ * Neighbour
+ */
+export type Neighbour = {
+    /**
+     * Part Id
+     */
+    part_id: number;
+    /**
+     * Tested At
+     */
+    tested_at: string;
+    /**
+     * Distance
+     *
+     * 1 is the typical distance between parts of that time
+     */
+    distance: number;
+    /**
+     * Failed
+     */
+    failed: boolean | null;
+};
+
+/**
+ * Neighbours
+ */
+export type Neighbours = {
+    /**
+     * Part Id
+     */
+    part_id: number;
+    /**
+     * Days
+     */
+    days: number;
+    /**
+     * Candidates
+     */
+    candidates: number;
+    /**
+     * Families
+     */
+    families: number;
+    /**
+     * Nearest
+     */
+    nearest: Array<Neighbour>;
+};
+
+/**
+ * Note
+ */
+export type Note = {
+    /**
+     * Kind
+     */
+    kind?: 'note';
+    /**
+     * Text
+     */
+    text: string;
+};
+
+/**
  * Onset
  *
  * A dated change. The range is where the date would fall in resampled data, 95%.
@@ -1291,6 +2352,64 @@ export type Overview = {
      */
     linked_signals: Array<Signal>;
     links_check: LinksCheck;
+};
+
+/**
+ * Pair
+ */
+export type Pair = {
+    /**
+     * First
+     */
+    first: number;
+    /**
+     * Second
+     *
+     * Empty when compared with passed parts of its period
+     */
+    second: number | null;
+    /**
+     * Against
+     */
+    against: string;
+    /**
+     * Apart
+     *
+     * Signals that differ by more than three spreads
+     */
+    apart: number;
+    /**
+     * The same for random pairs made close in time
+     */
+    usual_apart: Interval;
+    /**
+     * Signals
+     */
+    signals: Array<PairSignal>;
+};
+
+/**
+ * PairSignal
+ */
+export type PairSignal = {
+    /**
+     * Signal
+     */
+    signal: string;
+    /**
+     * First
+     */
+    first: number | null;
+    /**
+     * Second
+     */
+    second: number | null;
+    /**
+     * Difference
+     *
+     * In spreads of passed parts over the record
+     */
+    difference: number | null;
 };
 
 /**
@@ -1484,6 +2603,174 @@ export type Plan = {
 };
 
 /**
+ * PlanRequest
+ */
+export type PlanRequest = {
+    /**
+     * Factors
+     */
+    factors: Array<Factor>;
+    /**
+     * Design
+     */
+    design?: 'full' | 'half' | 'quarter' | 'screening' | 'response';
+    /**
+     * Repeats
+     */
+    repeats?: number;
+    /**
+     * Centres
+     */
+    centres?: number;
+    /**
+     * Blocks
+     */
+    blocks?: number;
+    /**
+     * Effect
+     *
+     * In spreads of the noise
+     */
+    effect?: number;
+    /**
+     * Seed
+     */
+    seed?: number;
+};
+
+/**
+ * PlantedFault
+ *
+ * Semi-synthetic: real runs of one signal in a random order, with a planted change.
+ */
+export type PlantedFault = {
+    /**
+     * Signal
+     */
+    signal: string;
+    /**
+     * Values
+     */
+    values: Array<number>;
+    /**
+     * Planted At
+     */
+    planted_at: number;
+    /**
+     * Found At
+     *
+     * Empty if the strongest change could be chance
+     */
+    found_at: number | null;
+    /**
+     * Strongest At
+     */
+    strongest_at: number;
+    /**
+     * P
+     */
+    p: number;
+};
+
+/**
+ * Power
+ */
+export type Power = {
+    /**
+     * Auc
+     */
+    auc: number;
+    /**
+     * Failure Rate
+     */
+    failure_rate: number;
+    /**
+     * Failures Needed
+     */
+    failures_needed: number;
+    /**
+     * Parts Needed
+     */
+    parts_needed: number;
+    /**
+     * Margin
+     *
+     * Half the width of the 95% interval with that many failures
+     */
+    margin: number;
+    /**
+     * Curve
+     */
+    curve: Array<PowerPoint>;
+    /**
+     * Holdout Failures
+     */
+    holdout_failures: number;
+    /**
+     * Holdout Chance
+     *
+     * What the published final test could have confirmed
+     */
+    holdout_chance: number;
+};
+
+/**
+ * PowerPoint
+ */
+export type PowerPoint = {
+    /**
+     * Failures
+     */
+    failures: number;
+    /**
+     * Chance
+     */
+    chance: number;
+};
+
+/**
+ * Preview
+ */
+export type Preview = {
+    /**
+     * Rows
+     */
+    rows: number;
+    /**
+     * Columns
+     */
+    columns: Array<ColumnGuess>;
+};
+
+/**
+ * PrivateSummary
+ *
+ * What one line could pass on without revealing any single part.
+ */
+export type PrivateSummary = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Parts
+     */
+    parts: number;
+    /**
+     * Failures
+     */
+    failures: number;
+    /**
+     * Rate
+     */
+    rate: number;
+    /**
+     * Noise
+     */
+    noise: number;
+};
+
+/**
  * Progress
  */
 export type Progress = {
@@ -1507,6 +2794,24 @@ export type Progress = {
      * Failed
      */
     failed: boolean;
+};
+
+/**
+ * Question
+ */
+export type Question = {
+    /**
+     * Question
+     */
+    question: string;
+    /**
+     * Reading
+     */
+    reading: 'holds' | 'fails' | 'unclear';
+    /**
+     * Answer
+     */
+    answer: string;
 };
 
 /**
@@ -1574,6 +2879,30 @@ export type RateChange = {
 };
 
 /**
+ * Reading
+ */
+export type Reading = {
+    /**
+     * Time
+     */
+    time: string;
+    /**
+     * Values
+     */
+    values: {
+        [key: string]: unknown | number | null;
+    };
+    /**
+     * Result
+     */
+    result?: string | null;
+    /**
+     * Name
+     */
+    name?: string | null;
+};
+
+/**
  * Reason
  */
 export type Reason = {
@@ -1589,6 +2918,215 @@ export type Reason = {
      * Contribution
      */
     contribution: number;
+};
+
+/**
+ * Record
+ */
+export type Record = {
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Kind
+     */
+    kind: 'note' | 'case' | 'workspace' | 'stretch' | 'edition';
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * About
+     */
+    about: string | null;
+    /**
+     * Status
+     */
+    status: 'open' | 'closed';
+    /**
+     * Content
+     */
+    content: ({
+        kind: 'note';
+    } & Note) | ({
+        kind: 'case';
+    } & Case) | ({
+        kind: 'workspace';
+    } & Workspace) | ({
+        kind: 'stretch';
+    } & AcceptedStretch) | ({
+        kind: 'edition';
+    } & Edition);
+    /**
+     * Version
+     */
+    version: number;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+    /**
+     * By
+     *
+     * Empty unless sign-in is on
+     */
+    by: string;
+};
+
+/**
+ * RecordRequest
+ */
+export type RecordRequest = {
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * About
+     */
+    about?: string | null;
+    /**
+     * Status
+     */
+    status?: 'open' | 'closed';
+    /**
+     * Content
+     */
+    content: ({
+        kind: 'note';
+    } & Note) | ({
+        kind: 'case';
+    } & Case) | ({
+        kind: 'workspace';
+    } & Workspace) | ({
+        kind: 'stretch';
+    } & AcceptedStretch);
+};
+
+/**
+ * RecordUpdate
+ */
+export type RecordUpdate = {
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * About
+     */
+    about?: string | null;
+    /**
+     * Status
+     */
+    status?: 'open' | 'closed';
+    /**
+     * Content
+     */
+    content: ({
+        kind: 'note';
+    } & Note) | ({
+        kind: 'case';
+    } & Case) | ({
+        kind: 'workspace';
+    } & Workspace) | ({
+        kind: 'stretch';
+    } & AcceptedStretch);
+    /**
+     * Version
+     *
+     * The version this change was made from
+     */
+    version: number;
+};
+
+/**
+ * Reduction
+ */
+export type Reduction = {
+    /**
+     * Signals
+     */
+    signals: number;
+    /**
+     * Constant
+     */
+    constant: number;
+    /**
+     * Varying
+     */
+    varying: number;
+    /**
+     * Earlier Parts
+     */
+    earlier_parts: number;
+    /**
+     * Rows
+     */
+    rows: Array<Kept>;
+};
+
+/**
+ * ReportSection
+ */
+export type ReportSection = {
+    /**
+     * Key
+     */
+    key: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Lines
+     */
+    lines: Array<string>;
+    table?: ReportTable | null;
+};
+
+/**
+ * ReportTable
+ */
+export type ReportTable = {
+    /**
+     * Head
+     */
+    head: Array<string>;
+    /**
+     * Rows
+     */
+    rows: Array<Array<string>>;
+};
+
+/**
+ * Reproduction
+ */
+export type Reproduction = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * About
+     */
+    about: string;
+    /**
+     * State
+     */
+    state: 'idle' | 'waiting' | 'running' | 'matches' | 'differs' | 'failed';
+    /**
+     * Detail
+     */
+    detail: string;
 };
 
 /**
@@ -1687,6 +3225,68 @@ export type RuleRequest = {
      * Watch
      */
     watch?: 'readings' | 'measuring';
+};
+
+/**
+ * Run
+ */
+export type Run = {
+    /**
+     * Run
+     */
+    run: number;
+    /**
+     * Block
+     */
+    block: number;
+    /**
+     * Settings
+     */
+    settings: Array<number>;
+};
+
+/**
+ * RunSheet
+ */
+export type RunSheet = {
+    /**
+     * Runs
+     */
+    runs: Array<Run>;
+    /**
+     * Resolution
+     *
+     * None means that nothing is mixed up
+     */
+    resolution: number | null;
+    /**
+     * Mixed Up
+     */
+    mixed_up: Array<Array<string>>;
+    /**
+     * Chance
+     *
+     * Of finding a change of the given size in one factor
+     */
+    chance: number;
+};
+
+/**
+ * Safeguard
+ */
+export type Safeguard = {
+    /**
+     * Safeguard
+     */
+    safeguard: 'none' | 'tries' | 'calendar';
+    /**
+     * Found
+     */
+    found: number;
+    /**
+     * Of
+     */
+    of: number;
 };
 
 /**
@@ -1797,6 +3397,24 @@ export type ScoredPart = {
 };
 
 /**
+ * SecondLook
+ */
+export type SecondLook = {
+    /**
+     * Signal
+     */
+    signal: string;
+    /**
+     * Before
+     */
+    before: number;
+    /**
+     * After
+     */
+    after: number;
+};
+
+/**
  * SeenEvent
  */
 export type SeenEvent = {
@@ -1816,6 +3434,46 @@ export type SeenEvent = {
      * Limit
      */
     limit: number;
+};
+
+/**
+ * Share
+ */
+export type Share = {
+    /**
+     * Source
+     */
+    source: 'gauge' | 'equipment' | 'operators' | 'parts';
+    /**
+     * Share
+     */
+    share: number;
+    /**
+     * Low
+     */
+    low: number;
+    /**
+     * High
+     */
+    high: number;
+};
+
+/**
+ * SharedEvent
+ */
+export type SharedEvent = {
+    /**
+     * Date
+     */
+    date: string;
+    /**
+     * Lines
+     */
+    lines: Array<string>;
+    /**
+     * Shared
+     */
+    shared: boolean;
 };
 
 /**
@@ -1842,6 +3500,16 @@ export type Shift = {
      * Worst
      */
     worst: Array<string>;
+};
+
+/**
+ * SignIn
+ */
+export type SignIn = {
+    /**
+     * Name
+     */
+    name: string;
 };
 
 /**
@@ -2024,6 +3692,24 @@ export type SignalPeriod = {
 };
 
 /**
+ * SignalSeries
+ */
+export type SignalSeries = {
+    /**
+     * Signal
+     */
+    signal: string;
+    /**
+     * Points
+     */
+    points: Array<[
+        number,
+        string,
+        number
+    ]>;
+};
+
+/**
  * SignalShift
  */
 export type SignalShift = {
@@ -2069,6 +3755,48 @@ export type SignalShift = {
      * Measured on a share of parts that differs by more than 10 points
      */
     measuring_changed: boolean | null;
+};
+
+/**
+ * SimilarEvent
+ *
+ * Something that happened before, and how much of it is the same.
+ */
+export type SimilarEvent = {
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Case
+     */
+    case: number | null;
+    /**
+     * Event
+     */
+    event: number | null;
+    /**
+     * Shared
+     */
+    shared: number;
+    /**
+     * Of
+     */
+    of: number;
+    /**
+     * By Chance
+     *
+     * Signals shared on average by unrelated events this size
+     */
+    by_chance: number;
+    /**
+     * P
+     */
+    p: number;
+    /**
+     * Decision
+     */
+    decision: string;
 };
 
 /**
@@ -2244,6 +3972,42 @@ export type Stretch = {
 };
 
 /**
+ * Verdict
+ */
+export type Verdict = {
+    /**
+     * Claim
+     */
+    claim: string;
+    /**
+     * Verdict
+     */
+    verdict: string;
+    /**
+     * Survived
+     */
+    survived: boolean;
+    /**
+     * Answers
+     */
+    answers: Array<Question>;
+};
+
+/**
+ * View
+ */
+export type View = {
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Address
+     */
+    address: string;
+};
+
+/**
  * Week
  */
 export type Week = {
@@ -2271,6 +4035,73 @@ export type Week = {
      * Week
      */
     week: string;
+};
+
+/**
+ * WholePoint
+ */
+export type WholePoint = {
+    /**
+     * Part
+     */
+    part: number;
+    /**
+     * Date
+     */
+    date: string;
+    /**
+     * Fixed
+     *
+     * Distance from the first parts, as a multiple of the limit
+     */
+    fixed: number;
+    /**
+     * Moving
+     *
+     * The same against the parts just before
+     */
+    moving: number | null;
+};
+
+/**
+ * WholeProcess
+ */
+export type WholeProcess = {
+    /**
+     * Families
+     */
+    families: number;
+    /**
+     * Reference
+     */
+    reference: number;
+    /**
+     * Rate
+     */
+    rate: number;
+    false_alarms: FalseAlarmCheck;
+    /**
+     * Points
+     */
+    points: Array<WholePoint>;
+    /**
+     * Furthest
+     */
+    furthest: Array<FurthestPart>;
+};
+
+/**
+ * Workspace
+ */
+export type Workspace = {
+    /**
+     * Kind
+     */
+    kind?: 'workspace';
+    /**
+     * Views
+     */
+    views: Array<View>;
 };
 
 /**
@@ -2312,6 +4143,20 @@ export type OverviewWritable = {
      */
     linked_signals: Array<SignalWritable>;
     links_check: LinksCheck;
+};
+
+/**
+ * SignIn
+ */
+export type SignInWritable = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Password
+     */
+    password: string;
 };
 
 /**
@@ -2424,6 +4269,1161 @@ export type SignalPageWritable = {
      */
     items: Array<SignalWritable>;
 };
+
+export type MeData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/me';
+};
+
+export type MeErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type MeError = MeErrors[keyof MeErrors];
+
+export type MeResponses = {
+    /**
+     * Successful Response
+     */
+    200: Me;
+};
+
+export type MeResponse = MeResponses[keyof MeResponses];
+
+export type SignInData = {
+    body: SignInWritable;
+    path?: never;
+    query?: never;
+    url: '/api/sign-in';
+};
+
+export type SignInErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type SignInError = SignInErrors[keyof SignInErrors];
+
+export type SignInResponses = {
+    /**
+     * Successful Response
+     */
+    200: Me;
+};
+
+export type SignInResponse = SignInResponses[keyof SignInResponses];
+
+export type SignOutData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/sign-out';
+};
+
+export type SignOutErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type SignOutError = SignOutErrors[keyof SignOutErrors];
+
+export type SignOutResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type SignOutResponse = SignOutResponses[keyof SignOutResponses];
+
+export type RecordsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Kind
+         */
+        kind?: 'note' | 'case' | 'workspace' | 'stretch' | 'edition' | null;
+        /**
+         * About
+         */
+        about?: string | null;
+        /**
+         * Status
+         */
+        status?: 'open' | 'closed' | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/records';
+};
+
+export type RecordsErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type RecordsError = RecordsErrors[keyof RecordsErrors];
+
+export type RecordsResponses = {
+    /**
+     * Response Records
+     *
+     * Successful Response
+     */
+    200: Array<Record>;
+};
+
+export type RecordsResponse = RecordsResponses[keyof RecordsResponses];
+
+export type WriteRecordData = {
+    body: RecordRequest;
+    path?: never;
+    query?: never;
+    url: '/api/records';
+};
+
+export type WriteRecordErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type WriteRecordError = WriteRecordErrors[keyof WriteRecordErrors];
+
+export type WriteRecordResponses = {
+    /**
+     * Successful Response
+     */
+    201: Record;
+};
+
+export type WriteRecordResponse = WriteRecordResponses[keyof WriteRecordResponses];
+
+export type RemoveRecordData = {
+    body?: never;
+    path: {
+        /**
+         * Record Id
+         */
+        record_id: number;
+    };
+    query?: never;
+    url: '/api/records/{record_id}';
+};
+
+export type RemoveRecordErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type RemoveRecordError = RemoveRecordErrors[keyof RemoveRecordErrors];
+
+export type RemoveRecordResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type RemoveRecordResponse = RemoveRecordResponses[keyof RemoveRecordResponses];
+
+export type OneRecordData = {
+    body?: never;
+    path: {
+        /**
+         * Record Id
+         */
+        record_id: number;
+    };
+    query?: never;
+    url: '/api/records/{record_id}';
+};
+
+export type OneRecordErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type OneRecordError = OneRecordErrors[keyof OneRecordErrors];
+
+export type OneRecordResponses = {
+    /**
+     * Successful Response
+     */
+    200: Record;
+};
+
+export type OneRecordResponse = OneRecordResponses[keyof OneRecordResponses];
+
+export type ChangeRecordData = {
+    body: RecordUpdate;
+    path: {
+        /**
+         * Record Id
+         */
+        record_id: number;
+    };
+    query?: never;
+    url: '/api/records/{record_id}';
+};
+
+export type ChangeRecordErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type ChangeRecordError = ChangeRecordErrors[keyof ChangeRecordErrors];
+
+export type ChangeRecordResponses = {
+    /**
+     * Successful Response
+     */
+    200: Record;
+};
+
+export type ChangeRecordResponse = ChangeRecordResponses[keyof ChangeRecordResponses];
+
+export type RecordHistoryData = {
+    body?: never;
+    path: {
+        /**
+         * Record Id
+         */
+        record_id: number;
+    };
+    query?: never;
+    url: '/api/records/{record_id}/history';
+};
+
+export type RecordHistoryErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type RecordHistoryError = RecordHistoryErrors[keyof RecordHistoryErrors];
+
+export type RecordHistoryResponses = {
+    /**
+     * Response Record History
+     *
+     * Successful Response
+     */
+    200: Array<Change>;
+};
+
+export type RecordHistoryResponse = RecordHistoryResponses[keyof RecordHistoryResponses];
+
+export type PublishEditionData = {
+    body: EditionRequest;
+    path?: never;
+    query?: never;
+    url: '/api/editions';
+};
+
+export type PublishEditionErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type PublishEditionError = PublishEditionErrors[keyof PublishEditionErrors];
+
+export type PublishEditionResponses = {
+    /**
+     * Successful Response
+     */
+    201: Record;
+};
+
+export type PublishEditionResponse = PublishEditionResponses[keyof PublishEditionResponses];
+
+export type ComparePartsData = {
+    body?: never;
+    path: {
+        /**
+         * First
+         */
+        first: number;
+    };
+    query?: {
+        /**
+         * Second
+         */
+        second?: number | null;
+    };
+    url: '/api/pairs/{first}';
+};
+
+export type ComparePartsErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type ComparePartsError = ComparePartsErrors[keyof ComparePartsErrors];
+
+export type ComparePartsResponses = {
+    /**
+     * Successful Response
+     */
+    200: Pair;
+};
+
+export type ComparePartsResponse = ComparePartsResponses[keyof ComparePartsResponses];
+
+export type NeighboursData = {
+    body?: never;
+    path: {
+        /**
+         * Part Id
+         */
+        part_id: number;
+    };
+    query?: {
+        /**
+         * Days
+         */
+        days?: number;
+        /**
+         * Show Results
+         */
+        show_results?: boolean;
+    };
+    url: '/api/parts/{part_id}/neighbours';
+};
+
+export type NeighboursErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type NeighboursError = NeighboursErrors[keyof NeighboursErrors];
+
+export type NeighboursResponses = {
+    /**
+     * Successful Response
+     */
+    200: Neighbours;
+};
+
+export type NeighboursResponse = NeighboursResponses[keyof NeighboursResponses];
+
+export type SimilarEventsData = {
+    body?: never;
+    path: {
+        /**
+         * Event
+         */
+        event: number;
+    };
+    query?: never;
+    url: '/api/events/{event}/similar';
+};
+
+export type SimilarEventsErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type SimilarEventsError = SimilarEventsErrors[keyof SimilarEventsErrors];
+
+export type SimilarEventsResponses = {
+    /**
+     * Response Similar Events
+     *
+     * Successful Response
+     */
+    200: Array<SimilarEvent>;
+};
+
+export type SimilarEventsResponse = SimilarEventsResponses[keyof SimilarEventsResponses];
+
+export type PreviewData = {
+    body: BodyPreview;
+    path?: never;
+    query?: never;
+    url: '/api/datasets/preview';
+};
+
+export type PreviewErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type PreviewError = PreviewErrors[keyof PreviewErrors];
+
+export type PreviewResponses = {
+    /**
+     * Successful Response
+     */
+    200: Preview;
+};
+
+export type PreviewResponse = PreviewResponses[keyof PreviewResponses];
+
+export type DatasetsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/datasets';
+};
+
+export type DatasetsErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type DatasetsError = DatasetsErrors[keyof DatasetsErrors];
+
+export type DatasetsResponses = {
+    /**
+     * Response Datasets
+     *
+     * Successful Response
+     */
+    200: Array<Dataset>;
+};
+
+export type DatasetsResponse = DatasetsResponses[keyof DatasetsResponses];
+
+export type AddDatasetData = {
+    body: DatasetRequest;
+    path?: never;
+    query?: never;
+    url: '/api/datasets';
+};
+
+export type AddDatasetErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type AddDatasetError = AddDatasetErrors[keyof AddDatasetErrors];
+
+export type AddDatasetResponses = {
+    /**
+     * Successful Response
+     */
+    201: Dataset;
+};
+
+export type AddDatasetResponse = AddDatasetResponses[keyof AddDatasetResponses];
+
+export type AddSimulatedData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Lines
+         */
+        lines?: number;
+    };
+    url: '/api/datasets/simulated';
+};
+
+export type AddSimulatedErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type AddSimulatedError = AddSimulatedErrors[keyof AddSimulatedErrors];
+
+export type AddSimulatedResponses = {
+    /**
+     * Response Add Simulated
+     *
+     * Successful Response
+     */
+    201: Array<Dataset>;
+};
+
+export type AddSimulatedResponse = AddSimulatedResponses[keyof AddSimulatedResponses];
+
+export type AddLiveData = {
+    body: MappingRequest;
+    path?: never;
+    query: {
+        /**
+         * Name
+         */
+        name: string;
+    };
+    url: '/api/datasets/live';
+};
+
+export type AddLiveErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type AddLiveError = AddLiveErrors[keyof AddLiveErrors];
+
+export type AddLiveResponses = {
+    /**
+     * Successful Response
+     */
+    201: Dataset;
+};
+
+export type AddLiveResponse = AddLiveResponses[keyof AddLiveResponses];
+
+export type ReceiveData = {
+    /**
+     * Readings
+     */
+    body: Array<Reading>;
+    path: {
+        /**
+         * Dataset
+         */
+        dataset: number;
+    };
+    query?: never;
+    url: '/api/datasets/{dataset}/parts';
+};
+
+export type ReceiveErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type ReceiveError = ReceiveErrors[keyof ReceiveErrors];
+
+export type ReceiveResponses = {
+    /**
+     * Successful Response
+     */
+    200: Intake;
+};
+
+export type ReceiveResponse = ReceiveResponses[keyof ReceiveResponses];
+
+export type RemoveDatasetData = {
+    body?: never;
+    path: {
+        /**
+         * Dataset
+         */
+        dataset: number;
+    };
+    query?: never;
+    url: '/api/datasets/{dataset}';
+};
+
+export type RemoveDatasetErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type RemoveDatasetError = RemoveDatasetErrors[keyof RemoveDatasetErrors];
+
+export type RemoveDatasetResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type RemoveDatasetResponse = RemoveDatasetResponses[keyof RemoveDatasetResponses];
+
+export type DatasetResultData = {
+    body?: never;
+    path: {
+        /**
+         * Dataset
+         */
+        dataset: number;
+    };
+    query?: never;
+    url: '/api/datasets/{dataset}';
+};
+
+export type DatasetResultErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type DatasetResultError = DatasetResultErrors[keyof DatasetResultErrors];
+
+export type DatasetResultResponses = {
+    /**
+     * Successful Response
+     */
+    200: DatasetResult;
+};
+
+export type DatasetResultResponse = DatasetResultResponses[keyof DatasetResultResponses];
+
+export type WorkAgainData = {
+    body?: never;
+    path: {
+        /**
+         * Dataset
+         */
+        dataset: number;
+    };
+    query?: never;
+    url: '/api/datasets/{dataset}/again';
+};
+
+export type WorkAgainErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type WorkAgainError = WorkAgainErrors[keyof WorkAgainErrors];
+
+export type WorkAgainResponses = {
+    /**
+     * Successful Response
+     */
+    202: Dataset;
+};
+
+export type WorkAgainResponse = WorkAgainResponses[keyof WorkAgainResponses];
+
+export type DatasetSignalData = {
+    body?: never;
+    path: {
+        /**
+         * Dataset
+         */
+        dataset: number;
+        /**
+         * Signal
+         */
+        signal: string;
+    };
+    query?: never;
+    url: '/api/datasets/{dataset}/signals/{signal}';
+};
+
+export type DatasetSignalErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type DatasetSignalError = DatasetSignalErrors[keyof DatasetSignalErrors];
+
+export type DatasetSignalResponses = {
+    /**
+     * Successful Response
+     */
+    200: SignalSeries;
+};
+
+export type DatasetSignalResponse = DatasetSignalResponses[keyof DatasetSignalResponses];
+
+export type LineFleetData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Budget
+         */
+        budget?: number;
+    };
+    url: '/api/fleet';
+};
+
+export type LineFleetErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type LineFleetError = LineFleetErrors[keyof LineFleetErrors];
+
+export type LineFleetResponses = {
+    /**
+     * Successful Response
+     */
+    200: Fleet;
+};
+
+export type LineFleetResponse = LineFleetResponses[keyof LineFleetResponses];
+
+export type PlanExperimentData = {
+    body: PlanRequest;
+    path?: never;
+    query?: never;
+    url: '/api/experiments/plan';
+};
+
+export type PlanExperimentErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type PlanExperimentError = PlanExperimentErrors[keyof PlanExperimentErrors];
+
+export type PlanExperimentResponses = {
+    /**
+     * Successful Response
+     */
+    200: RunSheet;
+};
+
+export type PlanExperimentResponse = PlanExperimentResponses[keyof PlanExperimentResponses];
+
+export type ExperimentEffectsData = {
+    body: EffectsRequest;
+    path?: never;
+    query?: never;
+    url: '/api/experiments/effects';
+};
+
+export type ExperimentEffectsErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type ExperimentEffectsError = ExperimentEffectsErrors[keyof ExperimentEffectsErrors];
+
+export type ExperimentEffectsResponses = {
+    /**
+     * Response Experiment Effects
+     *
+     * Successful Response
+     */
+    200: Array<Effect>;
+};
+
+export type ExperimentEffectsResponse = ExperimentEffectsResponses[keyof ExperimentEffectsResponses];
+
+export type GaugeStudyData = {
+    body: GaugeRequest;
+    path?: never;
+    query?: never;
+    url: '/api/gauge-study';
+};
+
+export type GaugeStudyErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type GaugeStudyError = GaugeStudyErrors[keyof GaugeStudyErrors];
+
+export type GaugeStudyResponses = {
+    /**
+     * Successful Response
+     */
+    200: GaugeStudy;
+};
+
+export type GaugeStudyResponse = GaugeStudyResponses[keyof GaugeStudyResponses];
+
+export type ProcessCapabilityData = {
+    body: CapabilityRequest;
+    path?: never;
+    query?: never;
+    url: '/api/capability';
+};
+
+export type ProcessCapabilityErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type ProcessCapabilityError = ProcessCapabilityErrors[keyof ProcessCapabilityErrors];
+
+export type ProcessCapabilityResponses = {
+    /**
+     * Successful Response
+     */
+    200: Capability;
+};
+
+export type ProcessCapabilityResponse = ProcessCapabilityResponses[keyof ProcessCapabilityResponses];
+
+export type MeasureLessData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/reduction';
+};
+
+export type MeasureLessErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type MeasureLessError = MeasureLessErrors[keyof MeasureLessErrors];
+
+export type MeasureLessResponses = {
+    /**
+     * Successful Response
+     */
+    200: Reduction;
+};
+
+export type MeasureLessResponse = MeasureLessResponses[keyof MeasureLessResponses];
+
+export type MethodsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/methods';
+};
+
+export type MethodsErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type MethodsError = MethodsErrors[keyof MethodsErrors];
+
+export type MethodsResponses = {
+    /**
+     * Response Methods
+     *
+     * Successful Response
+     */
+    200: Array<Method>;
+};
+
+export type MethodsResponse = MethodsResponses[keyof MethodsResponses];
+
+export type ExamineMethodData = {
+    body?: never;
+    path: {
+        /**
+         * Name
+         */
+        name: string;
+    };
+    query?: never;
+    url: '/api/methods/{name}/exam';
+};
+
+export type ExamineMethodErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type ExamineMethodError = ExamineMethodErrors[keyof ExamineMethodErrors];
+
+export type ExamineMethodResponses = {
+    /**
+     * Successful Response
+     */
+    200: Method;
+};
+
+export type ExamineMethodResponse = ExamineMethodResponses[keyof ExamineMethodResponses];
 
 export type HealthData = {
     body?: never;
@@ -3768,3 +6768,349 @@ export type ReplayRuleResponses = {
 };
 
 export type ReplayRuleResponse = ReplayRuleResponses[keyof ReplayRuleResponses];
+
+export type LedgerData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/ledger';
+};
+
+export type LedgerErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type LedgerError = LedgerErrors[keyof LedgerErrors];
+
+export type LedgerResponses = {
+    /**
+     * Successful Response
+     */
+    200: Ledger;
+};
+
+export type LedgerResponse = LedgerResponses[keyof LedgerResponses];
+
+export type ChallengeData = {
+    body: ChallengeRequest;
+    path?: never;
+    query?: never;
+    url: '/api/challenge';
+};
+
+export type ChallengeErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type ChallengeError = ChallengeErrors[keyof ChallengeErrors];
+
+export type ChallengeResponses = {
+    /**
+     * Successful Response
+     */
+    200: Verdict;
+};
+
+export type ChallengeResponse = ChallengeResponses[keyof ChallengeResponses];
+
+export type PowerData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Auc
+         */
+        auc?: number;
+        /**
+         * Failure Rate
+         */
+        failure_rate?: number;
+        /**
+         * Likeness
+         *
+         * Design effect
+         */
+        likeness?: number;
+    };
+    url: '/api/power';
+};
+
+export type PowerErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type PowerError = PowerErrors[keyof PowerErrors];
+
+export type PowerResponses = {
+    /**
+     * Successful Response
+     */
+    200: Power;
+};
+
+export type PowerResponse = PowerResponses[keyof PowerResponses];
+
+export type FoolYourselfData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Seed
+         */
+        seed?: number;
+    };
+    url: '/api/lesson';
+};
+
+export type FoolYourselfErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type FoolYourselfError = FoolYourselfErrors[keyof FoolYourselfErrors];
+
+export type FoolYourselfResponses = {
+    /**
+     * Successful Response
+     */
+    200: Lesson;
+};
+
+export type FoolYourselfResponse = FoolYourselfResponses[keyof FoolYourselfResponses];
+
+export type LeagueData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/league';
+};
+
+export type LeagueErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type LeagueError = LeagueErrors[keyof LeagueErrors];
+
+export type LeagueResponses = {
+    /**
+     * Successful Response
+     */
+    200: League;
+};
+
+export type LeagueResponse = LeagueResponses[keyof LeagueResponses];
+
+export type PlantedFaultData = {
+    body?: never;
+    path: {
+        /**
+         * Signal
+         */
+        signal: string;
+    };
+    query?: {
+        /**
+         * Fault
+         */
+        fault?: 'step' | 'slope' | 'noise' | 'stuck';
+        /**
+         * Size
+         */
+        size?: number;
+        /**
+         * At
+         */
+        at?: number;
+        /**
+         * Seed
+         */
+        seed?: number;
+    };
+    url: '/api/fault/{signal}';
+};
+
+export type PlantedFaultErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type PlantedFaultError = PlantedFaultErrors[keyof PlantedFaultErrors];
+
+export type PlantedFaultResponses = {
+    /**
+     * Successful Response
+     */
+    200: PlantedFault;
+};
+
+export type PlantedFaultResponse = PlantedFaultResponses[keyof PlantedFaultResponses];
+
+export type WholeProcessData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/whole-process';
+};
+
+export type WholeProcessErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type WholeProcessError = WholeProcessErrors[keyof WholeProcessErrors];
+
+export type WholeProcessResponses = {
+    /**
+     * Successful Response
+     */
+    200: WholeProcess;
+};
+
+export type WholeProcessResponse = WholeProcessResponses[keyof WholeProcessResponses];
+
+export type ReproductionsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/reproductions';
+};
+
+export type ReproductionsErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type ReproductionsError = ReproductionsErrors[keyof ReproductionsErrors];
+
+export type ReproductionsResponses = {
+    /**
+     * Response Reproductions
+     *
+     * Successful Response
+     */
+    200: Array<Reproduction>;
+};
+
+export type ReproductionsResponse = ReproductionsResponses[keyof ReproductionsResponses];
+
+export type ReproduceData = {
+    body?: never;
+    path: {
+        /**
+         * Name
+         */
+        name: string;
+    };
+    query?: never;
+    url: '/api/reproductions/{name}';
+};
+
+export type ReproduceErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type ReproduceError = ReproduceErrors[keyof ReproduceErrors];
+
+export type ReproduceResponses = {
+    /**
+     * Successful Response
+     */
+    202: Reproduction;
+};
+
+export type ReproduceResponse = ReproduceResponses[keyof ReproduceResponses];

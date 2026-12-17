@@ -287,8 +287,8 @@ def compare_stretches(
                 422, f"The {name} holds {len(rows)} parts. At least {MIN_PARTS} are needed."
             )
     overlap = len(np.intersect1d(now, before)) > 0
-    table = compare(state.values, before, now)
-    expected = None if overlap else expected_shifts(state.values, before, now, seed=0)
+    table = compare(state.readings, before, now)
+    expected = None if overlap else expected_shifts(state.readings, before, now, seed=0)
     records = table.to_dict("records")
     return Comparison(
         reference=_stretch(state, before),

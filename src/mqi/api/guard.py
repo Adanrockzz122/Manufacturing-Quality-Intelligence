@@ -15,8 +15,9 @@ from mqi.api.errors import respond
 # computer and use the visitor's browser to read results or delete scenarios.
 LOCAL_HOSTS = ["localhost", "127.0.0.1"]
 
-# The largest real request is 590 signals, well under 20 kB.
+# The largest real request is 590 signals, well under 20 kB. A table brought in can be larger.
 MAX_BODY = 100_000
+LARGE = {"/api/datasets": 26_000_000, "/api/datasets/preview": 26_000_000}
 
 HEADERS = {
     "X-Content-Type-Options": "nosniff",
@@ -62,7 +63,10 @@ def install(app: FastAPI) -> None:
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
     ) -> Response:
         response: Response
-        if request.method == "POST" and _too_large(request.headers.get("content-length")):
+        limit = LARGE.get(request.url.path, MAX_BODY)
+        if request.method in ("POST", "PUT") and _too_large(
+            request.headers.get("content-length"), limit
+        ):
             response = respond(413, "too_large", "The request is too large, or gives no length.")
         else:
             response = await call_next(request)
@@ -73,5 +77,5 @@ def install(app: FastAPI) -> None:
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=LOCAL_HOSTS)
 
 
-def _too_large(length: str | None) -> bool:
-    return length is None or not length.isdigit() or int(length) > MAX_BODY
+def _too_large(length: str | None, limit: int = MAX_BODY) -> bool:
+    return length is None or not length.isdigit() or int(length) > limit

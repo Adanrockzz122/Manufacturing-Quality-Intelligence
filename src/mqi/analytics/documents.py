@@ -9,22 +9,49 @@ from mqi.analytics.events import REACH, Dated, dated_changes, group_events, oper
 from mqi.analytics.failures import failure_monitor
 from mqi.analytics.families import families, twins
 from mqi.analytics.history import likeness
+from mqi.analytics.multivariate import monitor
 from mqi.analytics.onsets import MAX_P, changes_in_readings, describe, measuring_plans
+from mqi.analytics.reduction import reduction
 from mqi.analytics.replay import replay_timeline
 from mqi.analytics.signals import varying_signals
 from mqi.data.columns import PART_ID, SIGNALS, TESTED_AT
 from mqi.data.validate import LONG_GAP, validate
 
 # Every document the interface expects. The loader refuses to continue without one of them.
-DOCUMENTS = ("data_quality", "families", "onsets", "events", "states", "failure_monitor", "replay")
+DOCUMENTS = (
+    "data_quality",
+    "families",
+    "onsets",
+    "events",
+    "states",
+    "failure_monitor",
+    "replay",
+    "multivariate",
+    "reduction",
+)
 
 
 def build_documents(parts: pd.DataFrame, seed: int) -> dict[str, Any]:
+    found = changes_and_families(parts, seed)
+    stand_ins = [f["representative"] for f in found["families"]["families"]]
+    documents = {
+        **found,
+        "data_quality": data_quality(parts),
+        "failure_monitor": failure_monitor(parts, seed),
+        "multivariate": monitor(parts, stand_ins, seed),
+        "replay": {"checkpoints": replay_timeline(parts, seed)},
+        "reduction": reduction(parts, found["onsets"]["signals"]),
+    }
+    assert set(documents) == set(DOCUMENTS)
+    return documents
+
+
+def changes_and_families(parts: pd.DataFrame, seed: int) -> dict[str, Any]:
+    """Which signals belong together, when each changed, and which changes came together."""
     grouped = families(parts, seed)
     readings = changes_in_readings(parts, seed)
     plans = measuring_plans(parts, seed)
-    documents = {
-        "data_quality": data_quality(parts),
+    return {
         "onsets": {
             "max_p": MAX_P,
             "compared": len(varying_signals(parts)),
@@ -43,8 +70,6 @@ def build_documents(parts: pd.DataFrame, seed: int) -> dict[str, Any]:
         },
         "events": events(parts, dated_changes(readings, plans, grouped), seed),
         "states": operating_states(parts, grouped, seed),
-        "failure_monitor": failure_monitor(parts, seed),
-        "replay": {"checkpoints": replay_timeline(parts, seed)},
         "families": {
             "families": grouped,
             "twins": twins(parts),
@@ -54,8 +79,6 @@ def build_documents(parts: pd.DataFrame, seed: int) -> dict[str, Any]:
             },
         },
     }
-    assert set(documents) == set(DOCUMENTS)
-    return documents
 
 
 def events(parts: pd.DataFrame, changes: list[Dated], seed: int) -> dict[str, Any]:

@@ -73,7 +73,7 @@ export function Simulator() {
       <Result query={model} what="the model's result" height={140}>
         {(data) => <HoldoutResult caution={data.caution} />}
       </Result>
-      <div className="mt-10 grid gap-x-12 lg:grid-cols-[20rem_minmax(0,1fr)]">
+      <div className="mt-10 grid *:min-w-0 gap-x-12 lg:grid-cols-[20rem_minmax(0,1fr)]">
         <Section title="Your assumptions">
           <Form entries={entries} onChange={change} />
         </Section>

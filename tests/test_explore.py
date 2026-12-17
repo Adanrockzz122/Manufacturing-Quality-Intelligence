@@ -1,6 +1,7 @@
 """Finding parts and reading whole results, against a real database: uv run pytest -m database"""
 
 import json
+import time
 from typing import Any
 
 import pytest
@@ -144,6 +145,49 @@ def test_rules_need_more_history_than_this(client: TestClient) -> None:
     answer = client.post("/api/alerts", json=rule)
     assert answer.status_code == 422
     assert "420 parts are needed" in answer.json()["error"]["message"]
+
+
+def test_the_ledger_keeps_what_failed(client: TestClient) -> None:
+    claims = {c["id"]: c for c in get(client, "/ledger")["claims"]}
+    assert claims["links-last"]["status"] == "failed"
+    assert "0.506 (0.440 to 0.576)" in claims["links-last"]["result"]
+    assert claims["later-skill"]["status"] == "unclear"
+    assert claims["events"]["planned"] is None
+
+
+def test_claims_can_be_challenged(client: TestClient) -> None:
+    def ask(**body: Any) -> Any:
+        return client.post("/api/challenge", json=body)
+
+    real = ask(signal="S001", claim="differs").json()
+    assert real["answers"][0]["question"] == "Could it be chance?"
+    assert ask(signal="S003", claim="differs").status_code == 422
+    assert ask(signal="S001", claim="shifted").status_code == 422
+    assert ask(signal="S999", claim="differs").status_code == 404
+    assert ask(signal="S002", claim="shifted", period=4).json()["answers"][0]["reading"] == "holds"
+
+
+def test_planning_and_faults(client: TestClient) -> None:
+    plan = get(client, "/power", auc=0.6)
+    assert (plan["failures_needed"], plan["parts_needed"]) == (72, 1091)
+    assert plan["holdout_chance"] < 0.8
+    assert len(get(client, "/fault/S007")["values"]) == 800
+    assert client.get("/api/fault/S003").status_code == 422
+    whole = get(client, "/whole-process")
+    assert whole["false_alarms"]["honest"] < whole["false_alarms"]["textbook"]
+    assert len(get(client, "/league")["results"]) == 6 * 4 * 4 * 4
+
+
+def test_results_can_be_worked_out_again(client: TestClient) -> None:
+
+    assert client.post("/api/reproductions/holdout").status_code == 404
+    assert client.post("/api/reproductions/events").status_code == 202
+    for _ in range(240):
+        row = next(r for r in get(client, "/reproductions") if r["name"] == "events")
+        if row["state"] not in ("waiting", "running"):
+            break
+        time.sleep(1)
+    assert row["state"] == "matches", row["detail"]
 
 
 def test_capacity_for_every_scored_group(client: TestClient) -> None:

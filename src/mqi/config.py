@@ -26,5 +26,8 @@ class Settings(BaseSettings):
     # Used if there is no password above. Containers share the password this way.
     db_password_file: Path | None = None
 
+    # Ask people to sign in. Off, because the product serves one computer. See docs/RUNBOOK.md.
+    sign_in: bool = False
+
     # The built interface. Without it, only the API is served.
     web_dir: Path | None = None
