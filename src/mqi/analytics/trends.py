@@ -25,9 +25,15 @@ def signal_summary(parts: pd.DataFrame) -> pd.DataFrame:
     summary = pd.DataFrame(
         {"missing": values.isna().mean(), "distinct": values.nunique()}
     ).rename_axis("signal")
+    # Where passed parts usually lie. The spread is a standard deviation estimated from the
+    # middle half of values, so that a few extreme ones do not inflate it.
+    passed = values[~parts[FAILED]]
+    middle = passed.quantile(0.75) - passed.quantile(0.25)
     within = compare_outcomes(parts, time_blocks(len(parts)))
     trend = drift(parts)
     return summary.assign(
+        passed_median=passed.median(),
+        passed_spread=middle / 1.349,
         effect=within["effect"],
         effect_q=within["q"],
         time_correlation=trend["correlation"],

@@ -82,6 +82,9 @@ class SignalStat(Base):
     signal: Mapped[str] = mapped_column(primary_key=True)
     missing: Mapped[float]
     distinct: Mapped[int]
+    # The usual level and spread among passed parts.
+    passed_median: Mapped[float | None]
+    passed_spread: Mapped[float | None]
     # Empty for signals that never change.
     effect: Mapped[float | None]
     effect_q: Mapped[float | None]
