@@ -1,6 +1,6 @@
 # Architecture
 
-Status: direction approved on 2026-12-17. The toolchain, everything in `src/mqi` except `api` exists so far.
+Status: direction approved on 2026-12-17. Everything in `src/mqi` is built. The interface and deployment are not.
 
 ## Shape
 

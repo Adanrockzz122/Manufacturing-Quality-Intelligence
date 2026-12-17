@@ -1,0 +1,405 @@
+"""The application and its routes."""
+
+from collections.abc import AsyncIterator, Iterator
+from contextlib import asynccontextmanager
+from functools import cached_property
+from typing import Annotated, Any, Literal
+
+import numpy as np
+import pandas as pd
+from fastapi import APIRouter, Depends, FastAPI, Path, Query, Request
+from sklearn.base import BaseEstimator
+from sqlalchemy import func, select, text
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from mqi.analytics.health import recall_for_share
+from mqi.analytics.queue import capacity_curve
+from mqi.analytics.simulate import Assumptions, simulate
+from mqi.api import errors
+from mqi.api import models as m
+from mqi.config import Settings
+from mqi.data.columns import SIGNALS
+from mqi.data.convert import parts_path
+from mqi.db import tables as t
+from mqi.db.engine import make_engine
+from mqi.explain.contributions import explain
+from mqi.explain.scoring import TOP
+from mqi.models.registry import RegistryError, load_model
+
+CREDIT = (
+    "McCann, M. & Johnston, A. (2008). SECOM [Dataset]. UCI Machine Learning Repository. "
+    "https://doi.org/10.24432/C54305. Licensed under CC BY 4.0. "
+    "Semiconductor production data, with columns renamed and times parsed."
+)
+HOLDOUT = "holdout"
+LINKED_Q = 0.05
+KNOWN_SIGNALS = frozenset(SIGNALS)
+
+SignalName = Annotated[str, Path(pattern=r"^S\d{3}$", examples=["S060"])]
+Limit = Annotated[int, Query(ge=1, le=200)]
+Offset = Annotated[int, Query(ge=0, le=1_000_000)]
+
+
+class State:
+    """What requests share: the database engine, and the model once someone needs it."""
+
+    def __init__(self, settings: Settings) -> None:
+        self.settings = settings
+        self.engine = make_engine(settings)
+
+    @cached_property
+    def model(self) -> tuple[BaseEstimator, dict[str, Any]]:
+        return load_model(self.settings.artifacts_dir / "models" / "chosen")
+
+    @cached_property
+    def background(self) -> np.ndarray:
+        """Parts that a linear model's explanation is relative to. Tree models ignore it."""
+        return pd.read_parquet(parts_path(self.settings.data_dir))[SIGNALS].to_numpy()
+
+
+def get_state(request: Request) -> State:
+    state: State = request.app.state.shared
+    return state
+
+
+def get_session(state: Annotated[State, Depends(get_state)]) -> Iterator[Session]:
+    with Session(state.engine) as session:
+        yield session
+
+
+Db = Annotated[Session, Depends(get_session)]
+Shared = Annotated[State, Depends(get_state)]
+router = APIRouter(prefix="/api")
+
+
+@router.get("/health", tags=["status"])
+def health() -> m.Status:
+    """The service is running."""
+    return m.Status(status="ok")
+
+
+@router.get("/ready", tags=["status"])
+def ready(db: Db) -> m.Status:
+    """The service can reach a database that holds results."""
+    db.execute(text("SELECT 1"))
+    _active_run(db)
+    return m.Status(status="ready")
+
+
+@router.get("/overview", tags=["results"])
+def overview(db: Db) -> m.Overview:
+    """Failure rates and shifts through time, and the signals linked to failure."""
+    linked = db.scalars(
+        select(t.SignalStat)
+        .where(t.SignalStat.effect_q < LINKED_Q)
+        .order_by(t.SignalStat.effect_q, t.SignalStat.signal)
+    ).all()
+    drift_result = drift(db)
+    return m.Overview(
+        credit=CREDIT,
+        parts=sum(p.parts for p in drift_result.periods),
+        failures=sum(p.failures for p in drift_result.periods),
+        signals=db.scalar(select(func.count()).select_from(t.SignalStat)) or 0,
+        weeks=[
+            m.Week.model_validate(w)
+            for w in db.scalars(select(t.WeeklyFailure).order_by(t.WeeklyFailure.week))
+        ],
+        periods=drift_result.periods,
+        shifts=drift_result.shifts,
+        linked_signals=[m.Signal.model_validate(s) for s in linked],
+    )
+
+
+@router.get("/drift", tags=["results"])
+def drift(db: Db) -> m.Drift:
+    """How many signals moved away from everything before, period by period."""
+    return m.Drift(
+        periods=[
+            m.PeriodRate.model_validate(p)
+            for p in db.scalars(select(t.Period).order_by(t.Period.period))
+        ],
+        shifts=[
+            m.Shift.model_validate(s)
+            for s in db.scalars(select(t.DriftStat).order_by(t.DriftStat.period))
+        ],
+    )
+
+
+@router.get("/signals", tags=["signals"])
+def signals(
+    db: Db,
+    search: Annotated[str, Query(max_length=10, description="Part of a signal's name")] = "",
+    sort: Literal["signal", "effect", "time_correlation", "missing"] = "signal",
+    linked_only: bool = False,
+    limit: Limit = 50,
+    offset: Offset = 0,
+) -> m.SignalPage:
+    """Signals, sorted by name or by strength. Those without a value for the sort come last."""
+    query = select(t.SignalStat)
+    if search:
+        query = query.where(t.SignalStat.signal.icontains(search, autoescape=True))
+    if linked_only:
+        query = query.where(t.SignalStat.effect_q < LINKED_Q)
+    total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
+    order = {
+        "signal": t.SignalStat.signal.asc(),
+        "effect": func.abs(t.SignalStat.effect - 0.5).desc().nulls_last(),
+        "time_correlation": func.abs(t.SignalStat.time_correlation).desc().nulls_last(),
+        "missing": t.SignalStat.missing.desc(),
+    }[sort]
+    rows = db.scalars(query.order_by(order, t.SignalStat.signal).limit(limit).offset(offset))
+    return m.SignalPage(total=total, items=[m.Signal.model_validate(row) for row in rows])
+
+
+@router.get("/signals/{signal}", tags=["signals"])
+def signal_detail(db: Db, signal: SignalName) -> m.SignalDetail:
+    """One signal through time, with every measurement."""
+    stat = db.get(t.SignalStat, signal)
+    if stat is None:
+        raise errors.problem(404, f"There is no signal {signal}.")
+    periods = db.scalars(
+        select(t.SignalPeriod)
+        .where(t.SignalPeriod.signal == signal)
+        .order_by(t.SignalPeriod.period)
+    )
+    measurements = db.execute(
+        select(t.Part.part_id, t.Part.tested_at, t.Part.failed, t.PartSignal.value)
+        .join(t.PartSignal, t.PartSignal.part_id == t.Part.part_id)
+        .where(t.PartSignal.signal == signal)
+        .order_by(t.Part.part_id)
+    )
+    return m.SignalDetail(
+        **m.Signal.model_validate(stat).model_dump(),
+        passed_median=stat.passed_median,
+        passed_spread=stat.passed_spread,
+        periods=[m.SignalPeriod.model_validate(p) for p in periods],
+        measurements=[m.Measurement.model_validate(row) for row in measurements],
+    )
+
+
+@router.get("/parts", tags=["parts"])
+def parts(
+    db: Db,
+    scored_by: Annotated[str, Query(max_length=20)] = HOLDOUT,
+    min_risk: Annotated[float, Query(ge=0, le=1)] = 0,
+    show_results: Annotated[bool, Query(description="Include what testing found")] = False,
+    limit: Limit = 50,
+    offset: Offset = 0,
+) -> m.PartPage:
+    """The inspection queue, riskiest first, for the parts scored by one model."""
+    query = (
+        select(t.PartScore, t.Part.tested_at, t.Part.failed)
+        .join(t.Part, t.Part.part_id == t.PartScore.part_id)
+        .where(t.PartScore.scored_by == scored_by, t.PartScore.risk >= min_risk)
+    )
+    total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
+    if total == 0 and db.get(t.ModelHealth, scored_by) is None:
+        raise errors.problem(404, f"No parts were scored by {scored_by!r}.")
+    rows = db.execute(query.order_by(t.PartScore.risk_rank).limit(limit).offset(offset))
+    return m.PartPage(
+        caution=_caution(db),
+        total=total,
+        items=[
+            _scored(s, tested_at, failed if show_results else None) for s, tested_at, failed in rows
+        ],
+    )
+
+
+@router.get("/parts/{part_id}", tags=["parts"])
+def part_detail(db: Db, part_id: Annotated[int, Path(ge=1, le=2**31 - 1)]) -> m.PartDetail:
+    """One part: its score, the reasons for it, and how far each signal is from usual."""
+    part = db.get(t.Part, part_id)
+    if part is None:
+        raise errors.problem(404, f"There is no part {part_id}.")
+    score = db.get(t.PartScore, part_id)
+    reasons = db.scalars(
+        select(t.PartExplanation)
+        .where(t.PartExplanation.part_id == part_id)
+        .order_by(t.PartExplanation.position)
+    )
+    values = db.execute(
+        select(t.SignalStat, t.PartSignal.value)
+        .outerjoin(
+            t.PartSignal,
+            (t.PartSignal.signal == t.SignalStat.signal) & (t.PartSignal.part_id == part_id),
+        )
+        .order_by(t.SignalStat.signal)
+    )
+    return m.PartDetail(
+        caution=_caution(db),
+        part_id=part.part_id,
+        tested_at=part.tested_at,
+        failed=part.failed,
+        period=part.period,
+        score=_scored(score, part.tested_at, part.failed) if score else None,
+        reasons=[m.Reason.model_validate(r) for r in reasons],
+        reasons_scale=_active_run(db).record["explanation_scale"],
+        fingerprint=[
+            m.Deviation(signal=stat.signal, value=value, deviation=_deviation(stat, value))
+            for stat, value in values
+        ],
+    )
+
+
+@router.get("/model", tags=["model"])
+def model(db: Db) -> m.ModelDetail:
+    """The chosen model, its published results, and how its scores held up."""
+    run = _active_run(db)
+    scored = _scored_frame(db)
+    curve = capacity_curve(scored["risk"].to_numpy(), scored["failed"].to_numpy())
+    return m.ModelDetail(
+        caution=_caution(db),
+        model=run.model,
+        calibrated=run.calibrated,
+        commit=run.commit,
+        loaded_at=run.loaded_at,
+        record=run.record,
+        health=[
+            m.Health.model_validate(h)
+            for h in db.scalars(select(t.ModelHealth).order_by(t.ModelHealth.position))
+        ],
+        capacity=[m.CapacityPoint.model_validate(row) for row in curve.to_dict("records")],
+    )
+
+
+@router.post("/score", tags=["model"])
+def score(db: Db, state: Shared, request: m.ScoreRequest) -> m.ScoreResponse:
+    """Score one part from its measurements, with the same steps used in training."""
+    unknown = sorted(set(request.signals) - KNOWN_SIGNALS)
+    if unknown:
+        raise errors.problem(422, f"Unknown signals: {', '.join(unknown[:5])}")
+    try:
+        fitted, _record = state.model
+        background = state.background
+    except (RegistryError, FileNotFoundError) as error:
+        raise errors.problem(503, "The model is not available here.") from error
+    given = [request.signals.get(signal) for signal in SIGNALS]
+    row = np.array([[np.nan if value is None else value for value in given]], dtype=float)
+    explanation = explain(fitted, background, row)
+    contributions = explanation.contributions.iloc[0]
+    largest = contributions.abs().sort_values(ascending=False, kind="stable").index[:TOP]
+    return m.ScoreResponse(
+        caution=_caution(db),
+        risk=float(fitted.predict_proba(row)[0, 1]),
+        raw_score=float(contributions.sum() + explanation.base_value),
+        base_value=explanation.base_value,
+        reasons=[
+            m.Reason(position=i, signal=name, contribution=float(contributions[name]))
+            for i, name in enumerate(largest, start=1)
+        ],
+        reasons_scale=explanation.scale,
+        missing_signals=sum(value is None for value in given),
+    )
+
+
+@router.post("/simulate", tags=["policy"])
+def simulate_policy(db: Db, state: Shared, request: m.SimulationRequest) -> m.SimulationResponse:
+    """Simulate an inspection policy, using what the model really found on the holdout."""
+    recall = recall_for_share(
+        _scored_frame(db), request.inspected_share, state.settings.random_seed
+    )
+    result = simulate(Assumptions(**request.model_dump()), recall.value, recall.low, recall.high)
+    return m.SimulationResponse(caution=_caution(db), **result)
+
+
+@router.get("/scenarios", tags=["policy"])
+def scenarios(db: Db) -> list[m.ScenarioResponse]:
+    """Saved assumptions, newest first."""
+    rows = db.scalars(select(t.Scenario).order_by(t.Scenario.id.desc()).limit(200))
+    return [m.ScenarioResponse.model_validate(row) for row in rows]
+
+
+@router.post("/scenarios", status_code=201, tags=["policy"])
+def save_scenario(db: Db, request: m.ScenarioRequest) -> m.ScenarioResponse:
+    """Save a set of assumptions under a name that is not taken."""
+    row = t.Scenario(name=request.name, assumptions=request.assumptions.model_dump())
+    db.add(row)
+    try:
+        db.commit()
+    except IntegrityError as error:
+        raise errors.problem(409, f"A scenario named {request.name!r} already exists.") from error
+    return m.ScenarioResponse.model_validate(row)
+
+
+@router.delete("/scenarios/{scenario_id}", status_code=204, tags=["policy"])
+def delete_scenario(db: Db, scenario_id: Annotated[int, Path(ge=1, le=2**31 - 1)]) -> None:
+    """Remove a saved scenario."""
+    row = db.get(t.Scenario, scenario_id)
+    if row is None:
+        raise errors.problem(404, f"There is no scenario {scenario_id}.")
+    db.delete(row)
+    db.commit()
+
+
+def _active_run(db: Session) -> t.ModelRun:
+    run = db.scalar(select(t.ModelRun).order_by(t.ModelRun.id.desc()).limit(1))
+    if run is None:
+        raise errors.problem(503, "No results are loaded yet. Run: python -m mqi.db")
+    return run
+
+
+def _caution(db: Session) -> m.Caution:
+    auc = m.Interval(**_active_run(db).record["holdout"]["chosen"]["roc_auc"])
+    if auc.low > 0.5:
+        message = "On parts it had never seen, the model did better than chance."
+    else:
+        message = (
+            "Experimental. On parts it had never seen, the model was not shown to do better "
+            "than chance."
+        )
+    return m.Caution(message=message, holdout_roc_auc=auc)
+
+
+def _scored(score: t.PartScore, tested_at: Any, failed: bool | None) -> m.ScoredPart:
+    return m.ScoredPart(
+        part_id=score.part_id,
+        tested_at=tested_at,
+        scored_by=score.scored_by,
+        risk=score.risk,
+        risk_rank=score.risk_rank,
+        failed=failed,
+    )
+
+
+def _deviation(stat: t.SignalStat, value: float | None) -> float | None:
+    if value is None or stat.passed_median is None or not stat.passed_spread:
+        return None
+    return (value - stat.passed_median) / stat.passed_spread
+
+
+def _scored_frame(db: Session) -> pd.DataFrame:
+    rows = db.execute(
+        select(t.PartScore.risk, t.Part.failed)
+        .join(t.Part, t.Part.part_id == t.PartScore.part_id)
+        .where(t.PartScore.scored_by == HOLDOUT)
+        .order_by(t.PartScore.part_id)
+    ).all()
+    return pd.DataFrame(rows, columns=["risk", "failed"])
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    chosen = settings or Settings()
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        app.state.shared = State(chosen)
+        yield
+        app.state.shared.engine.dispose()
+
+    app = FastAPI(
+        title="Manufacturing Quality Intelligence",
+        version="0.1.0",
+        description=f"Quality analytics on SECOM. Risk scores are experimental.\n\n{CREDIT}",
+        lifespan=lifespan,
+        docs_url="/api/docs",
+        redoc_url=None,
+        openapi_url="/api/openapi.json",
+        responses={
+            422: {"model": m.ErrorResponse, "description": "The request is not valid"},
+            503: {"model": m.ErrorResponse, "description": "Results are not available"},
+        },
+    )
+    app.include_router(router)
+    errors.install(app)
+    return app

@@ -1,0 +1,1942 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Manufacturing Quality Intelligence",
+    "description": "Quality analytics on SECOM. Risk scores are experimental.\n\nMcCann, M. & Johnston, A. (2008). SECOM [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C54305. Licensed under CC BY 4.0. Semiconductor production data, with columns renamed and times parsed.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": [
+          "status"
+        ],
+        "summary": "Health",
+        "description": "The service is running.",
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ready": {
+      "get": {
+        "tags": [
+          "status"
+        ],
+        "summary": "Ready",
+        "description": "The service can reach a database that holds results.",
+        "operationId": "ready_api_ready_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/overview": {
+      "get": {
+        "tags": [
+          "results"
+        ],
+        "summary": "Overview",
+        "description": "Failure rates and shifts through time, and the signals linked to failure.",
+        "operationId": "overview_api_overview_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Overview"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/drift": {
+      "get": {
+        "tags": [
+          "results"
+        ],
+        "summary": "Drift",
+        "description": "How many signals moved away from everything before, period by period.",
+        "operationId": "drift_api_drift_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Drift"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/signals": {
+      "get": {
+        "tags": [
+          "signals"
+        ],
+        "summary": "Signals",
+        "description": "Signals, sorted by name or by strength. Those without a value for the sort come last.",
+        "operationId": "signals_api_signals_get",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 10,
+              "description": "Part of a signal's name",
+              "default": "",
+              "title": "Search"
+            },
+            "description": "Part of a signal's name"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "signal",
+                "effect",
+                "time_correlation",
+                "missing"
+              ],
+              "type": "string",
+              "default": "signal",
+              "title": "Sort"
+            }
+          },
+          {
+            "name": "linked_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Linked Only"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignalPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/signals/{signal}": {
+      "get": {
+        "tags": [
+          "signals"
+        ],
+        "summary": "Signal Detail",
+        "description": "One signal through time, with every measurement.",
+        "operationId": "signal_detail_api_signals__signal__get",
+        "parameters": [
+          {
+            "name": "signal",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^S\\d{3}$",
+              "examples": [
+                "S060"
+              ],
+              "title": "Signal"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignalDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/parts": {
+      "get": {
+        "tags": [
+          "parts"
+        ],
+        "summary": "Parts",
+        "description": "The inspection queue, riskiest first, for the parts scored by one model.",
+        "operationId": "parts_api_parts_get",
+        "parameters": [
+          {
+            "name": "scored_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 20,
+              "default": "holdout",
+              "title": "Scored By"
+            }
+          },
+          {
+            "name": "min_risk",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "maximum": 1,
+              "minimum": 0,
+              "default": 0,
+              "title": "Min Risk"
+            }
+          },
+          {
+            "name": "show_results",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Include what testing found",
+              "default": false,
+              "title": "Show Results"
+            },
+            "description": "Include what testing found"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/parts/{part_id}": {
+      "get": {
+        "tags": [
+          "parts"
+        ],
+        "summary": "Part Detail",
+        "description": "One part: its score, the reasons for it, and how far each signal is from usual.",
+        "operationId": "part_detail_api_parts__part_id__get",
+        "parameters": [
+          {
+            "name": "part_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Part Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/model": {
+      "get": {
+        "tags": [
+          "model"
+        ],
+        "summary": "Model",
+        "description": "The chosen model, its published results, and how its scores held up.",
+        "operationId": "model_api_model_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/score": {
+      "post": {
+        "tags": [
+          "model"
+        ],
+        "summary": "Score",
+        "description": "Score one part from its measurements, with the same steps used in training.",
+        "operationId": "score_api_score_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScoreRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScoreResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/simulate": {
+      "post": {
+        "tags": [
+          "policy"
+        ],
+        "summary": "Simulate Policy",
+        "description": "Simulate an inspection policy, using what the model really found on the holdout.",
+        "operationId": "simulate_policy_api_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimulationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/scenarios": {
+      "get": {
+        "tags": [
+          "policy"
+        ],
+        "summary": "Scenarios",
+        "description": "Saved assumptions, newest first.",
+        "operationId": "scenarios_api_scenarios_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ScenarioResponse"
+                  },
+                  "type": "array",
+                  "title": "Response Scenarios Api Scenarios Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "policy"
+        ],
+        "summary": "Save Scenario",
+        "description": "Save a set of assumptions under a name that is not taken.",
+        "operationId": "save_scenario_api_scenarios_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScenarioRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenarioResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/scenarios/{scenario_id}": {
+      "delete": {
+        "tags": [
+          "policy"
+        ],
+        "summary": "Delete Scenario",
+        "description": "Remove a saved scenario.",
+        "operationId": "delete_scenario_api_scenarios__scenario_id__delete",
+        "parameters": [
+          {
+            "name": "scenario_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Scenario Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CapacityPoint": {
+        "properties": {
+          "inspected": {
+            "type": "integer",
+            "title": "Inspected"
+          },
+          "expected_found": {
+            "type": "number",
+            "title": "Expected Found"
+          },
+          "found_at_random": {
+            "type": "number",
+            "title": "Found At Random"
+          },
+          "actually_found": {
+            "type": "integer",
+            "title": "Actually Found"
+          }
+        },
+        "type": "object",
+        "required": [
+          "inspected",
+          "expected_found",
+          "found_at_random",
+          "actually_found"
+        ],
+        "title": "CapacityPoint"
+      },
+      "Caution": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "holdout_roc_auc": {
+            "$ref": "#/components/schemas/Interval"
+          }
+        },
+        "type": "object",
+        "required": [
+          "message",
+          "holdout_roc_auc"
+        ],
+        "title": "Caution",
+        "description": "What the final holdout showed. Sent with every risk, so it cannot be overlooked."
+      },
+      "Deviation": {
+        "properties": {
+          "signal": {
+            "type": "string",
+            "title": "Signal"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "deviation": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deviation",
+            "description": "Distance from the usual level of passed parts, in standard deviations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "signal",
+          "value",
+          "deviation"
+        ],
+        "title": "Deviation"
+      },
+      "Drift": {
+        "properties": {
+          "periods": {
+            "items": {
+              "$ref": "#/components/schemas/PeriodRate"
+            },
+            "type": "array",
+            "title": "Periods"
+          },
+          "shifts": {
+            "items": {
+              "$ref": "#/components/schemas/Shift"
+            },
+            "type": "array",
+            "title": "Shifts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "periods",
+          "shifts"
+        ],
+        "title": "Drift"
+      },
+      "ErrorDetail": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "details": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Details",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorDetail"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorDetail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "title": "ErrorResponse",
+        "description": "Every failed request has this shape."
+      },
+      "Health": {
+        "properties": {
+          "scored_by": {
+            "type": "string",
+            "title": "Scored By"
+          },
+          "parts": {
+            "type": "integer",
+            "title": "Parts"
+          },
+          "failures": {
+            "type": "integer",
+            "title": "Failures"
+          },
+          "predicted_rate": {
+            "type": "number",
+            "title": "Predicted Rate"
+          },
+          "actual_rate": {
+            "type": "number",
+            "title": "Actual Rate"
+          },
+          "roc_auc": {
+            "type": "number",
+            "title": "Roc Auc"
+          },
+          "roc_auc_low": {
+            "type": "number",
+            "title": "Roc Auc Low"
+          },
+          "roc_auc_high": {
+            "type": "number",
+            "title": "Roc Auc High"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scored_by",
+          "parts",
+          "failures",
+          "predicted_rate",
+          "actual_rate",
+          "roc_auc",
+          "roc_auc_low",
+          "roc_auc_high"
+        ],
+        "title": "Health"
+      },
+      "Interval": {
+        "properties": {
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "low": {
+            "type": "number",
+            "title": "Low"
+          },
+          "high": {
+            "type": "number",
+            "title": "High"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "low",
+          "high"
+        ],
+        "title": "Interval"
+      },
+      "Measurement": {
+        "properties": {
+          "part_id": {
+            "type": "integer",
+            "title": "Part Id"
+          },
+          "tested_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Tested At"
+          },
+          "failed": {
+            "type": "boolean",
+            "title": "Failed"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "part_id",
+          "tested_at",
+          "failed",
+          "value"
+        ],
+        "title": "Measurement"
+      },
+      "ModelDetail": {
+        "properties": {
+          "caution": {
+            "$ref": "#/components/schemas/Caution"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "calibrated": {
+            "type": "boolean",
+            "title": "Calibrated"
+          },
+          "commit": {
+            "type": "string",
+            "title": "Commit"
+          },
+          "loaded_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Loaded At"
+          },
+          "record": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Record"
+          },
+          "health": {
+            "items": {
+              "$ref": "#/components/schemas/Health"
+            },
+            "type": "array",
+            "title": "Health"
+          },
+          "capacity": {
+            "items": {
+              "$ref": "#/components/schemas/CapacityPoint"
+            },
+            "type": "array",
+            "title": "Capacity",
+            "description": "For the holdout"
+          }
+        },
+        "type": "object",
+        "required": [
+          "caution",
+          "model",
+          "calibrated",
+          "commit",
+          "loaded_at",
+          "record",
+          "health",
+          "capacity"
+        ],
+        "title": "ModelDetail"
+      },
+      "Overview": {
+        "properties": {
+          "credit": {
+            "type": "string",
+            "title": "Credit"
+          },
+          "parts": {
+            "type": "integer",
+            "title": "Parts"
+          },
+          "failures": {
+            "type": "integer",
+            "title": "Failures"
+          },
+          "signals": {
+            "type": "integer",
+            "title": "Signals"
+          },
+          "weeks": {
+            "items": {
+              "$ref": "#/components/schemas/Week"
+            },
+            "type": "array",
+            "title": "Weeks"
+          },
+          "periods": {
+            "items": {
+              "$ref": "#/components/schemas/PeriodRate"
+            },
+            "type": "array",
+            "title": "Periods"
+          },
+          "shifts": {
+            "items": {
+              "$ref": "#/components/schemas/Shift"
+            },
+            "type": "array",
+            "title": "Shifts"
+          },
+          "linked_signals": {
+            "items": {
+              "$ref": "#/components/schemas/Signal"
+            },
+            "type": "array",
+            "title": "Linked Signals",
+            "description": "Signals linked to failure within time periods, strongest evidence first"
+          }
+        },
+        "type": "object",
+        "required": [
+          "credit",
+          "parts",
+          "failures",
+          "signals",
+          "weeks",
+          "periods",
+          "shifts",
+          "linked_signals"
+        ],
+        "title": "Overview"
+      },
+      "PartDetail": {
+        "properties": {
+          "caution": {
+            "$ref": "#/components/schemas/Caution"
+          },
+          "part_id": {
+            "type": "integer",
+            "title": "Part Id"
+          },
+          "tested_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Tested At"
+          },
+          "failed": {
+            "type": "boolean",
+            "title": "Failed"
+          },
+          "period": {
+            "type": "integer",
+            "title": "Period"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScoredPart"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Empty for the parts the first model learned from"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/Reason"
+            },
+            "type": "array",
+            "title": "Reasons"
+          },
+          "reasons_scale": {
+            "type": "string",
+            "title": "Reasons Scale"
+          },
+          "fingerprint": {
+            "items": {
+              "$ref": "#/components/schemas/Deviation"
+            },
+            "type": "array",
+            "title": "Fingerprint"
+          }
+        },
+        "type": "object",
+        "required": [
+          "caution",
+          "part_id",
+          "tested_at",
+          "failed",
+          "period",
+          "score",
+          "reasons",
+          "reasons_scale",
+          "fingerprint"
+        ],
+        "title": "PartDetail"
+      },
+      "PartPage": {
+        "properties": {
+          "caution": {
+            "$ref": "#/components/schemas/Caution"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ScoredPart"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "caution",
+          "total",
+          "items"
+        ],
+        "title": "PartPage"
+      },
+      "PeriodRate": {
+        "properties": {
+          "parts": {
+            "type": "integer",
+            "title": "Parts"
+          },
+          "failures": {
+            "type": "integer",
+            "title": "Failures"
+          },
+          "rate": {
+            "type": "number",
+            "title": "Rate"
+          },
+          "low": {
+            "type": "number",
+            "title": "Low"
+          },
+          "high": {
+            "type": "number",
+            "title": "High"
+          },
+          "period": {
+            "type": "integer",
+            "title": "Period"
+          },
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "title": "End"
+          }
+        },
+        "type": "object",
+        "required": [
+          "parts",
+          "failures",
+          "rate",
+          "low",
+          "high",
+          "period",
+          "start",
+          "end"
+        ],
+        "title": "PeriodRate"
+      },
+      "Reason": {
+        "properties": {
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "signal": {
+            "type": "string",
+            "title": "Signal"
+          },
+          "contribution": {
+            "type": "number",
+            "title": "Contribution"
+          }
+        },
+        "type": "object",
+        "required": [
+          "position",
+          "signal",
+          "contribution"
+        ],
+        "title": "Reason"
+      },
+      "ScenarioRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "assumptions": {
+            "$ref": "#/components/schemas/SimulationRequest"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "assumptions"
+        ],
+        "title": "ScenarioRequest"
+      },
+      "ScenarioResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "assumptions": {
+            "$ref": "#/components/schemas/SimulationRequest"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "assumptions",
+          "created_at"
+        ],
+        "title": "ScenarioResponse"
+      },
+      "ScoreRequest": {
+        "properties": {
+          "signals": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "minProperties": 1,
+            "title": "Signals"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "signals"
+        ],
+        "title": "ScoreRequest",
+        "description": "Measurements by signal name. Anything left out or null counts as missing.",
+        "example": {
+          "signals": {
+            "S060": 12.5
+          }
+        }
+      },
+      "ScoreResponse": {
+        "properties": {
+          "caution": {
+            "$ref": "#/components/schemas/Caution"
+          },
+          "risk": {
+            "type": "number",
+            "title": "Risk"
+          },
+          "raw_score": {
+            "type": "number",
+            "title": "Raw Score"
+          },
+          "base_value": {
+            "type": "number",
+            "title": "Base Value"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/Reason"
+            },
+            "type": "array",
+            "title": "Reasons"
+          },
+          "reasons_scale": {
+            "type": "string",
+            "title": "Reasons Scale"
+          },
+          "missing_signals": {
+            "type": "integer",
+            "title": "Missing Signals"
+          }
+        },
+        "type": "object",
+        "required": [
+          "caution",
+          "risk",
+          "raw_score",
+          "base_value",
+          "reasons",
+          "reasons_scale",
+          "missing_signals"
+        ],
+        "title": "ScoreResponse"
+      },
+      "ScoredPart": {
+        "properties": {
+          "part_id": {
+            "type": "integer",
+            "title": "Part Id"
+          },
+          "tested_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Tested At"
+          },
+          "scored_by": {
+            "type": "string",
+            "title": "Scored By"
+          },
+          "risk": {
+            "type": "number",
+            "title": "Risk"
+          },
+          "risk_rank": {
+            "type": "integer",
+            "title": "Risk Rank"
+          },
+          "failed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failed",
+            "description": "Hidden unless results are asked for"
+          }
+        },
+        "type": "object",
+        "required": [
+          "part_id",
+          "tested_at",
+          "scored_by",
+          "risk",
+          "risk_rank",
+          "failed"
+        ],
+        "title": "ScoredPart"
+      },
+      "Shift": {
+        "properties": {
+          "period": {
+            "type": "integer",
+            "title": "Period"
+          },
+          "parts": {
+            "type": "integer",
+            "title": "Parts"
+          },
+          "shifted": {
+            "type": "integer",
+            "title": "Shifted"
+          },
+          "compared": {
+            "type": "integer",
+            "title": "Compared"
+          },
+          "worst": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Worst"
+          }
+        },
+        "type": "object",
+        "required": [
+          "period",
+          "parts",
+          "shifted",
+          "compared",
+          "worst"
+        ],
+        "title": "Shift"
+      },
+      "Signal": {
+        "properties": {
+          "signal": {
+            "type": "string",
+            "title": "Signal"
+          },
+          "missing": {
+            "type": "number",
+            "title": "Missing",
+            "description": "Share of parts without a value"
+          },
+          "distinct": {
+            "type": "integer",
+            "title": "Distinct"
+          },
+          "effect": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effect",
+            "description": "AUC of the signal alone, comparing parts only within time periods"
+          },
+          "effect_q": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effect Q",
+            "description": "Adjusted for testing hundreds of signals"
+          },
+          "time_correlation": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Correlation"
+          },
+          "time_q": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Q"
+          }
+        },
+        "type": "object",
+        "required": [
+          "signal",
+          "missing",
+          "distinct",
+          "effect",
+          "effect_q",
+          "time_correlation",
+          "time_q"
+        ],
+        "title": "Signal"
+      },
+      "SignalDetail": {
+        "properties": {
+          "signal": {
+            "type": "string",
+            "title": "Signal"
+          },
+          "missing": {
+            "type": "number",
+            "title": "Missing",
+            "description": "Share of parts without a value"
+          },
+          "distinct": {
+            "type": "integer",
+            "title": "Distinct"
+          },
+          "effect": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effect",
+            "description": "AUC of the signal alone, comparing parts only within time periods"
+          },
+          "effect_q": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effect Q",
+            "description": "Adjusted for testing hundreds of signals"
+          },
+          "time_correlation": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Correlation"
+          },
+          "time_q": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Q"
+          },
+          "passed_median": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passed Median"
+          },
+          "passed_spread": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passed Spread"
+          },
+          "periods": {
+            "items": {
+              "$ref": "#/components/schemas/SignalPeriod"
+            },
+            "type": "array",
+            "title": "Periods"
+          },
+          "measurements": {
+            "items": {
+              "$ref": "#/components/schemas/Measurement"
+            },
+            "type": "array",
+            "title": "Measurements"
+          }
+        },
+        "type": "object",
+        "required": [
+          "signal",
+          "missing",
+          "distinct",
+          "effect",
+          "effect_q",
+          "time_correlation",
+          "time_q",
+          "passed_median",
+          "passed_spread",
+          "periods",
+          "measurements"
+        ],
+        "title": "SignalDetail"
+      },
+      "SignalPage": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Signal"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "items"
+        ],
+        "title": "SignalPage"
+      },
+      "SignalPeriod": {
+        "properties": {
+          "period": {
+            "type": "integer",
+            "title": "Period"
+          },
+          "low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Low"
+          },
+          "median": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median"
+          },
+          "high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High"
+          },
+          "missing": {
+            "type": "number",
+            "title": "Missing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "period",
+          "low",
+          "median",
+          "high",
+          "missing"
+        ],
+        "title": "SignalPeriod"
+      },
+      "SimulationRequest": {
+        "properties": {
+          "parts": {
+            "type": "integer",
+            "maximum": 1000000000.0,
+            "minimum": 1.0,
+            "title": "Parts"
+          },
+          "failure_rate": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Failure Rate"
+          },
+          "inspected_share": {
+            "type": "number",
+            "maximum": 1.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Inspected Share"
+          },
+          "inspection_cost": {
+            "type": "number",
+            "maximum": 1000000000000.0,
+            "minimum": 0.0,
+            "title": "Inspection Cost"
+          },
+          "found_failure_cost": {
+            "type": "number",
+            "maximum": 1000000000000.0,
+            "minimum": 0.0,
+            "title": "Found Failure Cost"
+          },
+          "escaped_failure_cost": {
+            "type": "number",
+            "maximum": 1000000000000.0,
+            "minimum": 0.0,
+            "title": "Escaped Failure Cost"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "parts",
+          "failure_rate",
+          "inspected_share",
+          "inspection_cost",
+          "found_failure_cost",
+          "escaped_failure_cost"
+        ],
+        "title": "SimulationRequest",
+        "description": "All amounts are the user's own assumptions. There are no defaults."
+      },
+      "SimulationResponse": {
+        "properties": {
+          "caution": {
+            "$ref": "#/components/schemas/Caution"
+          },
+          "simulated": {
+            "type": "boolean",
+            "title": "Simulated"
+          },
+          "assumptions": {
+            "$ref": "#/components/schemas/SimulationRequest"
+          },
+          "recall": {
+            "$ref": "#/components/schemas/Interval"
+          },
+          "saving": {
+            "$ref": "#/components/schemas/Interval"
+          },
+          "saving_with_random_inspection": {
+            "type": "number",
+            "title": "Saving With Random Inspection"
+          },
+          "break_even_recall": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Break Even Recall"
+          }
+        },
+        "type": "object",
+        "required": [
+          "caution",
+          "simulated",
+          "assumptions",
+          "recall",
+          "saving",
+          "saving_with_random_inspection",
+          "break_even_recall"
+        ],
+        "title": "SimulationResponse"
+      },
+      "Status": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "Status"
+      },
+      "Week": {
+        "properties": {
+          "parts": {
+            "type": "integer",
+            "title": "Parts"
+          },
+          "failures": {
+            "type": "integer",
+            "title": "Failures"
+          },
+          "rate": {
+            "type": "number",
+            "title": "Rate"
+          },
+          "low": {
+            "type": "number",
+            "title": "Low"
+          },
+          "high": {
+            "type": "number",
+            "title": "High"
+          },
+          "week": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Week"
+          }
+        },
+        "type": "object",
+        "required": [
+          "parts",
+          "failures",
+          "rate",
+          "low",
+          "high",
+          "week"
+        ],
+        "title": "Week"
+      }
+    }
+  }
+}

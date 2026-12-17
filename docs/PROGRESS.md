@@ -1,7 +1,7 @@
 # Progress
 
-**Current state:** Batch 10 complete. The chosen model met the go criteria narrowly, then showed no skill on the final holdout.
-**Next:** Batch 11, the API, which is needed whatever is decided. Batch 12, the interface, waits for D-013.
+**Current state:** Batch 11 complete: data, analysis, models, database and API are built. The chosen model met the go criteria narrowly, then showed no skill on the final holdout.
+**Next:** Batch 12, the design system and application shell. It waits for D-013, because the answer decides what the product leads with.
 
 ## Waiting on the owner
 
@@ -372,3 +372,27 @@ The rehearsal also confirmed that a run reproduces exactly from its manifest.
 | CI | See the pull request for `batch/10-database` |
 
 **Known limitation:** the fitted model exists only on the computer that scored the holdout. Batch 16 needs a command that refits it without scoring the holdout again.
+
+---
+
+## Batch 11: Quality analytics API (2026-12-17)
+
+**Implemented:** endpoints for every planned screen, live scoring, the policy simulator and saved scenarios; one error format; a log line per request; and a published description that the interface's types will come from.
+
+**Every response that contains a risk also carries the holdout result as a caution,** so no screen can show a risk without it.
+
+| Test | Result |
+|---|---|
+| Full check, 190 tests | Pass |
+| Real-data suite, 6 tests | Pass |
+| Database and API suite on real PostgreSQL, 33 tests | Pass |
+| Live scoring against stored scores | Identical |
+| Speed on SECOM, 95th percentile, 40 calls each | 9 to 73 ms for reads and scoring, 140 ms for simulation; the limit is 300 ms |
+| CI | See the pull request for `batch/11-api` |
+
+**Improvement made along the way:** scoring took 709 ms at first, because the explainer was rebuilt each time. LightGBM's own SHAP values are identical and take it to 73 ms.
+
+**Known limitations**
+
+- There is no login. The API is for this computer, or for a demo behind something that adds one.
+- The first call to `/score` takes about 0.3 s, because it loads the model.

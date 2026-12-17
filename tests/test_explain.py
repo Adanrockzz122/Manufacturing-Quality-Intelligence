@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
+import shap
 from sklearn.base import clone
 from sklearn.dummy import DummyClassifier
 from sklearn.pipeline import Pipeline
@@ -50,6 +51,16 @@ def test_contributions_add_up_to_the_model_output(
     assert result.importance.index[0] == synthetic.PREDICTIVE
     again = explain(model, X[:300], X[300:])
     pd.testing.assert_frame_equal(result.contributions, again.contributions)
+
+
+def test_lightgbm_values_match_the_shap_library(arrays: tuple[np.ndarray, np.ndarray]) -> None:
+    X, failed = arrays
+    model = candidates(0)["lightgbm"].fit(X[:300], failed[:300])
+    preparation, booster = model.best_estimator_[:-1], model.best_estimator_[-1].booster_
+    reference = shap.TreeExplainer(booster)(preparation.transform(X[300:]))
+    ours = explain(model, X[:300], X[300:])
+    np.testing.assert_allclose(ours.contributions.to_numpy(), reference.values, atol=1e-9)
+    assert ours.base_value == pytest.approx(np.ravel(reference.base_values)[0])
 
 
 def test_planted_signal_is_stable_and_noise_is_not(
