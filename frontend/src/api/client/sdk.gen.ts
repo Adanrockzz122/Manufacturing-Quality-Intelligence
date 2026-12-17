@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { DeleteScenarioData, DeleteScenarioErrors, DeleteScenarioResponses, DriftData, DriftErrors, DriftResponses, HealthData, HealthErrors, HealthResponses, ModelData, ModelErrors, ModelResponses, OverviewData, OverviewErrors, OverviewResponses, PartDetailData, PartDetailErrors, PartDetailResponses, PartsData, PartsErrors, PartsResponses, PeriodShiftsData, PeriodShiftsErrors, PeriodShiftsResponses, ReadyData, ReadyErrors, ReadyResponses, SaveScenarioData, SaveScenarioErrors, SaveScenarioResponses, ScenariosData, ScenariosErrors, ScenariosResponses, ScoreData, ScoreErrors, ScoreResponses, SignalDetailData, SignalDetailErrors, SignalDetailResponses, SignalsData, SignalsErrors, SignalsResponses, SimulatePolicyData, SimulatePolicyErrors, SimulatePolicyResponses } from './types.gen';
+import type { DeleteScenarioData, DeleteScenarioErrors, DeleteScenarioResponses, DriftData, DriftErrors, DriftResponses, ExportPartsData, ExportPartsErrors, ExportPartsResponses, HealthData, HealthErrors, HealthResponses, ModelData, ModelErrors, ModelResponses, OverviewData, OverviewErrors, OverviewResponses, PartDetailData, PartDetailErrors, PartDetailResponses, PartsData, PartsErrors, PartsResponses, PeriodShiftsData, PeriodShiftsErrors, PeriodShiftsResponses, ReadyData, ReadyErrors, ReadyResponses, SaveScenarioData, SaveScenarioErrors, SaveScenarioResponses, ScenariosData, ScenariosErrors, ScenariosResponses, ScoreData, ScoreErrors, ScoreResponses, SignalDetailData, SignalDetailErrors, SignalDetailResponses, SignalsData, SignalsErrors, SignalsResponses, SimulatePolicyData, SimulatePolicyErrors, SimulatePolicyResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -73,6 +73,13 @@ export const signalDetail = <ThrowOnError extends boolean = false>(options: Opti
  * The inspection queue, riskiest first, for the parts scored by one model.
  */
 export const parts = <ThrowOnError extends boolean = false>(options?: Options<PartsData, ThrowOnError>): RequestResult<PartsResponses, PartsErrors, ThrowOnError> => (options?.client ?? client).get<PartsResponses, PartsErrors, ThrowOnError>({ url: '/api/parts', ...options });
+
+/**
+ * Export Parts
+ *
+ * The parts an inspection policy would pick, as CSV with the credit and the caution.
+ */
+export const exportParts = <ThrowOnError extends boolean = false>(options: Options<ExportPartsData, ThrowOnError>): RequestResult<ExportPartsResponses, ExportPartsErrors, ThrowOnError> => (options.client ?? client).get<ExportPartsResponses, ExportPartsErrors, ThrowOnError>({ url: '/api/parts/export', ...options });
 
 /**
  * Part Detail
