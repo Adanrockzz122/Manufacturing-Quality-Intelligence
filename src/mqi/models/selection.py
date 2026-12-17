@@ -30,10 +30,11 @@ from mqi.models.evaluate import evaluate, fit_with_threshold
 from mqi.models.manifest import Manifest, Protocol, describe_data, describe_environment
 from mqi.models.metrics import Estimate, compare_folds, estimate_all
 from mqi.models.registry import save_model
-from mqi.models.split import holdout_start, repeated_stratified
+from mqi.models.split import expanding_windows, holdout_start, repeated_stratified
 from mqi.models.train import advantage, assess, inputs_for
 
 MAX_P = 0.01
+MAX_CALIBRATION_LOSS = 0.01
 BUDGET = "recall_at_20%"
 
 
@@ -100,6 +101,40 @@ def compare_imbalance(parts: pd.DataFrame, protocol: Protocol, n_jobs: int) -> d
     return results
 
 
+def compare_calibration(
+    model: BaseEstimator, plain: Manifest, parts: pd.DataFrame, protocol: Protocol, n_jobs: int
+) -> dict[str, Any]:
+    """Judge the calibrated model on the folds already used for the plain one.
+
+    The shuffle test is not repeated. The rule for calibration does not use it, and a
+    sigmoid keeps the order of scores, so it cannot add skill.
+    """
+    X, failed, _ = _development(parts, protocol)
+    shuffled = repeated_stratified(failed, protocol.folds, protocol.repeats, protocol.seed)
+    forward = expanding_windows(failed, protocol.windows, protocol.first_train_share)
+    options = {"seed": protocol.seed, "resamples": protocol.resamples, "n_jobs": n_jobs}
+    wrapped = calibrated(model, protocol.seed)
+    outcome = evaluate(wrapped, X, failed, shuffled, **options)
+    later = evaluate(wrapped, X, failed, forward, **options)
+    change = compare_folds(
+        outcome.fold_pr_auc, np.array(plain.fold_pr_auc), 1 / (protocol.folds - 1)
+    )
+    use = (
+        outcome.metrics["brier"].value <= plain.stratified["brier"].value
+        and change.value >= -MAX_CALIBRATION_LOSS
+    )
+    return {
+        "use_calibration": bool(use),
+        "pr_auc_change": asdict(change),
+        "stratified": {name: asdict(value) for name, value in outcome.metrics.items()},
+        "later_production": {name: asdict(value) for name, value in later.metrics.items()},
+        "mean_predicted_risk": float(outcome.scores.mean()),
+        "mean_predicted_risk_later": float(later.scores.mean()),
+        "actual_failure_rate": float(failed.mean()),
+        "actual_failure_rate_later": float(failed[later.scored].mean()),
+    }
+
+
 def score_holdout(
     name: str, model: BaseEstimator, parts: pd.DataFrame, protocol: Protocol
 ) -> tuple[dict[str, Any], BaseEstimator, float]:
@@ -147,17 +182,10 @@ def main(arguments: list[str] | None = None) -> int:
         return _run_candidates(parts, protocol, runs, options.jobs)
     model = candidates(protocol.seed)[options.model]
     if options.stage == "calibration":
-        manifest = assess(
-            f"{options.model}_calibrated",
-            calibrated(model, protocol.seed),
-            parts,
-            protocol,
-            options.jobs,
-        )
-        manifest.save(runs / f"{manifest.model}.json")
         plain = Manifest.load(runs / f"candidate_{options.model}.json")
-        print(f"Brier {plain.stratified['brier']} -> {manifest.stratified['brier']}")
-        print(f"PR-AUC change {advantage(manifest, over=plain)}")
+        results = compare_calibration(model, plain, parts, protocol, options.jobs)
+        _write(runs / "calibration.json", _record(parts, protocol, model=options.model, **results))
+        print(json.dumps(results, indent=2))
         return 0
     return _run_holdout(parts, protocol, settings, options.model, model, options.calibrated)
 
