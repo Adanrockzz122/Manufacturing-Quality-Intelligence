@@ -267,7 +267,7 @@ function Rate({ monitor }: { monitor: FailureMonitor }) {
           />
         }
       />
-      <div className="mt-6 grid gap-x-10 gap-y-6 lg:grid-cols-2">
+      <div className="mt-6 grid *:min-w-0 gap-x-10 gap-y-6 lg:grid-cols-2">
         <div>
           <h3 className="mb-2 font-medium">What a live chart would have said</h3>
           {alarms.length === 0 ? (

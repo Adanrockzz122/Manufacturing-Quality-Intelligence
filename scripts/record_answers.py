@@ -19,6 +19,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "tests")]
 OUT = ROOT / "frontend" / "e2e" / "recorded.json"
 PARTS = 800
+# Made up, with parts that differ more than the people measuring them.
+GAUGE = [[[p + o / 10 + r / 100 for r in range(2)] for o in range(3)] for p in range(6)]
 
 GET = [
     "/control-chart/S060?kind=individuals&limits=resampled&first=1&last=392",
@@ -26,6 +28,18 @@ GET = [
     "/alarm-budget?per_day=1",
     "/compare?first=600&last=800&reference=before&reference_first=1&reference_last=392",
     "/replay",
+    "/ledger",
+    "/power?auc=0.6&failure_rate=0.066&likeness=1",
+    "/lesson?seed=0",
+    "/league",
+    "/fault/S060?fault=step&size=1&at=400&seed=0",
+    "/whole-process",
+    "/reproductions",
+    "/pairs/700?second=701",
+    "/pairs/700",
+    "/parts/700/neighbours?days=2&show_results=false",
+    "/reduction",
+    "/methods",
 ]
 POST: dict[str, Any] = {
     "/alerts": {"watch": "readings", "distance": 2, "hold": 2, "families": 5},
@@ -39,7 +53,7 @@ def shorten(value: Any, keep: int = 150) -> Any:
     if isinstance(value, float):
         return float(f"{value:.4g}")
     if isinstance(value, list):
-        step = max(1, len(value) // keep) if len(value) != 590 else 1
+        step = max(1, len(value) // keep) if len(value) not in (590, 576) else 1
         return [shorten(v, keep) for v in value[::step]]
     return value
 
@@ -86,6 +100,23 @@ def main() -> int:
                 answer = client.post(f"/api{path}", json=body)
                 answer.raise_for_status()
                 answers[path] = answer.json()
+            for path, body in {
+                "/experiments/plan": {
+                    "factors": [{"name": "Heat", "low": 180, "high": 220},
+                                {"name": "Time", "low": 30, "high": 45}],
+                    "design": "full", "repeats": 2, "centres": 1, "blocks": 2, "effect": 1,
+                },
+                "/gauge-study": {"readings": GAUGE},
+                "/capability": {"values": [10 + (i % 7) / 10 for i in range(120)],
+                                "lower": 8, "upper": 12},
+            }.items():  # fmt: skip
+                answer = client.post(f"/api{path}", json=body)
+                answer.raise_for_status()
+                answers[path] = answer.json()
+            # Two answers from one address, so these are kept by what was asked.
+            for claim in ("differs", "shifted"):
+                body = {"signal": "S001", "claim": claim, "period": 3}
+                answers[f"/challenge#{claim}"] = client.post("/api/challenge", json=body).json()
     finally:
         with admin.connect() as connection:
             connection.execute(text(f'DROP DATABASE "{settings.db_name}" WITH (FORCE)'))

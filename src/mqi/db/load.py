@@ -17,10 +17,11 @@ from mqi.config import Settings
 from mqi.data.columns import FAILED, PART_ID, SIGNALS, TESTED_AT
 from mqi.data.convert import parts_path
 from mqi.data.periods import time_blocks
-from mqi.db.tables import Analysis, Base, ModelRun, Scenario
+from mqi.db.ledger import ledger, published_league
+from mqi.db.tables import WRITTEN_BY_PEOPLE, Analysis, Base, ModelRun
 from mqi.models.manifest import describe_data
 
-KEPT = {Scenario.__tablename__}
+KEPT = set(WRITTEN_BY_PEOPLE)
 
 
 class LoadError(Exception):
@@ -106,9 +107,13 @@ def load(engine: Engine, inputs: Inputs) -> dict[str, int]:
         for table, frame in _frames(inputs):
             _copy(connection, table, frame)
         connection.execute(insert(ModelRun).values(_model_run(inputs)))
+        documents = inputs.documents | {
+            "ledger": ledger(inputs.documents),
+            "league": published_league(),
+        }
         connection.execute(
             insert(Analysis),
-            [{"name": name, "content": content} for name, content in inputs.documents.items()],
+            [{"name": name, "content": content} for name, content in documents.items()],
         )
         connection.execute(text("ANALYZE"))
         return {

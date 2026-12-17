@@ -144,7 +144,7 @@ function Then({
   const detail = useQuery(signalDetailOptions({ path: { signal } }));
   return (
     <Section title="What was known">
-      <dl className="mb-8 grid gap-x-8 gap-y-4 sm:grid-cols-2 xl:grid-cols-4">
+      <dl className="mb-8 grid *:min-w-0 gap-x-8 gap-y-4 sm:grid-cols-2 xl:grid-cols-4">
         <Fact term="Parts measured" value={count(data.parts)}>
           {before && `${count(data.parts - before.parts)} since ${day(before.date)}`}
         </Fact>

@@ -151,7 +151,7 @@ function Capacity({
   );
 
   return (
-    <div className="grid gap-x-10 gap-y-6 lg:grid-cols-[2fr_3fr]">
+    <div className="grid *:min-w-0 gap-x-10 gap-y-6 lg:grid-cols-[2fr_3fr]">
       <div className="space-y-4">
         <dl className="space-y-4">
           <Figure term="Parts inspected" value={count(inspected)}>

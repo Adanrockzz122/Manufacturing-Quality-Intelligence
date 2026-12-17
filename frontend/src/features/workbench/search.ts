@@ -1,15 +1,6 @@
 /** Address state of the workbench. The router reads this file, so it must not import charts. */
-import { SIGNAL_NAMES } from "../search";
+import { one, signalFrom, whole } from "../../lib/read";
 
-const signalFrom = (raw: unknown) => SIGNAL_NAMES.find((name) => name === raw);
-const whole = (raw: unknown, low: number, high: number, usual: number) => {
-  const value = Number(raw);
-  return raw !== undefined && Number.isInteger(value) && value >= low && value <= high
-    ? value
-    : usual;
-};
-const one = <T extends string | number>(raw: unknown, from: readonly T[], usual: T) =>
-  from.find((value) => value === raw) ?? usual;
 const LAST = 10_000_000;
 
 export interface ChartSearch {
@@ -76,3 +67,21 @@ export const readRuleSearch = (raw: Record<string, unknown>): RuleSearch => ({
   day: typeof raw.day === "string" && /^\d{4}-\d\d-\d\d$/.test(raw.day) ? raw.day : undefined,
 });
 export const RULE_DEFAULTS = readRuleSearch({});
+
+export interface PairSearch {
+  first: number;
+  /** Undefined means the passed parts of the first one's period. */
+  second?: number;
+  days: number;
+  results: boolean;
+}
+export const readPairSearch = (raw: Record<string, unknown>): PairSearch => {
+  const second = whole(raw.second, 1, LAST, 0);
+  return {
+    first: whole(raw.first, 1, LAST, 1398),
+    second: second || undefined,
+    days: whole(raw.days, 1, 30, 2),
+    results: raw.results === true,
+  };
+};
+export const PAIR_DEFAULTS = readPairSearch({});

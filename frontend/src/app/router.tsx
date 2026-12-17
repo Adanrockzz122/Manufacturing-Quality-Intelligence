@@ -26,16 +26,37 @@ import {
 } from "../features/search";
 import { readPolicySearch, type PolicySearch } from "../features/simulator/policy";
 import {
+  CHALLENGE_DEFAULTS,
+  LAB_DEFAULTS,
+  LESSON_DEFAULTS,
+  PLAN_DEFAULTS,
+  readChallengeSearch,
+  readEvidenceSearch,
+  readLabSearch,
+  readLessonSearch,
+  readPlanSearch,
+  readWholeSearch,
+  type EvidenceSearch,
+  type ChallengeSearch,
+  type PlanSearch,
+  type LessonSearch,
+  type LabSearch,
+  type WholeSearch,
+} from "../features/evidence/search";
+import {
   CHART_DEFAULTS,
   COMPARE_DEFAULTS,
   readChartSearch,
+  PAIR_DEFAULTS,
   readCompareSearch,
+  readPairSearch,
   readRuleSearch,
   readTimeSearch,
   RULE_DEFAULTS,
   TIME_DEFAULTS,
   type ChartSearch,
   type CompareSearch,
+  type PairSearch,
   type RuleSearch,
   type TimeSearch,
 } from "../features/workbench/search";
@@ -222,6 +243,173 @@ const alerts = createRoute({
   component: lazyRouteComponent(() => import("../features/workbench/AlertRules"), "AlertRules"),
 });
 
+const evidence = createRoute({
+  getParentRoute: () => root,
+  path: "/evidence",
+  validateSearch: (raw: Partial<EvidenceSearch> & SearchSchemaInput) =>
+    readEvidenceSearch({ ...raw }),
+  component: lazyRouteComponent(() => import("../features/evidence/Evidence"), "Evidence"),
+});
+
+const challenge = createRoute({
+  getParentRoute: () => root,
+  path: "/challenge",
+  validateSearch: (raw: Partial<ChallengeSearch> & SearchSchemaInput) =>
+    readChallengeSearch({ ...raw }),
+  search: { middlewares: [stripSearchParams(CHALLENGE_DEFAULTS)] },
+  component: lazyRouteComponent(() => import("../features/evidence/Challenge"), "Challenge"),
+});
+
+const plan = createRoute({
+  getParentRoute: () => root,
+  path: "/plan",
+  validateSearch: (raw: Partial<PlanSearch> & SearchSchemaInput) => readPlanSearch({ ...raw }),
+  search: { middlewares: [stripSearchParams(PLAN_DEFAULTS)] },
+  component: lazyRouteComponent(() => import("../features/evidence/Plan"), "Plan"),
+});
+
+const lesson = createRoute({
+  getParentRoute: () => root,
+  path: "/lesson",
+  validateSearch: (raw: Partial<LessonSearch> & SearchSchemaInput) => readLessonSearch({ ...raw }),
+  search: { middlewares: [stripSearchParams(LESSON_DEFAULTS)] },
+  component: lazyRouteComponent(() => import("../features/evidence/Lesson"), "Lesson"),
+});
+
+const lab = createRoute({
+  getParentRoute: () => root,
+  path: "/lab",
+  validateSearch: (raw: Partial<LabSearch> & SearchSchemaInput) => readLabSearch({ ...raw }),
+  search: { middlewares: [stripSearchParams(LAB_DEFAULTS)] },
+  component: lazyRouteComponent(() => import("../features/evidence/FaultLab"), "FaultLab"),
+});
+
+const whole = createRoute({
+  getParentRoute: () => root,
+  path: "/whole",
+  validateSearch: (raw: Partial<WholeSearch> & SearchSchemaInput) => readWholeSearch({ ...raw }),
+  component: lazyRouteComponent(() => import("../features/evidence/Whole"), "Whole"),
+});
+
+const pair = createRoute({
+  getParentRoute: () => root,
+  path: "/pair",
+  validateSearch: (raw: Partial<PairSearch> & SearchSchemaInput) => readPairSearch({ ...raw }),
+  search: { middlewares: [stripSearchParams(PAIR_DEFAULTS)] },
+  component: lazyRouteComponent(() => import("../features/workbench/PairPage"), "PairPage"),
+});
+
+const notes = createRoute({
+  getParentRoute: () => root,
+  path: "/notes",
+  component: lazyRouteComponent(() => import("../features/records/Notes"), "AllNotes"),
+});
+
+const cases = createRoute({
+  getParentRoute: () => root,
+  path: "/cases",
+  component: lazyRouteComponent(() => import("../features/records/Cases"), "Cases"),
+});
+
+/** Numbers of saved records. Anything else shows the "no page here" message. */
+const recordNumber = (text: string) => {
+  const id = Number(text);
+  return Number.isInteger(id) && id >= 1 && id < 2 ** 31 ? id : undefined;
+};
+
+const oneCase = createRoute({
+  getParentRoute: () => root,
+  path: "/cases/$caseId",
+  params: {
+    parse: ({ caseId }: { caseId: string }) => {
+      const id = recordNumber(caseId);
+      return id !== undefined && { caseId: id };
+    },
+    stringify: ({ caseId }: { caseId: number }) => ({ caseId: String(caseId) }),
+  },
+  component: lazyRouteComponent(() => import("../features/records/Cases"), "CasePage"),
+});
+
+const saved = createRoute({
+  getParentRoute: () => root,
+  path: "/saved",
+  component: lazyRouteComponent(() => import("../features/records/Saved"), "SavedViews"),
+});
+
+const reports = createRoute({
+  getParentRoute: () => root,
+  path: "/reports",
+  component: lazyRouteComponent(() => import("../features/records/Reports"), "Reports"),
+});
+
+const edition = createRoute({
+  getParentRoute: () => root,
+  path: "/reports/$edition",
+  params: {
+    parse: ({ edition }: { edition: string }) => {
+      const id = recordNumber(edition);
+      return id !== undefined && { edition: id };
+    },
+    stringify: ({ edition }: { edition: number }) => ({ edition: String(edition) }),
+  },
+  component: lazyRouteComponent(() => import("../features/records/Reports"), "EditionPage"),
+});
+
+const datasets = createRoute({
+  getParentRoute: () => root,
+  path: "/datasets",
+  component: lazyRouteComponent(() => import("../features/plant/Datasets"), "Datasets"),
+});
+
+const dataset = createRoute({
+  getParentRoute: () => root,
+  path: "/datasets/$dataset",
+  params: {
+    parse: ({ dataset }: { dataset: string }) => {
+      const id = recordNumber(dataset);
+      return id !== undefined && { dataset: id };
+    },
+    stringify: ({ dataset }: { dataset: number }) => ({ dataset: String(dataset) }),
+  },
+  component: lazyRouteComponent(() => import("../features/plant/Datasets"), "DatasetPage"),
+});
+
+const fleet = createRoute({
+  getParentRoute: () => root,
+  path: "/fleet",
+  component: lazyRouteComponent(() => import("../features/plant/Tools"), "Fleet"),
+});
+
+const experiments = createRoute({
+  getParentRoute: () => root,
+  path: "/experiments",
+  component: lazyRouteComponent(() => import("../features/plant/Tools"), "Experiments"),
+});
+
+const gaugeStudy = createRoute({
+  getParentRoute: () => root,
+  path: "/gauge",
+  component: lazyRouteComponent(() => import("../features/plant/Tools"), "GaugeStudy"),
+});
+
+const capability = createRoute({
+  getParentRoute: () => root,
+  path: "/capability",
+  component: lazyRouteComponent(() => import("../features/plant/Tools"), "Capability"),
+});
+
+const reduce = createRoute({
+  getParentRoute: () => root,
+  path: "/reduce",
+  component: lazyRouteComponent(() => import("../features/plant/Tools"), "MeasureLess"),
+});
+
+const methods = createRoute({
+  getParentRoute: () => root,
+  path: "/methods",
+  component: lazyRouteComponent(() => import("../features/plant/Tools"), "Methods"),
+});
+
 const model = createRoute({
   getParentRoute: () => root,
   path: "/model",
@@ -260,6 +448,27 @@ export const createAppRouter = () =>
       compare,
       time,
       alerts,
+      pair,
+      notes,
+      cases,
+      oneCase,
+      saved,
+      reports,
+      edition,
+      datasets,
+      dataset,
+      fleet,
+      experiments,
+      gaugeStudy,
+      capability,
+      reduce,
+      methods,
+      evidence,
+      challenge,
+      plan,
+      lesson,
+      lab,
+      whole,
       queue,
       part,
       model,

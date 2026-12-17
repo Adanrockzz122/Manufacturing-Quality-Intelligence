@@ -9,6 +9,7 @@ from sqlalchemy import (
     ForeignKey,
     Identity,
     Index,
+    LargeBinary,
     MetaData,
     SmallInteger,
     String,
@@ -199,6 +200,85 @@ class PartExplanation(Base):
     position: Mapped[int] = mapped_column(SmallInteger, primary_key=True)
     signal: Mapped[str] = mapped_column(ForeignKey("signal_stat.signal"))
     contribution: Mapped[float]
+
+
+class Record(Base):
+    """What people write down. Never cleared by a load, and removed only from view."""
+
+    __tablename__ = "record"
+
+    id: Mapped[int] = mapped_column(Identity(always=True), primary_key=True)
+    kind: Mapped[str] = mapped_column(index=True)
+    title: Mapped[str]
+    # What it is about, such as "signal:S060". Not a foreign key, because a load replaces those.
+    about: Mapped[str | None] = mapped_column(index=True)
+    status: Mapped[str]
+    content: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    version: Mapped[int]
+    by: Mapped[str]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+    removed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class History(Base):
+    """Every change to a record. A trigger refuses to alter or delete rows."""
+
+    __tablename__ = "history"
+
+    id: Mapped[int] = mapped_column(Identity(always=True), primary_key=True)
+    record_id: Mapped[int] = mapped_column(ForeignKey("record.id"), index=True)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    by: Mapped[str]
+    action: Mapped[str]
+    after: Mapped[dict[str, Any]] = mapped_column(JSONB)
+
+
+class Account(Base):
+    """Only used with sign-in on."""
+
+    __tablename__ = "account"
+
+    id: Mapped[int] = mapped_column(Identity(always=True), primary_key=True)
+    name: Mapped[str] = mapped_column(unique=True)
+    role: Mapped[str]
+    password: Mapped[str]
+
+
+class SignedIn(Base):
+    __tablename__ = "signed_in"
+
+    token: Mapped[str] = mapped_column(primary_key=True)
+    account_id: Mapped[int] = mapped_column(ForeignKey("account.id", ondelete="CASCADE"))
+    until: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class Dataset(Base):
+    """A table of parts from somewhere else, kept on this computer with its monitoring."""
+
+    __tablename__ = "dataset"
+
+    id: Mapped[int] = mapped_column(Identity(always=True), primary_key=True)
+    name: Mapped[str]
+    origin: Mapped[str]
+    status: Mapped[str]
+    detail: Mapped[str]
+    mapping: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    notes: Mapped[list[str]] = mapped_column(JSONB)
+    # The parts as Parquet. At most 20,000 parts, so the database holds it easily.
+    table: Mapped[bytes] = mapped_column(LargeBinary)
+    parts: Mapped[int] = mapped_column(default=0)
+    result: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    received_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    late: Mapped[int]
+    repeated: Mapped[int]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+# A load replaces every other table.
+WRITTEN_BY_PEOPLE = ("scenario", "record", "history", "account", "signed_in", "dataset")
 
 
 class Scenario(Base):

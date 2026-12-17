@@ -12,7 +12,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from mqi.analytics.alerts import Timeline
+from mqi.analytics.sceptic import Sceptic
 from mqi.api import errors
+from mqi.api.jobs import Jobs
 from mqi.config import Settings
 from mqi.data.columns import SIGNALS
 from mqi.data.convert import parts_path
@@ -44,13 +46,21 @@ class State:
             raise errors.problem(503, "The parts are not available here.") from error
 
     @cached_property
-    def values(self) -> np.ndarray:
+    def readings(self) -> np.ndarray:
         return self.parts[SIGNALS].to_numpy(dtype=float)
 
     @property
     def background(self) -> np.ndarray:
         """Parts that a linear model's explanation is relative to. Tree models ignore it."""
-        return self.values
+        return self.readings
+
+    @cached_property
+    def sceptic(self) -> Sceptic:
+        return Sceptic(self.parts, SIGNALS, self.settings.random_seed)
+
+    @cached_property
+    def jobs(self) -> Jobs:
+        return Jobs(self.settings)
 
     def timeline(self, stand_ins: tuple[str, ...]) -> Timeline:
         """Kept between requests, because it is the same for every rule."""

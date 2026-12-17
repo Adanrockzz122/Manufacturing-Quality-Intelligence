@@ -40,49 +40,49 @@ What exists from [the proposal](FEATURE_DISCOVERY_AND_PRODUCT_EVOLUTION.md), and
 | M05 | Reference manager | Built | Compare, Compared with. Approved stretches can be typed in; saving them comes with M21 |
 | M06 | Signal family explorer | Built | Drift map by family, the badge on each signal, and families on each event |
 | M07 | Measurement coverage monitor | Built | Changes, What was measured |
-| M08 | Compare two parts | Planned |  |
-| M09 | Nearest neighbours | Planned |  |
-| M10 | Notes and findings | Planned |  |
-| M11 | Evidence ledger | Planned |  |
-| M12 | How much data would settle it? | Planned |  |
+| M08 | Compare two parts | Built | Compare parts, also from any part's page |
+| M09 | Nearest neighbours | Built | Compare parts, Parts most like |
+| M10 | Notes and findings | Built | On every signal, part and event, and Notes |
+| M11 | Evidence ledger | Built | Claims |
+| M12 | How much data would settle it? | Built | How much data? |
 | M13 | Score sandbox | Planned |  |
 | M14 | How sure is this score? | Planned |  |
 | M15 | Failure rate monitor | Built | Changes, When did the failure rate change? |
 | M16 | Drift map | Built | Drift map screen |
-| M17 | Fool yourself | Planned |  |
+| M17 | Fool yourself | Built | Fool yourself, on random numbers |
 | M18 | Inspection policy explorer | Planned |  |
 | M19 | Alert rules and daily digest | Built | Alert rules, with a digest inside the product. Nothing is sent, and real alerts need live data |
 | M20 | Likeness between neighbours | Built | Signals, the Likeness column and each signal's facts |
-| M21 | Workspaces and command palette | Planned |  |
-| M22 | Reproduce it here | Planned |  |
+| M21 | Workspaces and command palette | Built | Ctrl+K for anything, Save this view, and Saved views |
+| M22 | Reproduce it here | Built | Claims, Work it out again. LightGBM takes 48 minutes and is left to the command line |
 | L01 | Change events | Built | Overview, Changes, and a page for each event |
 | L02 | Time machine | Built | Time machine |
-| L03 | Multivariate monitor that does not cry wolf | Planned |  |
+| L03 | Multivariate monitor that does not cry wolf | Built | Whole process |
 | L04 | Operating states | Built | Changes, Operating states. Two states were found again, others were not |
-| L05 | Bring your own data | Planned |  |
-| L06 | Planted fault laboratory | Planned |  |
-| L07 | Investigation workbench | Planned |  |
-| L08 | Detector league | Planned |  |
+| L05 | Bring your own data | Built | Other data: a CSV file, mapped and monitored like SECOM. Monitoring only, with no risk scores |
+| L06 | Planted fault laboratory | Built | Fault lab. A broken relationship between signals is tested but cannot be planted on the screen |
+| L07 | Investigation workbench | Built | Cases. Explanations are people's entries. SECOM has no process knowledge to fill a real one |
+| L08 | Detector league | Built | Fault lab, Six methods |
 | L09 | Adaptation study | Planned |  |
 | L10 | A model that can decline | Planned |  |
-| L11 | Experiment planner | Planned |  |
-| L12 | Measurement system study | Planned |  |
-| L13 | Capability and tolerance view | Planned |  |
-| L14 | Part history and traceability | Planned |  |
-| L15 | Live connection | Planned |  |
-| L16 | Report studio | Planned |  |
-| L17 | People, roles and audit trail | Planned |  |
-| L18 | Measure less, know the same | Planned |  |
-| X01 | The sceptic | Planned |  |
+| L11 | Experiment planner | Built | Experiments. Designs checked against published tables. Without real factors, only planning is shown |
+| L12 | Measurement system study | Demonstration | Gauge study, checked against the AIAG manual's example. SECOM has no repeated readings |
+| L13 | Capability and tolerance view | Demonstration | Capability, on readings and limits that the user gives. SECOM has no limits |
+| L14 | Part history and traceability | Demonstration | Other data, What failed parts have in common, on traces such as machines. SECOM has none; simulated lines show it |
+| L15 | Live connection | Foundation | A live table that takes parts as they come, and a feeder that plays SECOM or watches a folder. Missing: MQTT and OPC UA adapters |
+| L16 | Report studio | Built | Reports. Sections are chosen from a fixed list |
+| L17 | People, roles and audit trail | Foundation | Accounts, roles and an unalterable history. Missing: a company's own sign-in (OpenID Connect) and encryption |
+| L18 | Measure less, know the same | Built | Measure less. No measuring costs exist, so no saving is shown |
+| X01 | The sceptic | Built | Challenge a claim. Verdicts are not filed in the ledger, which lists the project's own claims |
 | X02 | Virtual factory | Planned |  |
 | X03 | Quality gym | Planned |  |
 | X04 | Sealed prediction registry | Planned |  |
 | X05 | Guided experiment loop | Planned |  |
 | X06 | Investigation assistant with receipts | Planned |  |
 | X07 | Process landscape | Planned |  |
-| X08 | Process memory | Planned |  |
+| X08 | Process memory | Foundation | Events, What we know already. Earlier cases keep their signals and decision. Real memory needs years of cases |
 | X09 | Causal readiness studio | Planned |  |
-| X10 | Plug-in workshop | Planned |  |
-| X11 | Fleet view | Planned |  |
+| X10 | Plug-in workshop | Foundation | Methods: plug-ins by entry point, examined on planted faults. Missing: running plug-ins in a separate process, and a catalogue |
+| X11 | Fleet view | Demonstration | Fleet, on uploaded or simulated lines. SECOM is one line |
 | X12 | Validation dossier | Planned |  |
-| X13 | Shared learning without shared data | Planned |  |
+| X13 | Shared learning without shared data | Demonstration | Fleet, What each line could pass on: counts with differential privacy. Missing: partners, and federated estimation |

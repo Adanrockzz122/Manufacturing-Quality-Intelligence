@@ -152,8 +152,8 @@ test("extreme values are counted, and shown on request", async ({ page }) => {
 test("Ctrl+K opens any signal by number", async ({ page }) => {
   await open(page, "/overview");
   await page.keyboard.press("Control+k");
-  await page.getByRole("combobox", { name: "Signal name or number" }).fill("59");
-  await expect(page.getByText("7 found")).toBeVisible();
+  await page.getByRole("combobox", { name: "Name or number" }).fill("59");
+  await expect(page.getByText("8 found")).toBeVisible();
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations).toEqual([]);
   await page.keyboard.press("ArrowDown");

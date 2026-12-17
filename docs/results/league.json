@@ -1,0 +1,3525 @@
+{
+ "data": {
+  "sha256": "91ea870ec70f8c7616bdd4e0e50b42717a0241f49584eba531b210fce6011adc",
+  "parts": 1567,
+  "development_parts": 1175,
+  "development_failures": 80
+ },
+ "environment": {
+  "commit": "b3474c732ec6f8f62052571766f1a7c8ecf75317",
+  "uncommitted_changes": "yes",
+  "python": "3.14.11",
+  "system": "Windows",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "scikit-learn": "1.10.0",
+  "scipy": "1.18.1",
+  "lightgbm": "4.7.0"
+ },
+ "trials": 300,
+ "rate": 0.05,
+ "reference": 392,
+ "signals": 227,
+ "faults": {
+  "step": "The level moves at once, by the given number of spreads",
+  "slope": "The level moves steadily, and arrives there at the last part",
+  "noise": "The spread grows by the given factor, around the same level",
+  "stuck": "The given share of parts repeats one value, like a sensor that hangs"
+ },
+ "false_alarms": [
+  {
+   "detector": "Stability index",
+   "rate": 0.05375,
+   "low": 0.04717947319582875,
+   "high": 0.061176829940229834
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "rate": 0.05,
+   "low": 0.043667138340424475,
+   "high": 0.05719636062030688
+  },
+  {
+   "detector": "Energy distance",
+   "rate": 0.05175,
+   "low": 0.045304992146476264,
+   "high": 0.05905514876274112
+  },
+  {
+   "detector": "Rank shift",
+   "rate": 0.05025,
+   "low": 0.043900980762031014,
+   "high": 0.057462038477055485
+  },
+  {
+   "detector": "EWMA",
+   "rate": 0.05525,
+   "low": 0.048587102778867,
+   "high": 0.06276632202732248
+  },
+  {
+   "detector": "Change of spread",
+   "rate": 0.0535,
+   "low": 0.046945013402466845,
+   "high": 0.06091176945523659
+  }
+ ],
+ "results": [
+  {
+   "detector": "Stability index",
+   "fault": "step",
+   "size": 0.25,
+   "parts": 14,
+   "found": 0.06,
+   "low": 0.038286369524692054,
+   "high": 0.09283944515290843
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "step",
+   "size": 0.25,
+   "parts": 14,
+   "found": 0.04,
+   "low": 0.023027321487942308,
+   "high": 0.06860421203864003
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "step",
+   "size": 0.25,
+   "parts": 14,
+   "found": 0.02666666666666667,
+   "low": 0.01357306980864708,
+   "high": 0.05172894295058982
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "step",
+   "size": 0.25,
+   "parts": 14,
+   "found": 0.05,
+   "low": 0.03053164062934728,
+   "high": 0.08084703347274415
+  },
+  {
+   "detector": "EWMA",
+   "fault": "step",
+   "size": 0.25,
+   "parts": 14,
+   "found": 0.06333333333333334,
+   "low": 0.040916882383915276,
+   "high": 0.09679131248552161
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "step",
+   "size": 0.25,
+   "parts": 14,
+   "found": 0.05,
+   "low": 0.03053164062934728,
+   "high": 0.08084703347274415
+  },
+  {
+   "detector": "Stability index",
+   "fault": "step",
+   "size": 0.25,
+   "parts": 28,
+   "found": 0.10666666666666667,
+   "low": 0.07657584904594214,
+   "high": 0.14670328831736743
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "step",
+   "size": 0.25,
+   "parts": 28,
+   "found": 0.10333333333333333,
+   "low": 0.07375658473854114,
+   "high": 0.142940172432932
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "step",
+   "size": 0.25,
+   "parts": 28,
+   "found": 0.03,
+   "low": 0.01586185380943231,
+   "high": 0.05602253914164096
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "step",
+   "size": 0.25,
+   "parts": 28,
+   "found": 0.1,
+   "low": 0.07094791459501532,
+   "high": 0.1391664623846215
+  },
+  {
+   "detector": "EWMA",
+   "fault": "step",
+   "size": 0.25,
+   "parts": 28,
+   "found": 0.05333333333333334,
+   "low": 0.03309191251909646,
+   "high": 0.08486914177483133
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "step",
+   "size": 0.25,
+   "parts": 28,
+   "found": 0.08,
+   "low": 0.054346855395144764,
+   "high": 0.11627324043347391
+  },
+  {
+   "detector": "Stability index",
+   "fault": "step",
+   "size": 0.25,
+   "parts": 56,
+   "found": 0.18,
+   "low": 0.1406583026966649,
+   "high": 0.2274331988870445
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "step",
+   "size": 0.25,
+   "parts": 56,
+   "found": 0.24333333333333335,
+   "low": 0.19822154125071836,
+   "high": 0.2949351839778819
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "step",
+   "size": 0.25,
+   "parts": 56,
+   "found": 0.05333333333333334,
+   "low": 0.03309191251909646,
+   "high": 0.08486914177483133
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "step",
+   "size": 0.25,
+   "parts": 56,
+   "found": 0.25,
+   "low": 0.20436988915825566,
+   "high": 0.3019515964540173
+  },
+  {
+   "detector": "EWMA",
+   "fault": "step",
+   "size": 0.25,
+   "parts": 56,
+   "found": 0.07,
+   "low": 0.046236944827176336,
+   "high": 0.10463601042593323
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "step",
+   "size": 0.25,
+   "parts": 56,
+   "found": 0.10666666666666667,
+   "low": 0.07657584904594214,
+   "high": 0.14670328831736743
+  },
+  {
+   "detector": "Stability index",
+   "fault": "step",
+   "size": 0.25,
+   "parts": 112,
+   "found": 0.23666666666666666,
+   "low": 0.19208870391653038,
+   "high": 0.28790326092839713
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "step",
+   "size": 0.25,
+   "parts": 112,
+   "found": 0.2966666666666667,
+   "low": 0.24781139053784687,
+   "high": 0.35066341776013515
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "step",
+   "size": 0.25,
+   "parts": 112,
+   "found": 0.1,
+   "low": 0.07094791459501532,
+   "high": 0.1391664623846215
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "step",
+   "size": 0.25,
+   "parts": 112,
+   "found": 0.27666666666666667,
+   "low": 0.22911058318108624,
+   "high": 0.32986994396587765
+  },
+  {
+   "detector": "EWMA",
+   "fault": "step",
+   "size": 0.25,
+   "parts": 112,
+   "found": 0.056666666666666664,
+   "low": 0.03567747646328951,
+   "high": 0.08886595802247463
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "step",
+   "size": 0.25,
+   "parts": 112,
+   "found": 0.09333333333333334,
+   "low": 0.06536421957889091,
+   "high": 0.1315853970170732
+  },
+  {
+   "detector": "Stability index",
+   "fault": "step",
+   "size": 0.5,
+   "parts": 14,
+   "found": 0.18,
+   "low": 0.1406583026966649,
+   "high": 0.2274331988870445
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "step",
+   "size": 0.5,
+   "parts": 14,
+   "found": 0.15333333333333332,
+   "low": 0.11696640299091687,
+   "high": 0.19846605705810166
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "step",
+   "size": 0.5,
+   "parts": 14,
+   "found": 0.06666666666666667,
+   "low": 0.043567515545158274,
+   "high": 0.10072305951611496
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "step",
+   "size": 0.5,
+   "parts": 14,
+   "found": 0.17666666666666667,
+   "low": 0.13767670929949632,
+   "high": 0.22383241209237675
+  },
+  {
+   "detector": "EWMA",
+   "fault": "step",
+   "size": 0.5,
+   "parts": 14,
+   "found": 0.11333333333333333,
+   "low": 0.082244501875291,
+   "high": 0.15419939587169124
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "step",
+   "size": 0.5,
+   "parts": 14,
+   "found": 0.09,
+   "low": 0.06259022560547936,
+   "high": 0.12777701079864834
+  },
+  {
+   "detector": "Stability index",
+   "fault": "step",
+   "size": 0.5,
+   "parts": 28,
+   "found": 0.23333333333333334,
+   "low": 0.18902823823172718,
+   "high": 0.28438134642136403
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "step",
+   "size": 0.5,
+   "parts": 28,
+   "found": 0.24333333333333335,
+   "low": 0.19822154125071836,
+   "high": 0.2949351839778819
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "step",
+   "size": 0.5,
+   "parts": 28,
+   "found": 0.08333333333333333,
+   "low": 0.057080874056394275,
+   "high": 0.12012160196406074
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "step",
+   "size": 0.5,
+   "parts": 28,
+   "found": 0.3333333333333333,
+   "low": 0.2823934472922627,
+   "high": 0.38848754311591926
+  },
+  {
+   "detector": "EWMA",
+   "fault": "step",
+   "size": 0.5,
+   "parts": 28,
+   "found": 0.06,
+   "low": 0.038286369524692054,
+   "high": 0.09283944515290843
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "step",
+   "size": 0.5,
+   "parts": 28,
+   "found": 0.08,
+   "low": 0.054346855395144764,
+   "high": 0.11627324043347391
+  },
+  {
+   "detector": "Stability index",
+   "fault": "step",
+   "size": 0.5,
+   "parts": 56,
+   "found": 0.43333333333333335,
+   "low": 0.3784513181454693,
+   "high": 0.48990107801780347
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "step",
+   "size": 0.5,
+   "parts": 56,
+   "found": 0.5833333333333334,
+   "low": 0.5268355964602695,
+   "high": 0.6377239083356395
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "step",
+   "size": 0.5,
+   "parts": 56,
+   "found": 0.13666666666666666,
+   "low": 0.10236514609208625,
+   "high": 0.1801554129977505
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "step",
+   "size": 0.5,
+   "parts": 56,
+   "found": 0.6333333333333333,
+   "low": 0.5774367141816825,
+   "high": 0.6858584934917717
+  },
+  {
+   "detector": "EWMA",
+   "fault": "step",
+   "size": 0.5,
+   "parts": 56,
+   "found": 0.08333333333333333,
+   "low": 0.057080874056394275,
+   "high": 0.12012160196406074
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "step",
+   "size": 0.5,
+   "parts": 56,
+   "found": 0.17,
+   "low": 0.13173009843992434,
+   "high": 0.21661426256827604
+  },
+  {
+   "detector": "Stability index",
+   "fault": "step",
+   "size": 0.5,
+   "parts": 112,
+   "found": 0.6833333333333333,
+   "low": 0.628659261236736,
+   "high": 0.7333716493142638
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "step",
+   "size": 0.5,
+   "parts": 112,
+   "found": 0.76,
+   "low": 0.7085788119154636,
+   "high": 0.8048468430477725
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "step",
+   "size": 0.5,
+   "parts": 112,
+   "found": 0.14333333333333334,
+   "low": 0.1081847423238497,
+   "high": 0.18750057714965976
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "step",
+   "size": 0.5,
+   "parts": 112,
+   "found": 0.7933333333333333,
+   "low": 0.743944983244025,
+   "high": 0.8353044736375745
+  },
+  {
+   "detector": "EWMA",
+   "fault": "step",
+   "size": 0.5,
+   "parts": 112,
+   "found": 0.05333333333333334,
+   "low": 0.03309191251909646,
+   "high": 0.08486914177483133
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "step",
+   "size": 0.5,
+   "parts": 112,
+   "found": 0.13333333333333333,
+   "low": 0.09946641683411198,
+   "high": 0.1764717620638884
+  },
+  {
+   "detector": "Stability index",
+   "fault": "step",
+   "size": 1.0,
+   "parts": 14,
+   "found": 0.43666666666666665,
+   "low": 0.3816939930978369,
+   "high": 0.49324078325727216
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "step",
+   "size": 1.0,
+   "parts": 14,
+   "found": 0.49,
+   "low": 0.43391704888051774,
+   "high": 0.5463358105439731
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "step",
+   "size": 1.0,
+   "parts": 14,
+   "found": 0.09666666666666666,
+   "low": 0.06815029481828931,
+   "high": 0.13538170196951116
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "step",
+   "size": 1.0,
+   "parts": 14,
+   "found": 0.56,
+   "low": 0.503422038437878,
+   "high": 0.6150608050151765
+  },
+  {
+   "detector": "EWMA",
+   "fault": "step",
+   "size": 1.0,
+   "parts": 14,
+   "found": 0.31,
+   "low": 0.26034352510199493,
+   "high": 0.3644608039633325
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "step",
+   "size": 1.0,
+   "parts": 14,
+   "found": 0.24333333333333335,
+   "low": 0.19822154125071836,
+   "high": 0.2949351839778819
+  },
+  {
+   "detector": "Stability index",
+   "fault": "step",
+   "size": 1.0,
+   "parts": 28,
+   "found": 0.7166666666666667,
+   "low": 0.6631855651003921,
+   "high": 0.7646691473689714
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "step",
+   "size": 1.0,
+   "parts": 28,
+   "found": 0.8066666666666666,
+   "low": 0.7582162445043988,
+   "high": 0.8473627331445462
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "step",
+   "size": 1.0,
+   "parts": 28,
+   "found": 0.13,
+   "low": 0.09657536941275233,
+   "high": 0.17278042929341172
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "step",
+   "size": 1.0,
+   "parts": 28,
+   "found": 0.8766666666666667,
+   "low": 0.8346262759711767,
+   "high": 0.9091826857063321
+  },
+  {
+   "detector": "EWMA",
+   "fault": "step",
+   "size": 1.0,
+   "parts": 28,
+   "found": 0.22,
+   "low": 0.1768274459698328,
+   "high": 0.27025261791591293
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "step",
+   "size": 1.0,
+   "parts": 28,
+   "found": 0.43,
+   "low": 0.3752111767337645,
+   "high": 0.48655883923767185
+  },
+  {
+   "detector": "Stability index",
+   "fault": "step",
+   "size": 1.0,
+   "parts": 56,
+   "found": 0.9466666666666667,
+   "low": 0.9151308582251686,
+   "high": 0.9669080874809034
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "step",
+   "size": 1.0,
+   "parts": 56,
+   "found": 0.9833333333333333,
+   "low": 0.9615846051669054,
+   "high": 0.9928605226493666
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "step",
+   "size": 1.0,
+   "parts": 56,
+   "found": 0.23666666666666666,
+   "low": 0.19208870391653038,
+   "high": 0.28790326092839713
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "step",
+   "size": 1.0,
+   "parts": 56,
+   "found": 0.9666666666666667,
+   "low": 0.9397381741959452,
+   "high": 0.9817950526611452
+  },
+  {
+   "detector": "EWMA",
+   "fault": "step",
+   "size": 1.0,
+   "parts": 56,
+   "found": 0.17333333333333334,
+   "low": 0.13470060049746765,
+   "high": 0.22022614070256905
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "step",
+   "size": 1.0,
+   "parts": 56,
+   "found": 0.63,
+   "low": 0.5740445552913591,
+   "high": 0.6826682721902588
+  },
+  {
+   "detector": "Stability index",
+   "fault": "step",
+   "size": 1.0,
+   "parts": 112,
+   "found": 0.9833333333333333,
+   "low": 0.9615846051669054,
+   "high": 0.9928605226493666
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "step",
+   "size": 1.0,
+   "parts": 112,
+   "found": 0.9966666666666667,
+   "low": 0.9813633063054688,
+   "high": 0.9994113422781488
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "step",
+   "size": 1.0,
+   "parts": 112,
+   "found": 0.24666666666666667,
+   "low": 0.20129380271657715,
+   "high": 0.2984453027038595
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "step",
+   "size": 1.0,
+   "parts": 112,
+   "found": 0.99,
+   "low": 0.9710165066376601,
+   "high": 0.9965933815622847
+  },
+  {
+   "detector": "EWMA",
+   "fault": "step",
+   "size": 1.0,
+   "parts": 112,
+   "found": 0.056666666666666664,
+   "low": 0.03567747646328951,
+   "high": 0.08886595802247463
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "step",
+   "size": 1.0,
+   "parts": 112,
+   "found": 0.8,
+   "low": 0.7510710762322137,
+   "high": 0.8413431410330587
+  },
+  {
+   "detector": "Stability index",
+   "fault": "step",
+   "size": 2.0,
+   "parts": 14,
+   "found": 0.95,
+   "low": 0.9191529665272558,
+   "high": 0.9694683593706526
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "step",
+   "size": 2.0,
+   "parts": 14,
+   "found": 0.96,
+   "low": 0.9313957879613599,
+   "high": 0.9769726785120576
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "step",
+   "size": 2.0,
+   "parts": 14,
+   "found": 0.23333333333333334,
+   "low": 0.18902823823172718,
+   "high": 0.28438134642136403
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "step",
+   "size": 2.0,
+   "parts": 14,
+   "found": 0.96,
+   "low": 0.9313957879613599,
+   "high": 0.9769726785120576
+  },
+  {
+   "detector": "EWMA",
+   "fault": "step",
+   "size": 2.0,
+   "parts": 14,
+   "found": 0.7133333333333334,
+   "low": 0.6597183711272249,
+   "high": 0.7615539611503023
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "step",
+   "size": 2.0,
+   "parts": 14,
+   "found": 0.9433333333333334,
+   "low": 0.9111340419775253,
+   "high": 0.9643225235367106
+  },
+  {
+   "detector": "Stability index",
+   "fault": "step",
+   "size": 2.0,
+   "parts": 28,
+   "found": 0.9933333333333333,
+   "low": 0.9760224167496929,
+   "high": 0.998169851642088
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "step",
+   "size": 2.0,
+   "parts": 28,
+   "found": 0.9933333333333333,
+   "low": 0.9760224167496929,
+   "high": 0.998169851642088
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "step",
+   "size": 2.0,
+   "parts": 28,
+   "found": 0.26,
+   "low": 0.21362060325993487,
+   "high": 0.3124480229278472
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "step",
+   "size": 2.0,
+   "parts": 28,
+   "found": 0.9833333333333333,
+   "low": 0.9615846051669054,
+   "high": 0.9928605226493666
+  },
+  {
+   "detector": "EWMA",
+   "fault": "step",
+   "size": 2.0,
+   "parts": 28,
+   "found": 0.6966666666666667,
+   "low": 0.642431561442127,
+   "high": 0.7459288698762181
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "step",
+   "size": 2.0,
+   "parts": 28,
+   "found": 0.9733333333333334,
+   "low": 0.9482710570494102,
+   "high": 0.9864269301913529
+  },
+  {
+   "detector": "Stability index",
+   "fault": "step",
+   "size": 2.0,
+   "parts": 56,
+   "found": 0.9966666666666667,
+   "low": 0.9813633063054688,
+   "high": 0.9994113422781488
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "step",
+   "size": 2.0,
+   "parts": 56,
+   "found": 0.9966666666666667,
+   "low": 0.9813633063054688,
+   "high": 0.9994113422781488
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "step",
+   "size": 2.0,
+   "parts": 56,
+   "found": 0.4,
+   "low": 0.3461651905860969,
+   "high": 0.4563634036588123
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "step",
+   "size": 2.0,
+   "parts": 56,
+   "found": 0.9966666666666667,
+   "low": 0.9813633063054688,
+   "high": 0.9994113422781488
+  },
+  {
+   "detector": "EWMA",
+   "fault": "step",
+   "size": 2.0,
+   "parts": 56,
+   "found": 0.66,
+   "low": 0.604674453304638,
+   "high": 0.7112797959035073
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "step",
+   "size": 2.0,
+   "parts": 56,
+   "found": 0.9933333333333333,
+   "low": 0.9760224167496929,
+   "high": 0.998169851642088
+  },
+  {
+   "detector": "Stability index",
+   "fault": "step",
+   "size": 2.0,
+   "parts": 112,
+   "found": 0.98,
+   "low": 0.9570603791821394,
+   "high": 0.9908023684422963
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "step",
+   "size": 2.0,
+   "parts": 112,
+   "found": 0.98,
+   "low": 0.9570603791821394,
+   "high": 0.9908023684422963
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "step",
+   "size": 2.0,
+   "parts": 112,
+   "found": 0.42,
+   "low": 0.3655060253806384,
+   "high": 0.4765168500152888
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "step",
+   "size": 2.0,
+   "parts": 112,
+   "found": 0.98,
+   "low": 0.9570603791821394,
+   "high": 0.9908023684422963
+  },
+  {
+   "detector": "EWMA",
+   "fault": "step",
+   "size": 2.0,
+   "parts": 112,
+   "found": 0.41,
+   "low": 0.35582394979935006,
+   "high": 0.4664517850210681
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "step",
+   "size": 2.0,
+   "parts": 112,
+   "found": 0.98,
+   "low": 0.9570603791821394,
+   "high": 0.9908023684422963
+  },
+  {
+   "detector": "Stability index",
+   "fault": "slope",
+   "size": 0.5,
+   "parts": 14,
+   "found": 0.07,
+   "low": 0.046236944827176336,
+   "high": 0.10463601042593323
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "slope",
+   "size": 0.5,
+   "parts": 14,
+   "found": 0.06333333333333334,
+   "low": 0.040916882383915276,
+   "high": 0.09679131248552161
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "slope",
+   "size": 0.5,
+   "parts": 14,
+   "found": 0.056666666666666664,
+   "low": 0.03567747646328951,
+   "high": 0.08886595802247463
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "slope",
+   "size": 0.5,
+   "parts": 14,
+   "found": 0.07666666666666666,
+   "low": 0.051627611786607464,
+   "high": 0.1124101038501748
+  },
+  {
+   "detector": "EWMA",
+   "fault": "slope",
+   "size": 0.5,
+   "parts": 14,
+   "found": 0.056666666666666664,
+   "low": 0.03567747646328951,
+   "high": 0.08886595802247463
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "slope",
+   "size": 0.5,
+   "parts": 14,
+   "found": 0.04666666666666667,
+   "low": 0.027998933682334012,
+   "high": 0.07679736022792105
+  },
+  {
+   "detector": "Stability index",
+   "fault": "slope",
+   "size": 0.5,
+   "parts": 28,
+   "found": 0.09,
+   "low": 0.06259022560547936,
+   "high": 0.12777701079864834
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "slope",
+   "size": 0.5,
+   "parts": 28,
+   "found": 0.13,
+   "low": 0.09657536941275233,
+   "high": 0.17278042929341172
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "slope",
+   "size": 0.5,
+   "parts": 28,
+   "found": 0.05333333333333334,
+   "low": 0.03309191251909646,
+   "high": 0.08486914177483133
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "slope",
+   "size": 0.5,
+   "parts": 28,
+   "found": 0.15,
+   "low": 0.11403246871185316,
+   "high": 0.194817611145329
+  },
+  {
+   "detector": "EWMA",
+   "fault": "slope",
+   "size": 0.5,
+   "parts": 28,
+   "found": 0.09,
+   "low": 0.06259022560547936,
+   "high": 0.12777701079864834
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "slope",
+   "size": 0.5,
+   "parts": 28,
+   "found": 0.09,
+   "low": 0.06259022560547936,
+   "high": 0.12777701079864834
+  },
+  {
+   "detector": "Stability index",
+   "fault": "slope",
+   "size": 0.5,
+   "parts": 56,
+   "found": 0.16333333333333333,
+   "low": 0.1258064331944026,
+   "high": 0.20937316743012502
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "slope",
+   "size": 0.5,
+   "parts": 56,
+   "found": 0.21666666666666667,
+   "low": 0.1737878350698321,
+   "high": 0.2667098486240773
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "slope",
+   "size": 0.5,
+   "parts": 56,
+   "found": 0.09333333333333334,
+   "low": 0.06536421957889091,
+   "high": 0.1315853970170732
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "slope",
+   "size": 0.5,
+   "parts": 56,
+   "found": 0.23333333333333334,
+   "low": 0.18902823823172718,
+   "high": 0.28438134642136403
+  },
+  {
+   "detector": "EWMA",
+   "fault": "slope",
+   "size": 0.5,
+   "parts": 56,
+   "found": 0.04666666666666667,
+   "low": 0.027998933682334012,
+   "high": 0.07679736022792105
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "slope",
+   "size": 0.5,
+   "parts": 56,
+   "found": 0.09666666666666666,
+   "low": 0.06815029481828931,
+   "high": 0.13538170196951116
+  },
+  {
+   "detector": "Stability index",
+   "fault": "slope",
+   "size": 0.5,
+   "parts": 112,
+   "found": 0.18333333333333332,
+   "low": 0.14364526409824455,
+   "high": 0.23102861767730118
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "slope",
+   "size": 0.5,
+   "parts": 112,
+   "found": 0.29,
+   "low": 0.24156454610318367,
+   "high": 0.3437455018111255
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "slope",
+   "size": 0.5,
+   "parts": 112,
+   "found": 0.06,
+   "low": 0.038286369524692054,
+   "high": 0.09283944515290843
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "slope",
+   "size": 0.5,
+   "parts": 112,
+   "found": 0.2966666666666667,
+   "low": 0.24781139053784687,
+   "high": 0.35066341776013515
+  },
+  {
+   "detector": "EWMA",
+   "fault": "slope",
+   "size": 0.5,
+   "parts": 112,
+   "found": 0.06666666666666667,
+   "low": 0.043567515545158274,
+   "high": 0.10072305951611496
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "slope",
+   "size": 0.5,
+   "parts": 112,
+   "found": 0.056666666666666664,
+   "low": 0.03567747646328951,
+   "high": 0.08886595802247463
+  },
+  {
+   "detector": "Stability index",
+   "fault": "slope",
+   "size": 1.0,
+   "parts": 14,
+   "found": 0.10666666666666667,
+   "low": 0.07657584904594214,
+   "high": 0.14670328831736743
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "slope",
+   "size": 1.0,
+   "parts": 14,
+   "found": 0.09,
+   "low": 0.06259022560547936,
+   "high": 0.12777701079864834
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "slope",
+   "size": 1.0,
+   "parts": 14,
+   "found": 0.08333333333333333,
+   "low": 0.057080874056394275,
+   "high": 0.12012160196406074
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "slope",
+   "size": 1.0,
+   "parts": 14,
+   "found": 0.12666666666666668,
+   "low": 0.09369224846506602,
+   "high": 0.16908117004926165
+  },
+  {
+   "detector": "EWMA",
+   "fault": "slope",
+   "size": 1.0,
+   "parts": 14,
+   "found": 0.14666666666666667,
+   "low": 0.11110518744033696,
+   "high": 0.19116251222500888
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "slope",
+   "size": 1.0,
+   "parts": 14,
+   "found": 0.05333333333333334,
+   "low": 0.03309191251909646,
+   "high": 0.08486914177483133
+  },
+  {
+   "detector": "Stability index",
+   "fault": "slope",
+   "size": 1.0,
+   "parts": 28,
+   "found": 0.14666666666666667,
+   "low": 0.11110518744033696,
+   "high": 0.19116251222500888
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "slope",
+   "size": 1.0,
+   "parts": 28,
+   "found": 0.19333333333333333,
+   "low": 0.15263726685545376,
+   "high": 0.2417837554956011
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "slope",
+   "size": 1.0,
+   "parts": 28,
+   "found": 0.04,
+   "low": 0.023027321487942308,
+   "high": 0.06860421203864003
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "slope",
+   "size": 1.0,
+   "parts": 28,
+   "found": 0.25666666666666665,
+   "low": 0.21053333722579365,
+   "high": 0.30895290877015197
+  },
+  {
+   "detector": "EWMA",
+   "fault": "slope",
+   "size": 1.0,
+   "parts": 28,
+   "found": 0.11,
+   "low": 0.07940528531126051,
+   "high": 0.15045623224388538
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "slope",
+   "size": 1.0,
+   "parts": 28,
+   "found": 0.10333333333333333,
+   "low": 0.07375658473854114,
+   "high": 0.142940172432932
+  },
+  {
+   "detector": "Stability index",
+   "fault": "slope",
+   "size": 1.0,
+   "parts": 56,
+   "found": 0.3566666666666667,
+   "low": 0.30458741740255907,
+   "high": 0.41237023434847747
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "slope",
+   "size": 1.0,
+   "parts": 56,
+   "found": 0.5433333333333333,
+   "low": 0.48677384505565635,
+   "high": 0.5987970974382163
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "slope",
+   "size": 1.0,
+   "parts": 56,
+   "found": 0.12666666666666668,
+   "low": 0.09369224846506602,
+   "high": 0.16908117004926165
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "slope",
+   "size": 1.0,
+   "parts": 56,
+   "found": 0.6,
+   "low": 0.5436365963411878,
+   "high": 0.653834809413903
+  },
+  {
+   "detector": "EWMA",
+   "fault": "slope",
+   "size": 1.0,
+   "parts": 56,
+   "found": 0.09,
+   "low": 0.06259022560547936,
+   "high": 0.12777701079864834
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "slope",
+   "size": 1.0,
+   "parts": 56,
+   "found": 0.17,
+   "low": 0.13173009843992434,
+   "high": 0.21661426256827604
+  },
+  {
+   "detector": "Stability index",
+   "fault": "slope",
+   "size": 1.0,
+   "parts": 112,
+   "found": 0.6333333333333333,
+   "low": 0.5774367141816825,
+   "high": 0.6858584934917717
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "slope",
+   "size": 1.0,
+   "parts": 112,
+   "found": 0.7566666666666667,
+   "low": 0.7050648160221181,
+   "high": 0.8017784587492817
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "slope",
+   "size": 1.0,
+   "parts": 112,
+   "found": 0.14,
+   "low": 0.10527132693072412,
+   "high": 0.18383161235094903
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "slope",
+   "size": 1.0,
+   "parts": 112,
+   "found": 0.8233333333333334,
+   "low": 0.7761675879076233,
+   "high": 0.8623232907005036
+  },
+  {
+   "detector": "EWMA",
+   "fault": "slope",
+   "size": 1.0,
+   "parts": 112,
+   "found": 0.04666666666666667,
+   "low": 0.027998933682334012,
+   "high": 0.07679736022792105
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "slope",
+   "size": 1.0,
+   "parts": 112,
+   "found": 0.18,
+   "low": 0.1406583026966649,
+   "high": 0.2274331988870445
+  },
+  {
+   "detector": "Stability index",
+   "fault": "slope",
+   "size": 2.0,
+   "parts": 14,
+   "found": 0.26,
+   "low": 0.21362060325993487,
+   "high": 0.3124480229278472
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "slope",
+   "size": 2.0,
+   "parts": 14,
+   "found": 0.30666666666666664,
+   "low": 0.2572057600770161,
+   "high": 0.3610161887964749
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "slope",
+   "size": 2.0,
+   "parts": 14,
+   "found": 0.12,
+   "low": 0.0879508443036389,
+   "high": 0.16165781382701605
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "slope",
+   "size": 2.0,
+   "parts": 14,
+   "found": 0.48,
+   "low": 0.42407680086272237,
+   "high": 0.5364289179862594
+  },
+  {
+   "detector": "EWMA",
+   "fault": "slope",
+   "size": 2.0,
+   "parts": 14,
+   "found": 0.45666666666666667,
+   "low": 0.40120290256178365,
+   "high": 0.5132261549443436
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "slope",
+   "size": 2.0,
+   "parts": 14,
+   "found": 0.23,
+   "low": 0.18597181807303015,
+   "high": 0.28085538638822466
+  },
+  {
+   "detector": "Stability index",
+   "fault": "slope",
+   "size": 2.0,
+   "parts": 28,
+   "found": 0.5066666666666667,
+   "low": 0.45036683073695566,
+   "high": 0.5627979296467172
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "slope",
+   "size": 2.0,
+   "parts": 28,
+   "found": 0.6866666666666666,
+   "low": 0.6320976883026915,
+   "high": 0.7365156024401446
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "slope",
+   "size": 2.0,
+   "parts": 28,
+   "found": 0.13333333333333333,
+   "low": 0.09946641683411198,
+   "high": 0.1764717620638884
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "slope",
+   "size": 2.0,
+   "parts": 28,
+   "found": 0.81,
+   "low": 0.7617962081751881,
+   "high": 0.8503651496655933
+  },
+  {
+   "detector": "EWMA",
+   "fault": "slope",
+   "size": 2.0,
+   "parts": 28,
+   "found": 0.41,
+   "low": 0.35582394979935006,
+   "high": 0.4664517850210681
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "slope",
+   "size": 2.0,
+   "parts": 28,
+   "found": 0.5,
+   "low": 0.4437795161339169,
+   "high": 0.5562204838660831
+  },
+  {
+   "detector": "Stability index",
+   "fault": "slope",
+   "size": 2.0,
+   "parts": 56,
+   "found": 0.89,
+   "low": 0.8495437677561146,
+   "high": 0.9205947146887394
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "slope",
+   "size": 2.0,
+   "parts": 56,
+   "found": 0.9466666666666667,
+   "low": 0.9151308582251686,
+   "high": 0.9669080874809034
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "slope",
+   "size": 2.0,
+   "parts": 56,
+   "found": 0.19333333333333333,
+   "low": 0.15263726685545376,
+   "high": 0.2417837554956011
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "slope",
+   "size": 2.0,
+   "parts": 56,
+   "found": 0.95,
+   "low": 0.9191529665272558,
+   "high": 0.9694683593706526
+  },
+  {
+   "detector": "EWMA",
+   "fault": "slope",
+   "size": 2.0,
+   "parts": 56,
+   "found": 0.39,
+   "low": 0.3365300216309911,
+   "high": 0.446251432038409
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "slope",
+   "size": 2.0,
+   "parts": 56,
+   "found": 0.7333333333333333,
+   "low": 0.680572605868549,
+   "high": 0.7801940075599961
+  },
+  {
+   "detector": "Stability index",
+   "fault": "slope",
+   "size": 2.0,
+   "parts": 112,
+   "found": 0.9666666666666667,
+   "low": 0.9397381741959452,
+   "high": 0.9817950526611452
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "slope",
+   "size": 2.0,
+   "parts": 112,
+   "found": 0.99,
+   "low": 0.9710165066376601,
+   "high": 0.9965933815622847
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "slope",
+   "size": 2.0,
+   "parts": 112,
+   "found": 0.30666666666666664,
+   "low": 0.2572057600770161,
+   "high": 0.3610161887964749
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "slope",
+   "size": 2.0,
+   "parts": 112,
+   "found": 0.98,
+   "low": 0.9570603791821394,
+   "high": 0.9908023684422963
+  },
+  {
+   "detector": "EWMA",
+   "fault": "slope",
+   "size": 2.0,
+   "parts": 112,
+   "found": 0.18666666666666668,
+   "low": 0.1466374821326313,
+   "high": 0.23461877983475085
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "slope",
+   "size": 2.0,
+   "parts": 112,
+   "found": 0.9066666666666666,
+   "low": 0.8684146029829267,
+   "high": 0.934635780421109
+  },
+  {
+   "detector": "Stability index",
+   "fault": "slope",
+   "size": 4.0,
+   "parts": 14,
+   "found": 0.6,
+   "low": 0.5436365963411878,
+   "high": 0.653834809413903
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "slope",
+   "size": 4.0,
+   "parts": 14,
+   "found": 0.7633333333333333,
+   "low": 0.7120967390716028,
+   "high": 0.8079112960834695
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "slope",
+   "size": 4.0,
+   "parts": 14,
+   "found": 0.18333333333333332,
+   "low": 0.14364526409824455,
+   "high": 0.23102861767730118
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "slope",
+   "size": 4.0,
+   "parts": 14,
+   "found": 0.8766666666666667,
+   "low": 0.8346262759711767,
+   "high": 0.9091826857063321
+  },
+  {
+   "detector": "EWMA",
+   "fault": "slope",
+   "size": 4.0,
+   "parts": 14,
+   "found": 0.84,
+   "low": 0.7942563251514081,
+   "high": 0.8771464544159004
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "slope",
+   "size": 4.0,
+   "parts": 14,
+   "found": 0.77,
+   "low": 0.7191446136117753,
+   "high": 0.8140281819269698
+  },
+  {
+   "detector": "Stability index",
+   "fault": "slope",
+   "size": 4.0,
+   "parts": 28,
+   "found": 0.9166666666666666,
+   "low": 0.8798783980359391,
+   "high": 0.9429191259436057
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "slope",
+   "size": 4.0,
+   "parts": 28,
+   "found": 0.97,
+   "low": 0.9439774608583589,
+   "high": 0.9841381461905676
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "slope",
+   "size": 4.0,
+   "parts": 28,
+   "found": 0.20666666666666667,
+   "low": 0.16469552636242532,
+   "high": 0.2560550167559749
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "slope",
+   "size": 4.0,
+   "parts": 28,
+   "found": 0.96,
+   "low": 0.9313957879613599,
+   "high": 0.9769726785120576
+  },
+  {
+   "detector": "EWMA",
+   "fault": "slope",
+   "size": 4.0,
+   "parts": 28,
+   "found": 0.77,
+   "low": 0.7191446136117753,
+   "high": 0.8140281819269698
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "slope",
+   "size": 4.0,
+   "parts": 28,
+   "found": 0.9666666666666667,
+   "low": 0.9397381741959452,
+   "high": 0.9817950526611452
+  },
+  {
+   "detector": "Stability index",
+   "fault": "slope",
+   "size": 4.0,
+   "parts": 56,
+   "found": 0.98,
+   "low": 0.9570603791821394,
+   "high": 0.9908023684422963
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "slope",
+   "size": 4.0,
+   "parts": 56,
+   "found": 0.98,
+   "low": 0.9570603791821394,
+   "high": 0.9908023684422963
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "slope",
+   "size": 4.0,
+   "parts": 56,
+   "found": 0.33666666666666667,
+   "low": 0.2855553679085868,
+   "high": 0.39190800269143145
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "slope",
+   "size": 4.0,
+   "parts": 56,
+   "found": 0.98,
+   "low": 0.9570603791821394,
+   "high": 0.9908023684422963
+  },
+  {
+   "detector": "EWMA",
+   "fault": "slope",
+   "size": 4.0,
+   "parts": 56,
+   "found": 0.74,
+   "low": 0.6875519770721528,
+   "high": 0.7863793967400652
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "slope",
+   "size": 4.0,
+   "parts": 56,
+   "found": 0.98,
+   "low": 0.9570603791821394,
+   "high": 0.9908023684422963
+  },
+  {
+   "detector": "Stability index",
+   "fault": "slope",
+   "size": 4.0,
+   "parts": 112,
+   "found": 0.99,
+   "low": 0.9710165066376601,
+   "high": 0.9965933815622847
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "slope",
+   "size": 4.0,
+   "parts": 112,
+   "found": 0.9966666666666667,
+   "low": 0.9813633063054688,
+   "high": 0.9994113422781488
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "slope",
+   "size": 4.0,
+   "parts": 112,
+   "found": 0.3466666666666667,
+   "low": 0.2950585411049252,
+   "high": 0.40215197007060216
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "slope",
+   "size": 4.0,
+   "parts": 112,
+   "found": 0.9966666666666667,
+   "low": 0.9813633063054688,
+   "high": 0.9994113422781488
+  },
+  {
+   "detector": "EWMA",
+   "fault": "slope",
+   "size": 4.0,
+   "parts": 112,
+   "found": 0.76,
+   "low": 0.7085788119154636,
+   "high": 0.8048468430477725
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "slope",
+   "size": 4.0,
+   "parts": 112,
+   "found": 0.9966666666666667,
+   "low": 0.9813633063054688,
+   "high": 0.9994113422781488
+  },
+  {
+   "detector": "Stability index",
+   "fault": "noise",
+   "size": 1.25,
+   "parts": 14,
+   "found": 0.09666666666666666,
+   "low": 0.06815029481828931,
+   "high": 0.13538170196951116
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "noise",
+   "size": 1.25,
+   "parts": 14,
+   "found": 0.023333333333333334,
+   "low": 0.011347660299125234,
+   "high": 0.04737197226827532
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "noise",
+   "size": 1.25,
+   "parts": 14,
+   "found": 0.04666666666666667,
+   "low": 0.027998933682334012,
+   "high": 0.07679736022792105
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "noise",
+   "size": 1.25,
+   "parts": 14,
+   "found": 0.03666666666666667,
+   "low": 0.02059530516285303,
+   "high": 0.06445384817189295
+  },
+  {
+   "detector": "EWMA",
+   "fault": "noise",
+   "size": 1.25,
+   "parts": 14,
+   "found": 0.04,
+   "low": 0.023027321487942308,
+   "high": 0.06860421203864003
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "noise",
+   "size": 1.25,
+   "parts": 14,
+   "found": 0.07666666666666666,
+   "low": 0.051627611786607464,
+   "high": 0.1124101038501748
+  },
+  {
+   "detector": "Stability index",
+   "fault": "noise",
+   "size": 1.25,
+   "parts": 28,
+   "found": 0.07666666666666666,
+   "low": 0.051627611786607464,
+   "high": 0.1124101038501748
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "noise",
+   "size": 1.25,
+   "parts": 28,
+   "found": 0.043333333333333335,
+   "low": 0.025496448084407246,
+   "high": 0.07271746563401146
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "noise",
+   "size": 1.25,
+   "parts": 28,
+   "found": 0.06666666666666667,
+   "low": 0.043567515545158274,
+   "high": 0.10072305951611496
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "noise",
+   "size": 1.25,
+   "parts": 28,
+   "found": 0.04,
+   "low": 0.023027321487942308,
+   "high": 0.06860421203864003
+  },
+  {
+   "detector": "EWMA",
+   "fault": "noise",
+   "size": 1.25,
+   "parts": 28,
+   "found": 0.08,
+   "low": 0.054346855395144764,
+   "high": 0.11627324043347391
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "noise",
+   "size": 1.25,
+   "parts": 28,
+   "found": 0.13333333333333333,
+   "low": 0.09946641683411198,
+   "high": 0.1764717620638884
+  },
+  {
+   "detector": "Stability index",
+   "fault": "noise",
+   "size": 1.25,
+   "parts": 56,
+   "found": 0.09666666666666666,
+   "low": 0.06815029481828931,
+   "high": 0.13538170196951116
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "noise",
+   "size": 1.25,
+   "parts": 56,
+   "found": 0.06666666666666667,
+   "low": 0.043567515545158274,
+   "high": 0.10072305951611496
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "noise",
+   "size": 1.25,
+   "parts": 56,
+   "found": 0.04,
+   "low": 0.023027321487942308,
+   "high": 0.06860421203864003
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "noise",
+   "size": 1.25,
+   "parts": 56,
+   "found": 0.03,
+   "low": 0.01586185380943231,
+   "high": 0.05602253914164096
+  },
+  {
+   "detector": "EWMA",
+   "fault": "noise",
+   "size": 1.25,
+   "parts": 56,
+   "found": 0.11333333333333333,
+   "low": 0.082244501875291,
+   "high": 0.15419939587169124
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "noise",
+   "size": 1.25,
+   "parts": 56,
+   "found": 0.19666666666666666,
+   "low": 0.1556446341979055,
+   "high": 0.24535876834498568
+  },
+  {
+   "detector": "Stability index",
+   "fault": "noise",
+   "size": 1.25,
+   "parts": 112,
+   "found": 0.12,
+   "low": 0.0879508443036389,
+   "high": 0.16165781382701605
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "noise",
+   "size": 1.25,
+   "parts": 112,
+   "found": 0.11333333333333333,
+   "low": 0.082244501875291,
+   "high": 0.15419939587169124
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "noise",
+   "size": 1.25,
+   "parts": 112,
+   "found": 0.08,
+   "low": 0.054346855395144764,
+   "high": 0.11627324043347391
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "noise",
+   "size": 1.25,
+   "parts": 112,
+   "found": 0.023333333333333334,
+   "low": 0.011347660299125234,
+   "high": 0.04737197226827532
+  },
+  {
+   "detector": "EWMA",
+   "fault": "noise",
+   "size": 1.25,
+   "parts": 112,
+   "found": 0.09333333333333334,
+   "low": 0.06536421957889091,
+   "high": 0.1315853970170732
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "noise",
+   "size": 1.25,
+   "parts": 112,
+   "found": 0.2633333333333333,
+   "low": 0.21671150294236005,
+   "high": 0.3159395034372583
+  },
+  {
+   "detector": "Stability index",
+   "fault": "noise",
+   "size": 1.5,
+   "parts": 14,
+   "found": 0.056666666666666664,
+   "low": 0.03567747646328951,
+   "high": 0.08886595802247463
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "noise",
+   "size": 1.5,
+   "parts": 14,
+   "found": 0.023333333333333334,
+   "low": 0.011347660299125234,
+   "high": 0.04737197226827532
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "noise",
+   "size": 1.5,
+   "parts": 14,
+   "found": 0.07333333333333333,
+   "low": 0.04892399383922859,
+   "high": 0.10853134160571733
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "noise",
+   "size": 1.5,
+   "parts": 14,
+   "found": 0.03333333333333333,
+   "low": 0.01820494733885481,
+   "high": 0.06026182580405482
+  },
+  {
+   "detector": "EWMA",
+   "fault": "noise",
+   "size": 1.5,
+   "parts": 14,
+   "found": 0.14666666666666667,
+   "low": 0.11110518744033696,
+   "high": 0.19116251222500888
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "noise",
+   "size": 1.5,
+   "parts": 14,
+   "found": 0.12666666666666668,
+   "low": 0.09369224846506602,
+   "high": 0.16908117004926165
+  },
+  {
+   "detector": "Stability index",
+   "fault": "noise",
+   "size": 1.5,
+   "parts": 28,
+   "found": 0.12,
+   "low": 0.0879508443036389,
+   "high": 0.16165781382701605
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "noise",
+   "size": 1.5,
+   "parts": 28,
+   "found": 0.04666666666666667,
+   "low": 0.027998933682334012,
+   "high": 0.07679736022792105
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "noise",
+   "size": 1.5,
+   "parts": 28,
+   "found": 0.05333333333333334,
+   "low": 0.03309191251909646,
+   "high": 0.08486914177483133
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "noise",
+   "size": 1.5,
+   "parts": 28,
+   "found": 0.04666666666666667,
+   "low": 0.027998933682334012,
+   "high": 0.07679736022792105
+  },
+  {
+   "detector": "EWMA",
+   "fault": "noise",
+   "size": 1.5,
+   "parts": 28,
+   "found": 0.13666666666666666,
+   "low": 0.10236514609208625,
+   "high": 0.1801554129977505
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "noise",
+   "size": 1.5,
+   "parts": 28,
+   "found": 0.25,
+   "low": 0.20436988915825566,
+   "high": 0.3019515964540173
+  },
+  {
+   "detector": "Stability index",
+   "fault": "noise",
+   "size": 1.5,
+   "parts": 56,
+   "found": 0.16,
+   "low": 0.1228535455840995,
+   "high": 0.20574367484859174
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "noise",
+   "size": 1.5,
+   "parts": 56,
+   "found": 0.11,
+   "low": 0.07940528531126051,
+   "high": 0.15045623224388538
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "noise",
+   "size": 1.5,
+   "parts": 56,
+   "found": 0.09666666666666666,
+   "low": 0.06815029481828931,
+   "high": 0.13538170196951116
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "noise",
+   "size": 1.5,
+   "parts": 56,
+   "found": 0.03,
+   "low": 0.01586185380943231,
+   "high": 0.05602253914164096
+  },
+  {
+   "detector": "EWMA",
+   "fault": "noise",
+   "size": 1.5,
+   "parts": 56,
+   "found": 0.16,
+   "low": 0.1228535455840995,
+   "high": 0.20574367484859174
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "noise",
+   "size": 1.5,
+   "parts": 56,
+   "found": 0.45666666666666667,
+   "low": 0.40120290256178365,
+   "high": 0.5132261549443436
+  },
+  {
+   "detector": "Stability index",
+   "fault": "noise",
+   "size": 1.5,
+   "parts": 112,
+   "found": 0.28,
+   "low": 0.23221902212795326,
+   "high": 0.33334388521084696
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "noise",
+   "size": 1.5,
+   "parts": 112,
+   "found": 0.22666666666666666,
+   "low": 0.18291950380328575,
+   "high": 0.2773253204661327
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "noise",
+   "size": 1.5,
+   "parts": 112,
+   "found": 0.06666666666666667,
+   "low": 0.043567515545158274,
+   "high": 0.10072305951611496
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "noise",
+   "size": 1.5,
+   "parts": 112,
+   "found": 0.02,
+   "low": 0.009197631557703617,
+   "high": 0.042939620817860576
+  },
+  {
+   "detector": "EWMA",
+   "fault": "noise",
+   "size": 1.5,
+   "parts": 112,
+   "found": 0.08333333333333333,
+   "low": 0.057080874056394275,
+   "high": 0.12012160196406074
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "noise",
+   "size": 1.5,
+   "parts": 112,
+   "found": 0.66,
+   "low": 0.604674453304638,
+   "high": 0.7112797959035073
+  },
+  {
+   "detector": "Stability index",
+   "fault": "noise",
+   "size": 2.0,
+   "parts": 14,
+   "found": 0.06333333333333334,
+   "low": 0.040916882383915276,
+   "high": 0.09679131248552161
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "noise",
+   "size": 2.0,
+   "parts": 14,
+   "found": 0.016666666666666666,
+   "low": 0.00713947735063333,
+   "high": 0.0384153948330945
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "noise",
+   "size": 2.0,
+   "parts": 14,
+   "found": 0.07333333333333333,
+   "low": 0.04892399383922859,
+   "high": 0.10853134160571733
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "noise",
+   "size": 2.0,
+   "parts": 14,
+   "found": 0.013333333333333334,
+   "low": 0.005196961739358857,
+   "high": 0.03377553025253262
+  },
+  {
+   "detector": "EWMA",
+   "fault": "noise",
+   "size": 2.0,
+   "parts": 14,
+   "found": 0.25333333333333335,
+   "low": 0.20744975020452644,
+   "high": 0.30545411559958296
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "noise",
+   "size": 2.0,
+   "parts": 14,
+   "found": 0.2733333333333333,
+   "low": 0.22600557283569578,
+   "high": 0.3263925741194317
+  },
+  {
+   "detector": "Stability index",
+   "fault": "noise",
+   "size": 2.0,
+   "parts": 28,
+   "found": 0.12666666666666668,
+   "low": 0.09369224846506602,
+   "high": 0.16908117004926165
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "noise",
+   "size": 2.0,
+   "parts": 28,
+   "found": 0.07666666666666666,
+   "low": 0.051627611786607464,
+   "high": 0.1124101038501748
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "noise",
+   "size": 2.0,
+   "parts": 28,
+   "found": 0.06,
+   "low": 0.038286369524692054,
+   "high": 0.09283944515290843
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "noise",
+   "size": 2.0,
+   "parts": 28,
+   "found": 0.016666666666666666,
+   "low": 0.00713947735063333,
+   "high": 0.0384153948330945
+  },
+  {
+   "detector": "EWMA",
+   "fault": "noise",
+   "size": 2.0,
+   "parts": 28,
+   "found": 0.2866666666666667,
+   "low": 0.23844603884969776,
+   "high": 0.3402816288727752
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "noise",
+   "size": 2.0,
+   "parts": 28,
+   "found": 0.5566666666666666,
+   "low": 0.5000873808268701,
+   "high": 0.6118130824343481
+  },
+  {
+   "detector": "Stability index",
+   "fault": "noise",
+   "size": 2.0,
+   "parts": 56,
+   "found": 0.32666666666666666,
+   "low": 0.2760784389482685,
+   "high": 0.3816377910762407
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "noise",
+   "size": 2.0,
+   "parts": 56,
+   "found": 0.2733333333333333,
+   "low": 0.22600557283569578,
+   "high": 0.3263925741194317
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "noise",
+   "size": 2.0,
+   "parts": 56,
+   "found": 0.13666666666666666,
+   "low": 0.10236514609208625,
+   "high": 0.1801554129977505
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "noise",
+   "size": 2.0,
+   "parts": 56,
+   "found": 0.016666666666666666,
+   "low": 0.00713947735063333,
+   "high": 0.0384153948330945
+  },
+  {
+   "detector": "EWMA",
+   "fault": "noise",
+   "size": 2.0,
+   "parts": 56,
+   "found": 0.30333333333333334,
+   "low": 0.2540711301237818,
+   "high": 0.3575684385578729
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "noise",
+   "size": 2.0,
+   "parts": 56,
+   "found": 0.8233333333333334,
+   "low": 0.7761675879076233,
+   "high": 0.8623232907005036
+  },
+  {
+   "detector": "Stability index",
+   "fault": "noise",
+   "size": 2.0,
+   "parts": 112,
+   "found": 0.7166666666666667,
+   "low": 0.6631855651003921,
+   "high": 0.7646691473689714
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "noise",
+   "size": 2.0,
+   "parts": 112,
+   "found": 0.6066666666666667,
+   "low": 0.5503752712846574,
+   "high": 0.6602608948541061
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "noise",
+   "size": 2.0,
+   "parts": 112,
+   "found": 0.18333333333333332,
+   "low": 0.14364526409824455,
+   "high": 0.23102861767730118
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "noise",
+   "size": 2.0,
+   "parts": 112,
+   "found": 0.013333333333333334,
+   "low": 0.005196961739358857,
+   "high": 0.03377553025253262
+  },
+  {
+   "detector": "EWMA",
+   "fault": "noise",
+   "size": 2.0,
+   "parts": 112,
+   "found": 0.3,
+   "low": 0.2509396637848768,
+   "high": 0.35411752470494157
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "noise",
+   "size": 2.0,
+   "parts": 112,
+   "found": 0.95,
+   "low": 0.9191529665272558,
+   "high": 0.9694683593706526
+  },
+  {
+   "detector": "Stability index",
+   "fault": "noise",
+   "size": 3.0,
+   "parts": 14,
+   "found": 0.1,
+   "low": 0.07094791459501532,
+   "high": 0.1391664623846215
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "noise",
+   "size": 3.0,
+   "parts": 14,
+   "found": 0.02,
+   "low": 0.009197631557703617,
+   "high": 0.042939620817860576
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "noise",
+   "size": 3.0,
+   "parts": 14,
+   "found": 0.11333333333333333,
+   "low": 0.082244501875291,
+   "high": 0.15419939587169124
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "noise",
+   "size": 3.0,
+   "parts": 14,
+   "found": 0.013333333333333334,
+   "low": 0.005196961739358857,
+   "high": 0.03377553025253262
+  },
+  {
+   "detector": "EWMA",
+   "fault": "noise",
+   "size": 3.0,
+   "parts": 14,
+   "found": 0.47,
+   "low": 0.4142588116594049,
+   "high": 0.5264997666140677
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "noise",
+   "size": 3.0,
+   "parts": 14,
+   "found": 0.51,
+   "low": 0.45366418945602693,
+   "high": 0.5660829511194823
+  },
+  {
+   "detector": "Stability index",
+   "fault": "noise",
+   "size": 3.0,
+   "parts": 28,
+   "found": 0.2966666666666667,
+   "low": 0.24781139053784687,
+   "high": 0.35066341776013515
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "noise",
+   "size": 3.0,
+   "parts": 28,
+   "found": 0.12,
+   "low": 0.0879508443036389,
+   "high": 0.16165781382701605
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "noise",
+   "size": 3.0,
+   "parts": 28,
+   "found": 0.13,
+   "low": 0.09657536941275233,
+   "high": 0.17278042929341172
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "noise",
+   "size": 3.0,
+   "parts": 28,
+   "found": 0.006666666666666667,
+   "low": 0.0018301483579117855,
+   "high": 0.023977583250306973
+  },
+  {
+   "detector": "EWMA",
+   "fault": "noise",
+   "size": 3.0,
+   "parts": 28,
+   "found": 0.6633333333333333,
+   "low": 0.6080919973085686,
+   "high": 0.7144446320914131
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "noise",
+   "size": 3.0,
+   "parts": 28,
+   "found": 0.8533333333333334,
+   "low": 0.8088374877749912,
+   "high": 0.8888948125596631
+  },
+  {
+   "detector": "Stability index",
+   "fault": "noise",
+   "size": 3.0,
+   "parts": 56,
+   "found": 0.74,
+   "low": 0.6875519770721528,
+   "high": 0.7863793967400652
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "noise",
+   "size": 3.0,
+   "parts": 56,
+   "found": 0.6666666666666666,
+   "low": 0.6115124568840807,
+   "high": 0.7176065527077372
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "noise",
+   "size": 3.0,
+   "parts": 56,
+   "found": 0.22666666666666666,
+   "low": 0.18291950380328575,
+   "high": 0.2773253204661327
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "noise",
+   "size": 3.0,
+   "parts": 56,
+   "found": 0.006666666666666667,
+   "low": 0.0018301483579117855,
+   "high": 0.023977583250306973
+  },
+  {
+   "detector": "EWMA",
+   "fault": "noise",
+   "size": 3.0,
+   "parts": 56,
+   "found": 0.7,
+   "low": 0.6458824752950584,
+   "high": 0.749060336215123
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "noise",
+   "size": 3.0,
+   "parts": 56,
+   "found": 0.9533333333333334,
+   "low": 0.923202639772079,
+   "high": 0.9720010663176659
+  },
+  {
+   "detector": "Stability index",
+   "fault": "noise",
+   "size": 3.0,
+   "parts": 112,
+   "found": 0.9666666666666667,
+   "low": 0.9397381741959452,
+   "high": 0.9817950526611452
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "noise",
+   "size": 3.0,
+   "parts": 112,
+   "found": 0.9633333333333334,
+   "low": 0.9355461518281071,
+   "high": 0.979404694837147
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "noise",
+   "size": 3.0,
+   "parts": 112,
+   "found": 0.34,
+   "low": 0.2887202040964927,
+   "high": 0.395325546695362
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "noise",
+   "size": 3.0,
+   "parts": 112,
+   "found": 0.01,
+   "low": 0.003406618437715286,
+   "high": 0.02898349336233983
+  },
+  {
+   "detector": "EWMA",
+   "fault": "noise",
+   "size": 3.0,
+   "parts": 112,
+   "found": 0.6866666666666666,
+   "low": 0.6320976883026915,
+   "high": 0.7365156024401446
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "noise",
+   "size": 3.0,
+   "parts": 112,
+   "found": 0.98,
+   "low": 0.9570603791821394,
+   "high": 0.9908023684422963
+  },
+  {
+   "detector": "Stability index",
+   "fault": "stuck",
+   "size": 0.1,
+   "parts": 14,
+   "found": 0.06,
+   "low": 0.038286369524692054,
+   "high": 0.09283944515290843
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "stuck",
+   "size": 0.1,
+   "parts": 14,
+   "found": 0.06666666666666667,
+   "low": 0.043567515545158274,
+   "high": 0.10072305951611496
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "stuck",
+   "size": 0.1,
+   "parts": 14,
+   "found": 0.04666666666666667,
+   "low": 0.027998933682334012,
+   "high": 0.07679736022792105
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "stuck",
+   "size": 0.1,
+   "parts": 14,
+   "found": 0.07333333333333333,
+   "low": 0.04892399383922859,
+   "high": 0.10853134160571733
+  },
+  {
+   "detector": "EWMA",
+   "fault": "stuck",
+   "size": 0.1,
+   "parts": 14,
+   "found": 0.06,
+   "low": 0.038286369524692054,
+   "high": 0.09283944515290843
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "stuck",
+   "size": 0.1,
+   "parts": 14,
+   "found": 0.03666666666666667,
+   "low": 0.02059530516285303,
+   "high": 0.06445384817189295
+  },
+  {
+   "detector": "Stability index",
+   "fault": "stuck",
+   "size": 0.1,
+   "parts": 28,
+   "found": 0.056666666666666664,
+   "low": 0.03567747646328951,
+   "high": 0.08886595802247463
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "stuck",
+   "size": 0.1,
+   "parts": 28,
+   "found": 0.04666666666666667,
+   "low": 0.027998933682334012,
+   "high": 0.07679736022792105
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "stuck",
+   "size": 0.1,
+   "parts": 28,
+   "found": 0.03333333333333333,
+   "low": 0.01820494733885481,
+   "high": 0.06026182580405482
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "stuck",
+   "size": 0.1,
+   "parts": 28,
+   "found": 0.06,
+   "low": 0.038286369524692054,
+   "high": 0.09283944515290843
+  },
+  {
+   "detector": "EWMA",
+   "fault": "stuck",
+   "size": 0.1,
+   "parts": 28,
+   "found": 0.043333333333333335,
+   "low": 0.025496448084407246,
+   "high": 0.07271746563401146
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "stuck",
+   "size": 0.1,
+   "parts": 28,
+   "found": 0.07333333333333333,
+   "low": 0.04892399383922859,
+   "high": 0.10853134160571733
+  },
+  {
+   "detector": "Stability index",
+   "fault": "stuck",
+   "size": 0.1,
+   "parts": 56,
+   "found": 0.08,
+   "low": 0.054346855395144764,
+   "high": 0.11627324043347391
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "stuck",
+   "size": 0.1,
+   "parts": 56,
+   "found": 0.08333333333333333,
+   "low": 0.057080874056394275,
+   "high": 0.12012160196406074
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "stuck",
+   "size": 0.1,
+   "parts": 56,
+   "found": 0.043333333333333335,
+   "low": 0.025496448084407246,
+   "high": 0.07271746563401146
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "stuck",
+   "size": 0.1,
+   "parts": 56,
+   "found": 0.07333333333333333,
+   "low": 0.04892399383922859,
+   "high": 0.10853134160571733
+  },
+  {
+   "detector": "EWMA",
+   "fault": "stuck",
+   "size": 0.1,
+   "parts": 56,
+   "found": 0.05,
+   "low": 0.03053164062934728,
+   "high": 0.08084703347274415
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "stuck",
+   "size": 0.1,
+   "parts": 56,
+   "found": 0.07,
+   "low": 0.046236944827176336,
+   "high": 0.10463601042593323
+  },
+  {
+   "detector": "Stability index",
+   "fault": "stuck",
+   "size": 0.1,
+   "parts": 112,
+   "found": 0.09,
+   "low": 0.06259022560547936,
+   "high": 0.12777701079864834
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "stuck",
+   "size": 0.1,
+   "parts": 112,
+   "found": 0.10666666666666667,
+   "low": 0.07657584904594214,
+   "high": 0.14670328831736743
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "stuck",
+   "size": 0.1,
+   "parts": 112,
+   "found": 0.07333333333333333,
+   "low": 0.04892399383922859,
+   "high": 0.10853134160571733
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "stuck",
+   "size": 0.1,
+   "parts": 112,
+   "found": 0.10333333333333333,
+   "low": 0.07375658473854114,
+   "high": 0.142940172432932
+  },
+  {
+   "detector": "EWMA",
+   "fault": "stuck",
+   "size": 0.1,
+   "parts": 112,
+   "found": 0.043333333333333335,
+   "low": 0.025496448084407246,
+   "high": 0.07271746563401146
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "stuck",
+   "size": 0.1,
+   "parts": 112,
+   "found": 0.08,
+   "low": 0.054346855395144764,
+   "high": 0.11627324043347391
+  },
+  {
+   "detector": "Stability index",
+   "fault": "stuck",
+   "size": 0.25,
+   "parts": 14,
+   "found": 0.15,
+   "low": 0.11403246871185316,
+   "high": 0.194817611145329
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "stuck",
+   "size": 0.25,
+   "parts": 14,
+   "found": 0.11,
+   "low": 0.07940528531126051,
+   "high": 0.15045623224388538
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "stuck",
+   "size": 0.25,
+   "parts": 14,
+   "found": 0.056666666666666664,
+   "low": 0.03567747646328951,
+   "high": 0.08886595802247463
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "stuck",
+   "size": 0.25,
+   "parts": 14,
+   "found": 0.09666666666666666,
+   "low": 0.06815029481828931,
+   "high": 0.13538170196951116
+  },
+  {
+   "detector": "EWMA",
+   "fault": "stuck",
+   "size": 0.25,
+   "parts": 14,
+   "found": 0.06666666666666667,
+   "low": 0.043567515545158274,
+   "high": 0.10072305951611496
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "stuck",
+   "size": 0.25,
+   "parts": 14,
+   "found": 0.11,
+   "low": 0.07940528531126051,
+   "high": 0.15045623224388538
+  },
+  {
+   "detector": "Stability index",
+   "fault": "stuck",
+   "size": 0.25,
+   "parts": 28,
+   "found": 0.16,
+   "low": 0.1228535455840995,
+   "high": 0.20574367484859174
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "stuck",
+   "size": 0.25,
+   "parts": 28,
+   "found": 0.13666666666666666,
+   "low": 0.10236514609208625,
+   "high": 0.1801554129977505
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "stuck",
+   "size": 0.25,
+   "parts": 28,
+   "found": 0.07333333333333333,
+   "low": 0.04892399383922859,
+   "high": 0.10853134160571733
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "stuck",
+   "size": 0.25,
+   "parts": 28,
+   "found": 0.15333333333333332,
+   "low": 0.11696640299091687,
+   "high": 0.19846605705810166
+  },
+  {
+   "detector": "EWMA",
+   "fault": "stuck",
+   "size": 0.25,
+   "parts": 28,
+   "found": 0.03666666666666667,
+   "low": 0.02059530516285303,
+   "high": 0.06445384817189295
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "stuck",
+   "size": 0.25,
+   "parts": 28,
+   "found": 0.13666666666666666,
+   "low": 0.10236514609208625,
+   "high": 0.1801554129977505
+  },
+  {
+   "detector": "Stability index",
+   "fault": "stuck",
+   "size": 0.25,
+   "parts": 56,
+   "found": 0.25333333333333335,
+   "low": 0.20744975020452644,
+   "high": 0.30545411559958296
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "stuck",
+   "size": 0.25,
+   "parts": 56,
+   "found": 0.30333333333333334,
+   "low": 0.2540711301237818,
+   "high": 0.3575684385578729
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "stuck",
+   "size": 0.25,
+   "parts": 56,
+   "found": 0.08666666666666667,
+   "low": 0.05982889751804311,
+   "high": 0.12395595869424827
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "stuck",
+   "size": 0.25,
+   "parts": 56,
+   "found": 0.19666666666666666,
+   "low": 0.1556446341979055,
+   "high": 0.24535876834498568
+  },
+  {
+   "detector": "EWMA",
+   "fault": "stuck",
+   "size": 0.25,
+   "parts": 56,
+   "found": 0.04666666666666667,
+   "low": 0.027998933682334012,
+   "high": 0.07679736022792105
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "stuck",
+   "size": 0.25,
+   "parts": 56,
+   "found": 0.22333333333333333,
+   "low": 0.17987135808006235,
+   "high": 0.27379108599751967
+  },
+  {
+   "detector": "Stability index",
+   "fault": "stuck",
+   "size": 0.25,
+   "parts": 112,
+   "found": 0.5466666666666666,
+   "low": 0.49009847513929183,
+   "high": 0.6020548475464171
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "stuck",
+   "size": 0.25,
+   "parts": 112,
+   "found": 0.52,
+   "low": 0.4635710820137406,
+   "high": 0.5759231991372775
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "stuck",
+   "size": 0.25,
+   "parts": 112,
+   "found": 0.11666666666666667,
+   "low": 0.08509313461466292,
+   "high": 0.15793314332415567
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "stuck",
+   "size": 0.25,
+   "parts": 112,
+   "found": 0.2966666666666667,
+   "low": 0.24781139053784687,
+   "high": 0.35066341776013515
+  },
+  {
+   "detector": "EWMA",
+   "fault": "stuck",
+   "size": 0.25,
+   "parts": 112,
+   "found": 0.04,
+   "low": 0.023027321487942308,
+   "high": 0.06860421203864003
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "stuck",
+   "size": 0.25,
+   "parts": 112,
+   "found": 0.2633333333333333,
+   "low": 0.21671150294236005,
+   "high": 0.3159395034372583
+  },
+  {
+   "detector": "Stability index",
+   "fault": "stuck",
+   "size": 0.5,
+   "parts": 14,
+   "found": 0.4066666666666667,
+   "low": 0.3526017598634212,
+   "high": 0.46309159476516065
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "stuck",
+   "size": 0.5,
+   "parts": 14,
+   "found": 0.27,
+   "low": 0.22290402938898543,
+   "high": 0.32291173737430573
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "stuck",
+   "size": 0.5,
+   "parts": 14,
+   "found": 0.10666666666666667,
+   "low": 0.07657584904594214,
+   "high": 0.14670328831736743
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "stuck",
+   "size": 0.5,
+   "parts": 14,
+   "found": 0.18666666666666668,
+   "low": 0.1466374821326313,
+   "high": 0.23461877983475085
+  },
+  {
+   "detector": "EWMA",
+   "fault": "stuck",
+   "size": 0.5,
+   "parts": 14,
+   "found": 0.11,
+   "low": 0.07940528531126051,
+   "high": 0.15045623224388538
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "stuck",
+   "size": 0.5,
+   "parts": 14,
+   "found": 0.27,
+   "low": 0.22290402938898543,
+   "high": 0.32291173737430573
+  },
+  {
+   "detector": "Stability index",
+   "fault": "stuck",
+   "size": 0.5,
+   "parts": 28,
+   "found": 0.5933333333333334,
+   "low": 0.5369084052348393,
+   "high": 0.6473982401365789
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "stuck",
+   "size": 0.5,
+   "parts": 28,
+   "found": 0.51,
+   "low": 0.45366418945602693,
+   "high": 0.5660829511194823
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "stuck",
+   "size": 0.5,
+   "parts": 28,
+   "found": 0.1,
+   "low": 0.07094791459501532,
+   "high": 0.1391664623846215
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "stuck",
+   "size": 0.5,
+   "parts": 28,
+   "found": 0.3433333333333333,
+   "low": 0.29188793516981404,
+   "high": 0.398740195813877
+  },
+  {
+   "detector": "EWMA",
+   "fault": "stuck",
+   "size": 0.5,
+   "parts": 28,
+   "found": 0.03333333333333333,
+   "low": 0.01820494733885481,
+   "high": 0.06026182580405482
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "stuck",
+   "size": 0.5,
+   "parts": 28,
+   "found": 0.37,
+   "low": 0.317331727809741,
+   "high": 0.42595544470864083
+  },
+  {
+   "detector": "Stability index",
+   "fault": "stuck",
+   "size": 0.5,
+   "parts": 56,
+   "found": 0.9133333333333333,
+   "low": 0.8760440413057516,
+   "high": 0.9401711024819569
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "stuck",
+   "size": 0.5,
+   "parts": 56,
+   "found": 0.8933333333333333,
+   "low": 0.8532967116826325,
+   "high": 0.9234241509540578
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "stuck",
+   "size": 0.5,
+   "parts": 56,
+   "found": 0.14333333333333334,
+   "low": 0.1081847423238497,
+   "high": 0.18750057714965976
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "stuck",
+   "size": 0.5,
+   "parts": 56,
+   "found": 0.4666666666666667,
+   "low": 0.41099110566704244,
+   "high": 0.5231850924145939
+  },
+  {
+   "detector": "EWMA",
+   "fault": "stuck",
+   "size": 0.5,
+   "parts": 56,
+   "found": 0.05,
+   "low": 0.03053164062934728,
+   "high": 0.08084703347274415
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "stuck",
+   "size": 0.5,
+   "parts": 56,
+   "found": 0.52,
+   "low": 0.4635710820137406,
+   "high": 0.5759231991372775
+  },
+  {
+   "detector": "Stability index",
+   "fault": "stuck",
+   "size": 0.5,
+   "parts": 112,
+   "found": 0.9766666666666667,
+   "low": 0.9526280277317246,
+   "high": 0.9886523397008747
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "stuck",
+   "size": 0.5,
+   "parts": 112,
+   "found": 0.9766666666666667,
+   "low": 0.9526280277317246,
+   "high": 0.9886523397008747
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "stuck",
+   "size": 0.5,
+   "parts": 112,
+   "found": 0.17666666666666667,
+   "low": 0.13767670929949632,
+   "high": 0.22383241209237675
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "stuck",
+   "size": 0.5,
+   "parts": 112,
+   "found": 0.5766666666666667,
+   "low": 0.5201332672229635,
+   "high": 0.6312614771892728
+  },
+  {
+   "detector": "EWMA",
+   "fault": "stuck",
+   "size": 0.5,
+   "parts": 112,
+   "found": 0.05333333333333334,
+   "low": 0.03309191251909646,
+   "high": 0.08486914177483133
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "stuck",
+   "size": 0.5,
+   "parts": 112,
+   "found": 0.6166666666666667,
+   "low": 0.5605031391673366,
+   "high": 0.669880167546936
+  },
+  {
+   "detector": "Stability index",
+   "fault": "stuck",
+   "size": 1.0,
+   "parts": 14,
+   "found": 0.9833333333333333,
+   "low": 0.9615846051669054,
+   "high": 0.9928605226493666
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "stuck",
+   "size": 1.0,
+   "parts": 14,
+   "found": 0.8733333333333333,
+   "low": 0.8309188299507383,
+   "high": 0.9063077515349339
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "stuck",
+   "size": 1.0,
+   "parts": 14,
+   "found": 0.14666666666666667,
+   "low": 0.11110518744033696,
+   "high": 0.19116251222500888
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "stuck",
+   "size": 1.0,
+   "parts": 14,
+   "found": 0.51,
+   "low": 0.45366418945602693,
+   "high": 0.5660829511194823
+  },
+  {
+   "detector": "EWMA",
+   "fault": "stuck",
+   "size": 1.0,
+   "parts": 14,
+   "found": 0.14,
+   "low": 0.10527132693072412,
+   "high": 0.18383161235094903
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "stuck",
+   "size": 1.0,
+   "parts": 14,
+   "found": 0.5166666666666667,
+   "low": 0.4602663137927717,
+   "high": 0.5726455871664101
+  },
+  {
+   "detector": "Stability index",
+   "fault": "stuck",
+   "size": 1.0,
+   "parts": 28,
+   "found": 0.99,
+   "low": 0.9710165066376601,
+   "high": 0.9965933815622847
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "stuck",
+   "size": 1.0,
+   "parts": 28,
+   "found": 0.9866666666666667,
+   "low": 0.9662244697474675,
+   "high": 0.9948030382606411
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "stuck",
+   "size": 1.0,
+   "parts": 28,
+   "found": 0.14333333333333334,
+   "low": 0.1081847423238497,
+   "high": 0.18750057714965976
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "stuck",
+   "size": 1.0,
+   "parts": 28,
+   "found": 0.6733333333333333,
+   "low": 0.6183622089237593,
+   "high": 0.7239215610517313
+  },
+  {
+   "detector": "EWMA",
+   "fault": "stuck",
+   "size": 1.0,
+   "parts": 28,
+   "found": 0.07666666666666666,
+   "low": 0.051627611786607464,
+   "high": 0.1124101038501748
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "stuck",
+   "size": 1.0,
+   "parts": 28,
+   "found": 0.6566666666666666,
+   "low": 0.6012598041861229,
+   "high": 0.7081120648301859
+  },
+  {
+   "detector": "Stability index",
+   "fault": "stuck",
+   "size": 1.0,
+   "parts": 56,
+   "found": 0.9966666666666667,
+   "low": 0.9813633063054688,
+   "high": 0.9994113422781488
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "stuck",
+   "size": 1.0,
+   "parts": 56,
+   "found": 0.9966666666666667,
+   "low": 0.9813633063054688,
+   "high": 0.9994113422781488
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "stuck",
+   "size": 1.0,
+   "parts": 56,
+   "found": 0.27,
+   "low": 0.22290402938898543,
+   "high": 0.32291173737430573
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "stuck",
+   "size": 1.0,
+   "parts": 56,
+   "found": 0.7066666666666667,
+   "low": 0.6527939127218992,
+   "high": 0.755313659171955
+  },
+  {
+   "detector": "EWMA",
+   "fault": "stuck",
+   "size": 1.0,
+   "parts": 56,
+   "found": 0.03666666666666667,
+   "low": 0.02059530516285303,
+   "high": 0.06445384817189295
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "stuck",
+   "size": 1.0,
+   "parts": 56,
+   "found": 0.82,
+   "low": 0.7725668011129554,
+   "high": 0.859341697303335
+  },
+  {
+   "detector": "Stability index",
+   "fault": "stuck",
+   "size": 1.0,
+   "parts": 112,
+   "found": 0.9933333333333333,
+   "low": 0.9760224167496929,
+   "high": 0.998169851642088
+  },
+  {
+   "detector": "Kolmogorov-Smirnov",
+   "fault": "stuck",
+   "size": 1.0,
+   "parts": 112,
+   "found": 0.9933333333333333,
+   "low": 0.9760224167496929,
+   "high": 0.998169851642088
+  },
+  {
+   "detector": "Energy distance",
+   "fault": "stuck",
+   "size": 1.0,
+   "parts": 112,
+   "found": 0.31,
+   "low": 0.26034352510199493,
+   "high": 0.3644608039633325
+  },
+  {
+   "detector": "Rank shift",
+   "fault": "stuck",
+   "size": 1.0,
+   "parts": 112,
+   "found": 0.7533333333333333,
+   "low": 0.7015546972961404,
+   "high": 0.7987061972834228
+  },
+  {
+   "detector": "EWMA",
+   "fault": "stuck",
+   "size": 1.0,
+   "parts": 112,
+   "found": 0.013333333333333334,
+   "low": 0.005196961739358857,
+   "high": 0.03377553025253262
+  },
+  {
+   "detector": "Change of spread",
+   "fault": "stuck",
+   "size": 1.0,
+   "parts": 112,
+   "found": 0.8166666666666667,
+   "low": 0.7689713823226987,
+   "high": 0.8563547359017554
+  }
+ ]
+}
