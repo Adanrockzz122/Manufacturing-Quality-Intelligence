@@ -2,26 +2,17 @@
 
 from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.feature_selection import SelectKBest, VarianceThreshold, f_classif
-from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import SplineTransformer, StandardScaler
+from sklearn.preprocessing import SplineTransformer
+
+from mqi.features.steps import Preparation
 
 # The only model that is given the time instead of the signals.
 TIME_ONLY = "time_only"
 
 # UCI's published baselines also keep 40 signals.
 N_SELECTED = 40
-
-
-def _cleaning() -> list[tuple[str, object]]:
-    """Steps that learn from data, so they must be fitted inside each training fold."""
-    return [
-        # A signal can be empty within one fold. It is kept here and dropped as constant next.
-        ("impute", SimpleImputer(strategy="median", keep_empty_features=True)),
-        ("drop_constant", VarianceThreshold()),
-    ]
 
 
 def baselines(seed: int) -> dict[str, Pipeline]:
@@ -37,15 +28,13 @@ def baselines(seed: int) -> dict[str, Pipeline]:
         ),
         "logistic_regression": Pipeline(
             [
-                *_cleaning(),
-                ("scale", StandardScaler()),
-                ("select", SelectKBest(f_classif, k=N_SELECTED)),
+                *Preparation(scale=True, keep=N_SELECTED).steps(),
                 ("model", LogisticRegression(max_iter=2000)),
             ]
         ),
         "random_forest": Pipeline(
             [
-                *_cleaning(),
+                *Preparation().steps(),
                 (
                     "model",
                     RandomForestClassifier(n_estimators=100, min_samples_leaf=5, random_state=seed),

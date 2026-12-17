@@ -43,6 +43,8 @@ select = ["A", "ARG", "B", "C4", "E", "F", "I", "N", "NPY", "PD", "PT", "PTH", "
 [tool.ruff.lint.per-file-ignores]
 # Uppercase X for a feature matrix is standard in machine learning.
 "src/mqi/{features,models,explain}/**" = ["N803", "N806"]
+# scikit-learn passes y to every step, whether or not it is used.
+"src/mqi/features/filters.py" = ["ARG002"]
 # PD011 mistakes SHAP's `.values` for the pandas one. PD101 is about speed, not correctness.
 "tests/**" = ["N803", "N806", "PD011", "PD101"]
 
@@ -54,6 +56,11 @@ warn_unreachable = true
 [[tool.mypy.overrides]]
 module = ["joblib.*", "lightgbm.*", "shap.*", "sklearn.*", "scipy.*", "pyarrow.*"]
 ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+# scikit-learn has no type information, so its base classes count as Any.
+module = ["mqi.features.filters"]
+disallow_subclassing_any = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -75,7 +82,7 @@ root_package = "mqi"
 name = "Modules only import downwards"
 type = "layers"
 containers = ["mqi"]
-layers = ["(api)", "(db)", "analytics", "(explain)", "models", "(features)", "data", "config"]
+layers = ["(api)", "(db)", "analytics", "(explain)", "models", "features", "data", "config"]
 
 [dependency-groups]
 dev = [
