@@ -1948,6 +1948,68 @@
         }
       }
     },
+    "/api/causal-readiness": {
+      "post": {
+        "tags": [
+          "plant"
+        ],
+        "summary": "Causal Readiness",
+        "description": "What would be needed to support a suspected cause, if the diagram drawn is right.",
+        "operationId": "causal_readiness",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CausalRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Readiness"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/methods": {
       "get": {
         "tags": [
@@ -2031,6 +2093,1041 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Method"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/factory/runs": {
+      "get": {
+        "tags": [
+          "factory"
+        ],
+        "summary": "Factory Runs",
+        "description": "Runs and rounds, newest first. The truth is not included.",
+        "operationId": "factory_runs",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FactoryRun"
+                  },
+                  "type": "array",
+                  "title": "Response Factory Runs"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "factory"
+        ],
+        "summary": "Start Factory",
+        "description": "Run the virtual factory with the faults chosen, and monitor it like any other table.",
+        "operationId": "start_factory",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FactoryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FactoryRun"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/factory/runs/{run_id}/reveal": {
+      "post": {
+        "tags": [
+          "factory"
+        ],
+        "summary": "Reveal",
+        "description": "What was really wrong. Once seen, it stays marked as seen.",
+        "operationId": "reveal",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Truth"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/gym/rounds": {
+      "post": {
+        "tags": [
+          "factory"
+        ],
+        "summary": "Start Round",
+        "description": "A simulated process with one hidden fault, and a budget of tests to find it.",
+        "operationId": "start_round",
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Round"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/gym/rounds/{round_id}": {
+      "get": {
+        "tags": [
+          "factory"
+        ],
+        "summary": "Get Round",
+        "description": "A round, with the tests spent so far.",
+        "operationId": "get_round",
+        "parameters": [
+          {
+            "name": "round_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Round Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Round"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/gym/rounds/{round_id}/tests": {
+      "post": {
+        "tags": [
+          "factory"
+        ],
+        "summary": "Spend Test",
+        "description": "Spend one test. Refused once the budget is spent or the round is over.",
+        "operationId": "spend_test",
+        "parameters": [
+          {
+            "name": "round_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Round Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GymTest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Round"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/gym/rounds/{round_id}/answer": {
+      "post": {
+        "tags": [
+          "factory"
+        ],
+        "summary": "Answer Round",
+        "description": "Give an answer, once, and see the truth and the score.",
+        "operationId": "answer_round",
+        "parameters": [
+          {
+            "name": "round_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Round Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GymAnswer"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Scored"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "factory"
+        ],
+        "summary": "Round Result",
+        "description": "The score and the truth of a round that has been answered.",
+        "operationId": "round_result",
+        "parameters": [
+          {
+            "name": "round_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Round Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Scored"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/loop/step": {
+      "post": {
+        "tags": [
+          "factory"
+        ],
+        "summary": "Loop Step",
+        "description": "What is believed, three trials worth running next, and whether to stop.",
+        "operationId": "loop_step",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoopRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoopState"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/loop/trial": {
+      "post": {
+        "tags": [
+          "factory"
+        ],
+        "summary": "Loop Trial",
+        "description": "Run one trial on the simulated process. Synthetic: no real setting is ever touched.",
+        "operationId": "loop_trial",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoopTrial"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "number",
+                  "title": "Response Loop Trial"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/loop/truth": {
+      "get": {
+        "tags": [
+          "factory"
+        ],
+        "summary": "Loop Truth",
+        "description": "The hidden effects from low to high, main effects only, to compare at the end.",
+        "operationId": "loop_truth",
+        "parameters": [
+          {
+            "name": "seed",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483648,
+              "minimum": 0,
+              "title": "Seed"
+            }
+          },
+          {
+            "name": "factors",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 5,
+              "minimum": 2,
+              "title": "Factors"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "title": "Response Loop Truth"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/forecasts": {
+      "get": {
+        "tags": [
+          "factory"
+        ],
+        "summary": "Forecasts",
+        "description": "Sealed forecasts in order, whether the chain is intact, and the evidence so far.",
+        "operationId": "forecasts",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Register"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "factory"
+        ],
+        "summary": "Seal Forecast",
+        "description": "Seal a forecast before its outcome exists. It can never be changed.",
+        "operationId": "seal_forecast",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForecastRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SealedForecast"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/forecasts/{forecast_id}/outcome": {
+      "post": {
+        "tags": [
+          "factory"
+        ],
+        "summary": "Settle",
+        "description": "Record what happened, once.",
+        "operationId": "settle",
+        "parameters": [
+          {
+            "name": "forecast_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Forecast Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutcomeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Register"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ask": {
+      "post": {
+        "tags": [
+          "assistant"
+        ],
+        "summary": "Ask Route",
+        "description": "Answer a question with the product's own results, each with its source.",
+        "operationId": "ask_route",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_ask_route"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Answer"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dossier/{subject}": {
+      "get": {
+        "tags": [
+          "dossier"
+        ],
+        "summary": "Dossier",
+        "description": "Everything known about one model or monitor, with what is missing first.",
+        "operationId": "dossier",
+        "parameters": [
+          {
+            "name": "subject",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "model",
+                "change-dating",
+                "events",
+                "failure-monitor",
+                "whole-process"
+              ],
+              "type": "string",
+              "title": "Subject"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dossier"
                 }
               }
             }
@@ -3641,6 +4738,109 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Families"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/landscape": {
+      "get": {
+        "summary": "Process Landscape",
+        "description": "The whole record as one surface, or the same picture with the parts shuffled.",
+        "operationId": "process_landscape",
+        "parameters": [
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Start"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 100000,
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "End"
+            }
+          },
+          {
+            "name": "bins",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 10,
+              "default": 120,
+              "title": "Bins"
+            }
+          },
+          {
+            "name": "shuffled",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Shuffled"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Landscape"
                 }
               }
             }
@@ -5672,6 +6872,63 @@
         ],
         "title": "AlarmBudget"
       },
+      "Answer": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "answer": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Answer"
+          },
+          "receipts": {
+            "items": {
+              "$ref": "#/components/schemas/Receipt"
+            },
+            "type": "array",
+            "title": "Receipts"
+          },
+          "cannot_say": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Cannot Say"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question",
+          "kind",
+          "answer",
+          "receipts",
+          "cannot_say"
+        ],
+        "title": "Answer"
+      },
+      "Body_ask_route": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 2,
+            "title": "Question"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "title": "Body_ask_route"
+      },
       "Body_preview": {
         "properties": {
           "csv": {
@@ -5967,6 +7224,74 @@
           "question"
         ],
         "title": "Case"
+      },
+      "CausalEdge": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]*$",
+            "title": "Source"
+          },
+          "target": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]*$",
+            "title": "Target"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "target"
+        ],
+        "title": "CausalEdge"
+      },
+      "CausalRequest": {
+        "properties": {
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/CausalEdge"
+            },
+            "type": "array",
+            "maxItems": 40,
+            "minItems": 1,
+            "title": "Edges"
+          },
+          "cause": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Cause"
+          },
+          "effect": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Effect"
+          },
+          "recorded": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 40,
+            "title": "Recorded",
+            "description": "Conditions that are recorded"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "edges",
+          "cause",
+          "effect",
+          "recorded"
+        ],
+        "title": "CausalRequest"
       },
       "Caution": {
         "properties": {
@@ -7031,6 +8356,54 @@
         ],
         "title": "Deviation"
       },
+      "Dossier": {
+        "properties": {
+          "subject": {
+            "type": "string",
+            "enum": [
+              "model",
+              "change-dating",
+              "events",
+              "failure-monitor",
+              "whole-process"
+            ],
+            "title": "Subject"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "gaps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Gaps",
+            "description": "What is missing, listed first"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/Section"
+            },
+            "type": "array",
+            "title": "Sections"
+          },
+          "standard": {
+            "type": "string",
+            "title": "Standard",
+            "description": "The standard it claims to meet: none"
+          }
+        },
+        "type": "object",
+        "required": [
+          "subject",
+          "title",
+          "gaps",
+          "sections",
+          "standard"
+        ],
+        "title": "Dossier"
+      },
       "Drift": {
         "properties": {
           "periods": {
@@ -7605,6 +8978,88 @@
         ],
         "title": "Factor"
       },
+      "FactoryRequest": {
+        "properties": {
+          "faults": {
+            "items": {
+              "$ref": "#/components/schemas/FaultRequest"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "title": "Faults"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "faults"
+        ],
+        "title": "FactoryRequest"
+      },
+      "FactoryRun": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "factory",
+              "gym"
+            ],
+            "title": "Kind"
+          },
+          "synthetic": {
+            "type": "boolean",
+            "title": "Synthetic",
+            "default": true
+          },
+          "dataset": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dataset"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "revealed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revealed At"
+          },
+          "state": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "State"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "dataset",
+          "created_at",
+          "revealed_at",
+          "state"
+        ],
+        "title": "FactoryRun"
+      },
       "FailureMonitor": {
         "properties": {
           "window": {
@@ -7807,6 +9262,41 @@
         ],
         "title": "FamilyShare"
       },
+      "FaultRequest": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "heater",
+              "wear",
+              "sensor",
+              "batch"
+            ],
+            "title": "Kind"
+          },
+          "start": {
+            "type": "integer",
+            "maximum": 1450.0,
+            "minimum": 100.0,
+            "title": "Start",
+            "description": "The part from which it acts"
+          },
+          "size": {
+            "type": "number",
+            "maximum": 3.0,
+            "minimum": 0.25,
+            "title": "Size",
+            "default": 1
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "start"
+        ],
+        "title": "FaultRequest"
+      },
       "Finding": {
         "properties": {
           "severity": {
@@ -7883,6 +9373,53 @@
           "private"
         ],
         "title": "Fleet"
+      },
+      "ForecastRequest": {
+        "properties": {
+          "about": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]*$",
+            "title": "About"
+          },
+          "statement": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]*$",
+            "title": "Statement"
+          },
+          "probability": {
+            "type": "number",
+            "exclusiveMaximum": 1.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Probability"
+          },
+          "baseline": {
+            "type": "number",
+            "exclusiveMaximum": 1.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Baseline",
+            "description": "What one would say without the forecaster"
+          },
+          "settles_by": {
+            "type": "string",
+            "maxLength": 40,
+            "pattern": "^[^\\x00-\\x1f]*$",
+            "title": "Settles By"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "about",
+          "statement",
+          "probability",
+          "baseline",
+          "settles_by"
+        ],
+        "title": "ForecastRequest"
       },
       "FurthestPart": {
         "properties": {
@@ -8018,6 +9555,120 @@
           "part"
         ],
         "title": "GaugeStudy"
+      },
+      "GymAnswer": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "heater",
+              "wear",
+              "sensor",
+              "batch"
+            ],
+            "title": "Kind"
+          },
+          "start": {
+            "type": "integer",
+            "maximum": 1500.0,
+            "minimum": 0.0,
+            "title": "Start"
+          },
+          "signals": {
+            "items": {
+              "type": "string",
+              "pattern": "^V\\d{2}$"
+            },
+            "type": "array",
+            "maxItems": 30,
+            "title": "Signals"
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence",
+            "description": "How sure, that the kind is right"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "start",
+          "signals",
+          "confidence"
+        ],
+        "title": "GymAnswer"
+      },
+      "GymTest": {
+        "properties": {
+          "test": {
+            "type": "string",
+            "enum": [
+              "compare",
+              "failure_rate"
+            ],
+            "title": "Test"
+          },
+          "signal": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^V\\d{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signal"
+          },
+          "at": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1500.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1500.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1500.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "test"
+        ],
+        "title": "GymTest"
       },
       "Health": {
         "properties": {
@@ -8211,6 +9862,74 @@
           "high"
         ],
         "title": "KnownRate"
+      },
+      "Landscape": {
+        "properties": {
+          "shuffled": {
+            "type": "boolean",
+            "title": "Shuffled"
+          },
+          "signals": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Signals",
+            "description": "Ordered family by family"
+          },
+          "start": {
+            "type": "integer",
+            "title": "Start"
+          },
+          "end": {
+            "type": "integer",
+            "title": "End"
+          },
+          "parts": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Parts",
+            "description": "The first part of each stretch; empty when shuffled"
+          },
+          "dates": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Dates"
+          },
+          "cells": {
+            "items": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Cells",
+            "description": "Signal by stretch: the median distance from usual, in spreads"
+          }
+        },
+        "type": "object",
+        "required": [
+          "shuffled",
+          "signals",
+          "start",
+          "end",
+          "parts",
+          "dates",
+          "cells"
+        ],
+        "title": "Landscape"
       },
       "League": {
         "properties": {
@@ -8492,6 +10211,177 @@
         ],
         "title": "LinksCheck",
         "description": "Whether signals linked to failure in earlier parts still were in later ones."
+      },
+      "LoopEffect": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "effect": {
+            "type": "number",
+            "title": "Effect"
+          },
+          "low": {
+            "type": "number",
+            "title": "Low"
+          },
+          "high": {
+            "type": "number",
+            "title": "High"
+          },
+          "settled": {
+            "type": "boolean",
+            "title": "Settled"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "effect",
+          "low",
+          "high",
+          "settled"
+        ],
+        "title": "LoopEffect"
+      },
+      "LoopRequest": {
+        "properties": {
+          "names": {
+            "items": {
+              "type": "string",
+              "maxLength": 40,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 5,
+            "minItems": 2,
+            "title": "Names"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/LoopRun"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Runs"
+          },
+          "precision": {
+            "type": "number",
+            "maximum": 10.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Precision",
+            "description": "Effects smaller than this do not matter"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "names",
+          "runs",
+          "precision"
+        ],
+        "title": "LoopRequest"
+      },
+      "LoopRun": {
+        "properties": {
+          "settings": {
+            "items": {
+              "type": "number",
+              "maximum": 1.0,
+              "minimum": -1.0
+            },
+            "type": "array",
+            "maxItems": 5,
+            "minItems": 2,
+            "title": "Settings"
+          },
+          "response": {
+            "type": "number",
+            "title": "Response"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "settings",
+          "response"
+        ],
+        "title": "LoopRun"
+      },
+      "LoopState": {
+        "properties": {
+          "synthetic": {
+            "type": "boolean",
+            "title": "Synthetic"
+          },
+          "runs": {
+            "type": "integer",
+            "title": "Runs"
+          },
+          "effects": {
+            "items": {
+              "$ref": "#/components/schemas/LoopEffect"
+            },
+            "type": "array",
+            "title": "Effects"
+          },
+          "settled": {
+            "type": "boolean",
+            "title": "Settled"
+          },
+          "proposals": {
+            "items": {
+              "$ref": "#/components/schemas/Proposal"
+            },
+            "type": "array",
+            "title": "Proposals"
+          }
+        },
+        "type": "object",
+        "required": [
+          "synthetic",
+          "runs",
+          "effects",
+          "settled",
+          "proposals"
+        ],
+        "title": "LoopState"
+      },
+      "LoopTrial": {
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "maximum": 2147483648.0,
+            "minimum": 0.0,
+            "title": "Seed"
+          },
+          "settings": {
+            "items": {
+              "type": "number",
+              "maximum": 1.0,
+              "minimum": -1.0
+            },
+            "type": "array",
+            "maxItems": 5,
+            "minItems": 2,
+            "title": "Settings"
+          },
+          "run": {
+            "type": "integer",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Run"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "seed",
+          "settings",
+          "run"
+        ],
+        "title": "LoopTrial"
       },
       "MappingRequest": {
         "properties": {
@@ -9169,6 +11059,20 @@
           "plans"
         ],
         "title": "Onsets"
+      },
+      "OutcomeRequest": {
+        "properties": {
+          "happened": {
+            "type": "boolean",
+            "title": "Happened"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "happened"
+        ],
+        "title": "OutcomeRequest"
       },
       "Overview": {
         "properties": {
@@ -9996,6 +11900,29 @@
         ],
         "title": "Progress"
       },
+      "Proposal": {
+        "properties": {
+          "settings": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Settings",
+            "description": "Coded: -1 is your low limit, +1 your high one"
+          },
+          "worth": {
+            "type": "number",
+            "title": "Worth",
+            "description": "How much it would shrink the uncertainty of the effects"
+          }
+        },
+        "type": "object",
+        "required": [
+          "settings",
+          "worth"
+        ],
+        "title": "Proposal"
+      },
       "Question": {
         "properties": {
           "question": {
@@ -10182,6 +12109,77 @@
         ],
         "title": "RateChange"
       },
+      "Readiness": {
+        "properties": {
+          "assumptions": {
+            "type": "boolean",
+            "title": "Assumptions",
+            "description": "Always true: the diagram is a person's assumptions"
+          },
+          "backdoor_paths": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Backdoor Paths"
+          },
+          "adjust_for": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adjust For"
+          },
+          "do_not_adjust_for": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Do Not Adjust For"
+          },
+          "must_record": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Must Record"
+          },
+          "answerable_from_records": {
+            "type": "boolean",
+            "title": "Answerable From Records"
+          },
+          "verdict": {
+            "type": "string",
+            "title": "Verdict"
+          },
+          "rivals": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Rivals"
+          }
+        },
+        "type": "object",
+        "required": [
+          "assumptions",
+          "backdoor_paths",
+          "adjust_for",
+          "do_not_adjust_for",
+          "must_record",
+          "answerable_from_records",
+          "verdict",
+          "rivals"
+        ],
+        "title": "Readiness"
+      },
       "Reading": {
         "properties": {
           "time": {
@@ -10267,6 +12265,36 @@
           "contribution"
         ],
         "title": "Reason"
+      },
+      "Receipt": {
+        "properties": {
+          "claim": {
+            "type": "string",
+            "title": "Claim"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "description": "The API address the value came from"
+          },
+          "view": {
+            "type": "string",
+            "title": "View",
+            "description": "The screen that shows it"
+          }
+        },
+        "type": "object",
+        "required": [
+          "claim",
+          "value",
+          "source",
+          "view"
+        ],
+        "title": "Receipt"
       },
       "Record": {
         "properties": {
@@ -10545,6 +12573,54 @@
         ],
         "title": "Reduction"
       },
+      "Register": {
+        "properties": {
+          "forecasts": {
+            "items": {
+              "$ref": "#/components/schemas/SealedForecast"
+            },
+            "type": "array",
+            "title": "Forecasts"
+          },
+          "intact": {
+            "type": "boolean",
+            "title": "Intact"
+          },
+          "broken_at": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Broken At"
+          },
+          "evidence": {
+            "type": "number",
+            "title": "Evidence"
+          },
+          "verdict": {
+            "type": "string",
+            "title": "Verdict"
+          },
+          "act_at": {
+            "type": "number",
+            "title": "Act At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "forecasts",
+          "intact",
+          "broken_at",
+          "evidence",
+          "verdict",
+          "act_at"
+        ],
+        "title": "Register"
+      },
       "ReportSection": {
         "properties": {
           "key": {
@@ -10684,6 +12760,53 @@
           "high"
         ],
         "title": "RollingRate"
+      },
+      "Round": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "synthetic": {
+            "type": "boolean",
+            "title": "Synthetic",
+            "default": true
+          },
+          "dataset": {
+            "type": "integer",
+            "title": "Dataset"
+          },
+          "brief": {
+            "type": "string",
+            "title": "Brief"
+          },
+          "budget": {
+            "type": "integer",
+            "title": "Budget"
+          },
+          "tests": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Tests"
+          },
+          "finished": {
+            "type": "boolean",
+            "title": "Finished"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "dataset",
+          "brief",
+          "budget",
+          "tests",
+          "finished"
+        ],
+        "title": "Round"
       },
       "RuleAlert": {
         "properties": {
@@ -11012,6 +13135,24 @@
         ],
         "title": "ScoreResponse"
       },
+      "Scored": {
+        "properties": {
+          "score": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Score"
+          },
+          "truth": {
+            "$ref": "#/components/schemas/Truth"
+          }
+        },
+        "type": "object",
+        "required": [
+          "score",
+          "truth"
+        ],
+        "title": "Scored"
+      },
       "ScoredPart": {
         "properties": {
           "part_id": {
@@ -11059,6 +13200,103 @@
         ],
         "title": "ScoredPart"
       },
+      "SealedForecast": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "about": {
+            "type": "string",
+            "title": "About"
+          },
+          "statement": {
+            "type": "string",
+            "title": "Statement"
+          },
+          "probability": {
+            "type": "number",
+            "title": "Probability"
+          },
+          "baseline": {
+            "type": "number",
+            "title": "Baseline"
+          },
+          "settles_by": {
+            "type": "string",
+            "title": "Settles By"
+          },
+          "by": {
+            "type": "string",
+            "title": "By"
+          },
+          "made_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Made At"
+          },
+          "hash": {
+            "type": "string",
+            "title": "Hash"
+          },
+          "previous": {
+            "type": "string",
+            "title": "Previous"
+          },
+          "happened": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Happened"
+          },
+          "settled_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Settled At"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence",
+            "description": "The e-value once this forecast was settled"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "about",
+          "statement",
+          "probability",
+          "baseline",
+          "settles_by",
+          "by",
+          "made_at",
+          "hash",
+          "previous",
+          "happened",
+          "settled_at",
+          "evidence"
+        ],
+        "title": "SealedForecast"
+      },
       "SecondLook": {
         "properties": {
           "signal": {
@@ -11081,6 +13319,27 @@
           "after"
         ],
         "title": "SecondLook"
+      },
+      "Section": {
+        "properties": {
+          "heading": {
+            "type": "string",
+            "title": "Heading"
+          },
+          "lines": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Lines"
+          }
+        },
+        "type": "object",
+        "required": [
+          "heading",
+          "lines"
+        ],
+        "title": "Section"
       },
       "SeenEvent": {
         "properties": {
@@ -12066,6 +14325,51 @@
           "changes_sign"
         ],
         "title": "Swing"
+      },
+      "Truth": {
+        "properties": {
+          "synthetic": {
+            "type": "boolean",
+            "title": "Synthetic"
+          },
+          "parts": {
+            "type": "integer",
+            "title": "Parts"
+          },
+          "faults": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Faults"
+          },
+          "causes_of_failure": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Causes Of Failure"
+          },
+          "maintenance_every": {
+            "type": "integer",
+            "title": "Maintenance Every"
+          },
+          "batch_size": {
+            "type": "integer",
+            "title": "Batch Size"
+          }
+        },
+        "type": "object",
+        "required": [
+          "synthetic",
+          "parts",
+          "faults",
+          "causes_of_failure",
+          "maintenance_every",
+          "batch_size"
+        ],
+        "title": "Truth"
       },
       "Uncertainty": {
         "properties": {

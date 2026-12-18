@@ -4,14 +4,16 @@ from datetime import date, datetime, timedelta
 from importlib.metadata import version
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Path, Query
+from fastapi import APIRouter, Depends, Path, Query
 from pydantic import Field
 from sqlalchemy import func, select
 
+from mqi.analytics.landscape import family_order, landscape
 from mqi.analytics.monitoring import MATERIAL_SHIFT
 from mqi.api import errors, progress
 from mqi.api import models as m
-from mqi.api.deps import Db, Shared, active_run, document
+from mqi.api.deps import Db, Shared, active_run, computing, document
+from mqi.data.columns import SIGNALS
 from mqi.db import tables as t
 
 router = APIRouter(prefix="/api")
@@ -220,6 +222,38 @@ def data_quality(db: Db) -> DataQuality:
 def signal_families(db: Db) -> Families:
     """Signals that move together. A family is a statistical group, not a machine or a step."""
     return Families.model_validate(document(db, "families"))
+
+
+class Landscape(m.Response):
+    shuffled: bool
+    signals: list[str] = Field(description="Ordered family by family")
+    start: int
+    end: int
+    parts: list[int] = Field(description="The first part of each stretch; empty when shuffled")
+    dates: list[str]
+    cells: list[list[float | None]] = Field(
+        description="Signal by stretch: the median distance from usual, in spreads"
+    )
+
+
+@router.get("/landscape", dependencies=[Depends(computing)])
+def process_landscape(
+    db: Db,
+    state: Shared,
+    start: Annotated[int, Query(ge=0, le=100_000)] = 0,
+    end: Annotated[int | None, Query(ge=1, le=100_000)] = None,
+    bins: Annotated[int, Query(ge=10, le=200)] = 120,
+    shuffled: bool = False,
+) -> Landscape:
+    """The whole record as one surface, or the same picture with the parts shuffled."""
+    parts = state.parts
+    end = len(parts) if end is None else min(end, len(parts))
+    if end - start < 10:
+        raise errors.problem(422, "Choose at least 10 parts.")
+    varying = [s for s in SIGNALS if parts[s].nunique() > 1]
+    order = family_order(document(db, "families")["families"], varying)
+    found = landscape(parts, order, start, end, bins, shuffled, state.settings.random_seed)
+    return Landscape.model_validate(found)
 
 
 @router.get("/capacity/{scored_by}", tags=["parts"])
