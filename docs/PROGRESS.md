@@ -1,7 +1,7 @@
 # Progress
 
 **Current state:** [version 1.0.0](https://github.com/Adanrockzz122/Manufacturing-Quality-Intelligence/releases/tag/v1.0.0) is published. Batches 18 to 25 have built or founded all 75 proposed features (D-016): 65 built, 6 that work only on synthetic or user data because SECOM lacks what they need, and 4 foundations with what is missing named. [FEATURE_STATUS.md](FEATURE_STATUS.md) lists each one. No new release has been made.
-**Next:** see "What remains" at the end of Batch 25.
+**Paused (2026-12-18):** all 25 batches are merged into `main`, with no open pull requests. Development is paused before a separate UI/UX audit. "Paused before the UI/UX audit" at the end has the next steps and how to resume.
 
 ---
 
@@ -776,7 +776,28 @@ No result, model or evaluation changed.
 
 ### What remains
 
-1. Merge the open pull requests for batches 24 and 25 once every check passes.
+1. ~~Merge the open pull requests for batches 24 and 25 once every check passes.~~ Done: #31 and #32.
 2. The README lists the new screen groups. The case study, the demo and the screenshots still show version 1.0.0 only.
 3. The four foundations need what FEATURE_STATUS.md names: MQTT and OPC UA adapters (L15), a company's own sign-in and encryption (L17), years of cases (X08), and isolated plug-ins with a catalogue (X10).
 4. A new release would need the user's approval. None has been made.
+
+## Paused before the UI/UX audit (2026-12-18)
+
+**State:** `main` holds all 25 batches. Pull request #32 merged after all nine CI checks passed. Its first run had failed: a database test expected "Press line" to come first on the fleet screen, but the gym test now adds a line too. The test now looks the line up by name, and all 104 database tests pass. There are no open pull requests and no unfinished CI runs. No release has been made since 1.0.0.
+
+**Stopped, not removed:** the development API and interface servers, and the Docker stacks `mqi` (development database) and `mqi-product` (product). They were stopped with `docker compose stop`, so their containers, volumes and images remain. The rehearsal stacks `mqi-drill`, `mqi-final` and `mqi-visitor` from the 1.0.0 release checks were already stopped, and their volumes are kept.
+
+**Cleaned:** test output, caches and temporary copies made while working. Each was checked first: every commit was already in this repository, and every data file was a copy of `data/raw` or synthetic. Backups in `../Manufacturing-Quality-Intelligence-backup`, `data/`, `artifacts/`, `.env` and every Docker volume are untouched.
+
+### To resume
+
+1. Start Docker Desktop, then the database: `docker compose --env-file .env -f deploy/compose.yaml up -d --wait` (RUNBOOK, "Database").
+2. Check that everything still holds: `uv run python scripts/check.py`, then `uv run pytest -m database`.
+3. Start the API and the interface as RUNBOOK's "API" and "Interface" sections describe. For the packaged product: `docker compose -f deploy/product.yaml up --build --wait`.
+
+### Next
+
+1. **UI/UX audit**, run as its own piece of work: every screen group in both themes and at phone width. Weigh the 25 batches' added screens against DESIGN.md. Record findings before changing anything.
+2. Bring the case study, the demo and the screenshots up to date with the screens added since 1.0.0.
+3. The four foundations still need what FEATURE_STATUS.md names: L15, L17, X08 and X10.
+4. A new release needs the owner's approval.
