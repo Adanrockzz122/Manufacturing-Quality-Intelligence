@@ -76,7 +76,9 @@ def test_a_table_is_kept_monitored_and_removed(client: TestClient) -> None:
     )
     assert made.status_code == 201, made.text
     table = made.json()["id"]
-    for _ in range(120):
+    # One monitor works through tables in turn, and earlier tests (the gym, the virtual
+    # factory) may have queued theirs first.
+    for _ in range(480):
         body = client.get(f"/api/datasets/{table}").json()
         if body["status"] in ("ready", "failed"):
             break

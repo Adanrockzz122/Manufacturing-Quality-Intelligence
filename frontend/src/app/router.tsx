@@ -410,6 +410,73 @@ const methods = createRoute({
   component: lazyRouteComponent(() => import("../features/plant/Tools"), "Methods"),
 });
 
+const landscapeRoute = createRoute({
+  getParentRoute: () => root,
+  path: "/landscape",
+  component: lazyRouteComponent(() => import("../features/factory/Landscape"), "Landscape"),
+});
+
+const askRoute = createRoute({
+  getParentRoute: () => root,
+  path: "/ask",
+  component: lazyRouteComponent(() => import("../features/factory/Ask"), "Ask"),
+});
+
+const causalRoute = createRoute({
+  getParentRoute: () => root,
+  path: "/causal",
+  component: lazyRouteComponent(() => import("../features/factory/Ask"), "Causal"),
+});
+
+const factoryRoute = createRoute({
+  getParentRoute: () => root,
+  path: "/factory",
+  component: lazyRouteComponent(() => import("../features/factory/Factory"), "Factory"),
+});
+
+const gymRoute = createRoute({
+  getParentRoute: () => root,
+  path: "/gym",
+  component: lazyRouteComponent(() => import("../features/factory/Factory"), "Gym"),
+});
+
+const loopRoute = createRoute({
+  getParentRoute: () => root,
+  path: "/loop",
+  component: lazyRouteComponent(() => import("../features/factory/Loop"), "Loop"),
+});
+
+const forecastsRoute = createRoute({
+  getParentRoute: () => root,
+  path: "/forecasts",
+  component: lazyRouteComponent(() => import("../features/factory/Forecasts"), "Forecasts"),
+});
+
+const gymRound = createRoute({
+  getParentRoute: () => root,
+  path: "/gym/$round",
+  params: {
+    parse: ({ round }: { round: string }) => {
+      const id = recordNumber(round);
+      return id !== undefined && { round: id };
+    },
+    stringify: ({ round }: { round: number }) => ({ round: String(round) }),
+  },
+  component: lazyRouteComponent(() => import("../features/factory/Factory"), "GymRound"),
+});
+
+const SUBJECTS = ["model", "change-dating", "events", "failure-monitor", "whole-process"] as const;
+const dossierRoute = createRoute({
+  getParentRoute: () => root,
+  path: "/dossier",
+  validateSearch: (
+    raw: { subject?: unknown } & SearchSchemaInput,
+  ): { subject: (typeof SUBJECTS)[number] } => ({
+    subject: SUBJECTS.find((s) => s === raw.subject) ?? "model",
+  }),
+  component: lazyRouteComponent(() => import("../features/factory/Ask"), "Dossier"),
+});
+
 const sandbox = createRoute({
   getParentRoute: () => root,
   path: "/sandbox",
@@ -473,6 +540,15 @@ export const createAppRouter = () =>
       edition,
       datasets,
       sandbox,
+      landscapeRoute,
+      askRoute,
+      causalRoute,
+      factoryRoute,
+      gymRoute,
+      gymRound,
+      loopRoute,
+      forecastsRoute,
+      dossierRoute,
       refitting,
       dataset,
       fleet,

@@ -503,6 +503,7 @@ export async function fakeApi(page: Page) {
     if (path.endsWith("/similar")) return route.fulfill({ json: [] });
     if (path === "/datasets" && route.request().method() === "GET")
       return route.fulfill({ json: [] });
+    if (path === "/factory/runs") return route.fulfill({ json: [] });
     if (path === "/fleet")
       return route.fulfill({ json: { lines: [], overall: 0, events: [], budget: 1, private: [] } });
     // Made for the fake queue's own parts, which the recorded run does not have.
