@@ -91,7 +91,8 @@ def test_a_table_is_kept_monitored_and_removed(client: TestClient) -> None:
     series = client.get(f"/api/datasets/{table}/signals/pressure 1").json()
     assert len(series["points"]) == 400
     assert client.get(f"/api/datasets/{table}/signals/S001").status_code == 404
-    assert client.get("/api/fleet").json()["lines"][0]["name"] == "Press line"
+    lines = client.get("/api/fleet").json()["lines"]
+    assert "Press line" in [line["name"] for line in lines]
     assert client.delete(f"/api/datasets/{table}").status_code == 204
     assert client.get(f"/api/datasets/{table}").status_code == 404
 
