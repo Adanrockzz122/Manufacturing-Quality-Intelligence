@@ -17,9 +17,14 @@ def _record(name: str) -> dict[str, Any]:
     return content
 
 
+def published(name: str) -> dict[str, Any]:
+    """A study kept in docs/results. Its data and environment stay in the file."""
+    return {k: v for k, v in _record(name).items() if k not in ("data", "environment")}
+
+
 def published_league() -> dict[str, Any]:
-    """The comparison of methods. Its data and environment stay in the file."""
-    return {k: v for k, v in _record("league").items() if k not in ("data", "environment")}
+    """The comparison of methods."""
+    return published("league")
 
 
 def _interval(measure: dict[str, float]) -> str:

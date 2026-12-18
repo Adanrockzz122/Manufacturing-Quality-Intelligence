@@ -73,6 +73,56 @@ export type Action = {
 };
 
 /**
+ * Adaptation
+ */
+export type Adaptation = {
+    /**
+     * Blocks
+     */
+    blocks: number;
+    /**
+     * Parts
+     */
+    parts: number;
+    /**
+     * Failures
+     */
+    failures: number;
+    /**
+     * Recent
+     *
+     * Parts the recent-only policy learns from
+     */
+    recent: number;
+    /**
+     * Policies
+     */
+    policies: Array<Adapted>;
+};
+
+/**
+ * Adapted
+ */
+export type Adapted = {
+    /**
+     * Policy
+     */
+    policy: 'never' | 'every block' | 'recent only';
+    /**
+     * ROC-AUC within blocks, with a 95% interval
+     */
+    auc: Measured;
+    /**
+     * Share of failures in the riskiest 20%
+     */
+    found: Measured;
+    /**
+     * Difference in ROC-AUC from never refitting
+     */
+    against_never: Measured;
+};
+
+/**
  * Agreement
  */
 export type Agreement = {
@@ -890,6 +940,74 @@ export type DayCount = {
      * Parts
      */
     parts: number;
+};
+
+/**
+ * Decline
+ */
+export type Decline = {
+    /**
+     * Rate
+     *
+     * Share of parts like the training ones declined by chance
+     */
+    rate: number;
+    /**
+     * Groups
+     */
+    groups: Array<DeclinedGroup>;
+    /**
+     * Parts
+     */
+    parts: Array<DeclinedPart>;
+};
+
+/**
+ * DeclinedGroup
+ */
+export type DeclinedGroup = {
+    /**
+     * Scored By
+     */
+    scored_by: string;
+    /**
+     * Parts
+     */
+    parts: number;
+    /**
+     * Declined
+     */
+    declined: number;
+    /**
+     * Failures Declined
+     *
+     * Empty for the holdout, whose results are not read
+     */
+    failures_declined: number | null;
+    /**
+     * Failures Accepted
+     */
+    failures_accepted: number | null;
+};
+
+/**
+ * DeclinedPart
+ */
+export type DeclinedPart = {
+    /**
+     * Part
+     */
+    part: number;
+    /**
+     * Distance
+     *
+     * Unlike the training parts, as a multiple of the limit
+     */
+    distance: number;
+    /**
+     * Declined
+     */
+    declined: boolean;
 };
 
 /**
@@ -1966,6 +2084,24 @@ export type Me = {
 };
 
 /**
+ * Measured
+ */
+export type Measured = {
+    /**
+     * Value
+     */
+    value: number;
+    /**
+     * Low
+     */
+    low: number;
+    /**
+     * High
+     */
+    high: number;
+};
+
+/**
  * Measurement
  */
 export type Measurement = {
@@ -2673,6 +2809,67 @@ export type PlantedFault = {
 };
 
 /**
+ * PolicyCell
+ */
+export type PolicyCell = {
+    /**
+     * X
+     *
+     * Step of the inspection cost
+     */
+    x: number;
+    /**
+     * Y
+     *
+     * Step of the cost of an escaped failure
+     */
+    y: number;
+    /**
+     * Winner
+     */
+    winner: 'model' | 'random' | 'none' | 'unclear';
+    /**
+     * Saving
+     */
+    saving: number;
+};
+
+/**
+ * PolicyExploration
+ */
+export type PolicyExploration = {
+    caution: Caution;
+    /**
+     * Simulated
+     */
+    simulated: boolean;
+    /**
+     * Saving
+     */
+    saving: number;
+    /**
+     * Factor
+     *
+     * Each assumption is moved to this many times, and this fraction of, its value
+     */
+    factor: number;
+    /**
+     * Swings
+     */
+    swings: Array<Swing>;
+    /**
+     * Steps
+     *
+     * Multiples of the given costs along both axes
+     */
+    steps: Array<number>;
+    /**
+     * Cells
+     */
+    cells: Array<PolicyCell>;
+};
+
+/**
  * Power
  */
 export type Power = {
@@ -2812,6 +3009,62 @@ export type Question = {
      * Answer
      */
     answer: string;
+};
+
+/**
+ * Range
+ */
+export type Range = {
+    /**
+     * Signal
+     */
+    signal: string;
+    /**
+     * Low
+     *
+     * The lowest 1% of readings over the record
+     */
+    low: number;
+    /**
+     * High
+     *
+     * The highest 1%
+     */
+    high: number;
+};
+
+/**
+ * RankRange
+ */
+export type RankRange = {
+    /**
+     * Part
+     */
+    part: number;
+    /**
+     * Rank Low
+     *
+     * 5th percentile of the rank over refits
+     */
+    rank_low: number;
+    /**
+     * Rank Middle
+     */
+    rank_middle: number;
+    /**
+     * Rank High
+     *
+     * 95th percentile
+     */
+    rank_high: number;
+    /**
+     * Risk Low
+     */
+    risk_low: number;
+    /**
+     * Risk High
+     */
+    risk_high: number;
 };
 
 /**
@@ -3969,6 +4222,48 @@ export type Stretch = {
      * High
      */
     high: number;
+};
+
+/**
+ * Swing
+ */
+export type Swing = {
+    /**
+     * Assumption
+     *
+     * A field of the request, or recall for the model's
+     */
+    assumption: string;
+    /**
+     * Low
+     *
+     * Simulated saving at one end
+     */
+    low: number;
+    /**
+     * High
+     */
+    high: number;
+    /**
+     * Changes Sign
+     *
+     * Whether the policy goes from paying to costing
+     */
+    changes_sign: boolean;
+};
+
+/**
+ * Uncertainty
+ */
+export type Uncertainty = {
+    /**
+     * Refits
+     */
+    refits: number;
+    /**
+     * Parts
+     */
+    parts: Array<RankRange>;
 };
 
 /**
@@ -5939,6 +6234,39 @@ export type SimulatePolicyResponses = {
 
 export type SimulatePolicyResponse = SimulatePolicyResponses[keyof SimulatePolicyResponses];
 
+export type ExplorePolicyData = {
+    body: SimulationRequest;
+    path?: never;
+    query?: never;
+    url: '/api/simulate/explore';
+};
+
+export type ExplorePolicyErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type ExplorePolicyError = ExplorePolicyErrors[keyof ExplorePolicyErrors];
+
+export type ExplorePolicyResponses = {
+    /**
+     * Successful Response
+     */
+    200: PolicyExploration;
+};
+
+export type ExplorePolicyResponse = ExplorePolicyResponses[keyof ExplorePolicyResponses];
+
 export type ScenariosData = {
     body?: never;
     path?: never;
@@ -6768,6 +7096,145 @@ export type ReplayRuleResponses = {
 };
 
 export type ReplayRuleResponse = ReplayRuleResponses[keyof ReplayRuleResponses];
+
+export type AdaptationData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/adaptation';
+};
+
+export type AdaptationErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type AdaptationError = AdaptationErrors[keyof AdaptationErrors];
+
+export type AdaptationResponses = {
+    /**
+     * Successful Response
+     */
+    200: Adaptation;
+};
+
+export type AdaptationResponse = AdaptationResponses[keyof AdaptationResponses];
+
+export type UncertaintyData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/uncertainty';
+};
+
+export type UncertaintyErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type UncertaintyError = UncertaintyErrors[keyof UncertaintyErrors];
+
+export type UncertaintyResponses = {
+    /**
+     * Successful Response
+     */
+    200: Uncertainty;
+};
+
+export type UncertaintyResponse = UncertaintyResponses[keyof UncertaintyResponses];
+
+export type DeclineData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/decline';
+};
+
+export type DeclineErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type DeclineError = DeclineErrors[keyof DeclineErrors];
+
+export type DeclineResponses = {
+    /**
+     * Successful Response
+     */
+    200: Decline;
+};
+
+export type DeclineResponse = DeclineResponses[keyof DeclineResponses];
+
+export type RangesData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Signals
+         */
+        signals: string;
+    };
+    url: '/api/ranges';
+};
+
+export type RangesErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type RangesError = RangesErrors[keyof RangesErrors];
+
+export type RangesResponses = {
+    /**
+     * Response Ranges
+     *
+     * Successful Response
+     */
+    200: Array<Range>;
+};
+
+export type RangesResponse = RangesResponses[keyof RangesResponses];
 
 export type LedgerData = {
     body?: never;

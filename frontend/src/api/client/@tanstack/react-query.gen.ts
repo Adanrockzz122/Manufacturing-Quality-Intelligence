@@ -3,8 +3,8 @@
 import { type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { about, addDataset, addLive, addSimulated, alarmBudget, allParts, capacity, challenge, changeRecord, compareParts, compareStretches, controlChart, dataQuality, datasetResult, datasets, datasetSignal, deleteScenario, drift, driftMap, events, examineMethod, experimentEffects, exportParts, failureMonitor, foolYourself, gaugeStudy, health, league, ledger, lineFleet, me, measureLess, methods, model, neighbours, oneEvent, oneRecord, onsets, type Options, overview, partDetail, parts, periodShifts, planExperiment, plantedFault, power, preview, processCapability, publishEdition, ready, receive, recordHistory, records, removeDataset, removeRecord, replay, replayMoment, replayRule, reproduce, reproductions, saveScenario, scenarios, score, signalDetail, signalFamilies, signalOnsets, signals, signIn, signOut, similarEvents, simulatePolicy, startProgress, wholeProcess, workAgain, writeRecord } from '../sdk.gen';
-import type { AboutData, AboutError, AboutResponse, AddDatasetData, AddDatasetError, AddDatasetResponse, AddLiveData, AddLiveError, AddLiveResponse, AddSimulatedData, AddSimulatedError, AddSimulatedResponse, AlarmBudgetData, AlarmBudgetError, AlarmBudgetResponse, AllPartsData, AllPartsError, AllPartsResponse, CapacityData, CapacityError, CapacityResponse, ChallengeData, ChallengeError, ChallengeResponse, ChangeRecordData, ChangeRecordError, ChangeRecordResponse, ComparePartsData, ComparePartsError, ComparePartsResponse, CompareStretchesData, CompareStretchesError, CompareStretchesResponse, ControlChartData, ControlChartError, ControlChartResponse, DataQualityData, DataQualityError, DataQualityResponse, DatasetResultData, DatasetResultError, DatasetResultResponse, DatasetsData, DatasetsError, DatasetSignalData, DatasetSignalError, DatasetSignalResponse, DatasetsResponse, DeleteScenarioData, DeleteScenarioError, DeleteScenarioResponse, DriftData, DriftError, DriftMapData, DriftMapError, DriftMapResponse, DriftResponse, EventsData, EventsError, EventsResponse, ExamineMethodData, ExamineMethodError, ExamineMethodResponse, ExperimentEffectsData, ExperimentEffectsError, ExperimentEffectsResponse, ExportPartsData, ExportPartsError, FailureMonitorData, FailureMonitorError, FailureMonitorResponse, FoolYourselfData, FoolYourselfError, FoolYourselfResponse, GaugeStudyData, GaugeStudyError, GaugeStudyResponse, HealthData, HealthError, HealthResponse, LeagueData, LeagueError, LeagueResponse, LedgerData, LedgerError, LedgerResponse, LineFleetData, LineFleetError, LineFleetResponse, MeasureLessData, MeasureLessError, MeasureLessResponse, MeData, MeError, MeResponse, MethodsData, MethodsError, MethodsResponse, ModelData, ModelError, ModelResponse, NeighboursData, NeighboursError, NeighboursResponse, OneEventData, OneEventError, OneEventResponse, OneRecordData, OneRecordError, OneRecordResponse, OnsetsData, OnsetsError, OnsetsResponse, OverviewData, OverviewError, OverviewResponse, PartDetailData, PartDetailError, PartDetailResponse, PartsData, PartsError, PartsResponse, PeriodShiftsData, PeriodShiftsError, PeriodShiftsResponse, PlanExperimentData, PlanExperimentError, PlanExperimentResponse, PlantedFaultData, PlantedFaultError, PlantedFaultResponse, PowerData, PowerError, PowerResponse, PreviewData, PreviewError, PreviewResponse, ProcessCapabilityData, ProcessCapabilityError, ProcessCapabilityResponse, PublishEditionData, PublishEditionError, PublishEditionResponse, ReadyData, ReadyError, ReadyResponse, ReceiveData, ReceiveError, ReceiveResponse, RecordHistoryData, RecordHistoryError, RecordHistoryResponse, RecordsData, RecordsError, RecordsResponse, RemoveDatasetData, RemoveDatasetError, RemoveDatasetResponse, RemoveRecordData, RemoveRecordError, RemoveRecordResponse, ReplayData, ReplayError, ReplayMomentData, ReplayMomentError, ReplayMomentResponse, ReplayResponse, ReplayRuleData, ReplayRuleError, ReplayRuleResponse, ReproduceData, ReproduceError, ReproduceResponse, ReproductionsData, ReproductionsError, ReproductionsResponse, SaveScenarioData, SaveScenarioError, SaveScenarioResponse, ScenariosData, ScenariosError, ScenariosResponse, ScoreData, ScoreError, ScoreResponse2, SignalDetailData, SignalDetailError, SignalDetailResponse, SignalFamiliesData, SignalFamiliesError, SignalFamiliesResponse, SignalOnsetsData, SignalOnsetsError, SignalOnsetsResponse, SignalsData, SignalsError, SignalsResponse, SignInData, SignInError, SignInResponse, SignOutData, SignOutError, SignOutResponse, SimilarEventsData, SimilarEventsError, SimilarEventsResponse, SimulatePolicyData, SimulatePolicyError, SimulatePolicyResponse, StartProgressData, StartProgressError, StartProgressResponse, WholeProcessData, WholeProcessError, WholeProcessResponse, WorkAgainData, WorkAgainError, WorkAgainResponse, WriteRecordData, WriteRecordError, WriteRecordResponse } from '../types.gen';
+import { about, adaptation, addDataset, addLive, addSimulated, alarmBudget, allParts, capacity, challenge, changeRecord, compareParts, compareStretches, controlChart, dataQuality, datasetResult, datasets, datasetSignal, decline, deleteScenario, drift, driftMap, events, examineMethod, experimentEffects, explorePolicy, exportParts, failureMonitor, foolYourself, gaugeStudy, health, league, ledger, lineFleet, me, measureLess, methods, model, neighbours, oneEvent, oneRecord, onsets, type Options, overview, partDetail, parts, periodShifts, planExperiment, plantedFault, power, preview, processCapability, publishEdition, ranges, ready, receive, recordHistory, records, removeDataset, removeRecord, replay, replayMoment, replayRule, reproduce, reproductions, saveScenario, scenarios, score, signalDetail, signalFamilies, signalOnsets, signals, signIn, signOut, similarEvents, simulatePolicy, startProgress, uncertainty, wholeProcess, workAgain, writeRecord } from '../sdk.gen';
+import type { AboutData, AboutError, AboutResponse, AdaptationData, AdaptationError, AdaptationResponse, AddDatasetData, AddDatasetError, AddDatasetResponse, AddLiveData, AddLiveError, AddLiveResponse, AddSimulatedData, AddSimulatedError, AddSimulatedResponse, AlarmBudgetData, AlarmBudgetError, AlarmBudgetResponse, AllPartsData, AllPartsError, AllPartsResponse, CapacityData, CapacityError, CapacityResponse, ChallengeData, ChallengeError, ChallengeResponse, ChangeRecordData, ChangeRecordError, ChangeRecordResponse, ComparePartsData, ComparePartsError, ComparePartsResponse, CompareStretchesData, CompareStretchesError, CompareStretchesResponse, ControlChartData, ControlChartError, ControlChartResponse, DataQualityData, DataQualityError, DataQualityResponse, DatasetResultData, DatasetResultError, DatasetResultResponse, DatasetsData, DatasetsError, DatasetSignalData, DatasetSignalError, DatasetSignalResponse, DatasetsResponse, DeclineData, DeclineError, DeclineResponse, DeleteScenarioData, DeleteScenarioError, DeleteScenarioResponse, DriftData, DriftError, DriftMapData, DriftMapError, DriftMapResponse, DriftResponse, EventsData, EventsError, EventsResponse, ExamineMethodData, ExamineMethodError, ExamineMethodResponse, ExperimentEffectsData, ExperimentEffectsError, ExperimentEffectsResponse, ExplorePolicyData, ExplorePolicyError, ExplorePolicyResponse, ExportPartsData, ExportPartsError, FailureMonitorData, FailureMonitorError, FailureMonitorResponse, FoolYourselfData, FoolYourselfError, FoolYourselfResponse, GaugeStudyData, GaugeStudyError, GaugeStudyResponse, HealthData, HealthError, HealthResponse, LeagueData, LeagueError, LeagueResponse, LedgerData, LedgerError, LedgerResponse, LineFleetData, LineFleetError, LineFleetResponse, MeasureLessData, MeasureLessError, MeasureLessResponse, MeData, MeError, MeResponse, MethodsData, MethodsError, MethodsResponse, ModelData, ModelError, ModelResponse, NeighboursData, NeighboursError, NeighboursResponse, OneEventData, OneEventError, OneEventResponse, OneRecordData, OneRecordError, OneRecordResponse, OnsetsData, OnsetsError, OnsetsResponse, OverviewData, OverviewError, OverviewResponse, PartDetailData, PartDetailError, PartDetailResponse, PartsData, PartsError, PartsResponse, PeriodShiftsData, PeriodShiftsError, PeriodShiftsResponse, PlanExperimentData, PlanExperimentError, PlanExperimentResponse, PlantedFaultData, PlantedFaultError, PlantedFaultResponse, PowerData, PowerError, PowerResponse, PreviewData, PreviewError, PreviewResponse, ProcessCapabilityData, ProcessCapabilityError, ProcessCapabilityResponse, PublishEditionData, PublishEditionError, PublishEditionResponse, RangesData, RangesError, RangesResponse, ReadyData, ReadyError, ReadyResponse, ReceiveData, ReceiveError, ReceiveResponse, RecordHistoryData, RecordHistoryError, RecordHistoryResponse, RecordsData, RecordsError, RecordsResponse, RemoveDatasetData, RemoveDatasetError, RemoveDatasetResponse, RemoveRecordData, RemoveRecordError, RemoveRecordResponse, ReplayData, ReplayError, ReplayMomentData, ReplayMomentError, ReplayMomentResponse, ReplayResponse, ReplayRuleData, ReplayRuleError, ReplayRuleResponse, ReproduceData, ReproduceError, ReproduceResponse, ReproductionsData, ReproductionsError, ReproductionsResponse, SaveScenarioData, SaveScenarioError, SaveScenarioResponse, ScenariosData, ScenariosError, ScenariosResponse, ScoreData, ScoreError, ScoreResponse2, SignalDetailData, SignalDetailError, SignalDetailResponse, SignalFamiliesData, SignalFamiliesError, SignalFamiliesResponse, SignalOnsetsData, SignalOnsetsError, SignalOnsetsResponse, SignalsData, SignalsError, SignalsResponse, SignInData, SignInError, SignInResponse, SignOutData, SignOutError, SignOutResponse, SimilarEventsData, SimilarEventsError, SimilarEventsResponse, SimulatePolicyData, SimulatePolicyError, SimulatePolicyResponse, StartProgressData, StartProgressError, StartProgressResponse, UncertaintyData, UncertaintyError, UncertaintyResponse, WholeProcessData, WholeProcessError, WholeProcessResponse, WorkAgainData, WorkAgainError, WorkAgainResponse, WriteRecordData, WriteRecordError, WriteRecordResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -994,6 +994,25 @@ export const simulatePolicyMutation = (options?: Partial<Options<SimulatePolicyD
     return mutationOptions;
 };
 
+/**
+ * Explore Policy
+ *
+ * Which assumption decides whether the policy pays, and where each policy wins.
+ */
+export const explorePolicyMutation = (options?: Partial<Options<ExplorePolicyData>>): UseMutationOptions<ExplorePolicyResponse, ExplorePolicyError, Options<ExplorePolicyData>> => {
+    const mutationOptions: UseMutationOptions<ExplorePolicyResponse, ExplorePolicyError, Options<ExplorePolicyData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await explorePolicy({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
 export const scenariosQueryKey = (options?: Options<ScenariosData>) => createQueryKey('scenarios', options);
 
 /**
@@ -1443,6 +1462,86 @@ export const replayRuleMutation = (options?: Partial<Options<ReplayRuleData>>): 
     };
     return mutationOptions;
 };
+
+export const adaptationQueryKey = (options?: Options<AdaptationData>) => createQueryKey('adaptation', options);
+
+/**
+ * Adaptation
+ *
+ * Would refitting have coped better with the changing process? Development parts only.
+ */
+export const adaptationOptions = (options?: Options<AdaptationData>) => queryOptions<AdaptationResponse, AdaptationError, AdaptationResponse, ReturnType<typeof adaptationQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await adaptation({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: adaptationQueryKey(options)
+});
+
+export const uncertaintyQueryKey = (options?: Options<UncertaintyData>) => createQueryKey('uncertainty', options);
+
+/**
+ * Uncertainty
+ *
+ * Where each holdout part would rank had the model been fitted on other development parts.
+ */
+export const uncertaintyOptions = (options?: Options<UncertaintyData>) => queryOptions<UncertaintyResponse, UncertaintyError, UncertaintyResponse, ReturnType<typeof uncertaintyQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await uncertainty({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: uncertaintyQueryKey(options)
+});
+
+export const declineQueryKey = (options?: Options<DeclineData>) => createQueryKey('decline', options);
+
+/**
+ * Decline
+ *
+ * Scored parts that are unlike anything their model learned from.
+ */
+export const declineOptions = (options?: Options<DeclineData>) => queryOptions<DeclineResponse, DeclineError, DeclineResponse, ReturnType<typeof declineQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await decline({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: declineQueryKey(options)
+});
+
+export const rangesQueryKey = (options: Options<RangesData>) => createQueryKey('ranges', options);
+
+/**
+ * Ranges
+ *
+ * Where most readings of these signals lie, to keep a what-if within the real world.
+ */
+export const rangesOptions = (options: Options<RangesData>) => queryOptions<RangesResponse, RangesError, RangesResponse, ReturnType<typeof rangesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await ranges({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: rangesQueryKey(options)
+});
 
 export const ledgerQueryKey = (options?: Options<LedgerData>) => createQueryKey('ledger', options);
 

@@ -179,6 +179,104 @@ class Reproduction(m.Response):
     detail: str
 
 
+class DeclinedPart(m.Response):
+    part: int
+    distance: float = Field(description="Unlike the training parts, as a multiple of the limit")
+    declined: bool
+
+
+class DeclinedGroup(m.Response):
+    scored_by: str
+    parts: int
+    declined: int
+    failures_declined: int | None = Field(
+        description="Empty for the holdout, whose results are not read"
+    )
+    failures_accepted: int | None
+
+
+class Decline(m.Response):
+    rate: float = Field(description="Share of parts like the training ones declined by chance")
+    groups: list[DeclinedGroup]
+    parts: list[DeclinedPart]
+
+
+class Range(m.Response):
+    signal: str
+    low: float = Field(description="The lowest 1% of readings over the record")
+    high: float = Field(description="The highest 1%")
+
+
+class Measured(m.Response):
+    value: float
+    low: float
+    high: float
+
+
+class Adapted(m.Response):
+    policy: Literal["never", "every block", "recent only"]
+    auc: Measured = Field(description="ROC-AUC within blocks, with a 95% interval")
+    found: Measured = Field(description="Share of failures in the riskiest 20%")
+    against_never: Measured = Field(description="Difference in ROC-AUC from never refitting")
+
+
+class Adaptation(m.Response):
+    blocks: int
+    parts: int
+    failures: int
+    recent: int = Field(description="Parts the recent-only policy learns from")
+    policies: list[Adapted]
+
+
+class RankRange(m.Response):
+    part: int
+    rank_low: int = Field(description="5th percentile of the rank over refits")
+    rank_middle: int
+    rank_high: int = Field(description="95th percentile")
+    risk_low: float
+    risk_high: float
+
+
+class Uncertainty(m.Response):
+    refits: int
+    parts: list[RankRange]
+
+
+@router.get("/adaptation")
+def adaptation(db: Db) -> Adaptation:
+    """Would refitting have coped better with the changing process? Development parts only."""
+    return Adaptation.model_validate(document(db, "adaptation"))
+
+
+@router.get("/uncertainty")
+def uncertainty(db: Db) -> Uncertainty:
+    """Where each holdout part would rank had the model been fitted on other development parts."""
+    return Uncertainty.model_validate(document(db, "uncertainty"))
+
+
+@router.get("/decline")
+def decline(db: Db) -> Decline:
+    """Scored parts that are unlike anything their model learned from."""
+    return Decline.model_validate(document(db, "decline"))
+
+
+@router.get("/ranges")
+def ranges(
+    state: Shared, signals: Annotated[str, Query(max_length=600, pattern=r"^S\d{3}(,S\d{3})*$")]
+) -> list[Range]:
+    """Where most readings of these signals lie, to keep a what-if within the real world."""
+    names = signals.split(",")[:50]
+    unknown = [s for s in names if s not in state.parts]
+    if unknown:
+        raise errors.problem(404, f"There is no signal {unknown[0]}.")
+    low, high = (state.parts[names].quantile(q) for q in (0.01, 0.99))
+    return [
+        Range(signal=s, low=float(low[s]), high=float(high[s]))
+        for s in names
+        if np.isfinite(low[s])
+    ]
+
+
 @router.get("/ledger")
 def ledger(db: Db) -> Ledger:
     """Every claim the project made, with its test and whether it held."""

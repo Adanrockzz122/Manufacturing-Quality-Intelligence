@@ -89,7 +89,7 @@ test("typing a policy gives a labelled result that the address restores", async 
   ] as const)
     await page.getByLabel(label, { exact: true }).fill(value);
   await expect(page.getByText(/must reach at least 6.1% of the failures/)).toBeVisible();
-  await expect(page.getByText("Simulated", { exact: true })).toBeVisible();
+  await expect(page.getByText("Simulated", { exact: true }).first()).toBeVisible();
   await expect(page.getByText("920", { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByLabel("Parts that fail")).toHaveValue("6.6");
@@ -102,6 +102,17 @@ test("the Simulated label is inside the result, on screen and in print", async (
   await expect(box.getByText("Simulated", { exact: true })).toBeVisible();
   await page.emulateMedia({ media: "print" });
   await expect(box.getByText("Simulated", { exact: true })).toBeVisible();
+});
+
+test("the explorer says which guess decides, and maps where each policy wins", async ({ page }) => {
+  await open(page, POLICY);
+  await expect(page.getByRole("heading", { name: "What decides it" })).toBeVisible();
+  const explorer = page
+    .locator(".border-dashed")
+    .filter({ hasText: "Each guess moved on its own" });
+  await expect(explorer.getByText("Simulated", { exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Map of costs" })).toBeVisible();
+  await expect(page.getByText("(your figures)")).toBeAttached();
 });
 
 test("a scenario is saved, refused twice, opened, and deleted only after asking", async ({

@@ -1,0 +1,3158 @@
+{
+ "data": {
+  "sha256": "91ea870ec70f8c7616bdd4e0e50b42717a0241f49584eba531b210fce6011adc",
+  "parts": 1567,
+  "development_parts": 1175,
+  "development_failures": 80
+ },
+ "environment": {
+  "commit": "a1b4e26724681f5824305b5331271214b6a9314a",
+  "uncommitted_changes": "yes",
+  "python": "3.14.11",
+  "system": "Windows",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "scikit-learn": "1.10.0",
+  "scipy": "1.18.1",
+  "lightgbm": "4.7.0"
+ },
+ "refits": 40,
+ "parts": [
+  {
+   "part": 1176,
+   "rank_low": 45,
+   "rank_middle": 152,
+   "rank_high": 293,
+   "risk_low": 0.007480869457880002,
+   "risk_high": 0.04286982904144748
+  },
+  {
+   "part": 1177,
+   "rank_low": 141,
+   "rank_middle": 262,
+   "rank_high": 353,
+   "risk_low": 0.0063115518351770355,
+   "risk_high": 0.021690397596954687
+  },
+  {
+   "part": 1178,
+   "rank_low": 92,
+   "rank_middle": 176,
+   "rank_high": 291,
+   "risk_low": 0.0075945562913845585,
+   "risk_high": 0.026715536580866485
+  },
+  {
+   "part": 1179,
+   "rank_low": 24,
+   "rank_middle": 178,
+   "rank_high": 271,
+   "risk_low": 0.010181735134622038,
+   "risk_high": 0.04653089160378456
+  },
+  {
+   "part": 1180,
+   "rank_low": 38,
+   "rank_middle": 113,
+   "rank_high": 329,
+   "risk_low": 0.007334557219189976,
+   "risk_high": 0.056091940714852795
+  },
+  {
+   "part": 1181,
+   "rank_low": 146,
+   "rank_middle": 345,
+   "rank_high": 384,
+   "risk_low": 0.004580634083329751,
+   "risk_high": 0.018644529073317626
+  },
+  {
+   "part": 1182,
+   "rank_low": 66,
+   "rank_middle": 236,
+   "rank_high": 348,
+   "risk_low": 0.005949551716423757,
+   "risk_high": 0.029304768601615648
+  },
+  {
+   "part": 1183,
+   "rank_low": 165,
+   "rank_middle": 331,
+   "rank_high": 390,
+   "risk_low": 0.005014210384375348,
+   "risk_high": 0.017270362454855206
+  },
+  {
+   "part": 1184,
+   "rank_low": 81,
+   "rank_middle": 209,
+   "rank_high": 361,
+   "risk_low": 0.006507038330344917,
+   "risk_high": 0.038862338209038616
+  },
+  {
+   "part": 1185,
+   "rank_low": 194,
+   "rank_middle": 302,
+   "rank_high": 384,
+   "risk_low": 0.004993982538220418,
+   "risk_high": 0.01845182073047019
+  },
+  {
+   "part": 1186,
+   "rank_low": 109,
+   "rank_middle": 234,
+   "rank_high": 356,
+   "risk_low": 0.005046122794042867,
+   "risk_high": 0.024813064431550392
+  },
+  {
+   "part": 1187,
+   "rank_low": 145,
+   "rank_middle": 269,
+   "rank_high": 376,
+   "risk_low": 0.005233278322503754,
+   "risk_high": 0.021909879974783872
+  },
+  {
+   "part": 1188,
+   "rank_low": 17,
+   "rank_middle": 130,
+   "rank_high": 291,
+   "risk_low": 0.008597980360084086,
+   "risk_high": 0.06141579468113722
+  },
+  {
+   "part": 1189,
+   "rank_low": 105,
+   "rank_middle": 294,
+   "rank_high": 370,
+   "risk_low": 0.005548162398051813,
+   "risk_high": 0.022254740740610592
+  },
+  {
+   "part": 1190,
+   "rank_low": 34,
+   "rank_middle": 164,
+   "rank_high": 352,
+   "risk_low": 0.007339855019532765,
+   "risk_high": 0.042153069997744395
+  },
+  {
+   "part": 1191,
+   "rank_low": 26,
+   "rank_middle": 192,
+   "rank_high": 316,
+   "risk_low": 0.009219936011043654,
+   "risk_high": 0.03718061073480082
+  },
+  {
+   "part": 1192,
+   "rank_low": 5,
+   "rank_middle": 25,
+   "rank_high": 127,
+   "risk_low": 0.023538252610347418,
+   "risk_high": 0.09007587779737905
+  },
+  {
+   "part": 1193,
+   "rank_low": 2,
+   "rank_middle": 18,
+   "rank_high": 87,
+   "risk_low": 0.026327115991701774,
+   "risk_high": 0.19805711044465477
+  },
+  {
+   "part": 1194,
+   "rank_low": 140,
+   "rank_middle": 314,
+   "rank_high": 369,
+   "risk_low": 0.004324569869781227,
+   "risk_high": 0.01692659214628607
+  },
+  {
+   "part": 1195,
+   "rank_low": 180,
+   "rank_middle": 325,
+   "rank_high": 380,
+   "risk_low": 0.004338356521266448,
+   "risk_high": 0.01993062228362502
+  },
+  {
+   "part": 1196,
+   "rank_low": 90,
+   "rank_middle": 256,
+   "rank_high": 347,
+   "risk_low": 0.007248786325921178,
+   "risk_high": 0.021155913687981955
+  },
+  {
+   "part": 1197,
+   "rank_low": 7,
+   "rank_middle": 48,
+   "rank_high": 156,
+   "risk_low": 0.011791407983774305,
+   "risk_high": 0.08145438315611424
+  },
+  {
+   "part": 1198,
+   "rank_low": 294,
+   "rank_middle": 362,
+   "rank_high": 392,
+   "risk_low": 0.003388539133269289,
+   "risk_high": 0.011512135135944058
+  },
+  {
+   "part": 1199,
+   "rank_low": 151,
+   "rank_middle": 310,
+   "rank_high": 371,
+   "risk_low": 0.005032106817088894,
+   "risk_high": 0.019543162399994353
+  },
+  {
+   "part": 1200,
+   "rank_low": 30,
+   "rank_middle": 122,
+   "rank_high": 324,
+   "risk_low": 0.009890220230096981,
+   "risk_high": 0.040852108321373995
+  },
+  {
+   "part": 1201,
+   "rank_low": 42,
+   "rank_middle": 179,
+   "rank_high": 340,
+   "risk_low": 0.006552416498530309,
+   "risk_high": 0.0424091591347404
+  },
+  {
+   "part": 1202,
+   "rank_low": 136,
+   "rank_middle": 285,
+   "rank_high": 363,
+   "risk_low": 0.006859894979243234,
+   "risk_high": 0.021920534593331892
+  },
+  {
+   "part": 1203,
+   "rank_low": 24,
+   "rank_middle": 119,
+   "rank_high": 263,
+   "risk_low": 0.009363890585009634,
+   "risk_high": 0.05069244865420796
+  },
+  {
+   "part": 1204,
+   "rank_low": 100,
+   "rank_middle": 255,
+   "rank_high": 329,
+   "risk_low": 0.006427844836223111,
+   "risk_high": 0.0346412243182556
+  },
+  {
+   "part": 1205,
+   "rank_low": 95,
+   "rank_middle": 190,
+   "rank_high": 339,
+   "risk_low": 0.006411869297346542,
+   "risk_high": 0.02903246497402497
+  },
+  {
+   "part": 1206,
+   "rank_low": 20,
+   "rank_middle": 119,
+   "rank_high": 257,
+   "risk_low": 0.009344687216161511,
+   "risk_high": 0.05180261457278205
+  },
+  {
+   "part": 1207,
+   "rank_low": 48,
+   "rank_middle": 161,
+   "rank_high": 314,
+   "risk_low": 0.009134419790139214,
+   "risk_high": 0.04209534359730757
+  },
+  {
+   "part": 1208,
+   "rank_low": 27,
+   "rank_middle": 75,
+   "rank_high": 157,
+   "risk_low": 0.017010775168803643,
+   "risk_high": 0.06695789630291837
+  },
+  {
+   "part": 1209,
+   "rank_low": 41,
+   "rank_middle": 171,
+   "rank_high": 329,
+   "risk_low": 0.0073572245476861715,
+   "risk_high": 0.03844499610083831
+  },
+  {
+   "part": 1210,
+   "rank_low": 39,
+   "rank_middle": 137,
+   "rank_high": 299,
+   "risk_low": 0.008810330769662702,
+   "risk_high": 0.04349576811760009
+  },
+  {
+   "part": 1211,
+   "rank_low": 55,
+   "rank_middle": 176,
+   "rank_high": 316,
+   "risk_low": 0.007677526028810018,
+   "risk_high": 0.033564410519555
+  },
+  {
+   "part": 1212,
+   "rank_low": 239,
+   "rank_middle": 369,
+   "rank_high": 389,
+   "risk_low": 0.003855194267444819,
+   "risk_high": 0.013170237265241523
+  },
+  {
+   "part": 1213,
+   "rank_low": 227,
+   "rank_middle": 357,
+   "rank_high": 387,
+   "risk_low": 0.003364308659330745,
+   "risk_high": 0.016704565585526
+  },
+  {
+   "part": 1214,
+   "rank_low": 252,
+   "rank_middle": 377,
+   "rank_high": 389,
+   "risk_low": 0.003198297707914128,
+   "risk_high": 0.01319768415068156
+  },
+  {
+   "part": 1215,
+   "rank_low": 87,
+   "rank_middle": 253,
+   "rank_high": 368,
+   "risk_low": 0.0046224649481011165,
+   "risk_high": 0.02752016846040541
+  },
+  {
+   "part": 1216,
+   "rank_low": 173,
+   "rank_middle": 349,
+   "rank_high": 385,
+   "risk_low": 0.004325120092711278,
+   "risk_high": 0.013617464216673465
+  },
+  {
+   "part": 1217,
+   "rank_low": 83,
+   "rank_middle": 298,
+   "rank_high": 383,
+   "risk_low": 0.004936187384856917,
+   "risk_high": 0.030705511174367393
+  },
+  {
+   "part": 1218,
+   "rank_low": 6,
+   "rank_middle": 51,
+   "rank_high": 167,
+   "risk_low": 0.013320263243795354,
+   "risk_high": 0.07622603211209723
+  },
+  {
+   "part": 1219,
+   "rank_low": 110,
+   "rank_middle": 196,
+   "rank_high": 334,
+   "risk_low": 0.0075023896759567705,
+   "risk_high": 0.027356658237950925
+  },
+  {
+   "part": 1220,
+   "rank_low": 80,
+   "rank_middle": 205,
+   "rank_high": 374,
+   "risk_low": 0.005397948586093978,
+   "risk_high": 0.03027156579136022
+  },
+  {
+   "part": 1221,
+   "rank_low": 92,
+   "rank_middle": 207,
+   "rank_high": 314,
+   "risk_low": 0.00793823396583008,
+   "risk_high": 0.03185721159972955
+  },
+  {
+   "part": 1222,
+   "rank_low": 57,
+   "rank_middle": 159,
+   "rank_high": 312,
+   "risk_low": 0.009597202339846985,
+   "risk_high": 0.03871029957248785
+  },
+  {
+   "part": 1223,
+   "rank_low": 65,
+   "rank_middle": 226,
+   "rank_high": 363,
+   "risk_low": 0.006836766293477636,
+   "risk_high": 0.03764157455032633
+  },
+  {
+   "part": 1224,
+   "rank_low": 3,
+   "rank_middle": 34,
+   "rank_high": 207,
+   "risk_low": 0.01796286782612726,
+   "risk_high": 0.15218112319138405
+  },
+  {
+   "part": 1225,
+   "rank_low": 161,
+   "rank_middle": 288,
+   "rank_high": 383,
+   "risk_low": 0.004049834461373142,
+   "risk_high": 0.021614370536778806
+  },
+  {
+   "part": 1226,
+   "rank_low": 26,
+   "rank_middle": 86,
+   "rank_high": 253,
+   "risk_low": 0.010357532094958974,
+   "risk_high": 0.05260468515053982
+  },
+  {
+   "part": 1227,
+   "rank_low": 21,
+   "rank_middle": 166,
+   "rank_high": 256,
+   "risk_low": 0.010176902678791776,
+   "risk_high": 0.05426204736059031
+  },
+  {
+   "part": 1228,
+   "rank_low": 21,
+   "rank_middle": 107,
+   "rank_high": 229,
+   "risk_low": 0.011671815329898078,
+   "risk_high": 0.04093781276456759
+  },
+  {
+   "part": 1229,
+   "rank_low": 13,
+   "rank_middle": 97,
+   "rank_high": 265,
+   "risk_low": 0.009998656665233646,
+   "risk_high": 0.06489421526040519
+  },
+  {
+   "part": 1230,
+   "rank_low": 44,
+   "rank_middle": 154,
+   "rank_high": 275,
+   "risk_low": 0.007224649204363103,
+   "risk_high": 0.04509671244662519
+  },
+  {
+   "part": 1231,
+   "rank_low": 13,
+   "rank_middle": 102,
+   "rank_high": 256,
+   "risk_low": 0.014791594103178906,
+   "risk_high": 0.06609271297296364
+  },
+  {
+   "part": 1232,
+   "rank_low": 121,
+   "rank_middle": 232,
+   "rank_high": 369,
+   "risk_low": 0.005176924167537341,
+   "risk_high": 0.02542804222657983
+  },
+  {
+   "part": 1233,
+   "rank_low": 140,
+   "rank_middle": 277,
+   "rank_high": 365,
+   "risk_low": 0.006164646362392285,
+   "risk_high": 0.02004308558713132
+  },
+  {
+   "part": 1234,
+   "rank_low": 7,
+   "rank_middle": 42,
+   "rank_high": 188,
+   "risk_low": 0.018638776584526916,
+   "risk_high": 0.0920564443580561
+  },
+  {
+   "part": 1235,
+   "rank_low": 78,
+   "rank_middle": 224,
+   "rank_high": 365,
+   "risk_low": 0.007198813535760982,
+   "risk_high": 0.032371674835283144
+  },
+  {
+   "part": 1236,
+   "rank_low": 88,
+   "rank_middle": 277,
+   "rank_high": 388,
+   "risk_low": 0.003513585364508509,
+   "risk_high": 0.022868511219350223
+  },
+  {
+   "part": 1237,
+   "rank_low": 65,
+   "rank_middle": 234,
+   "rank_high": 336,
+   "risk_low": 0.006797372277086423,
+   "risk_high": 0.03712428833792452
+  },
+  {
+   "part": 1238,
+   "rank_low": 97,
+   "rank_middle": 225,
+   "rank_high": 325,
+   "risk_low": 0.006280069881991912,
+   "risk_high": 0.029310452754266466
+  },
+  {
+   "part": 1239,
+   "rank_low": 105,
+   "rank_middle": 271,
+   "rank_high": 366,
+   "risk_low": 0.006069355867689609,
+   "risk_high": 0.02746784501931026
+  },
+  {
+   "part": 1240,
+   "rank_low": 23,
+   "rank_middle": 94,
+   "rank_high": 242,
+   "risk_low": 0.011419410433658583,
+   "risk_high": 0.06618467032781954
+  },
+  {
+   "part": 1241,
+   "rank_low": 3,
+   "rank_middle": 25,
+   "rank_high": 165,
+   "risk_low": 0.014239160296058458,
+   "risk_high": 0.09814591163470168
+  },
+  {
+   "part": 1242,
+   "rank_low": 28,
+   "rank_middle": 100,
+   "rank_high": 314,
+   "risk_low": 0.011407193198487658,
+   "risk_high": 0.053881806588733164
+  },
+  {
+   "part": 1243,
+   "rank_low": 10,
+   "rank_middle": 58,
+   "rank_high": 192,
+   "risk_low": 0.012316229812654712,
+   "risk_high": 0.0669711202882765
+  },
+  {
+   "part": 1244,
+   "rank_low": 97,
+   "rank_middle": 211,
+   "rank_high": 367,
+   "risk_low": 0.007105608919836879,
+   "risk_high": 0.026951067430089896
+  },
+  {
+   "part": 1245,
+   "rank_low": 7,
+   "rank_middle": 80,
+   "rank_high": 285,
+   "risk_low": 0.012912005782167476,
+   "risk_high": 0.08218310540309527
+  },
+  {
+   "part": 1246,
+   "rank_low": 54,
+   "rank_middle": 163,
+   "rank_high": 271,
+   "risk_low": 0.008513700316776873,
+   "risk_high": 0.03132392897341904
+  },
+  {
+   "part": 1247,
+   "rank_low": 52,
+   "rank_middle": 170,
+   "rank_high": 341,
+   "risk_low": 0.005267841176883938,
+   "risk_high": 0.03841489211729242
+  },
+  {
+   "part": 1248,
+   "rank_low": 151,
+   "rank_middle": 261,
+   "rank_high": 342,
+   "risk_low": 0.0054363855946261965,
+   "risk_high": 0.02426157195327953
+  },
+  {
+   "part": 1249,
+   "rank_low": 5,
+   "rank_middle": 33,
+   "rank_high": 172,
+   "risk_low": 0.0152922569476019,
+   "risk_high": 0.09795166181096475
+  },
+  {
+   "part": 1250,
+   "rank_low": 13,
+   "rank_middle": 112,
+   "rank_high": 289,
+   "risk_low": 0.00852207191934193,
+   "risk_high": 0.08000083774177912
+  },
+  {
+   "part": 1251,
+   "rank_low": 20,
+   "rank_middle": 99,
+   "rank_high": 250,
+   "risk_low": 0.010537898514274313,
+   "risk_high": 0.06316592231296375
+  },
+  {
+   "part": 1252,
+   "rank_low": 50,
+   "rank_middle": 156,
+   "rank_high": 303,
+   "risk_low": 0.007031364203376692,
+   "risk_high": 0.04751395227566052
+  },
+  {
+   "part": 1253,
+   "rank_low": 33,
+   "rank_middle": 124,
+   "rank_high": 285,
+   "risk_low": 0.010303741213764718,
+   "risk_high": 0.051616227019092
+  },
+  {
+   "part": 1254,
+   "rank_low": 11,
+   "rank_middle": 58,
+   "rank_high": 231,
+   "risk_low": 0.01402701548871706,
+   "risk_high": 0.0652787371874863
+  },
+  {
+   "part": 1255,
+   "rank_low": 9,
+   "rank_middle": 42,
+   "rank_high": 143,
+   "risk_low": 0.01601481128989882,
+   "risk_high": 0.08009406696508121
+  },
+  {
+   "part": 1256,
+   "rank_low": 18,
+   "rank_middle": 73,
+   "rank_high": 220,
+   "risk_low": 0.013583354158695419,
+   "risk_high": 0.05943226121050071
+  },
+  {
+   "part": 1257,
+   "rank_low": 61,
+   "rank_middle": 173,
+   "rank_high": 303,
+   "risk_low": 0.007399170612420204,
+   "risk_high": 0.0353195394670119
+  },
+  {
+   "part": 1258,
+   "rank_low": 3,
+   "rank_middle": 24,
+   "rank_high": 96,
+   "risk_low": 0.02655369482051171,
+   "risk_high": 0.12392491481850411
+  },
+  {
+   "part": 1259,
+   "rank_low": 270,
+   "rank_middle": 367,
+   "rank_high": 389,
+   "risk_low": 0.0038095207618166764,
+   "risk_high": 0.01123328830760308
+  },
+  {
+   "part": 1260,
+   "rank_low": 141,
+   "rank_middle": 313,
+   "rank_high": 365,
+   "risk_low": 0.005581921623784452,
+   "risk_high": 0.022609505352590053
+  },
+  {
+   "part": 1261,
+   "rank_low": 38,
+   "rank_middle": 157,
+   "rank_high": 242,
+   "risk_low": 0.008644983454147067,
+   "risk_high": 0.051086677965308976
+  },
+  {
+   "part": 1262,
+   "rank_low": 15,
+   "rank_middle": 87,
+   "rank_high": 188,
+   "risk_low": 0.0164899890415224,
+   "risk_high": 0.07712753128985946
+  },
+  {
+   "part": 1263,
+   "rank_low": 24,
+   "rank_middle": 78,
+   "rank_high": 261,
+   "risk_low": 0.00841687177034447,
+   "risk_high": 0.057415088027710066
+  },
+  {
+   "part": 1264,
+   "rank_low": 16,
+   "rank_middle": 70,
+   "rank_high": 214,
+   "risk_low": 0.013253217516831423,
+   "risk_high": 0.07275297598494056
+  },
+  {
+   "part": 1265,
+   "rank_low": 86,
+   "rank_middle": 260,
+   "rank_high": 358,
+   "risk_low": 0.007325193332319255,
+   "risk_high": 0.022796965459864257
+  },
+  {
+   "part": 1266,
+   "rank_low": 98,
+   "rank_middle": 260,
+   "rank_high": 340,
+   "risk_low": 0.006187830912590476,
+   "risk_high": 0.02667500636057323
+  },
+  {
+   "part": 1267,
+   "rank_low": 69,
+   "rank_middle": 215,
+   "rank_high": 325,
+   "risk_low": 0.00687243066031185,
+   "risk_high": 0.0302548420192835
+  },
+  {
+   "part": 1268,
+   "rank_low": 31,
+   "rank_middle": 185,
+   "rank_high": 300,
+   "risk_low": 0.007710583384056932,
+   "risk_high": 0.047701107777201344
+  },
+  {
+   "part": 1269,
+   "rank_low": 110,
+   "rank_middle": 269,
+   "rank_high": 362,
+   "risk_low": 0.005528860215356035,
+   "risk_high": 0.02365314005034264
+  },
+  {
+   "part": 1270,
+   "rank_low": 97,
+   "rank_middle": 200,
+   "rank_high": 300,
+   "risk_low": 0.008263414237233414,
+   "risk_high": 0.02416480256874781
+  },
+  {
+   "part": 1271,
+   "rank_low": 227,
+   "rank_middle": 356,
+   "rank_high": 391,
+   "risk_low": 0.0035274549887060872,
+   "risk_high": 0.01368324578824146
+  },
+  {
+   "part": 1272,
+   "rank_low": 26,
+   "rank_middle": 115,
+   "rank_high": 280,
+   "risk_low": 0.009779143433915663,
+   "risk_high": 0.050913431218751665
+  },
+  {
+   "part": 1273,
+   "rank_low": 13,
+   "rank_middle": 66,
+   "rank_high": 264,
+   "risk_low": 0.014273022388292287,
+   "risk_high": 0.07464036157179224
+  },
+  {
+   "part": 1274,
+   "rank_low": 202,
+   "rank_middle": 297,
+   "rank_high": 385,
+   "risk_low": 0.004972351170691541,
+   "risk_high": 0.015262612356137182
+  },
+  {
+   "part": 1275,
+   "rank_low": 25,
+   "rank_middle": 122,
+   "rank_high": 227,
+   "risk_low": 0.00884711313247402,
+   "risk_high": 0.053961731082881915
+  },
+  {
+   "part": 1276,
+   "rank_low": 56,
+   "rank_middle": 185,
+   "rank_high": 326,
+   "risk_low": 0.007490710129844357,
+   "risk_high": 0.03562254068905691
+  },
+  {
+   "part": 1277,
+   "rank_low": 20,
+   "rank_middle": 142,
+   "rank_high": 313,
+   "risk_low": 0.00901864678121744,
+   "risk_high": 0.0524174343724791
+  },
+  {
+   "part": 1278,
+   "rank_low": 94,
+   "rank_middle": 278,
+   "rank_high": 367,
+   "risk_low": 0.005528186069194441,
+   "risk_high": 0.02741107831088195
+  },
+  {
+   "part": 1279,
+   "rank_low": 43,
+   "rank_middle": 130,
+   "rank_high": 267,
+   "risk_low": 0.010907430981241348,
+   "risk_high": 0.05147988714811689
+  },
+  {
+   "part": 1280,
+   "rank_low": 96,
+   "rank_middle": 241,
+   "rank_high": 372,
+   "risk_low": 0.0035277918439077763,
+   "risk_high": 0.027914348453976227
+  },
+  {
+   "part": 1281,
+   "rank_low": 39,
+   "rank_middle": 117,
+   "rank_high": 316,
+   "risk_low": 0.01093898565002262,
+   "risk_high": 0.046632489797223745
+  },
+  {
+   "part": 1282,
+   "rank_low": 57,
+   "rank_middle": 139,
+   "rank_high": 229,
+   "risk_low": 0.009216850427700561,
+   "risk_high": 0.04200549625251308
+  },
+  {
+   "part": 1283,
+   "rank_low": 41,
+   "rank_middle": 192,
+   "rank_high": 369,
+   "risk_low": 0.006993050849939475,
+   "risk_high": 0.03434891014036133
+  },
+  {
+   "part": 1284,
+   "rank_low": 6,
+   "rank_middle": 57,
+   "rank_high": 208,
+   "risk_low": 0.010493368104909265,
+   "risk_high": 0.12516951572231494
+  },
+  {
+   "part": 1285,
+   "rank_low": 200,
+   "rank_middle": 306,
+   "rank_high": 370,
+   "risk_low": 0.004671352271163416,
+   "risk_high": 0.018553759046224333
+  },
+  {
+   "part": 1286,
+   "rank_low": 31,
+   "rank_middle": 106,
+   "rank_high": 222,
+   "risk_low": 0.012185201320818248,
+   "risk_high": 0.0614479799224604
+  },
+  {
+   "part": 1287,
+   "rank_low": 183,
+   "rank_middle": 353,
+   "rank_high": 386,
+   "risk_low": 0.003945477251351216,
+   "risk_high": 0.020748425999455335
+  },
+  {
+   "part": 1288,
+   "rank_low": 260,
+   "rank_middle": 356,
+   "rank_high": 386,
+   "risk_low": 0.0038289427705030087,
+   "risk_high": 0.01491998288162799
+  },
+  {
+   "part": 1289,
+   "rank_low": 246,
+   "rank_middle": 376,
+   "rank_high": 392,
+   "risk_low": 0.0028154702820539384,
+   "risk_high": 0.011048844680501333
+  },
+  {
+   "part": 1290,
+   "rank_low": 41,
+   "rank_middle": 167,
+   "rank_high": 302,
+   "risk_low": 0.008563847154026378,
+   "risk_high": 0.0532427339263784
+  },
+  {
+   "part": 1291,
+   "rank_low": 210,
+   "rank_middle": 325,
+   "rank_high": 385,
+   "risk_low": 0.004081912305819812,
+   "risk_high": 0.01910544266376476
+  },
+  {
+   "part": 1292,
+   "rank_low": 148,
+   "rank_middle": 295,
+   "rank_high": 365,
+   "risk_low": 0.005055116892247877,
+   "risk_high": 0.022869623014856337
+  },
+  {
+   "part": 1293,
+   "rank_low": 6,
+   "rank_middle": 45,
+   "rank_high": 145,
+   "risk_low": 0.01749323638760627,
+   "risk_high": 0.09911615787080649
+  },
+  {
+   "part": 1294,
+   "rank_low": 12,
+   "rank_middle": 76,
+   "rank_high": 155,
+   "risk_low": 0.01834964547814148,
+   "risk_high": 0.0602728862988995
+  },
+  {
+   "part": 1295,
+   "rank_low": 45,
+   "rank_middle": 180,
+   "rank_high": 327,
+   "risk_low": 0.007865505594606432,
+   "risk_high": 0.03477500956374215
+  },
+  {
+   "part": 1296,
+   "rank_low": 120,
+   "rank_middle": 221,
+   "rank_high": 350,
+   "risk_low": 0.007069991554803196,
+   "risk_high": 0.02329372115962598
+  },
+  {
+   "part": 1297,
+   "rank_low": 56,
+   "rank_middle": 245,
+   "rank_high": 325,
+   "risk_low": 0.006927526152108198,
+   "risk_high": 0.026335964665703725
+  },
+  {
+   "part": 1298,
+   "rank_low": 13,
+   "rank_middle": 92,
+   "rank_high": 265,
+   "risk_low": 0.012524900148157967,
+   "risk_high": 0.05711141833302664
+  },
+  {
+   "part": 1299,
+   "rank_low": 53,
+   "rank_middle": 175,
+   "rank_high": 283,
+   "risk_low": 0.010261721761181961,
+   "risk_high": 0.03215188835079795
+  },
+  {
+   "part": 1300,
+   "rank_low": 22,
+   "rank_middle": 105,
+   "rank_high": 239,
+   "risk_low": 0.013354953028323506,
+   "risk_high": 0.07144244052025518
+  },
+  {
+   "part": 1301,
+   "rank_low": 40,
+   "rank_middle": 157,
+   "rank_high": 290,
+   "risk_low": 0.009264187278017307,
+   "risk_high": 0.03701290804450217
+  },
+  {
+   "part": 1302,
+   "rank_low": 69,
+   "rank_middle": 257,
+   "rank_high": 366,
+   "risk_low": 0.006079373145627006,
+   "risk_high": 0.025612578439968996
+  },
+  {
+   "part": 1303,
+   "rank_low": 141,
+   "rank_middle": 266,
+   "rank_high": 336,
+   "risk_low": 0.007712911613179363,
+   "risk_high": 0.019888274179607483
+  },
+  {
+   "part": 1304,
+   "rank_low": 16,
+   "rank_middle": 84,
+   "rank_high": 257,
+   "risk_low": 0.013376938389026913,
+   "risk_high": 0.05507066750627699
+  },
+  {
+   "part": 1305,
+   "rank_low": 4,
+   "rank_middle": 20,
+   "rank_high": 100,
+   "risk_low": 0.022967387524644025,
+   "risk_high": 0.13132143685674294
+  },
+  {
+   "part": 1306,
+   "rank_low": 131,
+   "rank_middle": 296,
+   "rank_high": 380,
+   "risk_low": 0.005059903773136248,
+   "risk_high": 0.022100969735063786
+  },
+  {
+   "part": 1307,
+   "rank_low": 68,
+   "rank_middle": 161,
+   "rank_high": 298,
+   "risk_low": 0.007324808404086156,
+   "risk_high": 0.03153253697834014
+  },
+  {
+   "part": 1308,
+   "rank_low": 2,
+   "rank_middle": 23,
+   "rank_high": 72,
+   "risk_low": 0.027167327273335023,
+   "risk_high": 0.14147634955592228
+  },
+  {
+   "part": 1309,
+   "rank_low": 74,
+   "rank_middle": 206,
+   "rank_high": 370,
+   "risk_low": 0.004958273036695042,
+   "risk_high": 0.040154283280900725
+  },
+  {
+   "part": 1310,
+   "rank_low": 32,
+   "rank_middle": 194,
+   "rank_high": 350,
+   "risk_low": 0.006045318217136199,
+   "risk_high": 0.053305622825107674
+  },
+  {
+   "part": 1311,
+   "rank_low": 152,
+   "rank_middle": 281,
+   "rank_high": 364,
+   "risk_low": 0.00420163103986738,
+   "risk_high": 0.02154338997591353
+  },
+  {
+   "part": 1312,
+   "rank_low": 52,
+   "rank_middle": 160,
+   "rank_high": 318,
+   "risk_low": 0.00899701380407085,
+   "risk_high": 0.04034880070390758
+  },
+  {
+   "part": 1313,
+   "rank_low": 45,
+   "rank_middle": 176,
+   "rank_high": 359,
+   "risk_low": 0.005698121105416954,
+   "risk_high": 0.03907991581910442
+  },
+  {
+   "part": 1314,
+   "rank_low": 42,
+   "rank_middle": 160,
+   "rank_high": 280,
+   "risk_low": 0.009514786894654195,
+   "risk_high": 0.049885062130825594
+  },
+  {
+   "part": 1315,
+   "rank_low": 134,
+   "rank_middle": 302,
+   "rank_high": 360,
+   "risk_low": 0.005611032548871489,
+   "risk_high": 0.02681425475188516
+  },
+  {
+   "part": 1316,
+   "rank_low": 128,
+   "rank_middle": 241,
+   "rank_high": 327,
+   "risk_low": 0.00626088253873348,
+   "risk_high": 0.023495692731229208
+  },
+  {
+   "part": 1317,
+   "rank_low": 9,
+   "rank_middle": 76,
+   "rank_high": 244,
+   "risk_low": 0.010083129268540303,
+   "risk_high": 0.06918668663178992
+  },
+  {
+   "part": 1318,
+   "rank_low": 189,
+   "rank_middle": 300,
+   "rank_high": 387,
+   "risk_low": 0.004053271421837946,
+   "risk_high": 0.01820678352390312
+  },
+  {
+   "part": 1319,
+   "rank_low": 162,
+   "rank_middle": 323,
+   "rank_high": 379,
+   "risk_low": 0.004505061524048731,
+   "risk_high": 0.017916436947204423
+  },
+  {
+   "part": 1320,
+   "rank_low": 31,
+   "rank_middle": 148,
+   "rank_high": 290,
+   "risk_low": 0.009289124234722938,
+   "risk_high": 0.05136648698567435
+  },
+  {
+   "part": 1321,
+   "rank_low": 44,
+   "rank_middle": 95,
+   "rank_high": 222,
+   "risk_low": 0.010581195473843927,
+   "risk_high": 0.0446233615680411
+  },
+  {
+   "part": 1322,
+   "rank_low": 48,
+   "rank_middle": 163,
+   "rank_high": 314,
+   "risk_low": 0.006963886534811193,
+   "risk_high": 0.03792201591808469
+  },
+  {
+   "part": 1323,
+   "rank_low": 63,
+   "rank_middle": 152,
+   "rank_high": 252,
+   "risk_low": 0.010725402863109778,
+   "risk_high": 0.029174352113967076
+  },
+  {
+   "part": 1324,
+   "rank_low": 11,
+   "rank_middle": 37,
+   "rank_high": 144,
+   "risk_low": 0.0208757528104504,
+   "risk_high": 0.07442080889814279
+  },
+  {
+   "part": 1325,
+   "rank_low": 40,
+   "rank_middle": 177,
+   "rank_high": 321,
+   "risk_low": 0.009378515080167354,
+   "risk_high": 0.035484363022826614
+  },
+  {
+   "part": 1326,
+   "rank_low": 205,
+   "rank_middle": 303,
+   "rank_high": 374,
+   "risk_low": 0.004543526088423194,
+   "risk_high": 0.018267221891979504
+  },
+  {
+   "part": 1327,
+   "rank_low": 1,
+   "rank_middle": 2,
+   "rank_high": 12,
+   "risk_low": 0.05815328093839163,
+   "risk_high": 0.2836715478350025
+  },
+  {
+   "part": 1328,
+   "rank_low": 25,
+   "rank_middle": 93,
+   "rank_high": 196,
+   "risk_low": 0.011032808867427838,
+   "risk_high": 0.047139291797035
+  },
+  {
+   "part": 1329,
+   "rank_low": 9,
+   "rank_middle": 72,
+   "rank_high": 227,
+   "risk_low": 0.014551763373616583,
+   "risk_high": 0.0717086259490303
+  },
+  {
+   "part": 1330,
+   "rank_low": 109,
+   "rank_middle": 258,
+   "rank_high": 355,
+   "risk_low": 0.0053460166437408006,
+   "risk_high": 0.025352372187101433
+  },
+  {
+   "part": 1331,
+   "rank_low": 61,
+   "rank_middle": 225,
+   "rank_high": 355,
+   "risk_low": 0.006477710229911591,
+   "risk_high": 0.035351966972318016
+  },
+  {
+   "part": 1332,
+   "rank_low": 44,
+   "rank_middle": 225,
+   "rank_high": 333,
+   "risk_low": 0.007669798764854022,
+   "risk_high": 0.042001448543488175
+  },
+  {
+   "part": 1333,
+   "rank_low": 123,
+   "rank_middle": 277,
+   "rank_high": 382,
+   "risk_low": 0.005387298281616805,
+   "risk_high": 0.026963305727169498
+  },
+  {
+   "part": 1334,
+   "rank_low": 4,
+   "rank_middle": 17,
+   "rank_high": 73,
+   "risk_low": 0.027974741711693642,
+   "risk_high": 0.1319328196045827
+  },
+  {
+   "part": 1335,
+   "rank_low": 62,
+   "rank_middle": 186,
+   "rank_high": 322,
+   "risk_low": 0.007898549450221334,
+   "risk_high": 0.03411817032887186
+  },
+  {
+   "part": 1336,
+   "rank_low": 229,
+   "rank_middle": 316,
+   "rank_high": 381,
+   "risk_low": 0.004574957068620918,
+   "risk_high": 0.017352740508540694
+  },
+  {
+   "part": 1337,
+   "rank_low": 24,
+   "rank_middle": 100,
+   "rank_high": 303,
+   "risk_low": 0.008385865381104323,
+   "risk_high": 0.04868321546011248
+  },
+  {
+   "part": 1338,
+   "rank_low": 48,
+   "rank_middle": 124,
+   "rank_high": 235,
+   "risk_low": 0.011749911792758114,
+   "risk_high": 0.03904162577592109
+  },
+  {
+   "part": 1339,
+   "rank_low": 62,
+   "rank_middle": 197,
+   "rank_high": 322,
+   "risk_low": 0.007328673722615256,
+   "risk_high": 0.029965187287981195
+  },
+  {
+   "part": 1340,
+   "rank_low": 82,
+   "rank_middle": 168,
+   "rank_high": 292,
+   "risk_low": 0.008972859678452013,
+   "risk_high": 0.0342559182368575
+  },
+  {
+   "part": 1341,
+   "rank_low": 41,
+   "rank_middle": 180,
+   "rank_high": 313,
+   "risk_low": 0.00877249094553774,
+   "risk_high": 0.039874528544364504
+  },
+  {
+   "part": 1342,
+   "rank_low": 112,
+   "rank_middle": 230,
+   "rank_high": 349,
+   "risk_low": 0.00504718641216917,
+   "risk_high": 0.028082064866804177
+  },
+  {
+   "part": 1343,
+   "rank_low": 213,
+   "rank_middle": 338,
+   "rank_high": 384,
+   "risk_low": 0.003969736550735117,
+   "risk_high": 0.015131041303763701
+  },
+  {
+   "part": 1344,
+   "rank_low": 20,
+   "rank_middle": 95,
+   "rank_high": 258,
+   "risk_low": 0.010192726886788583,
+   "risk_high": 0.06332481887109623
+  },
+  {
+   "part": 1345,
+   "rank_low": 4,
+   "rank_middle": 16,
+   "rank_high": 114,
+   "risk_low": 0.027174527988049132,
+   "risk_high": 0.12476147865871721
+  },
+  {
+   "part": 1346,
+   "rank_low": 6,
+   "rank_middle": 50,
+   "rank_high": 166,
+   "risk_low": 0.01604310623845092,
+   "risk_high": 0.08569652156871108
+  },
+  {
+   "part": 1347,
+   "rank_low": 69,
+   "rank_middle": 173,
+   "rank_high": 273,
+   "risk_low": 0.008767221516330418,
+   "risk_high": 0.03903949716066467
+  },
+  {
+   "part": 1348,
+   "rank_low": 20,
+   "rank_middle": 109,
+   "rank_high": 230,
+   "risk_low": 0.013065402373915331,
+   "risk_high": 0.05767021068062753
+  },
+  {
+   "part": 1349,
+   "rank_low": 16,
+   "rank_middle": 94,
+   "rank_high": 302,
+   "risk_low": 0.008601099118243687,
+   "risk_high": 0.05880843958537354
+  },
+  {
+   "part": 1350,
+   "rank_low": 186,
+   "rank_middle": 350,
+   "rank_high": 387,
+   "risk_low": 0.003318685793638823,
+   "risk_high": 0.014417963698797798
+  },
+  {
+   "part": 1351,
+   "rank_low": 44,
+   "rank_middle": 174,
+   "rank_high": 329,
+   "risk_low": 0.007120349011957934,
+   "risk_high": 0.04086555725106694
+  },
+  {
+   "part": 1352,
+   "rank_low": 122,
+   "rank_middle": 255,
+   "rank_high": 381,
+   "risk_low": 0.004562713252787791,
+   "risk_high": 0.02534749843414894
+  },
+  {
+   "part": 1353,
+   "rank_low": 114,
+   "rank_middle": 235,
+   "rank_high": 368,
+   "risk_low": 0.004775358089497409,
+   "risk_high": 0.031722312687986885
+  },
+  {
+   "part": 1354,
+   "rank_low": 32,
+   "rank_middle": 136,
+   "rank_high": 290,
+   "risk_low": 0.009415294353730615,
+   "risk_high": 0.03920142911620028
+  },
+  {
+   "part": 1355,
+   "rank_low": 47,
+   "rank_middle": 148,
+   "rank_high": 332,
+   "risk_low": 0.007465874262586894,
+   "risk_high": 0.04182808816624536
+  },
+  {
+   "part": 1356,
+   "rank_low": 198,
+   "rank_middle": 322,
+   "rank_high": 382,
+   "risk_low": 0.004211741176975518,
+   "risk_high": 0.01956086693378864
+  },
+  {
+   "part": 1357,
+   "rank_low": 9,
+   "rank_middle": 48,
+   "rank_high": 144,
+   "risk_low": 0.015625054848096315,
+   "risk_high": 0.08494892176614229
+  },
+  {
+   "part": 1358,
+   "rank_low": 46,
+   "rank_middle": 160,
+   "rank_high": 321,
+   "risk_low": 0.007414749674682007,
+   "risk_high": 0.03888559792329113
+  },
+  {
+   "part": 1359,
+   "rank_low": 275,
+   "rank_middle": 345,
+   "rank_high": 386,
+   "risk_low": 0.0033390724617927644,
+   "risk_high": 0.014321283504414981
+  },
+  {
+   "part": 1360,
+   "rank_low": 18,
+   "rank_middle": 122,
+   "rank_high": 310,
+   "risk_low": 0.007896763734850386,
+   "risk_high": 0.0565213756640917
+  },
+  {
+   "part": 1361,
+   "rank_low": 68,
+   "rank_middle": 184,
+   "rank_high": 311,
+   "risk_low": 0.008492977946195027,
+   "risk_high": 0.03467223261364949
+  },
+  {
+   "part": 1362,
+   "rank_low": 10,
+   "rank_middle": 53,
+   "rank_high": 179,
+   "risk_low": 0.01447511237522631,
+   "risk_high": 0.07788918757430922
+  },
+  {
+   "part": 1363,
+   "rank_low": 46,
+   "rank_middle": 146,
+   "rank_high": 359,
+   "risk_low": 0.0075278699056373485,
+   "risk_high": 0.047859006271150376
+  },
+  {
+   "part": 1364,
+   "rank_low": 11,
+   "rank_middle": 72,
+   "rank_high": 173,
+   "risk_low": 0.016606343076729504,
+   "risk_high": 0.07352193278009535
+  },
+  {
+   "part": 1365,
+   "rank_low": 9,
+   "rank_middle": 75,
+   "rank_high": 214,
+   "risk_low": 0.011507488048170849,
+   "risk_high": 0.07607732938421091
+  },
+  {
+   "part": 1366,
+   "rank_low": 33,
+   "rank_middle": 155,
+   "rank_high": 289,
+   "risk_low": 0.00830443727090795,
+   "risk_high": 0.04728486292436527
+  },
+  {
+   "part": 1367,
+   "rank_low": 76,
+   "rank_middle": 208,
+   "rank_high": 316,
+   "risk_low": 0.00721217941772402,
+   "risk_high": 0.03172944913524494
+  },
+  {
+   "part": 1368,
+   "rank_low": 32,
+   "rank_middle": 180,
+   "rank_high": 291,
+   "risk_low": 0.008646379841549284,
+   "risk_high": 0.046201327226777875
+  },
+  {
+   "part": 1369,
+   "rank_low": 34,
+   "rank_middle": 178,
+   "rank_high": 275,
+   "risk_low": 0.008196408337684057,
+   "risk_high": 0.04444712433543346
+  },
+  {
+   "part": 1370,
+   "rank_low": 129,
+   "rank_middle": 287,
+   "rank_high": 374,
+   "risk_low": 0.00481889588210579,
+   "risk_high": 0.023728071810066073
+  },
+  {
+   "part": 1371,
+   "rank_low": 191,
+   "rank_middle": 310,
+   "rank_high": 366,
+   "risk_low": 0.004856724295930762,
+   "risk_high": 0.01652650069221615
+  },
+  {
+   "part": 1372,
+   "rank_low": 125,
+   "rank_middle": 277,
+   "rank_high": 375,
+   "risk_low": 0.004808850337776155,
+   "risk_high": 0.021933371779399472
+  },
+  {
+   "part": 1373,
+   "rank_low": 148,
+   "rank_middle": 292,
+   "rank_high": 359,
+   "risk_low": 0.006009647690320757,
+   "risk_high": 0.022777821204151952
+  },
+  {
+   "part": 1374,
+   "rank_low": 108,
+   "rank_middle": 304,
+   "rank_high": 381,
+   "risk_low": 0.00441826930944614,
+   "risk_high": 0.029512829193802666
+  },
+  {
+   "part": 1375,
+   "rank_low": 2,
+   "rank_middle": 10,
+   "rank_high": 79,
+   "risk_low": 0.030031154057764447,
+   "risk_high": 0.1311814304590678
+  },
+  {
+   "part": 1376,
+   "rank_low": 125,
+   "rank_middle": 332,
+   "rank_high": 382,
+   "risk_low": 0.004630979645020336,
+   "risk_high": 0.023755331736351554
+  },
+  {
+   "part": 1377,
+   "rank_low": 93,
+   "rank_middle": 284,
+   "rank_high": 386,
+   "risk_low": 0.003881130544645089,
+   "risk_high": 0.030692214964387284
+  },
+  {
+   "part": 1378,
+   "rank_low": 18,
+   "rank_middle": 72,
+   "rank_high": 231,
+   "risk_low": 0.014188112616575056,
+   "risk_high": 0.05756126370030532
+  },
+  {
+   "part": 1379,
+   "rank_low": 35,
+   "rank_middle": 152,
+   "rank_high": 287,
+   "risk_low": 0.008316143269665953,
+   "risk_high": 0.04178412851819639
+  },
+  {
+   "part": 1380,
+   "rank_low": 85,
+   "rank_middle": 172,
+   "rank_high": 270,
+   "risk_low": 0.00926505298835137,
+   "risk_high": 0.028511541403969113
+  },
+  {
+   "part": 1381,
+   "rank_low": 305,
+   "rank_middle": 366,
+   "rank_high": 387,
+   "risk_low": 0.0030052144932090907,
+   "risk_high": 0.01224628371623391
+  },
+  {
+   "part": 1382,
+   "rank_low": 33,
+   "rank_middle": 106,
+   "rank_high": 225,
+   "risk_low": 0.013040983571090015,
+   "risk_high": 0.049732813335400236
+  },
+  {
+   "part": 1383,
+   "rank_low": 69,
+   "rank_middle": 155,
+   "rank_high": 290,
+   "risk_low": 0.007950934130237446,
+   "risk_high": 0.03468270379519583
+  },
+  {
+   "part": 1384,
+   "rank_low": 51,
+   "rank_middle": 154,
+   "rank_high": 268,
+   "risk_low": 0.008679755251499579,
+   "risk_high": 0.040908314912833435
+  },
+  {
+   "part": 1385,
+   "rank_low": 151,
+   "rank_middle": 253,
+   "rank_high": 364,
+   "risk_low": 0.006070477360066452,
+   "risk_high": 0.022952600976990388
+  },
+  {
+   "part": 1386,
+   "rank_low": 3,
+   "rank_middle": 30,
+   "rank_high": 173,
+   "risk_low": 0.02142366863026762,
+   "risk_high": 0.11212512477715231
+  },
+  {
+   "part": 1387,
+   "rank_low": 26,
+   "rank_middle": 98,
+   "rank_high": 223,
+   "risk_low": 0.01195917625641791,
+   "risk_high": 0.05464872823254344
+  },
+  {
+   "part": 1388,
+   "rank_low": 29,
+   "rank_middle": 106,
+   "rank_high": 256,
+   "risk_low": 0.008538598353674189,
+   "risk_high": 0.04036333157608749
+  },
+  {
+   "part": 1389,
+   "rank_low": 137,
+   "rank_middle": 294,
+   "rank_high": 374,
+   "risk_low": 0.00433901306575794,
+   "risk_high": 0.021420239729765977
+  },
+  {
+   "part": 1390,
+   "rank_low": 104,
+   "rank_middle": 242,
+   "rank_high": 350,
+   "risk_low": 0.005480855508400284,
+   "risk_high": 0.026059200287832332
+  },
+  {
+   "part": 1391,
+   "rank_low": 11,
+   "rank_middle": 75,
+   "rank_high": 209,
+   "risk_low": 0.013740494368306266,
+   "risk_high": 0.07496301259781511
+  },
+  {
+   "part": 1392,
+   "rank_low": 64,
+   "rank_middle": 203,
+   "rank_high": 378,
+   "risk_low": 0.005985125417992229,
+   "risk_high": 0.041585041894533534
+  },
+  {
+   "part": 1393,
+   "rank_low": 249,
+   "rank_middle": 349,
+   "rank_high": 390,
+   "risk_low": 0.002422579407634858,
+   "risk_high": 0.013411361073381969
+  },
+  {
+   "part": 1394,
+   "rank_low": 102,
+   "rank_middle": 238,
+   "rank_high": 357,
+   "risk_low": 0.004269576717915183,
+   "risk_high": 0.026507786797182596
+  },
+  {
+   "part": 1395,
+   "rank_low": 163,
+   "rank_middle": 329,
+   "rank_high": 381,
+   "risk_low": 0.0044178398813561936,
+   "risk_high": 0.021909443457135424
+  },
+  {
+   "part": 1396,
+   "rank_low": 156,
+   "rank_middle": 290,
+   "rank_high": 379,
+   "risk_low": 0.0043107972034696004,
+   "risk_high": 0.020954806764739937
+  },
+  {
+   "part": 1397,
+   "rank_low": 41,
+   "rank_middle": 125,
+   "rank_high": 278,
+   "risk_low": 0.008681069484063724,
+   "risk_high": 0.03842791254345068
+  },
+  {
+   "part": 1398,
+   "rank_low": 1,
+   "rank_middle": 1,
+   "rank_high": 6,
+   "risk_low": 0.06700491230088684,
+   "risk_high": 0.5499781943344673
+  },
+  {
+   "part": 1399,
+   "rank_low": 10,
+   "rank_middle": 54,
+   "rank_high": 166,
+   "risk_low": 0.013866669950110426,
+   "risk_high": 0.0806648745318091
+  },
+  {
+   "part": 1400,
+   "rank_low": 224,
+   "rank_middle": 347,
+   "rank_high": 386,
+   "risk_low": 0.003509787071326461,
+   "risk_high": 0.015596638258385134
+  },
+  {
+   "part": 1401,
+   "rank_low": 132,
+   "rank_middle": 272,
+   "rank_high": 381,
+   "risk_low": 0.003998018564783213,
+   "risk_high": 0.021027819072935897
+  },
+  {
+   "part": 1402,
+   "rank_low": 36,
+   "rank_middle": 85,
+   "rank_high": 242,
+   "risk_low": 0.010744533253442877,
+   "risk_high": 0.04750411928728546
+  },
+  {
+   "part": 1403,
+   "rank_low": 48,
+   "rank_middle": 120,
+   "rank_high": 276,
+   "risk_low": 0.009532543274786254,
+   "risk_high": 0.05185201462634307
+  },
+  {
+   "part": 1404,
+   "rank_low": 91,
+   "rank_middle": 219,
+   "rank_high": 335,
+   "risk_low": 0.006288343016306546,
+   "risk_high": 0.026903815871789333
+  },
+  {
+   "part": 1405,
+   "rank_low": 32,
+   "rank_middle": 164,
+   "rank_high": 315,
+   "risk_low": 0.005680095490034143,
+   "risk_high": 0.041584277766067275
+  },
+  {
+   "part": 1406,
+   "rank_low": 141,
+   "rank_middle": 297,
+   "rank_high": 369,
+   "risk_low": 0.005417730053227208,
+   "risk_high": 0.021361887158294818
+  },
+  {
+   "part": 1407,
+   "rank_low": 88,
+   "rank_middle": 202,
+   "rank_high": 335,
+   "risk_low": 0.006888909081752943,
+   "risk_high": 0.026899355185074608
+  },
+  {
+   "part": 1408,
+   "rank_low": 166,
+   "rank_middle": 270,
+   "rank_high": 355,
+   "risk_low": 0.006247873816554166,
+   "risk_high": 0.020631423375205644
+  },
+  {
+   "part": 1409,
+   "rank_low": 56,
+   "rank_middle": 175,
+   "rank_high": 345,
+   "risk_low": 0.006827602745322548,
+   "risk_high": 0.038704763867509775
+  },
+  {
+   "part": 1410,
+   "rank_low": 37,
+   "rank_middle": 120,
+   "rank_high": 285,
+   "risk_low": 0.0089236494238395,
+   "risk_high": 0.047935036815940184
+  },
+  {
+   "part": 1411,
+   "rank_low": 57,
+   "rank_middle": 172,
+   "rank_high": 271,
+   "risk_low": 0.007946124264173857,
+   "risk_high": 0.03843291263327387
+  },
+  {
+   "part": 1412,
+   "rank_low": 160,
+   "rank_middle": 271,
+   "rank_high": 363,
+   "risk_low": 0.005455432857902104,
+   "risk_high": 0.018913675228593715
+  },
+  {
+   "part": 1413,
+   "rank_low": 48,
+   "rank_middle": 174,
+   "rank_high": 288,
+   "risk_low": 0.007184987562067602,
+   "risk_high": 0.04110928499385603
+  },
+  {
+   "part": 1414,
+   "rank_low": 218,
+   "rank_middle": 345,
+   "rank_high": 386,
+   "risk_low": 0.0033369876334766293,
+   "risk_high": 0.01836522448129189
+  },
+  {
+   "part": 1415,
+   "rank_low": 211,
+   "rank_middle": 344,
+   "rank_high": 390,
+   "risk_low": 0.003242855383384094,
+   "risk_high": 0.014814740530999211
+  },
+  {
+   "part": 1416,
+   "rank_low": 217,
+   "rank_middle": 342,
+   "rank_high": 376,
+   "risk_low": 0.00418160849093894,
+   "risk_high": 0.01578628171997493
+  },
+  {
+   "part": 1417,
+   "rank_low": 104,
+   "rank_middle": 303,
+   "rank_high": 362,
+   "risk_low": 0.004514481262233036,
+   "risk_high": 0.02260703384906965
+  },
+  {
+   "part": 1418,
+   "rank_low": 43,
+   "rank_middle": 127,
+   "rank_high": 259,
+   "risk_low": 0.007208044226415348,
+   "risk_high": 0.04536231453338664
+  },
+  {
+   "part": 1419,
+   "rank_low": 102,
+   "rank_middle": 170,
+   "rank_high": 308,
+   "risk_low": 0.0086739261423718,
+   "risk_high": 0.03280424808846974
+  },
+  {
+   "part": 1420,
+   "rank_low": 182,
+   "rank_middle": 301,
+   "rank_high": 378,
+   "risk_low": 0.0047065758164624985,
+   "risk_high": 0.018496742445128504
+  },
+  {
+   "part": 1421,
+   "rank_low": 150,
+   "rank_middle": 309,
+   "rank_high": 377,
+   "risk_low": 0.0045030802573236845,
+   "risk_high": 0.024279844698679356
+  },
+  {
+   "part": 1422,
+   "rank_low": 243,
+   "rank_middle": 315,
+   "rank_high": 371,
+   "risk_low": 0.005210425971867496,
+   "risk_high": 0.014244205560673268
+  },
+  {
+   "part": 1423,
+   "rank_low": 13,
+   "rank_middle": 89,
+   "rank_high": 264,
+   "risk_low": 0.010507485205463839,
+   "risk_high": 0.07456444275999083
+  },
+  {
+   "part": 1424,
+   "rank_low": 137,
+   "rank_middle": 305,
+   "rank_high": 373,
+   "risk_low": 0.004764294031260031,
+   "risk_high": 0.027036649087067304
+  },
+  {
+   "part": 1425,
+   "rank_low": 40,
+   "rank_middle": 102,
+   "rank_high": 219,
+   "risk_low": 0.012306452213843338,
+   "risk_high": 0.051312761736707374
+  },
+  {
+   "part": 1426,
+   "rank_low": 47,
+   "rank_middle": 165,
+   "rank_high": 267,
+   "risk_low": 0.009124215096431128,
+   "risk_high": 0.035410387978622025
+  },
+  {
+   "part": 1427,
+   "rank_low": 68,
+   "rank_middle": 156,
+   "rank_high": 259,
+   "risk_low": 0.008219773227204017,
+   "risk_high": 0.04073259657621821
+  },
+  {
+   "part": 1428,
+   "rank_low": 41,
+   "rank_middle": 179,
+   "rank_high": 353,
+   "risk_low": 0.006301173007167235,
+   "risk_high": 0.058079716402536105
+  },
+  {
+   "part": 1429,
+   "rank_low": 61,
+   "rank_middle": 163,
+   "rank_high": 261,
+   "risk_low": 0.007930558178551648,
+   "risk_high": 0.03636493232178661
+  },
+  {
+   "part": 1430,
+   "rank_low": 110,
+   "rank_middle": 265,
+   "rank_high": 367,
+   "risk_low": 0.005510532208392691,
+   "risk_high": 0.021819387797217767
+  },
+  {
+   "part": 1431,
+   "rank_low": 266,
+   "rank_middle": 352,
+   "rank_high": 388,
+   "risk_low": 0.0035495371956679677,
+   "risk_high": 0.014031474654039571
+  },
+  {
+   "part": 1432,
+   "rank_low": 21,
+   "rank_middle": 96,
+   "rank_high": 211,
+   "risk_low": 0.01185514029293268,
+   "risk_high": 0.053784792652082934
+  },
+  {
+   "part": 1433,
+   "rank_low": 175,
+   "rank_middle": 335,
+   "rank_high": 386,
+   "risk_low": 0.0032747289891837945,
+   "risk_high": 0.020694088563416518
+  },
+  {
+   "part": 1434,
+   "rank_low": 188,
+   "rank_middle": 296,
+   "rank_high": 371,
+   "risk_low": 0.006046527542866362,
+   "risk_high": 0.016867020351262717
+  },
+  {
+   "part": 1435,
+   "rank_low": 65,
+   "rank_middle": 160,
+   "rank_high": 306,
+   "risk_low": 0.008590568532227687,
+   "risk_high": 0.03667010664923488
+  },
+  {
+   "part": 1436,
+   "rank_low": 9,
+   "rank_middle": 57,
+   "rank_high": 196,
+   "risk_low": 0.01585501273920727,
+   "risk_high": 0.06835610882005047
+  },
+  {
+   "part": 1437,
+   "rank_low": 14,
+   "rank_middle": 75,
+   "rank_high": 214,
+   "risk_low": 0.015794415185171,
+   "risk_high": 0.07843154949424382
+  },
+  {
+   "part": 1438,
+   "rank_low": 237,
+   "rank_middle": 342,
+   "rank_high": 380,
+   "risk_low": 0.004245222319140156,
+   "risk_high": 0.015846140627682567
+  },
+  {
+   "part": 1439,
+   "rank_low": 86,
+   "rank_middle": 240,
+   "rank_high": 377,
+   "risk_low": 0.004080673728137158,
+   "risk_high": 0.03123505807866768
+  },
+  {
+   "part": 1440,
+   "rank_low": 285,
+   "rank_middle": 365,
+   "rank_high": 390,
+   "risk_low": 0.003082690645089029,
+   "risk_high": 0.01359783783008988
+  },
+  {
+   "part": 1441,
+   "rank_low": 49,
+   "rank_middle": 175,
+   "rank_high": 362,
+   "risk_low": 0.005470916279972435,
+   "risk_high": 0.04259263693145895
+  },
+  {
+   "part": 1442,
+   "rank_low": 129,
+   "rank_middle": 281,
+   "rank_high": 368,
+   "risk_low": 0.005685367081664011,
+   "risk_high": 0.019983715137016675
+  },
+  {
+   "part": 1443,
+   "rank_low": 192,
+   "rank_middle": 314,
+   "rank_high": 383,
+   "risk_low": 0.003946161494226686,
+   "risk_high": 0.019092884213124002
+  },
+  {
+   "part": 1444,
+   "rank_low": 37,
+   "rank_middle": 189,
+   "rank_high": 325,
+   "risk_low": 0.007996010247182586,
+   "risk_high": 0.04060565894774589
+  },
+  {
+   "part": 1445,
+   "rank_low": 197,
+   "rank_middle": 283,
+   "rank_high": 366,
+   "risk_low": 0.005393228489352827,
+   "risk_high": 0.01679955674849507
+  },
+  {
+   "part": 1446,
+   "rank_low": 21,
+   "rank_middle": 81,
+   "rank_high": 198,
+   "risk_low": 0.013516943665325382,
+   "risk_high": 0.06177972621924006
+  },
+  {
+   "part": 1447,
+   "rank_low": 46,
+   "rank_middle": 150,
+   "rank_high": 272,
+   "risk_low": 0.0074773192126607,
+   "risk_high": 0.037411954276219614
+  },
+  {
+   "part": 1448,
+   "rank_low": 30,
+   "rank_middle": 124,
+   "rank_high": 230,
+   "risk_low": 0.01141847906188717,
+   "risk_high": 0.04706853150720754
+  },
+  {
+   "part": 1449,
+   "rank_low": 130,
+   "rank_middle": 298,
+   "rank_high": 376,
+   "risk_low": 0.005101408647194308,
+   "risk_high": 0.027555906302088127
+  },
+  {
+   "part": 1450,
+   "rank_low": 54,
+   "rank_middle": 147,
+   "rank_high": 273,
+   "risk_low": 0.0102508258828813,
+   "risk_high": 0.03493760192281899
+  },
+  {
+   "part": 1451,
+   "rank_low": 11,
+   "rank_middle": 79,
+   "rank_high": 203,
+   "risk_low": 0.015190342083498162,
+   "risk_high": 0.07865220857465609
+  },
+  {
+   "part": 1452,
+   "rank_low": 112,
+   "rank_middle": 273,
+   "rank_high": 357,
+   "risk_low": 0.006162094743960293,
+   "risk_high": 0.03024993111522156
+  },
+  {
+   "part": 1453,
+   "rank_low": 118,
+   "rank_middle": 226,
+   "rank_high": 326,
+   "risk_low": 0.007348745227408873,
+   "risk_high": 0.02568958295547065
+  },
+  {
+   "part": 1454,
+   "rank_low": 152,
+   "rank_middle": 259,
+   "rank_high": 362,
+   "risk_low": 0.006470748205604786,
+   "risk_high": 0.024197849405492255
+  },
+  {
+   "part": 1455,
+   "rank_low": 119,
+   "rank_middle": 252,
+   "rank_high": 360,
+   "risk_low": 0.005473890410654729,
+   "risk_high": 0.023385443351793135
+  },
+  {
+   "part": 1456,
+   "rank_low": 20,
+   "rank_middle": 77,
+   "rank_high": 173,
+   "risk_low": 0.013998357809683946,
+   "risk_high": 0.06409815603314836
+  },
+  {
+   "part": 1457,
+   "rank_low": 20,
+   "rank_middle": 88,
+   "rank_high": 201,
+   "risk_low": 0.012533478662062043,
+   "risk_high": 0.05580874205722564
+  },
+  {
+   "part": 1458,
+   "rank_low": 112,
+   "rank_middle": 202,
+   "rank_high": 352,
+   "risk_low": 0.006061922987489143,
+   "risk_high": 0.026691415754779162
+  },
+  {
+   "part": 1459,
+   "rank_low": 4,
+   "rank_middle": 22,
+   "rank_high": 64,
+   "risk_low": 0.02545275602729126,
+   "risk_high": 0.10835995179662769
+  },
+  {
+   "part": 1460,
+   "rank_low": 107,
+   "rank_middle": 263,
+   "rank_high": 365,
+   "risk_low": 0.005491852825226322,
+   "risk_high": 0.029917652892513535
+  },
+  {
+   "part": 1461,
+   "rank_low": 54,
+   "rank_middle": 195,
+   "rank_high": 326,
+   "risk_low": 0.008202991847269777,
+   "risk_high": 0.040655874974949595
+  },
+  {
+   "part": 1462,
+   "rank_low": 40,
+   "rank_middle": 121,
+   "rank_high": 265,
+   "risk_low": 0.009136530468261957,
+   "risk_high": 0.04541784486595662
+  },
+  {
+   "part": 1463,
+   "rank_low": 249,
+   "rank_middle": 369,
+   "rank_high": 391,
+   "risk_low": 0.002585332287587056,
+   "risk_high": 0.013368997767098744
+  },
+  {
+   "part": 1464,
+   "rank_low": 277,
+   "rank_middle": 380,
+   "rank_high": 391,
+   "risk_low": 0.002604899797104343,
+   "risk_high": 0.015189102951093625
+  },
+  {
+   "part": 1465,
+   "rank_low": 151,
+   "rank_middle": 289,
+   "rank_high": 373,
+   "risk_low": 0.006170522952647355,
+   "risk_high": 0.01721915261792366
+  },
+  {
+   "part": 1466,
+   "rank_low": 260,
+   "rank_middle": 358,
+   "rank_high": 387,
+   "risk_low": 0.0034142770433412614,
+   "risk_high": 0.015899847874881034
+  },
+  {
+   "part": 1467,
+   "rank_low": 143,
+   "rank_middle": 225,
+   "rank_high": 361,
+   "risk_low": 0.005089960180356499,
+   "risk_high": 0.025892074257922313
+  },
+  {
+   "part": 1468,
+   "rank_low": 11,
+   "rank_middle": 67,
+   "rank_high": 227,
+   "risk_low": 0.014088030015057358,
+   "risk_high": 0.06590782387691929
+  },
+  {
+   "part": 1469,
+   "rank_low": 112,
+   "rank_middle": 259,
+   "rank_high": 355,
+   "risk_low": 0.0044744692164240835,
+   "risk_high": 0.026760608582483643
+  },
+  {
+   "part": 1470,
+   "rank_low": 25,
+   "rank_middle": 112,
+   "rank_high": 275,
+   "risk_low": 0.010113628396822352,
+   "risk_high": 0.052632637952576534
+  },
+  {
+   "part": 1471,
+   "rank_low": 9,
+   "rank_middle": 65,
+   "rank_high": 164,
+   "risk_low": 0.012625490308014853,
+   "risk_high": 0.06937712429485147
+  },
+  {
+   "part": 1472,
+   "rank_low": 135,
+   "rank_middle": 273,
+   "rank_high": 349,
+   "risk_low": 0.005853670051430486,
+   "risk_high": 0.021875276307932675
+  },
+  {
+   "part": 1473,
+   "rank_low": 44,
+   "rank_middle": 167,
+   "rank_high": 304,
+   "risk_low": 0.008109019686071943,
+   "risk_high": 0.04979907287779979
+  },
+  {
+   "part": 1474,
+   "rank_low": 137,
+   "rank_middle": 271,
+   "rank_high": 361,
+   "risk_low": 0.005966581579137195,
+   "risk_high": 0.01995408157745731
+  },
+  {
+   "part": 1475,
+   "rank_low": 103,
+   "rank_middle": 262,
+   "rank_high": 373,
+   "risk_low": 0.004978224175773669,
+   "risk_high": 0.027703862027955068
+  },
+  {
+   "part": 1476,
+   "rank_low": 146,
+   "rank_middle": 250,
+   "rank_high": 372,
+   "risk_low": 0.006589930058090636,
+   "risk_high": 0.02487121048334259
+  },
+  {
+   "part": 1477,
+   "rank_low": 42,
+   "rank_middle": 155,
+   "rank_high": 305,
+   "risk_low": 0.009094730559464897,
+   "risk_high": 0.039864637879756346
+  },
+  {
+   "part": 1478,
+   "rank_low": 246,
+   "rank_middle": 345,
+   "rank_high": 385,
+   "risk_low": 0.0033271335077448144,
+   "risk_high": 0.011658139211737398
+  },
+  {
+   "part": 1479,
+   "rank_low": 95,
+   "rank_middle": 239,
+   "rank_high": 336,
+   "risk_low": 0.006442414253498403,
+   "risk_high": 0.03199339497371557
+  },
+  {
+   "part": 1480,
+   "rank_low": 34,
+   "rank_middle": 151,
+   "rank_high": 290,
+   "risk_low": 0.008560050127367802,
+   "risk_high": 0.043458443792008784
+  },
+  {
+   "part": 1481,
+   "rank_low": 265,
+   "rank_middle": 373,
+   "rank_high": 391,
+   "risk_low": 0.002997692287969404,
+   "risk_high": 0.014252975039341323
+  },
+  {
+   "part": 1482,
+   "rank_low": 73,
+   "rank_middle": 203,
+   "rank_high": 311,
+   "risk_low": 0.00884760814789126,
+   "risk_high": 0.033261774820378016
+  },
+  {
+   "part": 1483,
+   "rank_low": 19,
+   "rank_middle": 82,
+   "rank_high": 229,
+   "risk_low": 0.009606266320477834,
+   "risk_high": 0.0656910377181992
+  },
+  {
+   "part": 1484,
+   "rank_low": 351,
+   "rank_middle": 390,
+   "rank_high": 392,
+   "risk_low": 0.00223220213725011,
+   "risk_high": 0.007524576395872082
+  },
+  {
+   "part": 1485,
+   "rank_low": 138,
+   "rank_middle": 280,
+   "rank_high": 375,
+   "risk_low": 0.0038747614488286765,
+   "risk_high": 0.023474966346876923
+  },
+  {
+   "part": 1486,
+   "rank_low": 33,
+   "rank_middle": 192,
+   "rank_high": 339,
+   "risk_low": 0.007013578614677217,
+   "risk_high": 0.036319594168694784
+  },
+  {
+   "part": 1487,
+   "rank_low": 201,
+   "rank_middle": 335,
+   "rank_high": 389,
+   "risk_low": 0.004407717983861062,
+   "risk_high": 0.019278094437964948
+  },
+  {
+   "part": 1488,
+   "rank_low": 9,
+   "rank_middle": 56,
+   "rank_high": 177,
+   "risk_low": 0.01590197463767752,
+   "risk_high": 0.0890713936476114
+  },
+  {
+   "part": 1489,
+   "rank_low": 57,
+   "rank_middle": 134,
+   "rank_high": 250,
+   "risk_low": 0.010548993539496152,
+   "risk_high": 0.035935140761349633
+  },
+  {
+   "part": 1490,
+   "rank_low": 3,
+   "rank_middle": 21,
+   "rank_high": 80,
+   "risk_low": 0.03093269835245386,
+   "risk_high": 0.09598395407239492
+  },
+  {
+   "part": 1491,
+   "rank_low": 52,
+   "rank_middle": 155,
+   "rank_high": 330,
+   "risk_low": 0.009088294233653501,
+   "risk_high": 0.04358611131292802
+  },
+  {
+   "part": 1492,
+   "rank_low": 51,
+   "rank_middle": 225,
+   "rank_high": 379,
+   "risk_low": 0.006124948261291014,
+   "risk_high": 0.03443140777537105
+  },
+  {
+   "part": 1493,
+   "rank_low": 187,
+   "rank_middle": 307,
+   "rank_high": 378,
+   "risk_low": 0.004158280927146587,
+   "risk_high": 0.01748564200401958
+  },
+  {
+   "part": 1494,
+   "rank_low": 163,
+   "rank_middle": 324,
+   "rank_high": 379,
+   "risk_low": 0.004478347171994829,
+   "risk_high": 0.02355344629101192
+  },
+  {
+   "part": 1495,
+   "rank_low": 99,
+   "rank_middle": 284,
+   "rank_high": 359,
+   "risk_low": 0.005386852783777142,
+   "risk_high": 0.02908579112122967
+  },
+  {
+   "part": 1496,
+   "rank_low": 184,
+   "rank_middle": 290,
+   "rank_high": 369,
+   "risk_low": 0.004559054092894237,
+   "risk_high": 0.01894191296931796
+  },
+  {
+   "part": 1497,
+   "rank_low": 44,
+   "rank_middle": 213,
+   "rank_high": 360,
+   "risk_low": 0.007567986112967193,
+   "risk_high": 0.04009723547706805
+  },
+  {
+   "part": 1498,
+   "rank_low": 66,
+   "rank_middle": 163,
+   "rank_high": 269,
+   "risk_low": 0.00928919680356644,
+   "risk_high": 0.03939310820598571
+  },
+  {
+   "part": 1499,
+   "rank_low": 16,
+   "rank_middle": 166,
+   "rank_high": 299,
+   "risk_low": 0.0072952219439150956,
+   "risk_high": 0.054244689565482514
+  },
+  {
+   "part": 1500,
+   "rank_low": 56,
+   "rank_middle": 136,
+   "rank_high": 247,
+   "risk_low": 0.009420206900278894,
+   "risk_high": 0.04255544003841531
+  },
+  {
+   "part": 1501,
+   "rank_low": 148,
+   "rank_middle": 304,
+   "rank_high": 369,
+   "risk_low": 0.003570275568075477,
+   "risk_high": 0.022204520874488733
+  },
+  {
+   "part": 1502,
+   "rank_low": 74,
+   "rank_middle": 176,
+   "rank_high": 300,
+   "risk_low": 0.008733110175657607,
+   "risk_high": 0.03602915643192662
+  },
+  {
+   "part": 1503,
+   "rank_low": 203,
+   "rank_middle": 293,
+   "rank_high": 358,
+   "risk_low": 0.005748734408326198,
+   "risk_high": 0.019109701223869756
+  },
+  {
+   "part": 1504,
+   "rank_low": 3,
+   "rank_middle": 26,
+   "rank_high": 90,
+   "risk_low": 0.02853460258779736,
+   "risk_high": 0.11509351236824102
+  },
+  {
+   "part": 1505,
+   "rank_low": 216,
+   "rank_middle": 357,
+   "rank_high": 386,
+   "risk_low": 0.004044026733291707,
+   "risk_high": 0.016699674976982735
+  },
+  {
+   "part": 1506,
+   "rank_low": 190,
+   "rank_middle": 281,
+   "rank_high": 370,
+   "risk_low": 0.005973267993177833,
+   "risk_high": 0.018748247437838667
+  },
+  {
+   "part": 1507,
+   "rank_low": 8,
+   "rank_middle": 60,
+   "rank_high": 217,
+   "risk_low": 0.010631908575138132,
+   "risk_high": 0.07910187227192116
+  },
+  {
+   "part": 1508,
+   "rank_low": 35,
+   "rank_middle": 132,
+   "rank_high": 293,
+   "risk_low": 0.008430188345410669,
+   "risk_high": 0.04720149469670886
+  },
+  {
+   "part": 1509,
+   "rank_low": 230,
+   "rank_middle": 339,
+   "rank_high": 370,
+   "risk_low": 0.004590112537143037,
+   "risk_high": 0.013886889640935797
+  },
+  {
+   "part": 1510,
+   "rank_low": 53,
+   "rank_middle": 121,
+   "rank_high": 234,
+   "risk_low": 0.013648733255066901,
+   "risk_high": 0.04159365442190019
+  },
+  {
+   "part": 1511,
+   "rank_low": 105,
+   "rank_middle": 263,
+   "rank_high": 364,
+   "risk_low": 0.005847499801690781,
+   "risk_high": 0.03037485525851803
+  },
+  {
+   "part": 1512,
+   "rank_low": 46,
+   "rank_middle": 175,
+   "rank_high": 257,
+   "risk_low": 0.00956370712165806,
+   "risk_high": 0.03490271808732136
+  },
+  {
+   "part": 1513,
+   "rank_low": 230,
+   "rank_middle": 340,
+   "rank_high": 382,
+   "risk_low": 0.00343620453095828,
+   "risk_high": 0.015370229847872915
+  },
+  {
+   "part": 1514,
+   "rank_low": 14,
+   "rank_middle": 47,
+   "rank_high": 182,
+   "risk_low": 0.01347800458079387,
+   "risk_high": 0.07870902187985031
+  },
+  {
+   "part": 1515,
+   "rank_low": 135,
+   "rank_middle": 276,
+   "rank_high": 358,
+   "risk_low": 0.0054837751853311035,
+   "risk_high": 0.020668012642715054
+  },
+  {
+   "part": 1516,
+   "rank_low": 66,
+   "rank_middle": 151,
+   "rank_high": 264,
+   "risk_low": 0.009950026435292011,
+   "risk_high": 0.04555072533586129
+  },
+  {
+   "part": 1517,
+   "rank_low": 155,
+   "rank_middle": 294,
+   "rank_high": 380,
+   "risk_low": 0.004157177907767196,
+   "risk_high": 0.026390429343613894
+  },
+  {
+   "part": 1518,
+   "rank_low": 102,
+   "rank_middle": 215,
+   "rank_high": 290,
+   "risk_low": 0.006825479102137073,
+   "risk_high": 0.029886371984861274
+  },
+  {
+   "part": 1519,
+   "rank_low": 188,
+   "rank_middle": 260,
+   "rank_high": 365,
+   "risk_low": 0.005407540728687608,
+   "risk_high": 0.018274897619816415
+  },
+  {
+   "part": 1520,
+   "rank_low": 33,
+   "rank_middle": 111,
+   "rank_high": 220,
+   "risk_low": 0.011245580642413381,
+   "risk_high": 0.047837728748672564
+  },
+  {
+   "part": 1521,
+   "rank_low": 24,
+   "rank_middle": 137,
+   "rank_high": 294,
+   "risk_low": 0.008575502642514346,
+   "risk_high": 0.04963606941354932
+  },
+  {
+   "part": 1522,
+   "rank_low": 53,
+   "rank_middle": 211,
+   "rank_high": 326,
+   "risk_low": 0.00818223076705271,
+   "risk_high": 0.03843169048221033
+  },
+  {
+   "part": 1523,
+   "rank_low": 21,
+   "rank_middle": 96,
+   "rank_high": 229,
+   "risk_low": 0.011144089531382734,
+   "risk_high": 0.06503580056690607
+  },
+  {
+   "part": 1524,
+   "rank_low": 28,
+   "rank_middle": 95,
+   "rank_high": 215,
+   "risk_low": 0.012895197956804058,
+   "risk_high": 0.0629120396104527
+  },
+  {
+   "part": 1525,
+   "rank_low": 167,
+   "rank_middle": 256,
+   "rank_high": 352,
+   "risk_low": 0.005679106596432392,
+   "risk_high": 0.024157446065705704
+  },
+  {
+   "part": 1526,
+   "rank_low": 100,
+   "rank_middle": 218,
+   "rank_high": 322,
+   "risk_low": 0.00926569086813868,
+   "risk_high": 0.024737285188439283
+  },
+  {
+   "part": 1527,
+   "rank_low": 191,
+   "rank_middle": 330,
+   "rank_high": 376,
+   "risk_low": 0.004798455499466208,
+   "risk_high": 0.017952515314601344
+  },
+  {
+   "part": 1528,
+   "rank_low": 100,
+   "rank_middle": 206,
+   "rank_high": 306,
+   "risk_low": 0.008012244337756115,
+   "risk_high": 0.028123695680544195
+  },
+  {
+   "part": 1529,
+   "rank_low": 35,
+   "rank_middle": 104,
+   "rank_high": 330,
+   "risk_low": 0.010915141203578147,
+   "risk_high": 0.05104634306942659
+  },
+  {
+   "part": 1530,
+   "rank_low": 100,
+   "rank_middle": 247,
+   "rank_high": 360,
+   "risk_low": 0.006603411738149668,
+   "risk_high": 0.029551209088112297
+  },
+  {
+   "part": 1531,
+   "rank_low": 37,
+   "rank_middle": 122,
+   "rank_high": 246,
+   "risk_low": 0.010865187716246155,
+   "risk_high": 0.04467729910169879
+  },
+  {
+   "part": 1532,
+   "rank_low": 103,
+   "rank_middle": 273,
+   "rank_high": 370,
+   "risk_low": 0.005126775087553702,
+   "risk_high": 0.026807280184363742
+  },
+  {
+   "part": 1533,
+   "rank_low": 72,
+   "rank_middle": 223,
+   "rank_high": 324,
+   "risk_low": 0.00782576612628648,
+   "risk_high": 0.02875267578901893
+  },
+  {
+   "part": 1534,
+   "rank_low": 75,
+   "rank_middle": 251,
+   "rank_high": 362,
+   "risk_low": 0.00608000323629865,
+   "risk_high": 0.03197159598258215
+  },
+  {
+   "part": 1535,
+   "rank_low": 261,
+   "rank_middle": 343,
+   "rank_high": 385,
+   "risk_low": 0.004449012851003731,
+   "risk_high": 0.01254859221489209
+  },
+  {
+   "part": 1536,
+   "rank_low": 148,
+   "rank_middle": 263,
+   "rank_high": 357,
+   "risk_low": 0.006506623497329749,
+   "risk_high": 0.02293999066396512
+  },
+  {
+   "part": 1537,
+   "rank_low": 182,
+   "rank_middle": 312,
+   "rank_high": 363,
+   "risk_low": 0.005172540992073917,
+   "risk_high": 0.02003112799450508
+  },
+  {
+   "part": 1538,
+   "rank_low": 236,
+   "rank_middle": 359,
+   "rank_high": 388,
+   "risk_low": 0.004246000958876728,
+   "risk_high": 0.014631051611364134
+  },
+  {
+   "part": 1539,
+   "rank_low": 131,
+   "rank_middle": 273,
+   "rank_high": 359,
+   "risk_low": 0.0066630987650934045,
+   "risk_high": 0.02708965778116818
+  },
+  {
+   "part": 1540,
+   "rank_low": 2,
+   "rank_middle": 14,
+   "rank_high": 76,
+   "risk_low": 0.030429952865561206,
+   "risk_high": 0.11603161111854675
+  },
+  {
+   "part": 1541,
+   "rank_low": 8,
+   "rank_middle": 41,
+   "rank_high": 167,
+   "risk_low": 0.015581777843689236,
+   "risk_high": 0.0889016482825228
+  },
+  {
+   "part": 1542,
+   "rank_low": 115,
+   "rank_middle": 241,
+   "rank_high": 353,
+   "risk_low": 0.006904119309396162,
+   "risk_high": 0.023689393270850786
+  },
+  {
+   "part": 1543,
+   "rank_low": 8,
+   "rank_middle": 90,
+   "rank_high": 198,
+   "risk_low": 0.016531104509573583,
+   "risk_high": 0.07270921583015375
+  },
+  {
+   "part": 1544,
+   "rank_low": 49,
+   "rank_middle": 176,
+   "rank_high": 355,
+   "risk_low": 0.006939358789244999,
+   "risk_high": 0.040196038678668465
+  },
+  {
+   "part": 1545,
+   "rank_low": 56,
+   "rank_middle": 170,
+   "rank_high": 321,
+   "risk_low": 0.00901965598018486,
+   "risk_high": 0.03813545439390595
+  },
+  {
+   "part": 1546,
+   "rank_low": 20,
+   "rank_middle": 107,
+   "rank_high": 233,
+   "risk_low": 0.013280309699421313,
+   "risk_high": 0.0524514134670468
+  },
+  {
+   "part": 1547,
+   "rank_low": 246,
+   "rank_middle": 337,
+   "rank_high": 388,
+   "risk_low": 0.0037675864213112015,
+   "risk_high": 0.017622973192696935
+  },
+  {
+   "part": 1548,
+   "rank_low": 67,
+   "rank_middle": 233,
+   "rank_high": 360,
+   "risk_low": 0.005937634757085513,
+   "risk_high": 0.03154694740422921
+  },
+  {
+   "part": 1549,
+   "rank_low": 77,
+   "rank_middle": 255,
+   "rank_high": 320,
+   "risk_low": 0.005131934074884424,
+   "risk_high": 0.02181195455529057
+  },
+  {
+   "part": 1550,
+   "rank_low": 100,
+   "rank_middle": 281,
+   "rank_high": 367,
+   "risk_low": 0.00545612327542018,
+   "risk_high": 0.02583416538072778
+  },
+  {
+   "part": 1551,
+   "rank_low": 29,
+   "rank_middle": 127,
+   "rank_high": 299,
+   "risk_low": 0.011914545453452685,
+   "risk_high": 0.04777216640555484
+  },
+  {
+   "part": 1552,
+   "rank_low": 50,
+   "rank_middle": 189,
+   "rank_high": 320,
+   "risk_low": 0.007766793692923627,
+   "risk_high": 0.03561524881646012
+  },
+  {
+   "part": 1553,
+   "rank_low": 55,
+   "rank_middle": 195,
+   "rank_high": 346,
+   "risk_low": 0.00690832935736079,
+   "risk_high": 0.03530318466082372
+  },
+  {
+   "part": 1554,
+   "rank_low": 167,
+   "rank_middle": 312,
+   "rank_high": 381,
+   "risk_low": 0.005339402686314801,
+   "risk_high": 0.017753226503063133
+  },
+  {
+   "part": 1555,
+   "rank_low": 152,
+   "rank_middle": 241,
+   "rank_high": 356,
+   "risk_low": 0.005001785805734672,
+   "risk_high": 0.021380582348667614
+  },
+  {
+   "part": 1556,
+   "rank_low": 43,
+   "rank_middle": 177,
+   "rank_high": 288,
+   "risk_low": 0.007114052299263997,
+   "risk_high": 0.040046570588841875
+  },
+  {
+   "part": 1557,
+   "rank_low": 132,
+   "rank_middle": 289,
+   "rank_high": 388,
+   "risk_low": 0.0036662846383188207,
+   "risk_high": 0.023308688855217592
+  },
+  {
+   "part": 1558,
+   "rank_low": 99,
+   "rank_middle": 272,
+   "rank_high": 358,
+   "risk_low": 0.006901620811228971,
+   "risk_high": 0.025656749604949382
+  },
+  {
+   "part": 1559,
+   "rank_low": 17,
+   "rank_middle": 105,
+   "rank_high": 286,
+   "risk_low": 0.008815175263894763,
+   "risk_high": 0.052332974931469656
+  },
+  {
+   "part": 1560,
+   "rank_low": 136,
+   "rank_middle": 269,
+   "rank_high": 360,
+   "risk_low": 0.006085158511798539,
+   "risk_high": 0.02240995034968728
+  },
+  {
+   "part": 1561,
+   "rank_low": 87,
+   "rank_middle": 244,
+   "rank_high": 340,
+   "risk_low": 0.006548269444792559,
+   "risk_high": 0.025112226939047588
+  },
+  {
+   "part": 1562,
+   "rank_low": 21,
+   "rank_middle": 115,
+   "rank_high": 281,
+   "risk_low": 0.011175990927057794,
+   "risk_high": 0.04872288300281449
+  },
+  {
+   "part": 1563,
+   "rank_low": 14,
+   "rank_middle": 113,
+   "rank_high": 280,
+   "risk_low": 0.011127321878588349,
+   "risk_high": 0.060964338839719065
+  },
+  {
+   "part": 1564,
+   "rank_low": 149,
+   "rank_middle": 309,
+   "rank_high": 385,
+   "risk_low": 0.0046359592783504445,
+   "risk_high": 0.023093166272900742
+  },
+  {
+   "part": 1565,
+   "rank_low": 53,
+   "rank_middle": 211,
+   "rank_high": 349,
+   "risk_low": 0.006794447612511329,
+   "risk_high": 0.03805341521824777
+  },
+  {
+   "part": 1566,
+   "rank_low": 3,
+   "rank_middle": 21,
+   "rank_high": 129,
+   "risk_low": 0.024179226658568254,
+   "risk_high": 0.1134855517026757
+  },
+  {
+   "part": 1567,
+   "rank_low": 5,
+   "rank_middle": 32,
+   "rank_high": 113,
+   "risk_low": 0.021744323939298132,
+   "risk_high": 0.11228438967854389
+  }
+ ]
+}

@@ -505,6 +505,33 @@ export async function fakeApi(page: Page) {
       return route.fulfill({ json: [] });
     if (path === "/fleet")
       return route.fulfill({ json: { lines: [], overall: 0, events: [], budget: 1, private: [] } });
+    // Made for the fake queue's own parts, which the recorded run does not have.
+    if (path === "/uncertainty")
+      return route.fulfill({
+        json: {
+          refits: 40,
+          parts: queue.map((p) => ({
+            part: p.part_id,
+            rank_low: Math.max(1, p.risk_rank - 30),
+            rank_middle: p.risk_rank,
+            rank_high: Math.min(PARTS, p.risk_rank + 120),
+            risk_low: p.risk / 2,
+            risk_high: p.risk * 2,
+          })),
+        },
+      });
+    if (path === "/decline")
+      return route.fulfill({
+        json: {
+          rate: 0.05,
+          groups: [],
+          parts: queue.map((p) => ({
+            part: p.part_id,
+            distance: p.risk_rank % 10 === 3 ? 1.5 : 0.5,
+            declined: p.risk_rank % 10 === 3,
+          })),
+        },
+      });
     const asked = path + url.search;
     const answer = recorded[asked] ?? recorded[nearest(asked)];
     if (path === "/me")

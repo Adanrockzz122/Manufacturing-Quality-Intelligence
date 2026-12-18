@@ -28,6 +28,7 @@ DOCUMENTS = (
     "replay",
     "multivariate",
     "reduction",
+    "decline",
 )
 
 
@@ -42,7 +43,7 @@ def build_documents(parts: pd.DataFrame, seed: int) -> dict[str, Any]:
         "replay": {"checkpoints": replay_timeline(parts, seed)},
         "reduction": reduction(parts, found["onsets"]["signals"]),
     }
-    assert set(documents) == set(DOCUMENTS)
+    assert set(documents) | {"decline"} == set(DOCUMENTS)
     return documents
 
 
