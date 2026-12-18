@@ -20,10 +20,13 @@ from mqi.analytics.queue import capacity_curve
 from mqi.analytics.simulate import Assumptions, simulate
 from mqi.analytics.simulate import explore as explore_assumptions
 from mqi.api import (
+    assistant,
     changes,
+    dossier,
     errors,
     evidence,
     explore,
+    factory,
     guard,
     monitor,
     people,
@@ -583,7 +586,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             503: {"model": m.ErrorResponse, "description": "Results are not available"},
         },
     )
-    for part in (people, records, similar, plant):
+    for part in (people, records, similar, plant, factory, assistant, dossier):
         app.include_router(part.router, dependencies=[Depends(people.admitted)])
     app.include_router(router, dependencies=[Depends(people.admitted)])
     for part in (explore, changes, monitor, evidence):

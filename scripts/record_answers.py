@@ -45,6 +45,9 @@ GET = [
     "/reduction",
     "/methods",
     "/adaptation",
+    "/landscape?start=0&bins=40",
+    "/dossier/model",
+    "/forecasts",
     "/ranges?signals=S060,S001,S206",
 ]
 POST: dict[str, Any] = {
@@ -114,6 +117,15 @@ def main() -> int:
                 },
                 "/gauge-study": {"readings": GAUGE},
                 "/simulate/explore": EXAMPLE_POLICY,
+                "/ask": {"question": "What changed in early September?"},
+                "/causal-readiness": {
+                    "edges": [{"source": "Batch", "target": "Heat"},
+                              {"source": "Batch", "target": "Failure"},
+                              {"source": "Heat", "target": "Failure"}],
+                    "cause": "Heat", "effect": "Failure", "recorded": [],
+                },
+                "/loop/step": {"names": ["Temperature", "Pressure", "Time"], "runs": [],
+                               "precision": 0.75},
                 "/score": {"signals": {"S060": 1.0, "S001": 3000.0}},
                 "/capability": {"values": [10 + (i % 7) / 10 for i in range(120)],
                                 "lower": 8, "upper": 12},

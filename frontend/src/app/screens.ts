@@ -7,6 +7,8 @@ export const MONITORING = [
   { path: "/whole", name: "Whole process" },
   { path: "/parts", name: "Parts" },
   { path: "/data", name: "Data" },
+  { path: "/landscape", name: "Landscape" },
+  { path: "/ask", name: "Ask" },
 ] as const;
 
 /** For asking questions of one's own. */
@@ -25,6 +27,8 @@ export const EVIDENCE = [
   { path: "/plan", name: "How much data?" },
   { path: "/lab", name: "Fault lab" },
   { path: "/lesson", name: "Fool yourself" },
+  { path: "/causal", name: "Causal readiness" },
+  { path: "/dossier", name: "Dossiers" },
 ] as const;
 
 /** What people wrote down. */
@@ -33,6 +37,14 @@ export const RECORDS = [
   { path: "/cases", name: "Cases" },
   { path: "/saved", name: "Saved views" },
   { path: "/reports", name: "Reports" },
+] as const;
+
+/** Simulated processes with known answers, for practice and teaching. All Synthetic. */
+export const PRACTICE = [
+  { path: "/factory", name: "Virtual factory" },
+  { path: "/gym", name: "Quality gym" },
+  { path: "/loop", name: "Guided experiments" },
+  { path: "/forecasts", name: "Sealed forecasts" },
 ] as const;
 
 /** For a plant with more data than SECOM, and for other lines. */
@@ -60,6 +72,7 @@ export const GROUPS = [
   { title: "Records", screens: RECORDS },
   { title: "Evidence", screens: EVIDENCE },
   { title: "Plant", screens: PLANT },
+  { title: "Practice", screens: PRACTICE },
   { title: "Experimental", screens: EXPERIMENTAL },
 ] as const;
 

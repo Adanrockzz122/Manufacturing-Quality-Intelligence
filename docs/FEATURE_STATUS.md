@@ -74,15 +74,15 @@ What exists from [the proposal](FEATURE_DISCOVERY_AND_PRODUCT_EVOLUTION.md), and
 | L17 | People, roles and audit trail | Foundation | Accounts, roles and an unalterable history. Missing: a company's own sign-in (OpenID Connect) and encryption |
 | L18 | Measure less, know the same | Built | Measure less. No measuring costs exist, so no saving is shown |
 | X01 | The sceptic | Built | Challenge a claim. Verdicts are not filed in the ledger, which lists the project's own claims |
-| X02 | Virtual factory | Planned |  |
-| X03 | Quality gym | Planned |  |
-| X04 | Sealed prediction registry | Planned |  |
-| X05 | Guided experiment loop | Planned |  |
-| X06 | Investigation assistant with receipts | Planned |  |
-| X07 | Process landscape | Planned |  |
+| X02 | Virtual factory | Built | Virtual factory: a simulated process with five hidden conditions, four kinds of fault, and a reveal. Synthetic; resembles no real plant |
+| X03 | Quality gym | Built | Quality gym: one hidden fault, 20 tests, confidence scored with the Brier rule, false conclusions counted |
+| X04 | Sealed prediction registry | Built | Sealed forecasts: a hash chain the database refuses to alter, and an e-value read at any time. Not run on SECOM. Missing: a second holder of the hashes |
+| X05 | Guided experiment loop | Demonstration | Guided experiments on the simulated process only: exact Bayesian updates, the most informative of the user's own corners proposed, a person approving each run. Never connected to real settings |
+| X06 | Investigation assistant with receipts | Built | Ask: answers from the product's own analyses with receipts, no language model; asked why, it says records cannot tell. Missing: questions beyond dates, signals, failures and the model |
+| X07 | Process landscape | Built | Process landscape: every varying signal by stretches of parts, family order, zoom, keyboard cursor, and the same picture shuffled |
 | X08 | Process memory | Foundation | Events, What we know already. Earlier cases keep their signals and decision. Real memory needs years of cases |
-| X09 | Causal readiness studio | Planned |  |
+| X09 | Causal readiness studio | Built | Causal readiness: back-door paths, an adjustment set from recorded conditions, colliders and mediators, marked as the user's assumptions |
 | X10 | Plug-in workshop | Foundation | Methods: plug-ins by entry point, examined on planted faults. Missing: running plug-ins in a separate process, and a catalogue |
 | X11 | Fleet view | Demonstration | Fleet, on uploaded or simulated lines. SECOM is one line |
-| X12 | Validation dossier | Planned |  |
+| X12 | Validation dossier | Built | Dossiers for the model and four monitors, gaps first, Markdown download. Claims no standard |
 | X13 | Shared learning without shared data | Demonstration | Fleet, What each line could pass on: counts with differential privacy. Missing: partners, and federated estimation |

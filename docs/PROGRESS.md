@@ -1,7 +1,7 @@
 # Progress
 
-**Current state:** [version 1.0.0](https://github.com/Adanrockzz122/Manufacturing-Quality-Intelligence/releases/tag/v1.0.0) is published. The 75 proposed features are being built in batches 18 to 25 (D-016). [FEATURE_STATUS.md](FEATURE_STATUS.md) lists each one.
-**Next:** Batch 25 in [the roadmap](IMPLEMENTATION_ROADMAP.md).
+**Current state:** [version 1.0.0](https://github.com/Adanrockzz122/Manufacturing-Quality-Intelligence/releases/tag/v1.0.0) is published. Batches 18 to 25 have built or founded all 75 proposed features (D-016): 65 built, 6 that work only on synthetic or user data because SECOM lacks what they need, and 4 foundations with what is missing named. [FEATURE_STATUS.md](FEATURE_STATUS.md) lists each one. No new release has been made.
+**Next:** see "What remains" at the end of Batch 25.
 
 ---
 
@@ -755,3 +755,28 @@ No result, model or evaluation changed.
 
 - The rank ranges and the declining have not been checked against outcomes, and cannot be on SECOM without reading the holdout again.
 - A moved reading in the sandbox can make a part that never existed, because signals move together. The screen says so.
+
+## Batch 25: The virtual factory (2026-12-18)
+
+**Implemented:** X02, X03, X04, X05, X06, X07, X09, X12. Everything from the factory is labelled Synthetic.
+
+- **Virtual factory (X02).** Five hidden conditions drive 30 signals; failures depend on three of them. Four kinds of fault can be planted, one of which changes only the measuring. A run becomes a table under Other data, so every monitoring screen reacts, and the truth stays hidden until asked for. In a run on the real stack, a heater fault planted at part 900 was found as an event from part 900.
+- **Quality gym (X03).** One hidden fault and 20 tests. Confidence is scored with the Brier rule, and signals named wrongly count as false conclusions. On a process with no fault, the before-and-after test raised an alarm on at most 15% of steady signals; on signals that change naturally (batches, wear, humidity) it raises more, which is part of the challenge.
+- **Sealed forecasts (X04).** Each forecast is hashed with the one before; a database trigger refuses to alter or delete forecasts and outcomes. Evidence is an e-value. It is not run on SECOM, whose outcomes are known.
+- **Guided experiments (X05).** Exact Bayesian updates of main effects and pairs; the run that would shrink uncertainty most is proposed from the user's own limits, and a person approves each one. Simulated process only.
+- **Ask (X06).** No language model. Answers come from the product's own documents with a receipt for every number. Asked why, it says records cannot tell; a test asks ten questions and checks that no answer explains a failure.
+- **Process landscape (X07)** with its shuffled twin; **causal readiness (X09)** checked on textbook diagrams (confounder, collider, mediator); **dossiers (X12)** for the model and four monitors, gaps first, claiming no standard.
+- Migration 0007 adds `factory_run`, `forecast` and `forecast_outcome`, none of which a load clears.
+
+**Known limitations**
+
+- The gym's scoring weights are a choice, not a validated measure of skill.
+- The assistant understands questions about dates, signals, failures and the model only.
+- A seal proves order only to someone else who holds the hashes.
+
+### What remains
+
+1. Merge the open pull requests for batches 24 and 25 once every check passes.
+2. The README lists the new screen groups. The case study, the demo and the screenshots still show version 1.0.0 only.
+3. The four foundations need what FEATURE_STATUS.md names: MQTT and OPC UA adapters (L15), a company's own sign-in and encryption (L17), years of cases (X08), and isolated plug-ins with a catalogue (X10).
+4. A new release would need the user's approval. None has been made.

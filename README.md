@@ -23,7 +23,21 @@ Read the [case study](docs/CASE_STUDY.md), or follow the [five-minute demo](docs
 | Signals | Which signals shifted, which differed in failed parts, and did that last? |
 | Inspection queue and part detail (experimental) | How would the model rank these parts, and why? |
 | Model (experimental) | Can this model be trusted? |
-| Policy simulator (experimental) | What must an inspection policy achieve to pay off, given costs you enter? |
+| Policy simulator (experimental) | What must an inspection policy achieve to pay off, given costs you enter, and which guess decides it? |
+
+Since version 1.0.0, the screens are grouped in the rail. Each feature's status is in [FEATURE_STATUS.md](docs/FEATURE_STATUS.md).
+
+| Group | Screens |
+|---|---|
+| Monitoring | Overview, changes and events, signals, drift map, whole process, parts, data quality, process landscape, Ask (answers with a source for every number) |
+| Workbench | Control charts, comparing stretches and parts, a time machine, alert rules |
+| Records | Notes, cases, saved views and reports, each with an unalterable history |
+| Evidence | The claims ledger, challenging a claim, how much data a question needs, a fault lab, causal readiness, validation dossiers |
+| Plant | Other data from a CSV file, a fleet of lines, experiment planning, gauge studies, capability, measuring less, detection methods |
+| Practice (Synthetic) | A virtual factory with known causes, a quality gym, guided experiments, sealed forecasts |
+| Experimental | The inspection queue with rank ranges and declined parts, the model, the policy simulator, a score sandbox, refitting |
+
+Simulated lines and the virtual factory are labelled Synthetic everywhere, and money figures Simulated. Neither resembles a real plant.
 
 ![One signal, part by part through time, with failed parts marked](docs/images/signals.png)
 
