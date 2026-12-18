@@ -45,6 +45,14 @@ const SCREENS = [
   "methods",
   "sandbox?part=1200",
   "refitting",
+  "landscape",
+  "ask",
+  "causal",
+  "dossier",
+  "factory",
+  "gym",
+  "loop",
+  "forecasts",
 ];
 /** A few screens for each test, so that none comes near the time limit on a slow machine. */
 const EACH = 6;
@@ -292,6 +300,44 @@ test("refitting says what could and could not be concluded", async ({ page }) =>
     page.getByText(/every interval of the difference includes zero|beyond what chance/),
   ).toBeVisible();
   await expect(page.getByText(/moved across more than/)).toBeVisible();
+});
+
+test("the assistant answers with receipts and says what it cannot", async ({ page }) => {
+  await page.goto("/ask");
+  await page.getByRole("button", { name: "What changed in early September?" }).click();
+  await expect(page.getByRole("heading", { name: "What the data cannot say" })).toBeVisible();
+  await expect(page.getByText("This product does not say why a part failed").first()).toBeVisible();
+});
+
+test("causal readiness marks the diagram as an assumption and names what is missing", async ({
+  page,
+}) => {
+  await page.goto("/causal");
+  await page.getByRole("button", { name: "What would it take?" }).click();
+  await expect(page.getByRole("heading", { name: "If your diagram is right" })).toBeVisible();
+  await expect(page.getByRole("cell", { name: "Would have to be recorded" })).toBeVisible();
+});
+
+test("a dossier lists its gaps first and can be downloaded", async ({ page }) => {
+  await page.goto("/dossier");
+  await expect(page.getByRole("heading", { name: "Gaps" })).toBeVisible();
+  await expect(page.getByText(/Not reviewed by anyone qualified/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Download as Markdown" })).toBeVisible();
+});
+
+test("the landscape moves its cursor by keyboard", async ({ page }) => {
+  await page.goto("/landscape");
+  const surface = page.getByRole("slider", { name: "Landscape of the record" });
+  await surface.focus();
+  const before = await surface.getAttribute("aria-valuenow");
+  await surface.press("ArrowRight");
+  await expect(surface).not.toHaveAttribute("aria-valuenow", before ?? "");
+});
+
+test("the experiment loop proposes runs for a person to approve", async ({ page }) => {
+  await page.goto("/loop");
+  await expect(page.getByRole("button", { name: "Approve run 1" })).toBeVisible();
+  await expect(page.getByText("Synthetic", { exact: true }).first()).toBeVisible();
 });
 
 test("any part can be found, and results stay hidden until asked for", async ({ page }) => {
