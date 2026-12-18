@@ -777,6 +777,6 @@ No result, model or evaluation changed.
 ### What remains
 
 1. Merge the open pull requests for batches 24 and 25 once every check passes.
-2. Update the README, case study and screenshots to show the new screens. Not done.
+2. The README lists the new screen groups. The case study, the demo and the screenshots still show version 1.0.0 only.
 3. The four foundations need what FEATURE_STATUS.md names: MQTT and OPC UA adapters (L15), a company's own sign-in and encryption (L17), years of cases (X08), and isolated plug-ins with a catalogue (X10).
 4. A new release would need the user's approval. None has been made.
