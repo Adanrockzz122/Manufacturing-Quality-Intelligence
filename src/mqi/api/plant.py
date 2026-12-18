@@ -21,7 +21,7 @@ from mqi.api import models as m
 from mqi.api.deps import Db, Shared, State, computing, document, get_state
 from mqi.config import Settings
 from mqi.db import tables as t
-from mqi.plant import capability, experiments, fleet, gauge
+from mqi.plant import capability, causal, experiments, fleet, gauge
 from mqi.plant.anything import Mapping, TableError, apply_mapping, describe_columns, read_csv
 from mqi.plant.simulated import simulated_line
 
@@ -638,6 +638,46 @@ def _summary(name: str, source: str, exam: dict[str, Any] | None) -> Method:
         name=name, source=source, examined=True, false_alarms=alarms,
         found=found["Examined"], found_in_use=found["Stability index"],
     )  # fmt: skip
+
+
+class CausalEdge(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    source: str = Field(min_length=1, max_length=60, pattern=m.PLAIN_TEXT)
+    target: str = Field(min_length=1, max_length=60, pattern=m.PLAIN_TEXT)
+
+
+class CausalRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    edges: list[CausalEdge] = Field(min_length=1, max_length=40)
+    cause: str = Field(min_length=1, max_length=60)
+    effect: str = Field(min_length=1, max_length=60)
+    recorded: list[str] = Field(max_length=40, description="Conditions that are recorded")
+
+
+class Readiness(m.Response):
+    assumptions: bool = Field(description="Always true: the diagram is a person's assumptions")
+    backdoor_paths: list[str]
+    adjust_for: list[str] | None
+    do_not_adjust_for: list[str]
+    must_record: list[str]
+    answerable_from_records: bool
+    verdict: str
+    rivals: list[str]
+
+
+@router.post("/causal-readiness")
+def causal_readiness(request: CausalRequest) -> Readiness:
+    """What would be needed to support a suspected cause, if the diagram drawn is right."""
+    try:
+        found = causal.readiness(
+            [(e.source, e.target) for e in request.edges],
+            request.cause,
+            request.effect,
+            set(request.recorded),
+        )
+    except causal.DiagramError as error:
+        raise errors.problem(422, str(error)) from error
+    return Readiness.model_validate(found)
 
 
 @router.get("/methods")
