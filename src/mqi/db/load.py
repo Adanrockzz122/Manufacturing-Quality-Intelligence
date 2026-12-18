@@ -17,7 +17,7 @@ from mqi.config import Settings
 from mqi.data.columns import FAILED, PART_ID, SIGNALS, TESTED_AT
 from mqi.data.convert import parts_path
 from mqi.data.periods import time_blocks
-from mqi.db.ledger import ledger, published_league
+from mqi.db.ledger import ledger, published, published_league
 from mqi.db.tables import WRITTEN_BY_PEOPLE, Analysis, Base, ModelRun
 from mqi.models.manifest import describe_data
 
@@ -110,6 +110,8 @@ def load(engine: Engine, inputs: Inputs) -> dict[str, int]:
         documents = inputs.documents | {
             "ledger": ledger(inputs.documents),
             "league": published_league(),
+            "adaptation": published("adaptation"),
+            "uncertainty": published("uncertainty"),
         }
         connection.execute(
             insert(Analysis),

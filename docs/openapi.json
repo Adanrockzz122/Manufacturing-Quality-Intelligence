@@ -2983,6 +2983,68 @@
         }
       }
     },
+    "/api/simulate/explore": {
+      "post": {
+        "tags": [
+          "policy"
+        ],
+        "summary": "Explore Policy",
+        "description": "Which assumption decides whether the policy pays, and where each policy wins.",
+        "operationId": "explore_policy",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimulationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyExploration"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/scenarios": {
       "get": {
         "tags": [
@@ -4496,6 +4558,231 @@
         }
       }
     },
+    "/api/adaptation": {
+      "get": {
+        "tags": [
+          "evidence"
+        ],
+        "summary": "Adaptation",
+        "description": "Would refitting have coped better with the changing process? Development parts only.",
+        "operationId": "adaptation",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Adaptation"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/uncertainty": {
+      "get": {
+        "tags": [
+          "evidence"
+        ],
+        "summary": "Uncertainty",
+        "description": "Where each holdout part would rank had the model been fitted on other development parts.",
+        "operationId": "uncertainty",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Uncertainty"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/decline": {
+      "get": {
+        "tags": [
+          "evidence"
+        ],
+        "summary": "Decline",
+        "description": "Scored parts that are unlike anything their model learned from.",
+        "operationId": "decline",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Decline"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ranges": {
+      "get": {
+        "tags": [
+          "evidence"
+        ],
+        "summary": "Ranges",
+        "description": "Where most readings of these signals lie, to keep a what-if within the real world.",
+        "operationId": "ranges",
+        "parameters": [
+          {
+            "name": "signals",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 600,
+              "pattern": "^S\\d{3}(,S\\d{3})*$",
+              "title": "Signals"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Range"
+                  },
+                  "title": "Response Ranges"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Results are not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/ledger": {
       "get": {
         "tags": [
@@ -5206,6 +5493,76 @@
           "text"
         ],
         "title": "Action"
+      },
+      "Adaptation": {
+        "properties": {
+          "blocks": {
+            "type": "integer",
+            "title": "Blocks"
+          },
+          "parts": {
+            "type": "integer",
+            "title": "Parts"
+          },
+          "failures": {
+            "type": "integer",
+            "title": "Failures"
+          },
+          "recent": {
+            "type": "integer",
+            "title": "Recent",
+            "description": "Parts the recent-only policy learns from"
+          },
+          "policies": {
+            "items": {
+              "$ref": "#/components/schemas/Adapted"
+            },
+            "type": "array",
+            "title": "Policies"
+          }
+        },
+        "type": "object",
+        "required": [
+          "blocks",
+          "parts",
+          "failures",
+          "recent",
+          "policies"
+        ],
+        "title": "Adaptation"
+      },
+      "Adapted": {
+        "properties": {
+          "policy": {
+            "type": "string",
+            "enum": [
+              "never",
+              "every block",
+              "recent only"
+            ],
+            "title": "Policy"
+          },
+          "auc": {
+            "$ref": "#/components/schemas/Measured",
+            "description": "ROC-AUC within blocks, with a 95% interval"
+          },
+          "found": {
+            "$ref": "#/components/schemas/Measured",
+            "description": "Share of failures in the riskiest 20%"
+          },
+          "against_never": {
+            "$ref": "#/components/schemas/Measured",
+            "description": "Difference in ROC-AUC from never refitting"
+          }
+        },
+        "type": "object",
+        "required": [
+          "policy",
+          "auc",
+          "found",
+          "against_never"
+        ],
+        "title": "Adapted"
       },
       "Agreement": {
         "properties": {
@@ -6513,6 +6870,108 @@
           "parts"
         ],
         "title": "DayCount"
+      },
+      "Decline": {
+        "properties": {
+          "rate": {
+            "type": "number",
+            "title": "Rate",
+            "description": "Share of parts like the training ones declined by chance"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/DeclinedGroup"
+            },
+            "type": "array",
+            "title": "Groups"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/DeclinedPart"
+            },
+            "type": "array",
+            "title": "Parts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rate",
+          "groups",
+          "parts"
+        ],
+        "title": "Decline"
+      },
+      "DeclinedGroup": {
+        "properties": {
+          "scored_by": {
+            "type": "string",
+            "title": "Scored By"
+          },
+          "parts": {
+            "type": "integer",
+            "title": "Parts"
+          },
+          "declined": {
+            "type": "integer",
+            "title": "Declined"
+          },
+          "failures_declined": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failures Declined",
+            "description": "Empty for the holdout, whose results are not read"
+          },
+          "failures_accepted": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failures Accepted"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scored_by",
+          "parts",
+          "declined",
+          "failures_declined",
+          "failures_accepted"
+        ],
+        "title": "DeclinedGroup"
+      },
+      "DeclinedPart": {
+        "properties": {
+          "part": {
+            "type": "integer",
+            "title": "Part"
+          },
+          "distance": {
+            "type": "number",
+            "title": "Distance",
+            "description": "Unlike the training parts, as a multiple of the limit"
+          },
+          "declined": {
+            "type": "boolean",
+            "title": "Declined"
+          }
+        },
+        "type": "object",
+        "required": [
+          "part",
+          "distance",
+          "declined"
+        ],
+        "title": "DeclinedPart"
       },
       "Delay": {
         "properties": {
@@ -8160,6 +8619,29 @@
         ],
         "title": "Me"
       },
+      "Measured": {
+        "properties": {
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "low": {
+            "type": "number",
+            "title": "Low"
+          },
+          "high": {
+            "type": "number",
+            "title": "High"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "low",
+          "high"
+        ],
+        "title": "Measured"
+      },
       "Measurement": {
         "properties": {
           "part_id": {
@@ -9266,6 +9748,95 @@
         "title": "PlantedFault",
         "description": "Semi-synthetic: real runs of one signal in a random order, with a planted change."
       },
+      "PolicyCell": {
+        "properties": {
+          "x": {
+            "type": "integer",
+            "title": "X",
+            "description": "Step of the inspection cost"
+          },
+          "y": {
+            "type": "integer",
+            "title": "Y",
+            "description": "Step of the cost of an escaped failure"
+          },
+          "winner": {
+            "type": "string",
+            "enum": [
+              "model",
+              "random",
+              "none",
+              "unclear"
+            ],
+            "title": "Winner"
+          },
+          "saving": {
+            "type": "number",
+            "title": "Saving"
+          }
+        },
+        "type": "object",
+        "required": [
+          "x",
+          "y",
+          "winner",
+          "saving"
+        ],
+        "title": "PolicyCell"
+      },
+      "PolicyExploration": {
+        "properties": {
+          "caution": {
+            "$ref": "#/components/schemas/Caution"
+          },
+          "simulated": {
+            "type": "boolean",
+            "title": "Simulated"
+          },
+          "saving": {
+            "type": "number",
+            "title": "Saving"
+          },
+          "factor": {
+            "type": "number",
+            "title": "Factor",
+            "description": "Each assumption is moved to this many times, and this fraction of, its value"
+          },
+          "swings": {
+            "items": {
+              "$ref": "#/components/schemas/Swing"
+            },
+            "type": "array",
+            "title": "Swings"
+          },
+          "steps": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Steps",
+            "description": "Multiples of the given costs along both axes"
+          },
+          "cells": {
+            "items": {
+              "$ref": "#/components/schemas/PolicyCell"
+            },
+            "type": "array",
+            "title": "Cells"
+          }
+        },
+        "type": "object",
+        "required": [
+          "caution",
+          "simulated",
+          "saving",
+          "factor",
+          "swings",
+          "steps",
+          "cells"
+        ],
+        "title": "PolicyExploration"
+      },
       "Power": {
         "properties": {
           "auc": {
@@ -9452,6 +10023,71 @@
           "answer"
         ],
         "title": "Question"
+      },
+      "Range": {
+        "properties": {
+          "signal": {
+            "type": "string",
+            "title": "Signal"
+          },
+          "low": {
+            "type": "number",
+            "title": "Low",
+            "description": "The lowest 1% of readings over the record"
+          },
+          "high": {
+            "type": "number",
+            "title": "High",
+            "description": "The highest 1%"
+          }
+        },
+        "type": "object",
+        "required": [
+          "signal",
+          "low",
+          "high"
+        ],
+        "title": "Range"
+      },
+      "RankRange": {
+        "properties": {
+          "part": {
+            "type": "integer",
+            "title": "Part"
+          },
+          "rank_low": {
+            "type": "integer",
+            "title": "Rank Low",
+            "description": "5th percentile of the rank over refits"
+          },
+          "rank_middle": {
+            "type": "integer",
+            "title": "Rank Middle"
+          },
+          "rank_high": {
+            "type": "integer",
+            "title": "Rank High",
+            "description": "95th percentile"
+          },
+          "risk_low": {
+            "type": "number",
+            "title": "Risk Low"
+          },
+          "risk_high": {
+            "type": "number",
+            "title": "Risk High"
+          }
+        },
+        "type": "object",
+        "required": [
+          "part",
+          "rank_low",
+          "rank_middle",
+          "rank_high",
+          "risk_low",
+          "risk_high"
+        ],
+        "title": "RankRange"
       },
       "RateChange": {
         "properties": {
@@ -11399,6 +12035,58 @@
           "high"
         ],
         "title": "Stretch"
+      },
+      "Swing": {
+        "properties": {
+          "assumption": {
+            "type": "string",
+            "title": "Assumption",
+            "description": "A field of the request, or recall for the model's"
+          },
+          "low": {
+            "type": "number",
+            "title": "Low",
+            "description": "Simulated saving at one end"
+          },
+          "high": {
+            "type": "number",
+            "title": "High"
+          },
+          "changes_sign": {
+            "type": "boolean",
+            "title": "Changes Sign",
+            "description": "Whether the policy goes from paying to costing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "assumption",
+          "low",
+          "high",
+          "changes_sign"
+        ],
+        "title": "Swing"
+      },
+      "Uncertainty": {
+        "properties": {
+          "refits": {
+            "type": "integer",
+            "title": "Refits"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/RankRange"
+            },
+            "type": "array",
+            "title": "Parts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "refits",
+          "parts"
+        ],
+        "title": "Uncertainty"
       },
       "Verdict": {
         "properties": {

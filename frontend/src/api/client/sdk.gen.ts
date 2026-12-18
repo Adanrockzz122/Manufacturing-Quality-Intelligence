@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AboutData, AboutErrors, AboutResponses, AddDatasetData, AddDatasetErrors, AddDatasetResponses, AddLiveData, AddLiveErrors, AddLiveResponses, AddSimulatedData, AddSimulatedErrors, AddSimulatedResponses, AlarmBudgetData, AlarmBudgetErrors, AlarmBudgetResponses, AllPartsData, AllPartsErrors, AllPartsResponses, CapacityData, CapacityErrors, CapacityResponses, ChallengeData, ChallengeErrors, ChallengeResponses, ChangeRecordData, ChangeRecordErrors, ChangeRecordResponses, ComparePartsData, ComparePartsErrors, ComparePartsResponses, CompareStretchesData, CompareStretchesErrors, CompareStretchesResponses, ControlChartData, ControlChartErrors, ControlChartResponses, DataQualityData, DataQualityErrors, DataQualityResponses, DatasetResultData, DatasetResultErrors, DatasetResultResponses, DatasetsData, DatasetsErrors, DatasetSignalData, DatasetSignalErrors, DatasetSignalResponses, DatasetsResponses, DeleteScenarioData, DeleteScenarioErrors, DeleteScenarioResponses, DriftData, DriftErrors, DriftMapData, DriftMapErrors, DriftMapResponses, DriftResponses, EventsData, EventsErrors, EventsResponses, ExamineMethodData, ExamineMethodErrors, ExamineMethodResponses, ExperimentEffectsData, ExperimentEffectsErrors, ExperimentEffectsResponses, ExportPartsData, ExportPartsErrors, ExportPartsResponses, FailureMonitorData, FailureMonitorErrors, FailureMonitorResponses, FoolYourselfData, FoolYourselfErrors, FoolYourselfResponses, GaugeStudyData, GaugeStudyErrors, GaugeStudyResponses, HealthData, HealthErrors, HealthResponses, LeagueData, LeagueErrors, LeagueResponses, LedgerData, LedgerErrors, LedgerResponses, LineFleetData, LineFleetErrors, LineFleetResponses, MeasureLessData, MeasureLessErrors, MeasureLessResponses, MeData, MeErrors, MeResponses, MethodsData, MethodsErrors, MethodsResponses, ModelData, ModelErrors, ModelResponses, NeighboursData, NeighboursErrors, NeighboursResponses, OneEventData, OneEventErrors, OneEventResponses, OneRecordData, OneRecordErrors, OneRecordResponses, OnsetsData, OnsetsErrors, OnsetsResponses, OverviewData, OverviewErrors, OverviewResponses, PartDetailData, PartDetailErrors, PartDetailResponses, PartsData, PartsErrors, PartsResponses, PeriodShiftsData, PeriodShiftsErrors, PeriodShiftsResponses, PlanExperimentData, PlanExperimentErrors, PlanExperimentResponses, PlantedFaultData, PlantedFaultErrors, PlantedFaultResponses, PowerData, PowerErrors, PowerResponses, PreviewData, PreviewErrors, PreviewResponses, ProcessCapabilityData, ProcessCapabilityErrors, ProcessCapabilityResponses, PublishEditionData, PublishEditionErrors, PublishEditionResponses, ReadyData, ReadyErrors, ReadyResponses, ReceiveData, ReceiveErrors, ReceiveResponses, RecordHistoryData, RecordHistoryErrors, RecordHistoryResponses, RecordsData, RecordsErrors, RecordsResponses, RemoveDatasetData, RemoveDatasetErrors, RemoveDatasetResponses, RemoveRecordData, RemoveRecordErrors, RemoveRecordResponses, ReplayData, ReplayErrors, ReplayMomentData, ReplayMomentErrors, ReplayMomentResponses, ReplayResponses, ReplayRuleData, ReplayRuleErrors, ReplayRuleResponses, ReproduceData, ReproduceErrors, ReproduceResponses, ReproductionsData, ReproductionsErrors, ReproductionsResponses, SaveScenarioData, SaveScenarioErrors, SaveScenarioResponses, ScenariosData, ScenariosErrors, ScenariosResponses, ScoreData, ScoreErrors, ScoreResponses, SignalDetailData, SignalDetailErrors, SignalDetailResponses, SignalFamiliesData, SignalFamiliesErrors, SignalFamiliesResponses, SignalOnsetsData, SignalOnsetsErrors, SignalOnsetsResponses, SignalsData, SignalsErrors, SignalsResponses, SignInData, SignInErrors, SignInResponses, SignOutData, SignOutErrors, SignOutResponses, SimilarEventsData, SimilarEventsErrors, SimilarEventsResponses, SimulatePolicyData, SimulatePolicyErrors, SimulatePolicyResponses, StartProgressData, StartProgressErrors, StartProgressResponses, WholeProcessData, WholeProcessErrors, WholeProcessResponses, WorkAgainData, WorkAgainErrors, WorkAgainResponses, WriteRecordData, WriteRecordErrors, WriteRecordResponses } from './types.gen';
+import type { AboutData, AboutErrors, AboutResponses, AdaptationData, AdaptationErrors, AdaptationResponses, AddDatasetData, AddDatasetErrors, AddDatasetResponses, AddLiveData, AddLiveErrors, AddLiveResponses, AddSimulatedData, AddSimulatedErrors, AddSimulatedResponses, AlarmBudgetData, AlarmBudgetErrors, AlarmBudgetResponses, AllPartsData, AllPartsErrors, AllPartsResponses, CapacityData, CapacityErrors, CapacityResponses, ChallengeData, ChallengeErrors, ChallengeResponses, ChangeRecordData, ChangeRecordErrors, ChangeRecordResponses, ComparePartsData, ComparePartsErrors, ComparePartsResponses, CompareStretchesData, CompareStretchesErrors, CompareStretchesResponses, ControlChartData, ControlChartErrors, ControlChartResponses, DataQualityData, DataQualityErrors, DataQualityResponses, DatasetResultData, DatasetResultErrors, DatasetResultResponses, DatasetsData, DatasetsErrors, DatasetSignalData, DatasetSignalErrors, DatasetSignalResponses, DatasetsResponses, DeclineData, DeclineErrors, DeclineResponses, DeleteScenarioData, DeleteScenarioErrors, DeleteScenarioResponses, DriftData, DriftErrors, DriftMapData, DriftMapErrors, DriftMapResponses, DriftResponses, EventsData, EventsErrors, EventsResponses, ExamineMethodData, ExamineMethodErrors, ExamineMethodResponses, ExperimentEffectsData, ExperimentEffectsErrors, ExperimentEffectsResponses, ExplorePolicyData, ExplorePolicyErrors, ExplorePolicyResponses, ExportPartsData, ExportPartsErrors, ExportPartsResponses, FailureMonitorData, FailureMonitorErrors, FailureMonitorResponses, FoolYourselfData, FoolYourselfErrors, FoolYourselfResponses, GaugeStudyData, GaugeStudyErrors, GaugeStudyResponses, HealthData, HealthErrors, HealthResponses, LeagueData, LeagueErrors, LeagueResponses, LedgerData, LedgerErrors, LedgerResponses, LineFleetData, LineFleetErrors, LineFleetResponses, MeasureLessData, MeasureLessErrors, MeasureLessResponses, MeData, MeErrors, MeResponses, MethodsData, MethodsErrors, MethodsResponses, ModelData, ModelErrors, ModelResponses, NeighboursData, NeighboursErrors, NeighboursResponses, OneEventData, OneEventErrors, OneEventResponses, OneRecordData, OneRecordErrors, OneRecordResponses, OnsetsData, OnsetsErrors, OnsetsResponses, OverviewData, OverviewErrors, OverviewResponses, PartDetailData, PartDetailErrors, PartDetailResponses, PartsData, PartsErrors, PartsResponses, PeriodShiftsData, PeriodShiftsErrors, PeriodShiftsResponses, PlanExperimentData, PlanExperimentErrors, PlanExperimentResponses, PlantedFaultData, PlantedFaultErrors, PlantedFaultResponses, PowerData, PowerErrors, PowerResponses, PreviewData, PreviewErrors, PreviewResponses, ProcessCapabilityData, ProcessCapabilityErrors, ProcessCapabilityResponses, PublishEditionData, PublishEditionErrors, PublishEditionResponses, RangesData, RangesErrors, RangesResponses, ReadyData, ReadyErrors, ReadyResponses, ReceiveData, ReceiveErrors, ReceiveResponses, RecordHistoryData, RecordHistoryErrors, RecordHistoryResponses, RecordsData, RecordsErrors, RecordsResponses, RemoveDatasetData, RemoveDatasetErrors, RemoveDatasetResponses, RemoveRecordData, RemoveRecordErrors, RemoveRecordResponses, ReplayData, ReplayErrors, ReplayMomentData, ReplayMomentErrors, ReplayMomentResponses, ReplayResponses, ReplayRuleData, ReplayRuleErrors, ReplayRuleResponses, ReproduceData, ReproduceErrors, ReproduceResponses, ReproductionsData, ReproductionsErrors, ReproductionsResponses, SaveScenarioData, SaveScenarioErrors, SaveScenarioResponses, ScenariosData, ScenariosErrors, ScenariosResponses, ScoreData, ScoreErrors, ScoreResponses, SignalDetailData, SignalDetailErrors, SignalDetailResponses, SignalFamiliesData, SignalFamiliesErrors, SignalFamiliesResponses, SignalOnsetsData, SignalOnsetsErrors, SignalOnsetsResponses, SignalsData, SignalsErrors, SignalsResponses, SignInData, SignInErrors, SignInResponses, SignOutData, SignOutErrors, SignOutResponses, SimilarEventsData, SimilarEventsErrors, SimilarEventsResponses, SimulatePolicyData, SimulatePolicyErrors, SimulatePolicyResponses, StartProgressData, StartProgressErrors, StartProgressResponses, UncertaintyData, UncertaintyErrors, UncertaintyResponses, WholeProcessData, WholeProcessErrors, WholeProcessResponses, WorkAgainData, WorkAgainErrors, WorkAgainResponses, WriteRecordData, WriteRecordErrors, WriteRecordResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -427,6 +427,20 @@ export const simulatePolicy = <ThrowOnError extends boolean = false>(options: Op
 });
 
 /**
+ * Explore Policy
+ *
+ * Which assumption decides whether the policy pays, and where each policy wins.
+ */
+export const explorePolicy = <ThrowOnError extends boolean = false>(options: Options<ExplorePolicyData, ThrowOnError>): RequestResult<ExplorePolicyResponses, ExplorePolicyErrors, ThrowOnError> => (options.client ?? client).post<ExplorePolicyResponses, ExplorePolicyErrors, ThrowOnError>({
+    url: '/api/simulate/explore',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * Scenarios
  *
  * Saved assumptions, newest first.
@@ -587,6 +601,34 @@ export const replayRule = <ThrowOnError extends boolean = false>(options: Option
         ...options.headers
     }
 });
+
+/**
+ * Adaptation
+ *
+ * Would refitting have coped better with the changing process? Development parts only.
+ */
+export const adaptation = <ThrowOnError extends boolean = false>(options?: Options<AdaptationData, ThrowOnError>): RequestResult<AdaptationResponses, AdaptationErrors, ThrowOnError> => (options?.client ?? client).get<AdaptationResponses, AdaptationErrors, ThrowOnError>({ url: '/api/adaptation', ...options });
+
+/**
+ * Uncertainty
+ *
+ * Where each holdout part would rank had the model been fitted on other development parts.
+ */
+export const uncertainty = <ThrowOnError extends boolean = false>(options?: Options<UncertaintyData, ThrowOnError>): RequestResult<UncertaintyResponses, UncertaintyErrors, ThrowOnError> => (options?.client ?? client).get<UncertaintyResponses, UncertaintyErrors, ThrowOnError>({ url: '/api/uncertainty', ...options });
+
+/**
+ * Decline
+ *
+ * Scored parts that are unlike anything their model learned from.
+ */
+export const decline = <ThrowOnError extends boolean = false>(options?: Options<DeclineData, ThrowOnError>): RequestResult<DeclineResponses, DeclineErrors, ThrowOnError> => (options?.client ?? client).get<DeclineResponses, DeclineErrors, ThrowOnError>({ url: '/api/decline', ...options });
+
+/**
+ * Ranges
+ *
+ * Where most readings of these signals lie, to keep a what-if within the real world.
+ */
+export const ranges = <ThrowOnError extends boolean = false>(options: Options<RangesData, ThrowOnError>): RequestResult<RangesResponses, RangesErrors, ThrowOnError> => (options.client ?? client).get<RangesResponses, RangesErrors, ThrowOnError>({ url: '/api/ranges', ...options });
 
 /**
  * Ledger

@@ -1,0 +1,79 @@
+{
+ "data": {
+  "sha256": "91ea870ec70f8c7616bdd4e0e50b42717a0241f49584eba531b210fce6011adc",
+  "parts": 1567,
+  "development_parts": 1175,
+  "development_failures": 80
+ },
+ "environment": {
+  "commit": "a1b4e26724681f5824305b5331271214b6a9314a",
+  "uncommitted_changes": "no",
+  "python": "3.14.11",
+  "system": "Windows",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "scikit-learn": "1.10.0",
+  "scipy": "1.18.1",
+  "lightgbm": "4.7.0"
+ },
+ "blocks": 4,
+ "parts": 705,
+ "failures": 22,
+ "recent": 470,
+ "policies": [
+  {
+   "policy": "never",
+   "auc": {
+    "value": 0.6547300908605024,
+    "low": 0.534948362563378,
+    "high": 0.7743377206891396
+   },
+   "found": {
+    "value": 0.36363636363636365,
+    "low": 0.16666666666666666,
+    "high": 0.5882352941176471
+   },
+   "against_never": {
+    "value": 0.0,
+    "low": 0.0,
+    "high": 0.0
+   }
+  },
+  {
+   "policy": "every block",
+   "auc": {
+    "value": 0.6141101015499733,
+    "low": 0.4832686442224834,
+    "high": 0.7373758788030891
+   },
+   "found": {
+    "value": 0.4090909090909091,
+    "low": 0.23529411764705882,
+    "high": 0.6365259740259739
+   },
+   "against_never": {
+    "value": -0.040619989310529125,
+    "low": -0.11030879070158336,
+    "high": 0.025641882856378726
+   }
+  },
+  {
+   "policy": "recent only",
+   "auc": {
+    "value": 0.5521111704970604,
+    "low": 0.4214158514304216,
+    "high": 0.6770066491527914
+   },
+   "found": {
+    "value": 0.3181818181818182,
+    "low": 0.1332608695652174,
+    "high": 0.5
+   },
+   "against_never": {
+    "value": -0.102618920363442,
+    "low": -0.23121539612617764,
+    "high": 0.013463445312571673
+   }
+  }
+ ]
+}
