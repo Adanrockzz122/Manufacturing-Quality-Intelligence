@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AboutData, AboutErrors, AboutResponses, AdaptationData, AdaptationErrors, AdaptationResponses, AddDatasetData, AddDatasetErrors, AddDatasetResponses, AddLiveData, AddLiveErrors, AddLiveResponses, AddSimulatedData, AddSimulatedErrors, AddSimulatedResponses, AlarmBudgetData, AlarmBudgetErrors, AlarmBudgetResponses, AllPartsData, AllPartsErrors, AllPartsResponses, CapacityData, CapacityErrors, CapacityResponses, ChallengeData, ChallengeErrors, ChallengeResponses, ChangeRecordData, ChangeRecordErrors, ChangeRecordResponses, ComparePartsData, ComparePartsErrors, ComparePartsResponses, CompareStretchesData, CompareStretchesErrors, CompareStretchesResponses, ControlChartData, ControlChartErrors, ControlChartResponses, DataQualityData, DataQualityErrors, DataQualityResponses, DatasetResultData, DatasetResultErrors, DatasetResultResponses, DatasetsData, DatasetsErrors, DatasetSignalData, DatasetSignalErrors, DatasetSignalResponses, DatasetsResponses, DeclineData, DeclineErrors, DeclineResponses, DeleteScenarioData, DeleteScenarioErrors, DeleteScenarioResponses, DriftData, DriftErrors, DriftMapData, DriftMapErrors, DriftMapResponses, DriftResponses, EventsData, EventsErrors, EventsResponses, ExamineMethodData, ExamineMethodErrors, ExamineMethodResponses, ExperimentEffectsData, ExperimentEffectsErrors, ExperimentEffectsResponses, ExplorePolicyData, ExplorePolicyErrors, ExplorePolicyResponses, ExportPartsData, ExportPartsErrors, ExportPartsResponses, FailureMonitorData, FailureMonitorErrors, FailureMonitorResponses, FoolYourselfData, FoolYourselfErrors, FoolYourselfResponses, GaugeStudyData, GaugeStudyErrors, GaugeStudyResponses, HealthData, HealthErrors, HealthResponses, LeagueData, LeagueErrors, LeagueResponses, LedgerData, LedgerErrors, LedgerResponses, LineFleetData, LineFleetErrors, LineFleetResponses, MeasureLessData, MeasureLessErrors, MeasureLessResponses, MeData, MeErrors, MeResponses, MethodsData, MethodsErrors, MethodsResponses, ModelData, ModelErrors, ModelResponses, NeighboursData, NeighboursErrors, NeighboursResponses, OneEventData, OneEventErrors, OneEventResponses, OneRecordData, OneRecordErrors, OneRecordResponses, OnsetsData, OnsetsErrors, OnsetsResponses, OverviewData, OverviewErrors, OverviewResponses, PartDetailData, PartDetailErrors, PartDetailResponses, PartsData, PartsErrors, PartsResponses, PeriodShiftsData, PeriodShiftsErrors, PeriodShiftsResponses, PlanExperimentData, PlanExperimentErrors, PlanExperimentResponses, PlantedFaultData, PlantedFaultErrors, PlantedFaultResponses, PowerData, PowerErrors, PowerResponses, PreviewData, PreviewErrors, PreviewResponses, ProcessCapabilityData, ProcessCapabilityErrors, ProcessCapabilityResponses, PublishEditionData, PublishEditionErrors, PublishEditionResponses, RangesData, RangesErrors, RangesResponses, ReadyData, ReadyErrors, ReadyResponses, ReceiveData, ReceiveErrors, ReceiveResponses, RecordHistoryData, RecordHistoryErrors, RecordHistoryResponses, RecordsData, RecordsErrors, RecordsResponses, RemoveDatasetData, RemoveDatasetErrors, RemoveDatasetResponses, RemoveRecordData, RemoveRecordErrors, RemoveRecordResponses, ReplayData, ReplayErrors, ReplayMomentData, ReplayMomentErrors, ReplayMomentResponses, ReplayResponses, ReplayRuleData, ReplayRuleErrors, ReplayRuleResponses, ReproduceData, ReproduceErrors, ReproduceResponses, ReproductionsData, ReproductionsErrors, ReproductionsResponses, SaveScenarioData, SaveScenarioErrors, SaveScenarioResponses, ScenariosData, ScenariosErrors, ScenariosResponses, ScoreData, ScoreErrors, ScoreResponses, SignalDetailData, SignalDetailErrors, SignalDetailResponses, SignalFamiliesData, SignalFamiliesErrors, SignalFamiliesResponses, SignalOnsetsData, SignalOnsetsErrors, SignalOnsetsResponses, SignalsData, SignalsErrors, SignalsResponses, SignInData, SignInErrors, SignInResponses, SignOutData, SignOutErrors, SignOutResponses, SimilarEventsData, SimilarEventsErrors, SimilarEventsResponses, SimulatePolicyData, SimulatePolicyErrors, SimulatePolicyResponses, StartProgressData, StartProgressErrors, StartProgressResponses, UncertaintyData, UncertaintyErrors, UncertaintyResponses, WholeProcessData, WholeProcessErrors, WholeProcessResponses, WorkAgainData, WorkAgainErrors, WorkAgainResponses, WriteRecordData, WriteRecordErrors, WriteRecordResponses } from './types.gen';
+import type { AboutData, AboutErrors, AboutResponses, AdaptationData, AdaptationErrors, AdaptationResponses, AddDatasetData, AddDatasetErrors, AddDatasetResponses, AddLiveData, AddLiveErrors, AddLiveResponses, AddSimulatedData, AddSimulatedErrors, AddSimulatedResponses, AlarmBudgetData, AlarmBudgetErrors, AlarmBudgetResponses, AllPartsData, AllPartsErrors, AllPartsResponses, AnswerRoundData, AnswerRoundErrors, AnswerRoundResponses, AskRouteData, AskRouteErrors, AskRouteResponses, CapacityData, CapacityErrors, CapacityResponses, CausalReadinessData, CausalReadinessErrors, CausalReadinessResponses, ChallengeData, ChallengeErrors, ChallengeResponses, ChangeRecordData, ChangeRecordErrors, ChangeRecordResponses, ComparePartsData, ComparePartsErrors, ComparePartsResponses, CompareStretchesData, CompareStretchesErrors, CompareStretchesResponses, ControlChartData, ControlChartErrors, ControlChartResponses, DataQualityData, DataQualityErrors, DataQualityResponses, DatasetResultData, DatasetResultErrors, DatasetResultResponses, DatasetsData, DatasetsErrors, DatasetSignalData, DatasetSignalErrors, DatasetSignalResponses, DatasetsResponses, DeclineData, DeclineErrors, DeclineResponses, DeleteScenarioData, DeleteScenarioErrors, DeleteScenarioResponses, DossierData, DossierErrors, DossierResponses, DriftData, DriftErrors, DriftMapData, DriftMapErrors, DriftMapResponses, DriftResponses, EventsData, EventsErrors, EventsResponses, ExamineMethodData, ExamineMethodErrors, ExamineMethodResponses, ExperimentEffectsData, ExperimentEffectsErrors, ExperimentEffectsResponses, ExplorePolicyData, ExplorePolicyErrors, ExplorePolicyResponses, ExportPartsData, ExportPartsErrors, ExportPartsResponses, FactoryRunsData, FactoryRunsErrors, FactoryRunsResponses, FailureMonitorData, FailureMonitorErrors, FailureMonitorResponses, FoolYourselfData, FoolYourselfErrors, FoolYourselfResponses, ForecastsData, ForecastsErrors, ForecastsResponses, GaugeStudyData, GaugeStudyErrors, GaugeStudyResponses, GetRoundData, GetRoundErrors, GetRoundResponses, HealthData, HealthErrors, HealthResponses, LeagueData, LeagueErrors, LeagueResponses, LedgerData, LedgerErrors, LedgerResponses, LineFleetData, LineFleetErrors, LineFleetResponses, LoopStepData, LoopStepErrors, LoopStepResponses, LoopTrialData, LoopTrialErrors, LoopTrialResponses, LoopTruthData, LoopTruthErrors, LoopTruthResponses, MeasureLessData, MeasureLessErrors, MeasureLessResponses, MeData, MeErrors, MeResponses, MethodsData, MethodsErrors, MethodsResponses, ModelData, ModelErrors, ModelResponses, NeighboursData, NeighboursErrors, NeighboursResponses, OneEventData, OneEventErrors, OneEventResponses, OneRecordData, OneRecordErrors, OneRecordResponses, OnsetsData, OnsetsErrors, OnsetsResponses, OverviewData, OverviewErrors, OverviewResponses, PartDetailData, PartDetailErrors, PartDetailResponses, PartsData, PartsErrors, PartsResponses, PeriodShiftsData, PeriodShiftsErrors, PeriodShiftsResponses, PlanExperimentData, PlanExperimentErrors, PlanExperimentResponses, PlantedFaultData, PlantedFaultErrors, PlantedFaultResponses, PowerData, PowerErrors, PowerResponses, PreviewData, PreviewErrors, PreviewResponses, ProcessCapabilityData, ProcessCapabilityErrors, ProcessCapabilityResponses, ProcessLandscapeData, ProcessLandscapeErrors, ProcessLandscapeResponses, PublishEditionData, PublishEditionErrors, PublishEditionResponses, RangesData, RangesErrors, RangesResponses, ReadyData, ReadyErrors, ReadyResponses, ReceiveData, ReceiveErrors, ReceiveResponses, RecordHistoryData, RecordHistoryErrors, RecordHistoryResponses, RecordsData, RecordsErrors, RecordsResponses, RemoveDatasetData, RemoveDatasetErrors, RemoveDatasetResponses, RemoveRecordData, RemoveRecordErrors, RemoveRecordResponses, ReplayData, ReplayErrors, ReplayMomentData, ReplayMomentErrors, ReplayMomentResponses, ReplayResponses, ReplayRuleData, ReplayRuleErrors, ReplayRuleResponses, ReproduceData, ReproduceErrors, ReproduceResponses, ReproductionsData, ReproductionsErrors, ReproductionsResponses, RevealData, RevealErrors, RevealResponses, RoundResultData, RoundResultErrors, RoundResultResponses, SaveScenarioData, SaveScenarioErrors, SaveScenarioResponses, ScenariosData, ScenariosErrors, ScenariosResponses, ScoreData, ScoreErrors, ScoreResponses, SealForecastData, SealForecastErrors, SealForecastResponses, SettleData, SettleErrors, SettleResponses, SignalDetailData, SignalDetailErrors, SignalDetailResponses, SignalFamiliesData, SignalFamiliesErrors, SignalFamiliesResponses, SignalOnsetsData, SignalOnsetsErrors, SignalOnsetsResponses, SignalsData, SignalsErrors, SignalsResponses, SignInData, SignInErrors, SignInResponses, SignOutData, SignOutErrors, SignOutResponses, SimilarEventsData, SimilarEventsErrors, SimilarEventsResponses, SimulatePolicyData, SimulatePolicyErrors, SimulatePolicyResponses, SpendTestData, SpendTestErrors, SpendTestResponses, StartFactoryData, StartFactoryErrors, StartFactoryResponses, StartProgressData, StartProgressErrors, StartProgressResponses, StartRoundData, StartRoundErrors, StartRoundResponses, UncertaintyData, UncertaintyErrors, UncertaintyResponses, WholeProcessData, WholeProcessErrors, WholeProcessResponses, WorkAgainData, WorkAgainErrors, WorkAgainResponses, WriteRecordData, WriteRecordErrors, WriteRecordResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -306,6 +306,20 @@ export const processCapability = <ThrowOnError extends boolean = false>(options:
 export const measureLess = <ThrowOnError extends boolean = false>(options?: Options<MeasureLessData, ThrowOnError>): RequestResult<MeasureLessResponses, MeasureLessErrors, ThrowOnError> => (options?.client ?? client).get<MeasureLessResponses, MeasureLessErrors, ThrowOnError>({ url: '/api/reduction', ...options });
 
 /**
+ * Causal Readiness
+ *
+ * What would be needed to support a suspected cause, if the diagram drawn is right.
+ */
+export const causalReadiness = <ThrowOnError extends boolean = false>(options: Options<CausalReadinessData, ThrowOnError>): RequestResult<CausalReadinessResponses, CausalReadinessErrors, ThrowOnError> => (options.client ?? client).post<CausalReadinessResponses, CausalReadinessErrors, ThrowOnError>({
+    url: '/api/causal-readiness',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * Methods
  *
  * Every method that can judge a shift, built in or added, and how each was examined.
@@ -320,6 +334,174 @@ export const methods = <ThrowOnError extends boolean = false>(options?: Options<
  * Plant faults in real signals and see how often this method finds them. Takes a minute.
  */
 export const examineMethod = <ThrowOnError extends boolean = false>(options: Options<ExamineMethodData, ThrowOnError>): RequestResult<ExamineMethodResponses, ExamineMethodErrors, ThrowOnError> => (options.client ?? client).post<ExamineMethodResponses, ExamineMethodErrors, ThrowOnError>({ url: '/api/methods/{name}/exam', ...options });
+
+/**
+ * Factory Runs
+ *
+ * Runs and rounds, newest first. The truth is not included.
+ */
+export const factoryRuns = <ThrowOnError extends boolean = false>(options?: Options<FactoryRunsData, ThrowOnError>): RequestResult<FactoryRunsResponses, FactoryRunsErrors, ThrowOnError> => (options?.client ?? client).get<FactoryRunsResponses, FactoryRunsErrors, ThrowOnError>({ url: '/api/factory/runs', ...options });
+
+/**
+ * Start Factory
+ *
+ * Run the virtual factory with the faults chosen, and monitor it like any other table.
+ */
+export const startFactory = <ThrowOnError extends boolean = false>(options: Options<StartFactoryData, ThrowOnError>): RequestResult<StartFactoryResponses, StartFactoryErrors, ThrowOnError> => (options.client ?? client).post<StartFactoryResponses, StartFactoryErrors, ThrowOnError>({
+    url: '/api/factory/runs',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Reveal
+ *
+ * What was really wrong. Once seen, it stays marked as seen.
+ */
+export const reveal = <ThrowOnError extends boolean = false>(options: Options<RevealData, ThrowOnError>): RequestResult<RevealResponses, RevealErrors, ThrowOnError> => (options.client ?? client).post<RevealResponses, RevealErrors, ThrowOnError>({ url: '/api/factory/runs/{run_id}/reveal', ...options });
+
+/**
+ * Start Round
+ *
+ * A simulated process with one hidden fault, and a budget of tests to find it.
+ */
+export const startRound = <ThrowOnError extends boolean = false>(options?: Options<StartRoundData, ThrowOnError>): RequestResult<StartRoundResponses, StartRoundErrors, ThrowOnError> => (options?.client ?? client).post<StartRoundResponses, StartRoundErrors, ThrowOnError>({ url: '/api/gym/rounds', ...options });
+
+/**
+ * Get Round
+ *
+ * A round, with the tests spent so far.
+ */
+export const getRound = <ThrowOnError extends boolean = false>(options: Options<GetRoundData, ThrowOnError>): RequestResult<GetRoundResponses, GetRoundErrors, ThrowOnError> => (options.client ?? client).get<GetRoundResponses, GetRoundErrors, ThrowOnError>({ url: '/api/gym/rounds/{round_id}', ...options });
+
+/**
+ * Spend Test
+ *
+ * Spend one test. Refused once the budget is spent or the round is over.
+ */
+export const spendTest = <ThrowOnError extends boolean = false>(options: Options<SpendTestData, ThrowOnError>): RequestResult<SpendTestResponses, SpendTestErrors, ThrowOnError> => (options.client ?? client).post<SpendTestResponses, SpendTestErrors, ThrowOnError>({
+    url: '/api/gym/rounds/{round_id}/tests',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Round Result
+ *
+ * The score and the truth of a round that has been answered.
+ */
+export const roundResult = <ThrowOnError extends boolean = false>(options: Options<RoundResultData, ThrowOnError>): RequestResult<RoundResultResponses, RoundResultErrors, ThrowOnError> => (options.client ?? client).get<RoundResultResponses, RoundResultErrors, ThrowOnError>({ url: '/api/gym/rounds/{round_id}/answer', ...options });
+
+/**
+ * Answer Round
+ *
+ * Give an answer, once, and see the truth and the score.
+ */
+export const answerRound = <ThrowOnError extends boolean = false>(options: Options<AnswerRoundData, ThrowOnError>): RequestResult<AnswerRoundResponses, AnswerRoundErrors, ThrowOnError> => (options.client ?? client).post<AnswerRoundResponses, AnswerRoundErrors, ThrowOnError>({
+    url: '/api/gym/rounds/{round_id}/answer',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Loop Step
+ *
+ * What is believed, three trials worth running next, and whether to stop.
+ */
+export const loopStep = <ThrowOnError extends boolean = false>(options: Options<LoopStepData, ThrowOnError>): RequestResult<LoopStepResponses, LoopStepErrors, ThrowOnError> => (options.client ?? client).post<LoopStepResponses, LoopStepErrors, ThrowOnError>({
+    url: '/api/loop/step',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Loop Trial
+ *
+ * Run one trial on the simulated process. Synthetic: no real setting is ever touched.
+ */
+export const loopTrial = <ThrowOnError extends boolean = false>(options: Options<LoopTrialData, ThrowOnError>): RequestResult<LoopTrialResponses, LoopTrialErrors, ThrowOnError> => (options.client ?? client).post<LoopTrialResponses, LoopTrialErrors, ThrowOnError>({
+    url: '/api/loop/trial',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Loop Truth
+ *
+ * The hidden effects from low to high, main effects only, to compare at the end.
+ */
+export const loopTruth = <ThrowOnError extends boolean = false>(options: Options<LoopTruthData, ThrowOnError>): RequestResult<LoopTruthResponses, LoopTruthErrors, ThrowOnError> => (options.client ?? client).get<LoopTruthResponses, LoopTruthErrors, ThrowOnError>({ url: '/api/loop/truth', ...options });
+
+/**
+ * Forecasts
+ *
+ * Sealed forecasts in order, whether the chain is intact, and the evidence so far.
+ */
+export const forecasts = <ThrowOnError extends boolean = false>(options?: Options<ForecastsData, ThrowOnError>): RequestResult<ForecastsResponses, ForecastsErrors, ThrowOnError> => (options?.client ?? client).get<ForecastsResponses, ForecastsErrors, ThrowOnError>({ url: '/api/forecasts', ...options });
+
+/**
+ * Seal Forecast
+ *
+ * Seal a forecast before its outcome exists. It can never be changed.
+ */
+export const sealForecast = <ThrowOnError extends boolean = false>(options: Options<SealForecastData, ThrowOnError>): RequestResult<SealForecastResponses, SealForecastErrors, ThrowOnError> => (options.client ?? client).post<SealForecastResponses, SealForecastErrors, ThrowOnError>({
+    url: '/api/forecasts',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Settle
+ *
+ * Record what happened, once.
+ */
+export const settle = <ThrowOnError extends boolean = false>(options: Options<SettleData, ThrowOnError>): RequestResult<SettleResponses, SettleErrors, ThrowOnError> => (options.client ?? client).post<SettleResponses, SettleErrors, ThrowOnError>({
+    url: '/api/forecasts/{forecast_id}/outcome',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Ask Route
+ *
+ * Answer a question with the product's own results, each with its source.
+ */
+export const askRoute = <ThrowOnError extends boolean = false>(options: Options<AskRouteData, ThrowOnError>): RequestResult<AskRouteResponses, AskRouteErrors, ThrowOnError> => (options.client ?? client).post<AskRouteResponses, AskRouteErrors, ThrowOnError>({
+    url: '/api/ask',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Dossier
+ *
+ * Everything known about one model or monitor, with what is missing first.
+ */
+export const dossier = <ThrowOnError extends boolean = false>(options: Options<DossierData, ThrowOnError>): RequestResult<DossierResponses, DossierErrors, ThrowOnError> => (options.client ?? client).get<DossierResponses, DossierErrors, ThrowOnError>({ url: '/api/dossier/{subject}', ...options });
 
 /**
  * Health
@@ -509,6 +691,13 @@ export const dataQuality = <ThrowOnError extends boolean = false>(options?: Opti
  * Signals that move together. A family is a statistical group, not a machine or a step.
  */
 export const signalFamilies = <ThrowOnError extends boolean = false>(options?: Options<SignalFamiliesData, ThrowOnError>): RequestResult<SignalFamiliesResponses, SignalFamiliesErrors, ThrowOnError> => (options?.client ?? client).get<SignalFamiliesResponses, SignalFamiliesErrors, ThrowOnError>({ url: '/api/families', ...options });
+
+/**
+ * Process Landscape
+ *
+ * The whole record as one surface, or the same picture with the parts shuffled.
+ */
+export const processLandscape = <ThrowOnError extends boolean = false>(options?: Options<ProcessLandscapeData, ThrowOnError>): RequestResult<ProcessLandscapeResponses, ProcessLandscapeErrors, ThrowOnError> => (options?.client ?? client).get<ProcessLandscapeResponses, ProcessLandscapeErrors, ThrowOnError>({ url: '/api/landscape', ...options });
 
 /**
  * Capacity

@@ -277,8 +277,52 @@ class Dataset(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
+class FactoryRun(Base):
+    """A run of the virtual factory, or a round of the gym. The truth stays hidden until asked."""
+
+    __tablename__ = "factory_run"
+
+    id: Mapped[int] = mapped_column(Identity(always=True), primary_key=True)
+    kind: Mapped[str]
+    seed: Mapped[int]
+    dataset_id: Mapped[int | None]
+    truth: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    # For the gym: the tests spent, the answer and its score.
+    state: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    by: Mapped[str]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    revealed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class Forecast(Base):
+    """A sealed forecast. A trigger refuses to alter or delete rows."""
+
+    __tablename__ = "forecast"
+
+    id: Mapped[int] = mapped_column(Identity(always=True), primary_key=True)
+    sealed: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    previous: Mapped[str]
+    hash: Mapped[str] = mapped_column(unique=True)
+    by: Mapped[str]
+    made_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ForecastOutcome(Base):
+    """What happened. Kept apart, so that a forecast never changes. Also append-only."""
+
+    __tablename__ = "forecast_outcome"
+
+    forecast_id: Mapped[int] = mapped_column(ForeignKey("forecast.id"), primary_key=True)
+    happened: Mapped[bool]
+    by: Mapped[str]
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 # A load replaces every other table.
-WRITTEN_BY_PEOPLE = ("scenario", "record", "history", "account", "signed_in", "dataset")
+WRITTEN_BY_PEOPLE = (
+    "scenario", "record", "history", "account", "signed_in", "dataset",
+    "factory_run", "forecast", "forecast_outcome",
+)  # fmt: skip
 
 
 class Scenario(Base):

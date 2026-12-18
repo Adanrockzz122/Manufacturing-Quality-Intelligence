@@ -209,6 +209,42 @@ export type AlarmBudget = {
 };
 
 /**
+ * Answer
+ */
+export type Answer = {
+    /**
+     * Question
+     */
+    question: string;
+    /**
+     * Kind
+     */
+    kind: string;
+    /**
+     * Answer
+     */
+    answer: Array<string>;
+    /**
+     * Receipts
+     */
+    receipts: Array<Receipt>;
+    /**
+     * Cannot Say
+     */
+    cannot_say: Array<string>;
+};
+
+/**
+ * Body_ask_route
+ */
+export type BodyAskRoute = {
+    /**
+     * Question
+     */
+    question: string;
+};
+
+/**
  * Body_preview
  */
 export type BodyPreview = {
@@ -380,6 +416,44 @@ export type Case = {
      * Signature
      */
     signature?: Array<string>;
+};
+
+/**
+ * CausalEdge
+ */
+export type CausalEdge = {
+    /**
+     * Source
+     */
+    source: string;
+    /**
+     * Target
+     */
+    target: string;
+};
+
+/**
+ * CausalRequest
+ */
+export type CausalRequest = {
+    /**
+     * Edges
+     */
+    edges: Array<CausalEdge>;
+    /**
+     * Cause
+     */
+    cause: string;
+    /**
+     * Effect
+     */
+    effect: string;
+    /**
+     * Recorded
+     *
+     * Conditions that are recorded
+     */
+    recorded: Array<string>;
 };
 
 /**
@@ -1049,6 +1123,36 @@ export type Deviation = {
 };
 
 /**
+ * Dossier
+ */
+export type Dossier = {
+    /**
+     * Subject
+     */
+    subject: 'model' | 'change-dating' | 'events' | 'failure-monitor' | 'whole-process';
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Gaps
+     *
+     * What is missing, listed first
+     */
+    gaps: Array<string>;
+    /**
+     * Sections
+     */
+    sections: Array<Section>;
+    /**
+     * Standard
+     *
+     * The standard it claims to meet: none
+     */
+    standard: string;
+};
+
+/**
  * Drift
  */
 export type Drift = {
@@ -1400,6 +1504,52 @@ export type Factor = {
 };
 
 /**
+ * FactoryRequest
+ */
+export type FactoryRequest = {
+    /**
+     * Faults
+     */
+    faults: Array<FaultRequest>;
+};
+
+/**
+ * FactoryRun
+ */
+export type FactoryRun = {
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Kind
+     */
+    kind: 'factory' | 'gym';
+    /**
+     * Synthetic
+     */
+    synthetic?: boolean;
+    /**
+     * Dataset
+     */
+    dataset: number | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Revealed At
+     */
+    revealed_at: string | null;
+    /**
+     * State
+     */
+    state: {
+        [key: string]: unknown;
+    };
+};
+
+/**
  * FailureMonitor
  */
 export type FailureMonitor = {
@@ -1550,6 +1700,26 @@ export type FamilyShare = {
 };
 
 /**
+ * FaultRequest
+ */
+export type FaultRequest = {
+    /**
+     * Kind
+     */
+    kind: 'heater' | 'wear' | 'sensor' | 'batch';
+    /**
+     * Start
+     *
+     * The part from which it acts
+     */
+    start: number;
+    /**
+     * Size
+     */
+    size?: number;
+};
+
+/**
  * Finding
  */
 export type Finding = {
@@ -1595,6 +1765,34 @@ export type Fleet = {
      * Private
      */
     private: Array<PrivateSummary>;
+};
+
+/**
+ * ForecastRequest
+ */
+export type ForecastRequest = {
+    /**
+     * About
+     */
+    about: string;
+    /**
+     * Statement
+     */
+    statement: string;
+    /**
+     * Probability
+     */
+    probability: number;
+    /**
+     * Baseline
+     *
+     * What one would say without the forecaster
+     */
+    baseline: number;
+    /**
+     * Settles By
+     */
+    settles_by: string;
 };
 
 /**
@@ -1687,6 +1885,56 @@ export type GaugeStudy = {
      * Part
      */
     part: number;
+};
+
+/**
+ * GymAnswer
+ */
+export type GymAnswer = {
+    /**
+     * Kind
+     */
+    kind: 'heater' | 'wear' | 'sensor' | 'batch';
+    /**
+     * Start
+     */
+    start: number;
+    /**
+     * Signals
+     */
+    signals: Array<string>;
+    /**
+     * Confidence
+     *
+     * How sure, that the kind is right
+     */
+    confidence: number;
+};
+
+/**
+ * GymTest
+ */
+export type GymTest = {
+    /**
+     * Test
+     */
+    test: 'compare' | 'failure_rate';
+    /**
+     * Signal
+     */
+    signal?: string | null;
+    /**
+     * At
+     */
+    at?: number | null;
+    /**
+     * Start
+     */
+    start?: number | null;
+    /**
+     * End
+     */
+    end?: number | null;
 };
 
 /**
@@ -1833,6 +2081,46 @@ export type KnownRate = {
      * High
      */
     high: number;
+};
+
+/**
+ * Landscape
+ */
+export type Landscape = {
+    /**
+     * Shuffled
+     */
+    shuffled: boolean;
+    /**
+     * Signals
+     *
+     * Ordered family by family
+     */
+    signals: Array<string>;
+    /**
+     * Start
+     */
+    start: number;
+    /**
+     * End
+     */
+    end: number;
+    /**
+     * Parts
+     *
+     * The first part of each stretch; empty when shuffled
+     */
+    parts: Array<number>;
+    /**
+     * Dates
+     */
+    dates: Array<string>;
+    /**
+     * Cells
+     *
+     * Signal by stretch: the median distance from usual, in spreads
+     */
+    cells: Array<Array<number | null>>;
 };
 
 /**
@@ -2031,6 +2319,110 @@ export type LinksCheck = {
      * By the reading fixed beforehand: p below 0.05
      */
     held: boolean;
+};
+
+/**
+ * LoopEffect
+ */
+export type LoopEffect = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Effect
+     */
+    effect: number;
+    /**
+     * Low
+     */
+    low: number;
+    /**
+     * High
+     */
+    high: number;
+    /**
+     * Settled
+     */
+    settled: boolean;
+};
+
+/**
+ * LoopRequest
+ */
+export type LoopRequest = {
+    /**
+     * Names
+     */
+    names: Array<string>;
+    /**
+     * Runs
+     */
+    runs: Array<LoopRun>;
+    /**
+     * Precision
+     *
+     * Effects smaller than this do not matter
+     */
+    precision: number;
+};
+
+/**
+ * LoopRun
+ */
+export type LoopRun = {
+    /**
+     * Settings
+     */
+    settings: Array<number>;
+    /**
+     * Response
+     */
+    response: number;
+};
+
+/**
+ * LoopState
+ */
+export type LoopState = {
+    /**
+     * Synthetic
+     */
+    synthetic: boolean;
+    /**
+     * Runs
+     */
+    runs: number;
+    /**
+     * Effects
+     */
+    effects: Array<LoopEffect>;
+    /**
+     * Settled
+     */
+    settled: boolean;
+    /**
+     * Proposals
+     */
+    proposals: Array<Proposal>;
+};
+
+/**
+ * LoopTrial
+ */
+export type LoopTrial = {
+    /**
+     * Seed
+     */
+    seed: number;
+    /**
+     * Settings
+     */
+    settings: Array<number>;
+    /**
+     * Run
+     */
+    run: number;
 };
 
 /**
@@ -2447,6 +2839,16 @@ export type Onsets = {
      * Plans
      */
     plans: Array<Plan>;
+};
+
+/**
+ * OutcomeRequest
+ */
+export type OutcomeRequest = {
+    /**
+     * Happened
+     */
+    happened: boolean;
 };
 
 /**
@@ -2994,6 +3396,24 @@ export type Progress = {
 };
 
 /**
+ * Proposal
+ */
+export type Proposal = {
+    /**
+     * Settings
+     *
+     * Coded: -1 is your low limit, +1 your high one
+     */
+    settings: Array<number>;
+    /**
+     * Worth
+     *
+     * How much it would shrink the uncertainty of the effects
+     */
+    worth: number;
+};
+
+/**
  * Question
  */
 export type Question = {
@@ -3132,6 +3552,46 @@ export type RateChange = {
 };
 
 /**
+ * Readiness
+ */
+export type Readiness = {
+    /**
+     * Assumptions
+     *
+     * Always true: the diagram is a person's assumptions
+     */
+    assumptions: boolean;
+    /**
+     * Backdoor Paths
+     */
+    backdoor_paths: Array<string>;
+    /**
+     * Adjust For
+     */
+    adjust_for: Array<string> | null;
+    /**
+     * Do Not Adjust For
+     */
+    do_not_adjust_for: Array<string>;
+    /**
+     * Must Record
+     */
+    must_record: Array<string>;
+    /**
+     * Answerable From Records
+     */
+    answerable_from_records: boolean;
+    /**
+     * Verdict
+     */
+    verdict: string;
+    /**
+     * Rivals
+     */
+    rivals: Array<string>;
+};
+
+/**
  * Reading
  */
 export type Reading = {
@@ -3171,6 +3631,32 @@ export type Reason = {
      * Contribution
      */
     contribution: number;
+};
+
+/**
+ * Receipt
+ */
+export type Receipt = {
+    /**
+     * Claim
+     */
+    claim: string;
+    /**
+     * Value
+     */
+    value: string;
+    /**
+     * Source
+     *
+     * The API address the value came from
+     */
+    source: string;
+    /**
+     * View
+     *
+     * The screen that shows it
+     */
+    view: string;
 };
 
 /**
@@ -3324,6 +3810,36 @@ export type Reduction = {
 };
 
 /**
+ * Register
+ */
+export type Register = {
+    /**
+     * Forecasts
+     */
+    forecasts: Array<SealedForecast>;
+    /**
+     * Intact
+     */
+    intact: boolean;
+    /**
+     * Broken At
+     */
+    broken_at: number | null;
+    /**
+     * Evidence
+     */
+    evidence: number;
+    /**
+     * Verdict
+     */
+    verdict: string;
+    /**
+     * Act At
+     */
+    act_at: number;
+};
+
+/**
  * ReportSection
  */
 export type ReportSection = {
@@ -3406,6 +3922,42 @@ export type RollingRate = {
      * High
      */
     high: number;
+};
+
+/**
+ * Round
+ */
+export type Round = {
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Synthetic
+     */
+    synthetic?: boolean;
+    /**
+     * Dataset
+     */
+    dataset: number;
+    /**
+     * Brief
+     */
+    brief: string;
+    /**
+     * Budget
+     */
+    budget: number;
+    /**
+     * Tests
+     */
+    tests: Array<{
+        [key: string]: unknown;
+    }>;
+    /**
+     * Finished
+     */
+    finished: boolean;
 };
 
 /**
@@ -3618,6 +4170,19 @@ export type ScoreResponse = {
 };
 
 /**
+ * Scored
+ */
+export type Scored = {
+    /**
+     * Score
+     */
+    score: {
+        [key: string]: unknown;
+    };
+    truth: Truth;
+};
+
+/**
  * ScoredPart
  */
 export type ScoredPart = {
@@ -3650,6 +4215,66 @@ export type ScoredPart = {
 };
 
 /**
+ * SealedForecast
+ */
+export type SealedForecast = {
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * About
+     */
+    about: string;
+    /**
+     * Statement
+     */
+    statement: string;
+    /**
+     * Probability
+     */
+    probability: number;
+    /**
+     * Baseline
+     */
+    baseline: number;
+    /**
+     * Settles By
+     */
+    settles_by: string;
+    /**
+     * By
+     */
+    by: string;
+    /**
+     * Made At
+     */
+    made_at: string;
+    /**
+     * Hash
+     */
+    hash: string;
+    /**
+     * Previous
+     */
+    previous: string;
+    /**
+     * Happened
+     */
+    happened: boolean | null;
+    /**
+     * Settled At
+     */
+    settled_at: string | null;
+    /**
+     * Evidence
+     *
+     * The e-value once this forecast was settled
+     */
+    evidence: number | null;
+};
+
+/**
  * SecondLook
  */
 export type SecondLook = {
@@ -3665,6 +4290,20 @@ export type SecondLook = {
      * After
      */
     after: number;
+};
+
+/**
+ * Section
+ */
+export type Section = {
+    /**
+     * Heading
+     */
+    heading: string;
+    /**
+     * Lines
+     */
+    lines: Array<string>;
 };
 
 /**
@@ -4250,6 +4889,38 @@ export type Swing = {
      * Whether the policy goes from paying to costing
      */
     changes_sign: boolean;
+};
+
+/**
+ * Truth
+ */
+export type Truth = {
+    /**
+     * Synthetic
+     */
+    synthetic: boolean;
+    /**
+     * Parts
+     */
+    parts: number;
+    /**
+     * Faults
+     */
+    faults: Array<{
+        [key: string]: unknown;
+    }>;
+    /**
+     * Causes Of Failure
+     */
+    causes_of_failure: Array<string>;
+    /**
+     * Maintenance Every
+     */
+    maintenance_every: number;
+    /**
+     * Batch Size
+     */
+    batch_size: number;
 };
 
 /**
@@ -5647,6 +6318,39 @@ export type MeasureLessResponses = {
 
 export type MeasureLessResponse = MeasureLessResponses[keyof MeasureLessResponses];
 
+export type CausalReadinessData = {
+    body: CausalRequest;
+    path?: never;
+    query?: never;
+    url: '/api/causal-readiness';
+};
+
+export type CausalReadinessErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type CausalReadinessError = CausalReadinessErrors[keyof CausalReadinessErrors];
+
+export type CausalReadinessResponses = {
+    /**
+     * Successful Response
+     */
+    200: Readiness;
+};
+
+export type CausalReadinessResponse = CausalReadinessResponses[keyof CausalReadinessResponses];
+
 export type MethodsData = {
     body?: never;
     path?: never;
@@ -5719,6 +6423,584 @@ export type ExamineMethodResponses = {
 };
 
 export type ExamineMethodResponse = ExamineMethodResponses[keyof ExamineMethodResponses];
+
+export type FactoryRunsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/factory/runs';
+};
+
+export type FactoryRunsErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type FactoryRunsError = FactoryRunsErrors[keyof FactoryRunsErrors];
+
+export type FactoryRunsResponses = {
+    /**
+     * Response Factory Runs
+     *
+     * Successful Response
+     */
+    200: Array<FactoryRun>;
+};
+
+export type FactoryRunsResponse = FactoryRunsResponses[keyof FactoryRunsResponses];
+
+export type StartFactoryData = {
+    body: FactoryRequest;
+    path?: never;
+    query?: never;
+    url: '/api/factory/runs';
+};
+
+export type StartFactoryErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type StartFactoryError = StartFactoryErrors[keyof StartFactoryErrors];
+
+export type StartFactoryResponses = {
+    /**
+     * Successful Response
+     */
+    201: FactoryRun;
+};
+
+export type StartFactoryResponse = StartFactoryResponses[keyof StartFactoryResponses];
+
+export type RevealData = {
+    body?: never;
+    path: {
+        /**
+         * Run Id
+         */
+        run_id: number;
+    };
+    query?: never;
+    url: '/api/factory/runs/{run_id}/reveal';
+};
+
+export type RevealErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type RevealError = RevealErrors[keyof RevealErrors];
+
+export type RevealResponses = {
+    /**
+     * Successful Response
+     */
+    200: Truth;
+};
+
+export type RevealResponse = RevealResponses[keyof RevealResponses];
+
+export type StartRoundData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/gym/rounds';
+};
+
+export type StartRoundErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type StartRoundError = StartRoundErrors[keyof StartRoundErrors];
+
+export type StartRoundResponses = {
+    /**
+     * Successful Response
+     */
+    201: Round;
+};
+
+export type StartRoundResponse = StartRoundResponses[keyof StartRoundResponses];
+
+export type GetRoundData = {
+    body?: never;
+    path: {
+        /**
+         * Round Id
+         */
+        round_id: number;
+    };
+    query?: never;
+    url: '/api/gym/rounds/{round_id}';
+};
+
+export type GetRoundErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type GetRoundError = GetRoundErrors[keyof GetRoundErrors];
+
+export type GetRoundResponses = {
+    /**
+     * Successful Response
+     */
+    200: Round;
+};
+
+export type GetRoundResponse = GetRoundResponses[keyof GetRoundResponses];
+
+export type SpendTestData = {
+    body: GymTest;
+    path: {
+        /**
+         * Round Id
+         */
+        round_id: number;
+    };
+    query?: never;
+    url: '/api/gym/rounds/{round_id}/tests';
+};
+
+export type SpendTestErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type SpendTestError = SpendTestErrors[keyof SpendTestErrors];
+
+export type SpendTestResponses = {
+    /**
+     * Successful Response
+     */
+    200: Round;
+};
+
+export type SpendTestResponse = SpendTestResponses[keyof SpendTestResponses];
+
+export type RoundResultData = {
+    body?: never;
+    path: {
+        /**
+         * Round Id
+         */
+        round_id: number;
+    };
+    query?: never;
+    url: '/api/gym/rounds/{round_id}/answer';
+};
+
+export type RoundResultErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type RoundResultError = RoundResultErrors[keyof RoundResultErrors];
+
+export type RoundResultResponses = {
+    /**
+     * Successful Response
+     */
+    200: Scored;
+};
+
+export type RoundResultResponse = RoundResultResponses[keyof RoundResultResponses];
+
+export type AnswerRoundData = {
+    body: GymAnswer;
+    path: {
+        /**
+         * Round Id
+         */
+        round_id: number;
+    };
+    query?: never;
+    url: '/api/gym/rounds/{round_id}/answer';
+};
+
+export type AnswerRoundErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type AnswerRoundError = AnswerRoundErrors[keyof AnswerRoundErrors];
+
+export type AnswerRoundResponses = {
+    /**
+     * Successful Response
+     */
+    200: Scored;
+};
+
+export type AnswerRoundResponse = AnswerRoundResponses[keyof AnswerRoundResponses];
+
+export type LoopStepData = {
+    body: LoopRequest;
+    path?: never;
+    query?: never;
+    url: '/api/loop/step';
+};
+
+export type LoopStepErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type LoopStepError = LoopStepErrors[keyof LoopStepErrors];
+
+export type LoopStepResponses = {
+    /**
+     * Successful Response
+     */
+    200: LoopState;
+};
+
+export type LoopStepResponse = LoopStepResponses[keyof LoopStepResponses];
+
+export type LoopTrialData = {
+    body: LoopTrial;
+    path?: never;
+    query?: never;
+    url: '/api/loop/trial';
+};
+
+export type LoopTrialErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type LoopTrialError = LoopTrialErrors[keyof LoopTrialErrors];
+
+export type LoopTrialResponses = {
+    /**
+     * Response Loop Trial
+     *
+     * Successful Response
+     */
+    200: number;
+};
+
+export type LoopTrialResponse = LoopTrialResponses[keyof LoopTrialResponses];
+
+export type LoopTruthData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Seed
+         */
+        seed: number;
+        /**
+         * Factors
+         */
+        factors: number;
+    };
+    url: '/api/loop/truth';
+};
+
+export type LoopTruthErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type LoopTruthError = LoopTruthErrors[keyof LoopTruthErrors];
+
+export type LoopTruthResponses = {
+    /**
+     * Response Loop Truth
+     *
+     * Successful Response
+     */
+    200: Array<number>;
+};
+
+export type LoopTruthResponse = LoopTruthResponses[keyof LoopTruthResponses];
+
+export type ForecastsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/forecasts';
+};
+
+export type ForecastsErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type ForecastsError = ForecastsErrors[keyof ForecastsErrors];
+
+export type ForecastsResponses = {
+    /**
+     * Successful Response
+     */
+    200: Register;
+};
+
+export type ForecastsResponse = ForecastsResponses[keyof ForecastsResponses];
+
+export type SealForecastData = {
+    body: ForecastRequest;
+    path?: never;
+    query?: never;
+    url: '/api/forecasts';
+};
+
+export type SealForecastErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type SealForecastError = SealForecastErrors[keyof SealForecastErrors];
+
+export type SealForecastResponses = {
+    /**
+     * Successful Response
+     */
+    201: SealedForecast;
+};
+
+export type SealForecastResponse = SealForecastResponses[keyof SealForecastResponses];
+
+export type SettleData = {
+    body: OutcomeRequest;
+    path: {
+        /**
+         * Forecast Id
+         */
+        forecast_id: number;
+    };
+    query?: never;
+    url: '/api/forecasts/{forecast_id}/outcome';
+};
+
+export type SettleErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type SettleError = SettleErrors[keyof SettleErrors];
+
+export type SettleResponses = {
+    /**
+     * Successful Response
+     */
+    201: Register;
+};
+
+export type SettleResponse = SettleResponses[keyof SettleResponses];
+
+export type AskRouteData = {
+    body: BodyAskRoute;
+    path?: never;
+    query?: never;
+    url: '/api/ask';
+};
+
+export type AskRouteErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type AskRouteError = AskRouteErrors[keyof AskRouteErrors];
+
+export type AskRouteResponses = {
+    /**
+     * Successful Response
+     */
+    200: Answer;
+};
+
+export type AskRouteResponse = AskRouteResponses[keyof AskRouteResponses];
+
+export type DossierData = {
+    body?: never;
+    path: {
+        /**
+         * Subject
+         */
+        subject: 'model' | 'change-dating' | 'events' | 'failure-monitor' | 'whole-process';
+    };
+    query?: never;
+    url: '/api/dossier/{subject}';
+};
+
+export type DossierErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type DossierError = DossierErrors[keyof DossierErrors];
+
+export type DossierResponses = {
+    /**
+     * Successful Response
+     */
+    200: Dossier;
+};
+
+export type DossierResponse = DossierResponses[keyof DossierResponses];
 
 export type HealthData = {
     body?: never;
@@ -6613,6 +7895,56 @@ export type SignalFamiliesResponses = {
 };
 
 export type SignalFamiliesResponse = SignalFamiliesResponses[keyof SignalFamiliesResponses];
+
+export type ProcessLandscapeData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Start
+         */
+        start?: number;
+        /**
+         * End
+         */
+        end?: number | null;
+        /**
+         * Bins
+         */
+        bins?: number;
+        /**
+         * Shuffled
+         */
+        shuffled?: boolean;
+    };
+    url: '/api/landscape';
+};
+
+export type ProcessLandscapeErrors = {
+    /**
+     * The request is not valid
+     */
+    422: ErrorResponse;
+    /**
+     * Too many requests
+     */
+    429: ErrorResponse;
+    /**
+     * Results are not available
+     */
+    503: ErrorResponse;
+};
+
+export type ProcessLandscapeError = ProcessLandscapeErrors[keyof ProcessLandscapeErrors];
+
+export type ProcessLandscapeResponses = {
+    /**
+     * Successful Response
+     */
+    200: Landscape;
+};
+
+export type ProcessLandscapeResponse = ProcessLandscapeResponses[keyof ProcessLandscapeResponses];
 
 export type CapacityData = {
     body?: never;

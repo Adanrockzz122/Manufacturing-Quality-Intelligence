@@ -3,8 +3,8 @@
 import { type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { about, adaptation, addDataset, addLive, addSimulated, alarmBudget, allParts, capacity, challenge, changeRecord, compareParts, compareStretches, controlChart, dataQuality, datasetResult, datasets, datasetSignal, decline, deleteScenario, drift, driftMap, events, examineMethod, experimentEffects, explorePolicy, exportParts, failureMonitor, foolYourself, gaugeStudy, health, league, ledger, lineFleet, me, measureLess, methods, model, neighbours, oneEvent, oneRecord, onsets, type Options, overview, partDetail, parts, periodShifts, planExperiment, plantedFault, power, preview, processCapability, publishEdition, ranges, ready, receive, recordHistory, records, removeDataset, removeRecord, replay, replayMoment, replayRule, reproduce, reproductions, saveScenario, scenarios, score, signalDetail, signalFamilies, signalOnsets, signals, signIn, signOut, similarEvents, simulatePolicy, startProgress, uncertainty, wholeProcess, workAgain, writeRecord } from '../sdk.gen';
-import type { AboutData, AboutError, AboutResponse, AdaptationData, AdaptationError, AdaptationResponse, AddDatasetData, AddDatasetError, AddDatasetResponse, AddLiveData, AddLiveError, AddLiveResponse, AddSimulatedData, AddSimulatedError, AddSimulatedResponse, AlarmBudgetData, AlarmBudgetError, AlarmBudgetResponse, AllPartsData, AllPartsError, AllPartsResponse, CapacityData, CapacityError, CapacityResponse, ChallengeData, ChallengeError, ChallengeResponse, ChangeRecordData, ChangeRecordError, ChangeRecordResponse, ComparePartsData, ComparePartsError, ComparePartsResponse, CompareStretchesData, CompareStretchesError, CompareStretchesResponse, ControlChartData, ControlChartError, ControlChartResponse, DataQualityData, DataQualityError, DataQualityResponse, DatasetResultData, DatasetResultError, DatasetResultResponse, DatasetsData, DatasetsError, DatasetSignalData, DatasetSignalError, DatasetSignalResponse, DatasetsResponse, DeclineData, DeclineError, DeclineResponse, DeleteScenarioData, DeleteScenarioError, DeleteScenarioResponse, DriftData, DriftError, DriftMapData, DriftMapError, DriftMapResponse, DriftResponse, EventsData, EventsError, EventsResponse, ExamineMethodData, ExamineMethodError, ExamineMethodResponse, ExperimentEffectsData, ExperimentEffectsError, ExperimentEffectsResponse, ExplorePolicyData, ExplorePolicyError, ExplorePolicyResponse, ExportPartsData, ExportPartsError, FailureMonitorData, FailureMonitorError, FailureMonitorResponse, FoolYourselfData, FoolYourselfError, FoolYourselfResponse, GaugeStudyData, GaugeStudyError, GaugeStudyResponse, HealthData, HealthError, HealthResponse, LeagueData, LeagueError, LeagueResponse, LedgerData, LedgerError, LedgerResponse, LineFleetData, LineFleetError, LineFleetResponse, MeasureLessData, MeasureLessError, MeasureLessResponse, MeData, MeError, MeResponse, MethodsData, MethodsError, MethodsResponse, ModelData, ModelError, ModelResponse, NeighboursData, NeighboursError, NeighboursResponse, OneEventData, OneEventError, OneEventResponse, OneRecordData, OneRecordError, OneRecordResponse, OnsetsData, OnsetsError, OnsetsResponse, OverviewData, OverviewError, OverviewResponse, PartDetailData, PartDetailError, PartDetailResponse, PartsData, PartsError, PartsResponse, PeriodShiftsData, PeriodShiftsError, PeriodShiftsResponse, PlanExperimentData, PlanExperimentError, PlanExperimentResponse, PlantedFaultData, PlantedFaultError, PlantedFaultResponse, PowerData, PowerError, PowerResponse, PreviewData, PreviewError, PreviewResponse, ProcessCapabilityData, ProcessCapabilityError, ProcessCapabilityResponse, PublishEditionData, PublishEditionError, PublishEditionResponse, RangesData, RangesError, RangesResponse, ReadyData, ReadyError, ReadyResponse, ReceiveData, ReceiveError, ReceiveResponse, RecordHistoryData, RecordHistoryError, RecordHistoryResponse, RecordsData, RecordsError, RecordsResponse, RemoveDatasetData, RemoveDatasetError, RemoveDatasetResponse, RemoveRecordData, RemoveRecordError, RemoveRecordResponse, ReplayData, ReplayError, ReplayMomentData, ReplayMomentError, ReplayMomentResponse, ReplayResponse, ReplayRuleData, ReplayRuleError, ReplayRuleResponse, ReproduceData, ReproduceError, ReproduceResponse, ReproductionsData, ReproductionsError, ReproductionsResponse, SaveScenarioData, SaveScenarioError, SaveScenarioResponse, ScenariosData, ScenariosError, ScenariosResponse, ScoreData, ScoreError, ScoreResponse2, SignalDetailData, SignalDetailError, SignalDetailResponse, SignalFamiliesData, SignalFamiliesError, SignalFamiliesResponse, SignalOnsetsData, SignalOnsetsError, SignalOnsetsResponse, SignalsData, SignalsError, SignalsResponse, SignInData, SignInError, SignInResponse, SignOutData, SignOutError, SignOutResponse, SimilarEventsData, SimilarEventsError, SimilarEventsResponse, SimulatePolicyData, SimulatePolicyError, SimulatePolicyResponse, StartProgressData, StartProgressError, StartProgressResponse, UncertaintyData, UncertaintyError, UncertaintyResponse, WholeProcessData, WholeProcessError, WholeProcessResponse, WorkAgainData, WorkAgainError, WorkAgainResponse, WriteRecordData, WriteRecordError, WriteRecordResponse } from '../types.gen';
+import { about, adaptation, addDataset, addLive, addSimulated, alarmBudget, allParts, answerRound, askRoute, capacity, causalReadiness, challenge, changeRecord, compareParts, compareStretches, controlChart, dataQuality, datasetResult, datasets, datasetSignal, decline, deleteScenario, dossier, drift, driftMap, events, examineMethod, experimentEffects, explorePolicy, exportParts, factoryRuns, failureMonitor, foolYourself, forecasts, gaugeStudy, getRound, health, league, ledger, lineFleet, loopStep, loopTrial, loopTruth, me, measureLess, methods, model, neighbours, oneEvent, oneRecord, onsets, type Options, overview, partDetail, parts, periodShifts, planExperiment, plantedFault, power, preview, processCapability, processLandscape, publishEdition, ranges, ready, receive, recordHistory, records, removeDataset, removeRecord, replay, replayMoment, replayRule, reproduce, reproductions, reveal, roundResult, saveScenario, scenarios, score, sealForecast, settle, signalDetail, signalFamilies, signalOnsets, signals, signIn, signOut, similarEvents, simulatePolicy, spendTest, startFactory, startProgress, startRound, uncertainty, wholeProcess, workAgain, writeRecord } from '../sdk.gen';
+import type { AboutData, AboutError, AboutResponse, AdaptationData, AdaptationError, AdaptationResponse, AddDatasetData, AddDatasetError, AddDatasetResponse, AddLiveData, AddLiveError, AddLiveResponse, AddSimulatedData, AddSimulatedError, AddSimulatedResponse, AlarmBudgetData, AlarmBudgetError, AlarmBudgetResponse, AllPartsData, AllPartsError, AllPartsResponse, AnswerRoundData, AnswerRoundError, AnswerRoundResponse, AskRouteData, AskRouteError, AskRouteResponse, CapacityData, CapacityError, CapacityResponse, CausalReadinessData, CausalReadinessError, CausalReadinessResponse, ChallengeData, ChallengeError, ChallengeResponse, ChangeRecordData, ChangeRecordError, ChangeRecordResponse, ComparePartsData, ComparePartsError, ComparePartsResponse, CompareStretchesData, CompareStretchesError, CompareStretchesResponse, ControlChartData, ControlChartError, ControlChartResponse, DataQualityData, DataQualityError, DataQualityResponse, DatasetResultData, DatasetResultError, DatasetResultResponse, DatasetsData, DatasetsError, DatasetSignalData, DatasetSignalError, DatasetSignalResponse, DatasetsResponse, DeclineData, DeclineError, DeclineResponse, DeleteScenarioData, DeleteScenarioError, DeleteScenarioResponse, DossierData, DossierError, DossierResponse, DriftData, DriftError, DriftMapData, DriftMapError, DriftMapResponse, DriftResponse, EventsData, EventsError, EventsResponse, ExamineMethodData, ExamineMethodError, ExamineMethodResponse, ExperimentEffectsData, ExperimentEffectsError, ExperimentEffectsResponse, ExplorePolicyData, ExplorePolicyError, ExplorePolicyResponse, ExportPartsData, ExportPartsError, FactoryRunsData, FactoryRunsError, FactoryRunsResponse, FailureMonitorData, FailureMonitorError, FailureMonitorResponse, FoolYourselfData, FoolYourselfError, FoolYourselfResponse, ForecastsData, ForecastsError, ForecastsResponse, GaugeStudyData, GaugeStudyError, GaugeStudyResponse, GetRoundData, GetRoundError, GetRoundResponse, HealthData, HealthError, HealthResponse, LeagueData, LeagueError, LeagueResponse, LedgerData, LedgerError, LedgerResponse, LineFleetData, LineFleetError, LineFleetResponse, LoopStepData, LoopStepError, LoopStepResponse, LoopTrialData, LoopTrialError, LoopTrialResponse, LoopTruthData, LoopTruthError, LoopTruthResponse, MeasureLessData, MeasureLessError, MeasureLessResponse, MeData, MeError, MeResponse, MethodsData, MethodsError, MethodsResponse, ModelData, ModelError, ModelResponse, NeighboursData, NeighboursError, NeighboursResponse, OneEventData, OneEventError, OneEventResponse, OneRecordData, OneRecordError, OneRecordResponse, OnsetsData, OnsetsError, OnsetsResponse, OverviewData, OverviewError, OverviewResponse, PartDetailData, PartDetailError, PartDetailResponse, PartsData, PartsError, PartsResponse, PeriodShiftsData, PeriodShiftsError, PeriodShiftsResponse, PlanExperimentData, PlanExperimentError, PlanExperimentResponse, PlantedFaultData, PlantedFaultError, PlantedFaultResponse, PowerData, PowerError, PowerResponse, PreviewData, PreviewError, PreviewResponse, ProcessCapabilityData, ProcessCapabilityError, ProcessCapabilityResponse, ProcessLandscapeData, ProcessLandscapeError, ProcessLandscapeResponse, PublishEditionData, PublishEditionError, PublishEditionResponse, RangesData, RangesError, RangesResponse, ReadyData, ReadyError, ReadyResponse, ReceiveData, ReceiveError, ReceiveResponse, RecordHistoryData, RecordHistoryError, RecordHistoryResponse, RecordsData, RecordsError, RecordsResponse, RemoveDatasetData, RemoveDatasetError, RemoveDatasetResponse, RemoveRecordData, RemoveRecordError, RemoveRecordResponse, ReplayData, ReplayError, ReplayMomentData, ReplayMomentError, ReplayMomentResponse, ReplayResponse, ReplayRuleData, ReplayRuleError, ReplayRuleResponse, ReproduceData, ReproduceError, ReproduceResponse, ReproductionsData, ReproductionsError, ReproductionsResponse, RevealData, RevealError, RevealResponse, RoundResultData, RoundResultError, RoundResultResponse, SaveScenarioData, SaveScenarioError, SaveScenarioResponse, ScenariosData, ScenariosError, ScenariosResponse, ScoreData, ScoreError, ScoreResponse2, SealForecastData, SealForecastError, SealForecastResponse, SettleData, SettleError, SettleResponse, SignalDetailData, SignalDetailError, SignalDetailResponse, SignalFamiliesData, SignalFamiliesError, SignalFamiliesResponse, SignalOnsetsData, SignalOnsetsError, SignalOnsetsResponse, SignalsData, SignalsError, SignalsResponse, SignInData, SignInError, SignInResponse, SignOutData, SignOutError, SignOutResponse, SimilarEventsData, SimilarEventsError, SimilarEventsResponse, SimulatePolicyData, SimulatePolicyError, SimulatePolicyResponse, SpendTestData, SpendTestError, SpendTestResponse, StartFactoryData, StartFactoryError, StartFactoryResponse, StartProgressData, StartProgressError, StartProgressResponse, StartRoundData, StartRoundError, StartRoundResponse, UncertaintyData, UncertaintyError, UncertaintyResponse, WholeProcessData, WholeProcessError, WholeProcessResponse, WorkAgainData, WorkAgainError, WorkAgainResponse, WriteRecordData, WriteRecordError, WriteRecordResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -602,6 +602,25 @@ export const measureLessOptions = (options?: Options<MeasureLessData>) => queryO
     queryKey: measureLessQueryKey(options)
 });
 
+/**
+ * Causal Readiness
+ *
+ * What would be needed to support a suspected cause, if the diagram drawn is right.
+ */
+export const causalReadinessMutation = (options?: Partial<Options<CausalReadinessData>>): UseMutationOptions<CausalReadinessResponse, CausalReadinessError, Options<CausalReadinessData>> => {
+    const mutationOptions: UseMutationOptions<CausalReadinessResponse, CausalReadinessError, Options<CausalReadinessData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await causalReadiness({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
 export const methodsQueryKey = (options?: Options<MethodsData>) => createQueryKey('methods', options);
 
 /**
@@ -642,6 +661,316 @@ export const examineMethodMutation = (options?: Partial<Options<ExamineMethodDat
     };
     return mutationOptions;
 };
+
+export const factoryRunsQueryKey = (options?: Options<FactoryRunsData>) => createQueryKey('factoryRuns', options);
+
+/**
+ * Factory Runs
+ *
+ * Runs and rounds, newest first. The truth is not included.
+ */
+export const factoryRunsOptions = (options?: Options<FactoryRunsData>) => queryOptions<FactoryRunsResponse, FactoryRunsError, FactoryRunsResponse, ReturnType<typeof factoryRunsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await factoryRuns({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: factoryRunsQueryKey(options)
+});
+
+/**
+ * Start Factory
+ *
+ * Run the virtual factory with the faults chosen, and monitor it like any other table.
+ */
+export const startFactoryMutation = (options?: Partial<Options<StartFactoryData>>): UseMutationOptions<StartFactoryResponse, StartFactoryError, Options<StartFactoryData>> => {
+    const mutationOptions: UseMutationOptions<StartFactoryResponse, StartFactoryError, Options<StartFactoryData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await startFactory({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Reveal
+ *
+ * What was really wrong. Once seen, it stays marked as seen.
+ */
+export const revealMutation = (options?: Partial<Options<RevealData>>): UseMutationOptions<RevealResponse, RevealError, Options<RevealData>> => {
+    const mutationOptions: UseMutationOptions<RevealResponse, RevealError, Options<RevealData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await reveal({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Start Round
+ *
+ * A simulated process with one hidden fault, and a budget of tests to find it.
+ */
+export const startRoundMutation = (options?: Partial<Options<StartRoundData>>): UseMutationOptions<StartRoundResponse, StartRoundError, Options<StartRoundData>> => {
+    const mutationOptions: UseMutationOptions<StartRoundResponse, StartRoundError, Options<StartRoundData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await startRound({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getRoundQueryKey = (options: Options<GetRoundData>) => createQueryKey('getRound', options);
+
+/**
+ * Get Round
+ *
+ * A round, with the tests spent so far.
+ */
+export const getRoundOptions = (options: Options<GetRoundData>) => queryOptions<GetRoundResponse, GetRoundError, GetRoundResponse, ReturnType<typeof getRoundQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getRound({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getRoundQueryKey(options)
+});
+
+/**
+ * Spend Test
+ *
+ * Spend one test. Refused once the budget is spent or the round is over.
+ */
+export const spendTestMutation = (options?: Partial<Options<SpendTestData>>): UseMutationOptions<SpendTestResponse, SpendTestError, Options<SpendTestData>> => {
+    const mutationOptions: UseMutationOptions<SpendTestResponse, SpendTestError, Options<SpendTestData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await spendTest({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const roundResultQueryKey = (options: Options<RoundResultData>) => createQueryKey('roundResult', options);
+
+/**
+ * Round Result
+ *
+ * The score and the truth of a round that has been answered.
+ */
+export const roundResultOptions = (options: Options<RoundResultData>) => queryOptions<RoundResultResponse, RoundResultError, RoundResultResponse, ReturnType<typeof roundResultQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await roundResult({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: roundResultQueryKey(options)
+});
+
+/**
+ * Answer Round
+ *
+ * Give an answer, once, and see the truth and the score.
+ */
+export const answerRoundMutation = (options?: Partial<Options<AnswerRoundData>>): UseMutationOptions<AnswerRoundResponse, AnswerRoundError, Options<AnswerRoundData>> => {
+    const mutationOptions: UseMutationOptions<AnswerRoundResponse, AnswerRoundError, Options<AnswerRoundData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await answerRound({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Loop Step
+ *
+ * What is believed, three trials worth running next, and whether to stop.
+ */
+export const loopStepMutation = (options?: Partial<Options<LoopStepData>>): UseMutationOptions<LoopStepResponse, LoopStepError, Options<LoopStepData>> => {
+    const mutationOptions: UseMutationOptions<LoopStepResponse, LoopStepError, Options<LoopStepData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await loopStep({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Loop Trial
+ *
+ * Run one trial on the simulated process. Synthetic: no real setting is ever touched.
+ */
+export const loopTrialMutation = (options?: Partial<Options<LoopTrialData>>): UseMutationOptions<LoopTrialResponse, LoopTrialError, Options<LoopTrialData>> => {
+    const mutationOptions: UseMutationOptions<LoopTrialResponse, LoopTrialError, Options<LoopTrialData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await loopTrial({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const loopTruthQueryKey = (options: Options<LoopTruthData>) => createQueryKey('loopTruth', options);
+
+/**
+ * Loop Truth
+ *
+ * The hidden effects from low to high, main effects only, to compare at the end.
+ */
+export const loopTruthOptions = (options: Options<LoopTruthData>) => queryOptions<LoopTruthResponse, LoopTruthError, LoopTruthResponse, ReturnType<typeof loopTruthQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await loopTruth({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: loopTruthQueryKey(options)
+});
+
+export const forecastsQueryKey = (options?: Options<ForecastsData>) => createQueryKey('forecasts', options);
+
+/**
+ * Forecasts
+ *
+ * Sealed forecasts in order, whether the chain is intact, and the evidence so far.
+ */
+export const forecastsOptions = (options?: Options<ForecastsData>) => queryOptions<ForecastsResponse, ForecastsError, ForecastsResponse, ReturnType<typeof forecastsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await forecasts({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: forecastsQueryKey(options)
+});
+
+/**
+ * Seal Forecast
+ *
+ * Seal a forecast before its outcome exists. It can never be changed.
+ */
+export const sealForecastMutation = (options?: Partial<Options<SealForecastData>>): UseMutationOptions<SealForecastResponse, SealForecastError, Options<SealForecastData>> => {
+    const mutationOptions: UseMutationOptions<SealForecastResponse, SealForecastError, Options<SealForecastData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await sealForecast({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Settle
+ *
+ * Record what happened, once.
+ */
+export const settleMutation = (options?: Partial<Options<SettleData>>): UseMutationOptions<SettleResponse, SettleError, Options<SettleData>> => {
+    const mutationOptions: UseMutationOptions<SettleResponse, SettleError, Options<SettleData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await settle({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Ask Route
+ *
+ * Answer a question with the product's own results, each with its source.
+ */
+export const askRouteMutation = (options?: Partial<Options<AskRouteData>>): UseMutationOptions<AskRouteResponse, AskRouteError, Options<AskRouteData>> => {
+    const mutationOptions: UseMutationOptions<AskRouteResponse, AskRouteError, Options<AskRouteData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await askRoute({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const dossierQueryKey = (options: Options<DossierData>) => createQueryKey('dossier', options);
+
+/**
+ * Dossier
+ *
+ * Everything known about one model or monitor, with what is missing first.
+ */
+export const dossierOptions = (options: Options<DossierData>) => queryOptions<DossierResponse, DossierError, DossierResponse, ReturnType<typeof dossierQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await dossier({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: dossierQueryKey(options)
+});
 
 export const healthQueryKey = (options?: Options<HealthData>) => createQueryKey('health', options);
 
@@ -1222,6 +1551,58 @@ export const signalFamiliesOptions = (options?: Options<SignalFamiliesData>) => 
     },
     queryKey: signalFamiliesQueryKey(options)
 });
+
+export const processLandscapeQueryKey = (options?: Options<ProcessLandscapeData>) => createQueryKey('processLandscape', options);
+
+/**
+ * Process Landscape
+ *
+ * The whole record as one surface, or the same picture with the parts shuffled.
+ */
+export const processLandscapeOptions = (options?: Options<ProcessLandscapeData>) => queryOptions<ProcessLandscapeResponse, ProcessLandscapeError, ProcessLandscapeResponse, ReturnType<typeof processLandscapeQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await processLandscape({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: processLandscapeQueryKey(options)
+});
+
+export const processLandscapeInfiniteQueryKey = (options?: Options<ProcessLandscapeData>): QueryKey<Options<ProcessLandscapeData>> => createQueryKey('processLandscape', options, true);
+
+/**
+ * Process Landscape
+ *
+ * The whole record as one surface, or the same picture with the parts shuffled.
+ */
+export const processLandscapeInfiniteOptions = (options?: Options<ProcessLandscapeData>) => {
+    const opts = infiniteQueryOptions<ProcessLandscapeResponse, ProcessLandscapeError, InfiniteData<ProcessLandscapeResponse>, QueryKey<Options<ProcessLandscapeData>>, number | Pick<QueryKey<Options<ProcessLandscapeData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<ProcessLandscapeData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    start: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await processLandscape({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: processLandscapeInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
+};
 
 export const capacityQueryKey = (options: Options<CapacityData>) => createQueryKey('capacity', options);
 
