@@ -329,7 +329,7 @@ function Scenarios({
                   "Inspection",
                   "Found",
                   "Escaped",
-                  "",
+                  "Actions",
                 ]}
                 rows={saved.map((scenario) => {
                   const a = scenario.assumptions;
