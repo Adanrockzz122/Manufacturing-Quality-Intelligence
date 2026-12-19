@@ -43,7 +43,7 @@ export function Drift() {
       ) : map.isSuccess && drift.isSuccess && families.isSuccess ? (
         <Loaded map={map.data} periods={drift.data.periods} families={families.data.families} />
       ) : (
-        <Loading label="Loading the drift map" height={600} />
+        <Loading label="Loading the drift map" height={[1040, 1160]} />
       )}
     </>
   );

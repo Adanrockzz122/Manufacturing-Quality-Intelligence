@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useId, useState } from "react";
+import { useState } from "react";
 
 import type { Record as Saved } from "../../api/client";
 import {
@@ -16,6 +16,11 @@ import { PageHeader, Section } from "../../ui/page";
 import { problemIn, Result } from "../../ui/Result";
 import { Empty } from "../../ui/states";
 import { addressOf, nameOf, whenOf } from "./about";
+import { Problem } from "../../ui/Problem";
+import { Link } from "@tanstack/react-router";
+import { TextArea, TextField } from "../../ui/field";
+import { tell } from "../../ui/notice";
+import { Remove } from "../../ui/Remove";
 
 /** Writes, changes and removes records, and refreshes every list that could show them. */
 export function useRecords() {
@@ -82,7 +87,6 @@ export function Notes({ about }: { about: string }) {
 }
 
 function NoteForm({ about, onDone }: { about: string; onDone: () => void }) {
-  const id = useId();
   const { write, problem } = useRecords();
   const [title, setTitle] = useState("");
   const [text, setText] = useState("");
@@ -94,48 +98,44 @@ function NoteForm({ about, onDone }: { about: string; onDone: () => void }) {
         if (!title.trim()) return;
         write.mutate(
           { body: { title: title.trim(), about, status: "open", content: { kind: "note", text } } },
-          { onSuccess: onDone },
+          {
+            onSuccess: () => {
+              tell("Note saved");
+              onDone();
+            },
+          },
         );
       }}
     >
-      <div>
-        <label htmlFor={`${id}-title`} className="mb-1 block text-xs text-muted">
-          In a few words
-        </label>
-        <input
-          id={`${id}-title`}
-          value={title}
-          maxLength={300}
-          autoFocus
-          onChange={(event) => {
-            setTitle(event.target.value);
-          }}
-          className="h-8 w-full rounded-sm border border-control bg-surface px-2 text-sm"
-        />
-      </div>
-      <div>
-        <label htmlFor={`${id}-text`} className="mb-1 block text-xs text-muted">
-          More, if needed
-        </label>
-        <textarea
-          id={`${id}-text`}
-          value={text}
-          rows={3}
-          maxLength={4000}
-          onChange={(event) => {
-            setText(event.target.value);
-          }}
-          className="w-full rounded-sm border border-control bg-surface px-2 py-1 text-sm"
-        />
-      </div>
-      <p role="alert" className="text-sm font-medium">
-        {problem}
-      </p>
-      <div className="flex gap-2">
-        <Button type="submit" look="primary" disabled={!title.trim() || write.isPending}>
+      <TextField
+        label="In a few words"
+        className="w-full"
+        maxLength={300}
+        autoFocus
+        value={title}
+        onChange={setTitle}
+      />
+      <TextArea
+        label="More, if needed"
+        className="w-full"
+        rows={3}
+        maxLength={4000}
+        value={text}
+        onChange={setText}
+      />
+      <Problem className="">{problem}</Problem>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          type="submit"
+          look="primary"
+          busy={write.isPending}
+          needs={!title.trim() && "Write a few words first."}
+        >
           Save note
         </Button>
-        <Button onClick={onDone}>Cancel</Button>
+        <Button look="plain" onClick={onDone}>
+          Cancel
+        </Button>
       </div>
     </form>
   );
@@ -143,12 +143,9 @@ function NoteForm({ about, onDone }: { about: string; onDone: () => void }) {
 
 function NoteList({ notes, showAbout = false }: { notes: readonly Saved[]; showAbout?: boolean }) {
   const { change, remove, problem } = useRecords();
-  const [removing, setRemoving] = useState<number | null>(null);
   return (
     <>
-      <p role="alert" className="text-sm font-medium">
-        {problem}
-      </p>
+      <Problem className="">{problem}</Problem>
       <ul className="mt-3 max-w-3xl">
         {notes.map((note) => (
           <li key={note.id} className="border-t border-line py-3">
@@ -179,35 +176,22 @@ function NoteList({ notes, showAbout = false }: { notes: readonly Saved[]; showA
               >
                 {note.status === "open" ? "Settle" : "Reopen"}
               </Button>
-              {removing === note.id ? (
-                <>
-                  <span>Remove it?</span>
-                  <Button
-                    onClick={() => {
-                      remove.mutate({ path: { record_id: note.id } });
-                      setRemoving(null);
-                    }}
-                  >
-                    Remove
-                  </Button>
-                  <Button
-                    onClick={() => {
-                      setRemoving(null);
-                    }}
-                  >
-                    Keep
-                  </Button>
-                </>
-              ) : (
-                <Button
-                  aria-label={`Remove: ${note.title}`}
-                  onClick={() => {
-                    setRemoving(note.id);
-                  }}
-                >
-                  Remove
-                </Button>
-              )}
+              <Remove
+                what={`“${note.title}”`}
+                busy={remove.isPending && remove.variables.path.record_id === note.id}
+                onConfirm={() => {
+                  remove.mutate(
+                    { path: { record_id: note.id } },
+                    {
+                      onSuccess: () => {
+                        tell("Note deleted");
+                      },
+                    },
+                  );
+                }}
+              >
+                The note leaves every list. Settle it instead to keep it for the next person.
+              </Remove>
             </div>
           </li>
         ))}
@@ -236,15 +220,29 @@ export function AllNotes() {
           ]}
         />
         <div className="mt-4">
-          <Result query={query} what="the notes" height={300}>
+          <Result query={query} what="the notes" height={[75, 95]}>
             {(notes) =>
               notes.length === 0 ? (
                 <Empty title={status === "open" ? "Nothing is open" : "Nothing is settled yet"}>
-                  Open a signal, a part or an event to write about it.
+                  A note is written on the page of what it is about. Open a{" "}
+                  <Link to="/signals" className={LINK}>
+                    signal
+                  </Link>
+                  , a{" "}
+                  <Link to="/parts" className={LINK}>
+                    part
+                  </Link>{" "}
+                  or a{" "}
+                  <Link to="/changes" className={LINK}>
+                    date that stands out
+                  </Link>
+                  , and choose &ldquo;Write a note&rdquo;.
                 </Empty>
               ) : (
                 <>
-                  <p className="text-sm text-muted">{count(notes.length)} notes</p>
+                  <p className="text-sm text-muted">
+                    {count(notes.length)} {notes.length === 1 ? "note" : "notes"}
+                  </p>
                   <NoteList notes={notes} showAbout />
                 </>
               )

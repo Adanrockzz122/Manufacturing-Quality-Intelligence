@@ -107,7 +107,7 @@ export function ControlCharts() {
           />
         </div>
         <p className="mb-6 max-w-prose text-sm text-muted">{MEANING[search.kind]}</p>
-        <Result query={chart} what="the chart" height={460}>
+        <Result query={chart} what="the chart" height={[645, 915]}>
           {(data) => <Loaded chart={data} />}
         </Result>
       </Section>
@@ -286,7 +286,7 @@ function Budget({
         format={(next) => String(DAILY[next] ?? 1)}
       />
       <div className="mt-5">
-        <Result query={query} what="the budget" height={300}>
+        <Result query={query} what="the budget" height={[170, 415]}>
           {(budget) => <BudgetTable budget={budget} />}
         </Result>
       </div>

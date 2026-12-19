@@ -15,11 +15,14 @@ import { count, day, periodName } from "../../lib/format";
 import { Button } from "../../ui/Button";
 import { SelectField } from "../../ui/filters";
 import { LINK } from "../../ui/link";
-import { PageHeader, Section } from "../../ui/page";
+import { BackLink, PageHeader, Section } from "../../ui/page";
 import { problemIn, Result } from "../../ui/Result";
 import { SimpleTable } from "../../ui/SimpleTable";
 import { Empty } from "../../ui/states";
 import { whenOf } from "./about";
+import { Problem } from "../../ui/Problem";
+import { tell } from "../../ui/notice";
+import { PrintButton } from "../../ui/PrintButton";
 
 type Key = EditionRequest["sections"][number];
 const SECTIONS: readonly { key: Key; label: string }[] = [
@@ -39,6 +42,7 @@ export function Reports() {
   const publish = useMutation({
     ...publishEditionMutation(),
     onSuccess: async (saved) => {
+      tell("Edition made");
       await queries.invalidateQueries({
         queryKey: recordsQueryKey({ query: { kind: "edition" } }),
       });
@@ -93,7 +97,8 @@ export function Reports() {
         <Button
           className="mt-5"
           look="primary"
-          disabled={publish.isPending || periods.length === 0}
+          busy={publish.isPending}
+          disabled={periods.length === 0}
           onClick={() => {
             publish.mutate({
               body: { period: Number(period ?? latest), sections: [...chosen] },
@@ -102,15 +107,16 @@ export function Reports() {
         >
           Make this edition
         </Button>
-        <p role="alert" className="mt-2 text-sm font-medium">
-          {publish.isError && problemIn(publish.error)}
-        </p>
+        <Problem>{publish.isError && problemIn(publish.error)}</Problem>
       </Section>
       <Section title="Editions">
-        <Result query={editions} what="the editions" height={200}>
+        <Result query={editions} what="the editions" height={[75, 75]}>
           {(rows) =>
             rows.length === 0 ? (
-              <Empty title="No edition yet">They are kept in this product and sent nowhere.</Empty>
+              <Empty title="No edition yet">
+                Choose a period above and make the first. Editions are kept in this product and sent
+                nowhere.
+              </Empty>
             ) : (
               <SimpleTable
                 head={["Report", "Made", "What differed"]}
@@ -139,24 +145,14 @@ export function Reports() {
 
 const route = getRouteApi("/reports/$edition");
 
+const BACK = <BackLink to="/reports">Back to the reports</BackLink>;
+
 export function EditionPage() {
   const { edition } = route.useParams();
   const query = useQuery(oneRecordOptions({ path: { record_id: edition } }));
   return (
     <>
-      <p className="mb-6 flex items-center gap-4 text-sm print:hidden">
-        <Link to="/reports" className={LINK}>
-          Back to the reports
-        </Link>
-        <Button
-          look="primary"
-          onClick={() => {
-            window.print();
-          }}
-        >
-          Print
-        </Button>
-      </p>
+      {!query.data && <p className="mb-6">{BACK}</p>}
       <Result query={query} what="the edition" height={700}>
         {(row) =>
           row.content.kind === "edition" ? (
@@ -174,7 +170,9 @@ function Sheet({ title, made, edition }: { title: string; made: string; edition:
   const { credit } = useEvidence();
   return (
     <article className="max-w-3xl">
-      <PageHeader title={title}>{made}</PageHeader>
+      <PageHeader title={title} back={BACK} actions={<PrintButton />}>
+        {made}
+      </PageHeader>
       <section className="mb-6 border-l-2 border-ink pl-4">
         <h2 className="text-md font-semibold">What differs from the edition before</h2>
         <ul className="mt-2 space-y-1 text-sm">

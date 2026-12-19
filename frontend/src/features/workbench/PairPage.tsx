@@ -55,7 +55,7 @@ export function PairPage() {
           />
         </div>
       </Section>
-      <Result query={query} what="the comparison" height={600}>
+      <Result query={query} what="the comparison" height={[875, 1095]}>
         {(pair) => <Loaded key={`${pair.first}-${pair.second ?? ""}`} pair={pair} />}
       </Result>
       <Alike search={search} set={set} />
@@ -166,7 +166,7 @@ function Alike({
           }}
         />
       </div>
-      <Result query={query} what="similar parts" height={260}>
+      <Result query={query} what="similar parts" height={[290, 310]}>
         {(found) => (
           <>
             <SimpleTable

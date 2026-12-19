@@ -3,7 +3,11 @@ import { getRouteApi, Link, useLocation } from "@tanstack/react-router";
 import { useEffect, useEffectEvent, useMemo, useState, type ReactNode } from "react";
 
 import type { PartDetail } from "../../api/client";
-import { partDetailOptions, partsOptions } from "../../api/client/@tanstack/react-query.gen";
+import {
+  declineOptions,
+  partDetailOptions,
+  partsOptions,
+} from "../../api/client/@tanstack/react-query.gen";
 import { Chart } from "../../charts/Chart";
 import { count, fixed, moment, percent, periodName, reading, signed } from "../../lib/format";
 import type { Steps } from "../../strip/layout";
@@ -13,13 +17,14 @@ import { ChoiceField } from "../../ui/filters";
 import { HoldoutResult } from "../../ui/HoldoutResult";
 import { Experimental, Term } from "../../ui/labels";
 import { LINK } from "../../ui/link";
-import { PageHeader, Section } from "../../ui/page";
+import { BackLink, PageHeader, Section } from "../../ui/page";
 import { Result } from "../../ui/Result";
 import { SimpleTable } from "../../ui/SimpleTable";
 import { Empty } from "../../ui/states";
 import { Notes } from "../records/Notes";
 import { describeSpread } from "../words";
 import { reasonsOption } from "./options";
+import { goingBack } from "../../app/places";
 
 const queueRoute = getRouteApi("/queue/$partId");
 const partsRoute = getRouteApi("/parts/$partId");
@@ -51,11 +56,14 @@ export function QueuePart() {
             resetScroll: false,
           }),
       }}
-      back={() => void navigate({ to: "/queue", search })}
+      back={() => {
+        goingBack();
+        void navigate({ to: "/queue", search });
+      }}
     >
-      <Link to="/queue" search={search} className={LINK}>
+      <BackLink to="/queue" search={search}>
         Back to the queue
-      </Link>
+      </BackLink>
     </Part>
   );
 }
@@ -78,11 +86,14 @@ export function AnyPart() {
             resetScroll: false,
           }),
       }}
-      back={() => void navigate({ to: "/parts", search })}
+      back={() => {
+        goingBack();
+        void navigate({ to: "/parts", search });
+      }}
     >
-      <Link to="/parts" search={search} className={LINK}>
+      <BackLink to="/parts" search={search}>
         Back to the parts
-      </Link>
+      </BackLink>
     </Part>
   );
 }
@@ -109,7 +120,14 @@ function Part({
     const listen = (event: KeyboardEvent) => {
       // Escape first closes whatever is open on top of the page.
       if (event.key !== "Escape" || event.defaultPrevented) return;
-      if (document.querySelector("[role=dialog], [role=listbox], [role=tooltip], [role=menu]"))
+      // Nor does it throw away a note that is being written.
+      if (event.target instanceof HTMLElement && event.target.closest("input, textarea, select"))
+        return;
+      if (
+        document.querySelector(
+          "[role=dialog], [role=alertdialog], [role=listbox], [role=tooltip], [role=menu]",
+        )
+      )
         return;
       leave();
     };
@@ -121,13 +139,12 @@ function Part({
 
   return (
     <>
-      <p className="mb-4 text-sm">{children}</p>
-      <PageHeader title={`Part ${partId}`}>
+      <PageHeader title={`Part ${partId}`} back={children}>
         {query.data
           ? `Tested ${moment(query.data.tested_at)}, ${query.data.tested_at.slice(0, 4)}.`
           : "How unusual was it, and how did the model score it?"}
       </PageHeader>
-      <Result query={query} what={`part ${partId}`} height={900}>
+      <Result query={query} what={`part ${partId}`} height={[1650, 2370]}>
         {(part) => <Loaded key={part.part_id} part={part} view={view} />}
       </Result>
     </>
@@ -298,6 +315,9 @@ function Fingerprint({ part, view }: { part: PartDetail; view: View }) {
 function Score({ part, score }: { part: PartDetail; score: NonNullable<PartDetail["score"]> }) {
   const { reasons } = part;
   const ranked = useQuery(partsOptions({ query: { scored_by: score.scored_by, limit: 1 } }));
+  const declined = useQuery(declineOptions()).data?.parts.some(
+    (p) => p.part === part.part_id && p.declined,
+  );
   const option = useMemo(() => reasonsOption(reasons), [reasons]);
   const raised = reasons.filter((r) => r.contribution > 0);
   const lowered = reasons.filter((r) => r.contribution < 0);
@@ -322,6 +342,13 @@ function Score({ part, score }: { part: PartDetail; score: NonNullable<PartDetai
             </dd>
           </div>
         </dl>
+        {declined && (
+          <p className="max-w-prose border-l-2 border-ink pl-4 text-sm">
+            <strong className="font-semibold">The queue gives this part no score.</strong> It is
+            unlike every part the model learned from, so the figure above has no basis. It is shown
+            here only to explain what the model did.
+          </p>
+        )}
         <p className="max-w-prose text-sm">
           Of the ten signals that counted most,{" "}
           {raised.length > 0 ? `${names(raised)} raised the score` : "none raised the score"}

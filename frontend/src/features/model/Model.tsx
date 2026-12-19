@@ -29,7 +29,7 @@ export function Model() {
       <PageHeader title="Model" badge={<Experimental />}>
         {query.data ? verdict(query.data.evidence) : "Can I trust this model, and is it drifting?"}
       </PageHeader>
-      <Result query={query} what="the model" height={1200}>
+      <Result query={query} what="the model" height={[2070, 3150]}>
         {(model) => <Loaded model={model} />}
       </Result>
     </>

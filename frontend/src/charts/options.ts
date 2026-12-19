@@ -7,6 +7,13 @@ import { animate, type Colours } from "./Chart";
 
 const GRID = { left: 4, right: 12, top: 16, bottom: 4, containLabel: true };
 
+/** The end of the chart where a label on the average has more room above or below the rates. */
+function quieterEnd(periods: readonly PeriodRate[], average: number) {
+  const room = (p: PeriodRate | undefined) =>
+    p ? Math.max(0, p.low - average, average - p.high) : 0;
+  return room(periods[0]) > room(periods.at(-1)) ? "insideStartTop" : "insideEndTop";
+}
+
 /** Colour means "changed", so a plain rate is drawn in ink and its uncertainty in grey. */
 export function rateOption(periods: readonly PeriodRate[], selected = -1) {
   const average =
@@ -67,7 +74,7 @@ export function rateOption(periods: readonly PeriodRate[], selected = -1) {
           symbol: "none",
           lineStyle: { color: colours.muted, type: "dashed" },
           label: {
-            position: "insideEndTop",
+            position: quieterEnd(periods, average),
             formatter: `Average ${percent(average)}`,
             color: colours.muted,
           },

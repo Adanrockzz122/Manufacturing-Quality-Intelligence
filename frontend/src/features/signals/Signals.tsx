@@ -73,7 +73,7 @@ export function Signals() {
           likeness={likeness}
         />
       ) : (
-        <Loading label="Loading signals" height={900} />
+        <Loading label="Loading signals" height={[2400, 3450]} />
       )}
     </>
   );

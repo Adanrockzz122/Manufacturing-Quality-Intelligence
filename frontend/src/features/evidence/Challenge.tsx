@@ -81,7 +81,7 @@ export function Challenge() {
           )}
         </div>
       </Section>
-      <Result query={query} what="the answers" height={600}>
+      <Result query={query} what="the answers" height={[970, 1230]}>
         {(verdict) => <Answers verdict={verdict} signal={signal} waiting={query.isFetching} />}
       </Result>
     </>

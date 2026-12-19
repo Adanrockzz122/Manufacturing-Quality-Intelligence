@@ -3,18 +3,17 @@ import { Dialog } from "radix-ui";
 
 import { Close } from "../ui/icons";
 import { LINK } from "../ui/link";
+import { FOOT } from "./foot";
 
 export function About() {
   return (
     <Dialog.Root>
-      <Dialog.Trigger className="text-left text-sm text-muted hover:text-ink">
-        About the data
-      </Dialog.Trigger>
+      <Dialog.Trigger className={FOOT}>About the data</Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/50" />
+        <Dialog.Overlay className="scrim z-40" />
         <Dialog.Content
           aria-describedby={undefined}
-          className="fixed top-1/2 left-1/2 z-50 max-h-[85vh] w-[min(36rem,calc(100vw-2rem))] -translate-1/2 overflow-auto rounded-md border border-line bg-surface p-6"
+          className="dialog fixed top-1/2 left-1/2 z-50 max-h-[85vh] w-[min(36rem,calc(100vw-2rem))] -translate-1/2 overflow-auto rounded-md border border-line bg-surface p-6 shadow-lg"
         >
           <div className="flex items-start justify-between gap-4">
             <Dialog.Title className="text-lg font-semibold">About the data</Dialog.Title>

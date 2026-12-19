@@ -48,7 +48,7 @@ export function Lesson() {
           Draw {search.draw + 1}
         </span>
       </div>
-      <Result query={query} what="the random numbers" height={900}>
+      <Result query={query} what="the random numbers" height={[1200, 1420]}>
         {(data) => <Loaded data={data} step={search.step} set={set} />}
       </Result>
     </>

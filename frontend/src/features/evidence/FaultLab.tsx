@@ -90,12 +90,12 @@ export function FaultLab() {
             Try again with another draw
           </Button>
         </div>
-        <Result query={planted} what="the planted fault" height={340}>
+        <Result query={planted} what="the planted fault" height={[420, 505]}>
           {(data) => <Planted data={data} />}
         </Result>
       </Section>
       <Section title="Six methods on the same faults">
-        <Result query={league} what="the comparison" height={500}>
+        <Result query={league} what="the comparison" height={[860, 950]}>
           {(data) => <Table league={data} search={search} set={set} />}
         </Result>
       </Section>

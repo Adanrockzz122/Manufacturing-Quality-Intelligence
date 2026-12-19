@@ -17,7 +17,13 @@
   --control: light-dark(#7c8884, #6f7d78);
   --accent: light-dark(#0b5d66, #5cc1c9);
   --accent-soft: light-dark(#e3eeee, #1c3234);
+  --accent-strong: light-dark(#084a52, #7fd0d7);
   --on-accent: light-dark(#ffffff, #101615);
+  /* Behind a dialog. Neither theme's page colour, so the page is clearly set back. */
+  --scrim: light-dark(rgb(16 22 21 / 0.4), rgb(0 0 0 / 0.6));
+
+  /* Every input and button. A finger needs more room than a mouse pointer. */
+  --control-size: 32px;
 
   /* How far from usual. Step 0 is "usual", so it has no hue. */
   --shift-0: light-dark(#b3bcb8, #46524e);
@@ -35,6 +41,22 @@
   color-scheme: dark;
 }
 
+@media (pointer: coarse) {
+  :root {
+    --control-size: 40px;
+  }
+
+  /* Below 16 px, a phone zooms the page when a field is touched. */
+  input:not([type="checkbox"], [type="file"]),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+/* High enough for the rail to keep its foot in view without crowding out the screens. */
+@custom-variant tall (@media (min-height: 800px) and (pointer: fine));
+
 @theme inline {
   --color-*: initial;
   --color-bg: var(--bg);
@@ -45,12 +67,63 @@
   --color-control: var(--control);
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
+  --color-accent-strong: var(--accent-strong);
   --color-on-accent: var(--on-accent);
+  --color-scrim: var(--scrim);
   --color-shift-0: var(--shift-0);
   --color-shift-1: var(--shift-1);
   --color-shift-2: var(--shift-2);
   --color-shift-3: var(--shift-3);
   --color-shift-4: var(--shift-4);
+
+  --spacing-control: var(--control-size);
+
+  /* Motion shows what changed, then gets out of the way: 120 to 200 ms. Only waiting loops. */
+  --ease-settle: cubic-bezier(0.2, 0, 0, 1);
+  --animate-enter: enter 180ms var(--ease-settle);
+  --animate-arrive: appear 160ms ease-out;
+  /* Most answers come sooner than this, and a placeholder that flashes is worse than none. */
+  --animate-wait: appear 200ms ease-out 120ms backwards;
+  --animate-spinner: spin 800ms linear infinite, appear 120ms ease-out 150ms backwards;
+
+  @keyframes enter {
+    from {
+      opacity: 0;
+      translate: 0 4px;
+    }
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes disappear {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes grow {
+    from {
+      opacity: 0;
+      scale: 0.98;
+    }
+  }
+  @keyframes drop {
+    from {
+      opacity: 0;
+      translate: 0 -3px;
+    }
+  }
+  @keyframes slide {
+    from {
+      translate: 100% 0;
+    }
+  }
+  @keyframes slide-away {
+    to {
+      translate: 100% 0;
+    }
+  }
 
   --font-sans: "IBM Plex Sans", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
@@ -89,9 +162,48 @@
     *,
     ::before,
     ::after {
+      animation-delay: 0s !important;
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
+  }
+}
+
+/* How things open and close. Radix keeps a closing element until its animation has ended. */
+@layer components {
+  .scrim {
+    position: fixed;
+    inset: 0;
+    background: var(--scrim);
+    animation: appear 160ms ease-out;
+  }
+  .dialog {
+    animation: grow 180ms var(--ease-settle);
+  }
+  .menu {
+    animation: drop 120ms var(--ease-settle);
+  }
+  .sheet {
+    animation: slide 200ms var(--ease-settle);
+  }
+  .scrim[data-state="closed"],
+  .dialog[data-state="closed"],
+  .menu[data-state="closed"] {
+    animation: disappear 100ms ease-in forwards;
+  }
+  .sheet[data-state="closed"] {
+    animation: slide-away 160ms ease-in forwards;
+  }
+
+  /* A table that goes on fades at the edge where it does. */
+  .more-right {
+    mask-image: linear-gradient(to left, transparent, black 2rem);
+  }
+  .more-left {
+    mask-image: linear-gradient(to right, transparent, black 2rem);
+  }
+  .more-left.more-right {
+    mask-image: linear-gradient(to right, transparent, black 2rem calc(100% - 2rem), transparent);
   }
 }

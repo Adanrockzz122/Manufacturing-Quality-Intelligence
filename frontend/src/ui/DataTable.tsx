@@ -114,7 +114,7 @@ export function DataTable<T extends RowData>({
                       <button
                         type="button"
                         onClick={header.column.getToggleSortingHandler()}
-                        className={`flex w-full items-center gap-1 ${numeric.has(header.column.id) ? "flex-row-reverse" : ""} ${direction ? "" : "text-muted hover:text-ink"}`}
+                        className={`flex h-full w-full items-center gap-1 transition-colors duration-150 ${numeric.has(header.column.id) ? "flex-row-reverse" : ""} ${direction ? "" : "text-muted hover:text-ink"}`}
                       >
                         <table.FlexRender header={header} />
                         <span className={direction ? "" : "invisible"}>
@@ -132,7 +132,7 @@ export function DataTable<T extends RowData>({
               <tr
                 key={row.id}
                 aria-current={row.id === selected ? "true" : undefined}
-                className="border-b border-line last:border-0 hover:bg-surface aria-[current=true]:bg-accent-soft"
+                className="border-b border-line transition-colors duration-100 last:border-0 hover:bg-surface aria-[current=true]:bg-accent-soft aria-[current=true]:shadow-[inset_3px_0_var(--accent)]"
               >
                 {row.getAllCells().map((item) => (
                   <td
@@ -158,7 +158,7 @@ export function DataTable<T extends RowData>({
           </div>
         )}
       </div>
-      <div className="mt-2 flex justify-end">
+      <div className="mt-1 flex justify-end">
         <SaveMenu
           title={caption}
           summary={`${count(rows.length)} rows`}

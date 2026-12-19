@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
-import { useId, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 import {
   simulatePolicy,
@@ -35,12 +35,15 @@ import {
   searchFrom,
   searchFromPolicy,
   type Entries,
-  type Key,
   type PolicySearch,
 } from "./policy";
 import { CompareScenarios } from "./CompareScenarios";
 import { Explore } from "./Explore";
 import { savingAt } from "./saving";
+import { TextField } from "../../ui/field";
+import { tell } from "../../ui/notice";
+import { Problem } from "../../ui/Problem";
+import { Remove } from "../../ui/Remove";
 
 const route = getRouteApi("/simulator");
 const MAX_COMPARED = 4;
@@ -71,10 +74,10 @@ export function Simulator() {
         What would an inspection policy need to achieve to pay off? Every amount is yours: SECOM
         holds no costs, so none are suggested.
       </PageHeader>
-      <Result query={model} what="the model's result" height={140}>
+      <Result query={model} what="the model's result" height={[98, 158]}>
         {(data) => <HoldoutResult caution={data.caution} />}
       </Result>
-      <div className="mt-10 grid *:min-w-0 gap-x-12 lg:grid-cols-[20rem_minmax(0,1fr)]">
+      <div className="grid *:min-w-0 gap-x-12 lg:grid-cols-[20rem_minmax(0,1fr)]">
         <Section title="Your assumptions">
           <Form entries={entries} onChange={change} />
         </Section>
@@ -88,66 +91,47 @@ export function Simulator() {
           )}
         </Section>
       </div>
-      {policy && <Explore policy={policy} />}
       <Scenarios
         policy={policy}
         onLoad={(saved) => {
           change(entriesFrom(searchFromPolicy(saved)));
         }}
       />
+      {policy && <Explore policy={policy} />}
     </>
   );
 }
 
 function Form({ entries, onChange }: { entries: Entries; onChange: (entries: Entries) => void }) {
-  const id = useId();
-  // Nothing is called wrong until it has been touched.
-  const [touched, setTouched] = useState<ReadonlySet<Key>>(new Set());
+  const [round, setRound] = useState(0);
   return (
     <form
       className="space-y-4"
       onSubmit={(event) => {
         event.preventDefault();
-        setTouched(new Set(FIELDS.map((f) => f.key)));
       }}
     >
-      {FIELDS.map(({ key, label, hint }) => {
-        const problem = touched.has(key) ? problemWith(key, entries[key]) : undefined;
-        return (
-          <div key={key}>
-            <label htmlFor={`${id}-${key}`} className="mb-1 block text-sm">
-              {label}
-            </label>
-            <div className="flex items-center gap-2">
-              <input
-                id={`${id}-${key}`}
-                inputMode="decimal"
-                autoComplete="off"
-                value={entries[key]}
-                aria-invalid={problem !== undefined}
-                aria-describedby={problem ? `${id}-${key}-problem` : undefined}
-                onChange={(event) => {
-                  onChange({ ...entries, [key]: event.target.value });
-                }}
-                onBlur={() => {
-                  setTouched(new Set([...touched, key]));
-                }}
-                className="h-8 w-36 rounded-sm border border-control bg-surface px-2 text-right tabular-nums aria-invalid:border-2 aria-invalid:border-ink"
-              />
-              {hint && <span className="text-sm text-muted">{hint}</span>}
-            </div>
-            {problem && (
-              <p id={`${id}-${key}-problem`} className="mt-1 text-sm font-medium">
-                {problem}
-              </p>
-            )}
-          </div>
-        );
-      })}
+      {FIELDS.map(({ key, label, hint }) => (
+        <TextField
+          // The fields start afresh, so that nothing is called wrong before it was touched.
+          key={`${key}-${round}`}
+          label={label}
+          unit={hint}
+          className="w-full"
+          narrow
+          inputMode="decimal"
+          numeric
+          value={entries[key]}
+          problem={problemWith(key, entries[key])}
+          onChange={(text) => {
+            onChange({ ...entries, [key]: text });
+          }}
+        />
+      ))}
       <div className="flex flex-wrap gap-3 pt-2">
         <Button
           onClick={() => {
-            setTouched(new Set());
+            setRound(round + 1);
             onChange(entriesFrom(EXAMPLE));
           }}
         >
@@ -155,7 +139,7 @@ function Form({ entries, onChange }: { entries: Entries; onChange: (entries: Ent
         </Button>
         <Button
           onClick={() => {
-            setTouched(new Set());
+            setRound(round + 1);
             onChange(entriesFrom({}));
           }}
         >
@@ -179,7 +163,7 @@ function Outcome({ policy }: { policy: SimulationRequest }) {
     placeholderData: keepPreviousData,
   });
   return (
-    <Result query={query} what="the simulation" height={480}>
+    <Result query={query} what="the simulation" height={[570, 710]}>
       {(result) => <Figures result={result} />}
     </Result>
   );
@@ -249,69 +233,51 @@ function Scenarios({
   policy: SimulationRequest | undefined;
   onLoad: (policy: SimulationRequest) => void;
 }) {
-  const id = useId();
   const queries = useQueryClient();
   const scenarios = useQuery(scenariosOptions());
   const [name, setName] = useState("");
-  const [deleting, setDeleting] = useState<number | null>(null);
   const [compared, setCompared] = useState<readonly number[]>([]);
   const refresh = () => queries.invalidateQueries({ queryKey: scenariosQueryKey() });
   const save = useMutation({
     ...saveScenarioMutation(),
     onSuccess: async () => {
       setName("");
+      tell("Scenario saved");
       await refresh();
     },
   });
   const remove = useMutation({
     ...deleteScenarioMutation(),
     onSuccess: async () => {
-      setDeleting(null);
+      tell("Scenario deleted");
       await refresh();
     },
   });
   const ready = policy !== undefined && name.trim() !== "";
 
-  const actions = (scenario: ScenarioResponse) =>
-    deleting === scenario.id ? (
-      <span className="flex items-center gap-2">
-        Delete it for good?
-        <Button
-          disabled={remove.isPending}
-          onClick={() => {
-            remove.mutate({ path: { scenario_id: scenario.id } });
-          }}
-        >
-          Delete
-        </Button>
-        <Button
-          onClick={() => {
-            setDeleting(null);
-          }}
-        >
-          Keep
-        </Button>
-      </span>
-    ) : (
-      <span className="flex gap-2">
-        <Button
-          aria-label={`Open ${scenario.name}`}
-          onClick={() => {
-            onLoad(scenario.assumptions);
-          }}
-        >
-          Open
-        </Button>
-        <Button
-          aria-label={`Delete ${scenario.name}`}
-          onClick={() => {
-            setDeleting(scenario.id);
-          }}
-        >
-          Delete
-        </Button>
-      </span>
-    );
+  const actions = (scenario: ScenarioResponse) => (
+    <span className="flex justify-end gap-1">
+      <Button
+        look="plain"
+        aria-label={`Open ${scenario.name}`}
+        onClick={() => {
+          onLoad(scenario.assumptions);
+          tell(`${scenario.name} opened above`);
+        }}
+      >
+        Open
+      </Button>
+      <Remove
+        what={scenario.name}
+        busy={remove.isPending && remove.variables.path.scenario_id === scenario.id}
+        onConfirm={() => {
+          remove.mutate({ path: { scenario_id: scenario.id } });
+        }}
+      >
+        The saved assumptions are deleted for good.
+      </Remove>
+    </span>
+  );
 
   return (
     <Section title="Saved scenarios">
@@ -322,35 +288,29 @@ function Scenarios({
           if (ready) save.mutate({ body: { name: name.trim(), assumptions: policy } });
         }}
       >
-        <div>
-          <label htmlFor={id} className="mb-1 block text-xs text-muted">
-            Name
-          </label>
-          <input
-            id={id}
-            value={name}
-            maxLength={80}
-            onChange={(event) => {
-              setName(event.target.value);
-              save.reset();
-            }}
-            className="h-8 w-64 rounded-sm border border-control bg-surface px-2 text-sm"
-          />
-        </div>
-        <Button type="submit" look="primary" disabled={!ready || save.isPending}>
+        <TextField
+          label="Name"
+          className="w-64"
+          maxLength={80}
+          value={name}
+          onChange={(next) => {
+            setName(next);
+            save.reset();
+          }}
+        />
+        <Button
+          type="submit"
+          look="primary"
+          busy={save.isPending}
+          needs={policy ? !name.trim() && "Give it a name." : "Fill in every assumption first."}
+        >
           Save scenario
         </Button>
-        {!policy && (
-          <p className="flex h-8 items-center text-sm text-muted">
-            Fill in every assumption first.
-          </p>
-        )}
       </form>
-      <div role="alert" className="text-sm font-medium">
-        {save.isError && <p className="mb-4">{problemIn(save.error)}</p>}
-        {remove.isError && <p className="mb-4">{problemIn(remove.error)}</p>}
-      </div>
-      <Result query={scenarios} what="saved scenarios" height={80}>
+      <Problem className="mb-4">
+        {(save.isError && problemIn(save.error)) || (remove.isError && problemIn(remove.error))}
+      </Problem>
+      <Result query={scenarios} what="saved scenarios" height={[75, 95]}>
         {(saved) =>
           saved.length === 0 ? (
             <Empty title="Nothing saved yet">
@@ -358,56 +318,58 @@ function Scenarios({
             </Empty>
           ) : (
             <>
-              <div
-                className="overflow-x-auto"
-                tabIndex={0}
-                role="region"
-                aria-label="Table of saved scenarios"
-              >
-                <SimpleTable
-                  head={[
-                    "Compare",
-                    "Name",
-                    "Parts",
-                    "Fail",
-                    "Inspected",
-                    "Inspection",
-                    "Found",
-                    "Escaped",
-                    "",
-                  ]}
-                  rows={saved.map((scenario) => {
-                    const a = scenario.assumptions;
-                    return [
-                      <input
-                        key="compare"
-                        type="checkbox"
-                        aria-label={`Compare ${scenario.name}`}
-                        checked={compared.includes(scenario.id)}
-                        disabled={
-                          compared.length >= MAX_COMPARED && !compared.includes(scenario.id)
-                        }
-                        onChange={(event) => {
-                          setCompared(
-                            event.target.checked
-                              ? [...compared, scenario.id]
-                              : compared.filter((id) => id !== scenario.id),
-                          );
-                        }}
-                        className="size-4 accent-accent"
-                      />,
-                      scenario.name,
-                      amount(a.parts),
-                      percent(a.failure_rate),
-                      percent(a.inspected_share),
-                      String(a.inspection_cost),
-                      String(a.found_failure_cost),
-                      String(a.escaped_failure_cost),
-                      actions(scenario),
-                    ];
-                  })}
-                />
-              </div>
+              <SimpleTable
+                label="Table of saved scenarios"
+                head={[
+                  "Compare",
+                  "Name",
+                  "Parts",
+                  "Fail",
+                  "Inspected",
+                  "Inspection",
+                  "Found",
+                  "Escaped",
+                  "",
+                ]}
+                rows={saved.map((scenario) => {
+                  const a = scenario.assumptions;
+                  return [
+                    <input
+                      key="compare"
+                      type="checkbox"
+                      aria-label={`Compare ${scenario.name}`}
+                      checked={compared.includes(scenario.id)}
+                      disabled={compared.length >= MAX_COMPARED && !compared.includes(scenario.id)}
+                      onChange={(event) => {
+                        setCompared(
+                          event.target.checked
+                            ? [...compared, scenario.id]
+                            : compared.filter((id) => id !== scenario.id),
+                        );
+                      }}
+                      className="size-4 accent-accent"
+                    />,
+                    scenario.name,
+                    amount(a.parts),
+                    percent(a.failure_rate),
+                    percent(a.inspected_share),
+                    String(a.inspection_cost),
+                    String(a.found_failure_cost),
+                    String(a.escaped_failure_cost),
+                    actions(scenario),
+                  ];
+                })}
+              />
+              {saved.length > 1 && compared.length < 2 && (
+                <p className="mt-3 text-sm text-muted">
+                  Tick two or more to compare them, up to {MAX_COMPARED}.
+                </p>
+              )}
+              {compared.length >= MAX_COMPARED && saved.length > MAX_COMPARED && (
+                <p className="mt-3 text-sm text-muted">
+                  {MAX_COMPARED} at most. Untick one to compare another.
+                </p>
+              )}
               <CompareScenarios scenarios={saved.filter((s) => compared.includes(s.id))} />
             </>
           )

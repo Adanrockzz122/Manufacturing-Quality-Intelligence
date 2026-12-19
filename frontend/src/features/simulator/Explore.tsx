@@ -28,6 +28,8 @@ const WINNER = {
   unclear: "Unclear",
 } as const;
 
+const listed = new Intl.ListFormat("en-GB");
+
 export function Explore({ policy }: { policy: SimulationRequest }) {
   const query = useQuery({
     queryKey: ["explore", policy],
@@ -37,7 +39,7 @@ export function Explore({ policy }: { policy: SimulationRequest }) {
   });
   return (
     <Section title="What decides it">
-      <Result query={query} what="the exploration" height={600}>
+      <Result query={query} what="the exploration" height={[1165, 1620]}>
         {(result) => <Found result={result} />}
       </Result>
     </Section>
@@ -59,25 +61,30 @@ function Found({ result }: { result: PolicyExploration }) {
       <p className="max-w-prose" role="status">
         {flips.length === 0
           ? `No single guess, moved to a quarter or ${fixed(factor, 0)} times its value, turns a saving into a loss or back.`
-          : `The answer turns on ${flips.map((s) => (NAMES[s.assumption] ?? s.assumption).toLowerCase()).join(" and on ")}: moved within a quarter to ${fixed(factor, 0)} times, ${flips.length === 1 ? "it changes" : "each changes"} a saving into a loss or back.`}
+          : `The answer turns on ${listed.format(flips.map((s) => (NAMES[s.assumption] ?? s.assumption).toLowerCase()))}: moved within a quarter to ${fixed(factor, 0)} times, ${flips.length === 1 ? "it changes" : "each changes"} a saving into a loss or back.`}
       </p>
       <h3 className="mt-6 mb-2 font-medium">Each guess moved on its own</h3>
       <ul className="space-y-2 text-sm">
         {swings.map((s) => (
-          <li key={s.assumption} className="grid gap-x-4 sm:grid-cols-[16rem_minmax(0,1fr)]">
+          <li
+            key={s.assumption}
+            // The last column has one width for all, or each bar would have a scale of its own.
+            className="grid items-center gap-x-4 gap-y-1 sm:grid-cols-[16rem_minmax(0,1fr)_13rem]"
+          >
             <span>{NAMES[s.assumption] ?? s.assumption}</span>
-            <span className="flex min-w-0 flex-wrap items-center gap-x-3">
-              <span aria-hidden="true" className="relative block h-3 min-w-24 flex-1 basis-32">
-                <span className="absolute inset-y-0 w-px bg-muted" style={{ left: `${at(0)}%` }} />
-                <span
-                  className={`absolute inset-y-0.5 rounded-xs ${s.changes_sign ? "bg-ink" : "bg-line"}`}
-                  style={{ left: `${at(s.low)}%`, width: `max(2px, ${at(s.high) - at(s.low)}%)` }}
-                />
-              </span>
-              <span className="tabular-nums">
-                {amount(s.low)} to {amount(s.high)}
-                {s.changes_sign && <strong> crosses zero</strong>}
-              </span>
+            <span aria-hidden="true" className="relative block h-4">
+              <span
+                className={`absolute inset-y-1 rounded-xs ${s.changes_sign ? "bg-ink" : "bg-shift-0"}`}
+                style={{ left: `${at(s.low)}%`, width: `max(2px, ${at(s.high) - at(s.low)}%)` }}
+              />
+              <span
+                className="absolute inset-y-0 w-px bg-accent outline outline-bg"
+                style={{ left: `${at(0)}%` }}
+              />
+            </span>
+            <span className="tabular-nums sm:text-right">
+              {amount(s.low)} to {amount(s.high)}
+              {s.changes_sign && <strong className="font-semibold"> crosses zero</strong>}
             </span>
           </li>
         ))}
