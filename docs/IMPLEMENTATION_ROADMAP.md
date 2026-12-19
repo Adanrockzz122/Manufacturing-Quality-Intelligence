@@ -438,3 +438,19 @@ The owner asked on 2026-12-18 for all 75 features in [FEATURE_DISCOVERY_AND_PROD
 - **Commits:** One for each coherent part, with checks passing.
 - **Risks:** The scientific cautions in the proposal. They belong on the screens, not only in documents.
 - **Done when:** All checks pass, and the status of each feature is recorded.
+
+## Batch 26: Interface audit and polish
+
+- **Objective:** Make every screen feel steady, clear and deliberate, without adding to what it shows.
+- **Functionality:** No new feature. Places, forms, questions before deleting, waiting, motion, touch and accessibility.
+- **Implementation:** Audit the running product first, then shared parts, then screens.
+- **Files:** `frontend/src/ui`, `app`, and every screen that used its own version of a shared part.
+- **Dependencies:** Batch 25. No new library.
+- **Database:** Unchanged.
+- **API:** Unchanged.
+- **Frontend:** Shared fields, buttons, questions, notices and placeholders, then every screen moved onto them.
+- **Tests:** `e2e/interaction.spec.ts`, in three browser engines.
+- **Acceptance:** The audit in PROGRESS.md lists each finding with what was done about it.
+- **Commits:** The interface, its tests, and the documents.
+- **Risks:** Decoration that slows reading. DESIGN.md names what was left out, and why.
+- **Done when:** All checks pass, and the screens were looked at in both themes and at three widths.
