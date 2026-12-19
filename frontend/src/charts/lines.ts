@@ -78,6 +78,17 @@ const LOOKS = {
   shift: "shift-3",
 } as const;
 
+/** Names of two upright lines that stand close together point away from each other. */
+function sideOf(x: number, marks: NonNullable<Settings["marks"]>, lines: readonly Line[]) {
+  const across = lines.flatMap((line) => line.points.map(([at]) => at ?? 0));
+  const near = 0.25 * (Math.max(...across) - Math.min(...across));
+  const others = marks.flatMap((mark) =>
+    mark.x !== undefined && mark.x !== x && Math.abs(mark.x - x) < near ? [mark.x] : [],
+  );
+  if (others.length === 0) return "center";
+  return others.every((other) => other > x) ? "right" : "left";
+}
+
 /** One or more lines over a numeric or time axis. */
 export function linesOption(lines: readonly Line[], settings: Settings) {
   const { x, y, marks = [], bands = [], min, max, time = false, zero = false } = settings;
@@ -119,7 +130,11 @@ export function linesOption(lines: readonly Line[], settings: Settings) {
           data: marks.map(({ name = "", ...at }) =>
             at.x === undefined
               ? { yAxis: at.y, name }
-              : { xAxis: at.x, name, label: { position: "end" } },
+              : {
+                  xAxis: at.x,
+                  name,
+                  label: { position: "end", align: sideOf(at.x, marks, lines) },
+                },
           ),
         },
         markArea: {

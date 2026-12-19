@@ -19,9 +19,12 @@ const momentFormat = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC",
 });
 
-export const percent = (share: number) => percentFormat.format(share);
-export const count = (n: number) => countFormat.format(n);
-export const fixed = (n: number, digits: number) => n.toFixed(digits);
+/** A real minus sign, as wide as a plus, and none before a value that rounds to zero. */
+const minus = (text: string) => text.replace(/^-(?=[0.,]*%?$)/, "").replace("-", "−");
+
+export const percent = (share: number) => minus(percentFormat.format(share));
+export const count = (n: number) => minus(countFormat.format(n));
+export const fixed = (n: number, digits: number) => minus(n.toFixed(digits));
 
 /** SECOM times carry no zone. Reading them as UTC shows them exactly as recorded. */
 export const asDate = (iso: string) =>
@@ -29,10 +32,13 @@ export const asDate = (iso: string) =>
 
 export const day = (iso: string) => dayFormat.format(asDate(iso));
 export const moment = (iso: string) => momentFormat.format(asDate(iso));
+const stampFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" });
+/** When someone did something in the product, in their own time zone. */
+export const stamp = (iso: string) => stampFormat.format(new Date(iso));
 export const span = (start: string, end: string) => `${day(start)} to ${day(end)}`;
 
 /** Signals differ by many orders of magnitude, so each value keeps four significant digits. */
-export const reading = (value: number) => readingFormat.format(value);
+export const reading = (value: number) => minus(readingFormat.format(value));
 
 /** Periods count from zero in the data and from one for people. */
 export const periodName = (period: number) => `Period ${period + 1}`;

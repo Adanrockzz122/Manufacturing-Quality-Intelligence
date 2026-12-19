@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
-import { useId, useState, type ReactNode } from "react";
+import { getRouteApi, Link, useBlocker, useNavigate } from "@tanstack/react-router";
+import { useState, type ReactNode } from "react";
 
 import type { Case, Change, Record as Saved } from "../../api/client";
 import {
@@ -8,16 +8,21 @@ import {
   recordHistoryOptions,
   recordsOptions,
 } from "../../api/client/@tanstack/react-query.gen";
-import { count } from "../../lib/format";
+import { count, stamp } from "../../lib/format";
 import { Button } from "../../ui/Button";
 import { ChoiceField, SelectField } from "../../ui/filters";
 import { LINK } from "../../ui/link";
-import { PageHeader, Section } from "../../ui/page";
+import { BackLink, PageHeader, Section } from "../../ui/page";
 import { Result } from "../../ui/Result";
 import { SimpleTable } from "../../ui/SimpleTable";
 import { Empty } from "../../ui/states";
 import { addressOf, insideAddress, nameOf, whenOf } from "./about";
 import { useRecords } from "./Notes";
+import { Problem } from "../../ui/Problem";
+import { Ask } from "../../ui/Confirm";
+import { TextArea, TextField } from "../../ui/field";
+import { tell } from "../../ui/notice";
+import { PrintButton } from "../../ui/PrintButton";
 
 /** The generated type leaves the kind open, because the API fills it in. */
 type Draft = Case & { kind: "case" };
@@ -37,7 +42,6 @@ export function Cases() {
   const navigate = useNavigate();
   const { write, problem } = useRecords();
   const [question, setQuestion] = useState("");
-  const id = useId();
   return (
     <>
       <PageHeader title="Cases">
@@ -60,35 +64,35 @@ export function Cases() {
             );
           }}
         >
-          <div className="w-96 max-w-full">
-            <label htmlFor={id} className="mb-1 block text-xs text-muted">
-              What do you want to know?
-            </label>
-            <input
-              id={id}
-              value={question}
-              maxLength={300}
-              placeholder="What changed around 4 September?"
-              onChange={(event) => {
-                setQuestion(event.target.value);
-              }}
-              className="h-8 w-full rounded-sm border border-control bg-surface px-2 text-sm placeholder:text-muted"
-            />
-          </div>
-          <Button type="submit" look="primary" disabled={!question.trim() || write.isPending}>
+          <TextField
+            label="What do you want to know?"
+            className="w-96"
+            maxLength={300}
+            placeholder="What changed around 4 September?"
+            value={question}
+            onChange={setQuestion}
+          />
+          <Button
+            type="submit"
+            look="primary"
+            busy={write.isPending}
+            needs={!question.trim() && "Write a question first."}
+          >
             Open case
           </Button>
         </form>
-        <p role="alert" className="mt-2 text-sm font-medium">
-          {problem}
-        </p>
+        <Problem>{problem}</Problem>
       </Section>
       <Section title="All cases">
-        <Result query={query} what="the cases" height={240}>
+        <Result query={query} what="the cases" height={[75, 75]}>
           {(cases) =>
             cases.length === 0 ? (
               <Empty title="No case yet">
-                Ask a question above, or open one from an event on the Changes screen.
+                Ask a question above, or open a case from a date that stands out under{" "}
+                <Link to="/changes" className={LINK}>
+                  Changes
+                </Link>
+                .
               </Empty>
             ) : (
               <SimpleTable
@@ -122,16 +126,14 @@ export function Cases() {
 
 const route = getRouteApi("/cases/$caseId");
 
+const BACK = <BackLink to="/cases">Back to the cases</BackLink>;
+
 export function CasePage() {
   const { caseId } = route.useParams();
   const query = useQuery(oneRecordOptions({ path: { record_id: caseId } }));
   return (
     <>
-      <p className="mb-4 text-sm print:hidden">
-        <Link to="/cases" className={LINK}>
-          Back to the cases
-        </Link>
-      </p>
+      {!query.data && <p className="mb-6">{BACK}</p>}
       <Result query={query} what="the case" height={700}>
         {(row) =>
           row.content.kind === "case" ? (
@@ -151,11 +153,21 @@ function Editor({ row, saved }: { row: Saved; saved: Draft }) {
   const { evidence = [], explanations = [], actions = [], decision = "" } = draft;
   const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
   const closed = row.status === "closed";
+  const leaving = useBlocker({
+    shouldBlockFn: () => dirty,
+    enableBeforeUnload: dirty,
+    withResolver: true,
+  });
   const edit = (part: Partial<Case>) => {
     setDraft({ ...draft, ...part });
   };
   const save = (status = row.status) => {
-    change.mutate({
+    const done =
+      status === row.status ? "Case saved" : status === "closed" ? "Case closed" : "Case reopened";
+    const onSuccess = () => {
+      tell(done);
+    };
+    const request = {
       path: { record_id: row.id },
       body: {
         title: draft.question.trim() || row.title,
@@ -164,11 +176,12 @@ function Editor({ row, saved }: { row: Saved; saved: Draft }) {
         content: draft,
         version: row.version,
       },
-    });
+    };
+    change.mutate(request, { onSuccess });
   };
   return (
     <>
-      <PageHeader title={row.title}>
+      <PageHeader title={row.title} back={BACK} actions={<PrintButton />}>
         {closed ? "Closed" : "Open"}. {whenOf(row)}.{" "}
         {row.about && (
           <a href={addressOf(row.about)} className={LINK}>
@@ -176,10 +189,11 @@ function Editor({ row, saved }: { row: Saved; saved: Draft }) {
           </a>
         )}
       </PageHeader>
-      <div className="sticky top-12 z-10 mb-6 flex flex-wrap items-center gap-3 border-y border-line bg-bg py-3 lg:top-0 print:hidden">
+      <div className="sticky top-14 z-10 mb-6 flex flex-wrap items-center gap-3 border-y border-line bg-bg py-3 lg:top-0 print:hidden">
         <Button
           look="primary"
-          disabled={!dirty || change.isPending}
+          busy={change.isPending}
+          disabled={!dirty}
           onClick={() => {
             save();
           }}
@@ -187,31 +201,30 @@ function Editor({ row, saved }: { row: Saved; saved: Draft }) {
           Save
         </Button>
         <Button
-          disabled={change.isPending || (!closed && !decision.trim())}
+          needs={!closed && !decision.trim() && "Write down a decision to close the case."}
           onClick={() => {
             save(closed ? "open" : "closed");
           }}
         >
           {closed ? "Reopen" : "Close case"}
         </Button>
-        <Button
-          onClick={() => {
-            window.print();
-          }}
-        >
-          Print
-        </Button>
-        <span className="text-sm text-muted" role="status">
-          {dirty
-            ? "Not saved yet"
-            : !closed && !decision.trim()
-              ? "Write down a decision to be able to close it"
-              : "Saved"}
+        <span className={`ml-auto text-sm ${dirty ? "font-medium" : "text-muted"}`} role="status">
+          {dirty ? "Not saved yet" : "Saved"}
         </span>
-        <span role="alert" className="text-sm font-medium">
-          {problem}
-        </span>
+        <Problem className="">{problem}</Problem>
       </div>
+      <Ask
+        open={leaving.status === "blocked"}
+        onOpenChange={(open) => {
+          if (!open) leaving.reset?.();
+        }}
+        title="Leave without saving?"
+        action="Leave"
+        keep="Stay"
+        onConfirm={() => leaving.proceed?.()}
+      >
+        What you changed in this case is not saved yet, and would be lost.
+      </Ask>
 
       <Section title="Question">
         <Field
@@ -237,7 +250,8 @@ function Editor({ row, saved }: { row: Saved; saved: Draft }) {
                 </a>
                 <p className="mt-1 max-w-prose text-sm whitespace-pre-line">{item.summary}</p>
                 <Button
-                  className="mt-2 print:hidden"
+                  look="plain"
+                  className="mt-1 -ml-3 print:hidden"
                   aria-label={`Remove evidence: ${item.title}`}
                   onClick={() => {
                     edit({ evidence: evidence.filter((_, i) => i !== index) });
@@ -298,6 +312,7 @@ function Editor({ row, saved }: { row: Saved; saved: Draft }) {
                 />
                 <div className="self-end print:hidden">
                   <Button
+                    look="plain"
                     aria-label={`Remove explanation ${index + 1}`}
                     onClick={() => {
                       edit({ explanations: explanations.filter((_, i) => i !== index) });
@@ -344,6 +359,7 @@ function Editor({ row, saved }: { row: Saved; saved: Draft }) {
                 <span className={item.done ? "text-muted line-through" : ""}>{item.text}</span>
               </label>
               <Button
+                look="plain"
                 className="print:hidden"
                 aria-label={`Remove: ${item.text}`}
                 onClick={() => {
@@ -393,36 +409,10 @@ function Field({
   onChange: (value: string) => void;
   long?: boolean;
 }) {
-  const id = useId();
-  const look = "w-full max-w-prose rounded-sm border border-control bg-surface px-2 text-sm";
-  return (
-    <div>
-      <label htmlFor={id} className="mb-1 block text-xs text-muted">
-        {label}
-      </label>
-      {long ? (
-        <textarea
-          id={id}
-          value={value}
-          rows={4}
-          maxLength={4000}
-          onChange={(event) => {
-            onChange(event.target.value);
-          }}
-          className={`${look} py-1`}
-        />
-      ) : (
-        <input
-          id={id}
-          value={value}
-          maxLength={300}
-          onChange={(event) => {
-            onChange(event.target.value);
-          }}
-          className={`${look} h-8`}
-        />
-      )}
-    </div>
+  return long ? (
+    <TextArea label={label} value={value} onChange={onChange} rows={4} maxLength={4000} />
+  ) : (
+    <TextField label={label} value={value} onChange={onChange} maxLength={300} />
   );
 }
 
@@ -481,9 +471,15 @@ function EvidenceForm({
         }}
       >
         {row(<Field label="What it shows" value={title} onChange={setTitle} />)}
-        {row(<Field label="Address of the screen" value={address} onChange={setAddress} />)}
-        {address && !inside && (
-          <p className="text-sm font-medium">Use the address of a screen in this product.</p>
+        {row(
+          <TextField
+            label="Address of the screen"
+            value={address}
+            onChange={setAddress}
+            maxLength={300}
+            problem={address !== "" && !inside && "Use the address of a screen in this product."}
+            hint="Copy it from the browser. It holds the filters."
+          />,
         )}
         {row(
           <Field
@@ -493,7 +489,10 @@ function EvidenceForm({
             long
           />,
         )}
-        <Button type="submit" disabled={!inside || !title.trim()}>
+        <Button
+          type="submit"
+          needs={title.trim() ? !inside && "Give the address of a screen." : "Say what it shows."}
+        >
           Add evidence
         </Button>
       </form>
@@ -534,7 +533,7 @@ function History({ id }: { id: number }) {
               <SimpleTable
                 head={["When", "What", "Version", "Status", "By"]}
                 rows={changes.map((c) => [
-                  new Date(c.at).toLocaleString("en-GB"),
+                  stamp(c.at),
                   ACTIONS[c.action],
                   count(c.version),
                   c.status === "open" ? "Open" : "Closed",

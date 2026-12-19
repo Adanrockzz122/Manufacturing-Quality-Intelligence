@@ -15,6 +15,7 @@ export function Pager({ label, page, pages, onPage, children }: Props) {
   return (
     <nav aria-label={label} className="mt-4 flex items-center gap-3 text-sm print:hidden">
       <Button
+        look="quiet"
         disabled={page <= 1}
         onClick={() => {
           onPage(page - 1);

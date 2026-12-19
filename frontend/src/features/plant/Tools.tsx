@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { useId, useMemo, useState } from "react";
+import { useState } from "react";
 
 import type { PlanRequest } from "../../api/client";
 import {
@@ -25,33 +25,21 @@ import { PageHeader, Section } from "../../ui/page";
 import { problemIn, Result } from "../../ui/Result";
 import { SimpleTable } from "../../ui/SimpleTable";
 import { Empty } from "../../ui/states";
-
-const AREA =
-  "w-full max-w-prose rounded-sm border border-control bg-surface px-2 py-1 font-mono text-sm";
-
-/** Numbers separated by spaces, commas, semicolons or new lines. */
-export const numbers = (text: string) =>
-  text
-    .split(/[\s,;]+/)
-    .filter(Boolean)
-    .map(Number);
+import { Problem } from "../../ui/Problem";
+import { TextArea, TextField } from "../../ui/field";
+import { MIN_GAUGE_PARTS, numbers, numbersProblem, readFactors, readGauge } from "./parse";
 
 const EXAMPLE_FACTORS = "Temperature 180 220\nPressure 4 6\nTime 30 45";
 
 export function Experiments() {
-  const id = useId();
   const [factorText, setFactorText] = useState(EXAMPLE_FACTORS);
   const [design, setDesign] = useState<NonNullable<PlanRequest["design"]>>("full");
   const [repeats, setRepeats] = useState(2);
   const [centres, setCentres] = useState(2);
   const [effect, setEffect] = useState(1);
   const plan = useMutation({ ...planExperimentMutation() });
-  const factors = factorText
-    .split("\n")
-    .map((line) => /^\s*(.+?)\s+(-?[\d.]+)\s+(-?[\d.]+)\s*$/.exec(line))
-    .flatMap((m) =>
-      m?.[1] && m[2] && m[3] ? [{ name: m[1], low: Number(m[2]), high: Number(m[3]) }] : [],
-    );
+  const { factors, problem } = readFactors(factorText);
+  const planned = plan.variables?.body;
   return (
     <>
       <PageHeader title="Experiment planner">
@@ -59,22 +47,15 @@ export function Experiments() {
         Plan the trial here: which settings, in which order, and the chance of seeing an effect.
       </PageHeader>
       <Section title="Factors">
-        <label htmlFor={id} className="mb-1 block text-xs text-muted">
-          One factor on each line: its name, then its low and high setting
-        </label>
-        <textarea
-          id={id}
+        <TextArea
+          mono
+          label="One factor on each line: its name, then its low and high setting"
           rows={5}
           value={factorText}
-          onChange={(event) => {
-            setFactorText(event.target.value);
-          }}
-          className={AREA}
+          onChange={setFactorText}
+          problem={problem}
+          hint={`${count(factors.length)} ${factors.length === 1 ? "factor" : "factors"} read. The settings are yours: this tool never suggests one, and cannot know which are safe.`}
         />
-        <p className="mt-1 text-sm text-muted">
-          {count(factors.length)} factors read. The settings are yours: this tool never suggests
-          one, and cannot know which are safe.
-        </p>
         <div className="mt-5 flex flex-wrap items-end gap-x-8 gap-y-4">
           <ChoiceField
             label="Design"
@@ -119,7 +100,12 @@ export function Experiments() {
         <Button
           className="mt-5"
           look="primary"
-          disabled={factors.length < 2 || plan.isPending}
+          busy={plan.isPending}
+          needs={
+            problem
+              ? "Correct the factors above first."
+              : factors.length < 2 && "Name at least two factors."
+          }
           onClick={() => {
             plan.mutate({
               body: {
@@ -136,16 +122,19 @@ export function Experiments() {
         >
           Plan the runs
         </Button>
-        <p role="alert" className="mt-2 text-sm font-medium">
-          {plan.isError && problemIn(plan.error)}
-        </p>
+        <Problem>{plan.isError && problemIn(plan.error)}</Problem>
       </Section>
-      {plan.data && (
+      {plan.data && planned && (
         <Section title="Run sheet">
+          {JSON.stringify(planned.factors) !== JSON.stringify(factors) && (
+            <p className="mb-3 max-w-prose font-medium" role="status">
+              The factors have changed since. Plan the runs again to bring this sheet up to date.
+            </p>
+          )}
           <p className="mb-2 max-w-prose">
             {count(plan.data.runs.length)} runs. The chance of finding a change of{" "}
-            {fixed(effect, 2)} spreads in one factor is <strong>{percent(plan.data.chance)}</strong>
-            .
+            {fixed(planned.effect ?? 1, 2)} spreads in one factor is{" "}
+            <strong>{percent(plan.data.chance)}</strong>.
           </p>
           <p className="mb-4 max-w-prose text-sm text-muted">
             {plan.data.mixed_up.length === 0
@@ -155,7 +144,7 @@ export function Experiments() {
             pass for an effect.
           </p>
           <SimpleTable
-            head={["Run", "Block", ...factors.map((f) => f.name)]}
+            head={["Run", "Block", ...planned.factors.map((f) => f.name)]}
             rows={plan.data.runs.map((r) => [
               count(r.run),
               count(r.block),
@@ -167,7 +156,7 @@ export function Experiments() {
             }}
           />
           <Effects
-            names={factors.map((f) => f.name)}
+            names={planned.factors.map((f) => f.name)}
             runs={plan.data.runs.map((r) => r.settings)}
           />
         </Section>
@@ -177,40 +166,35 @@ export function Experiments() {
 }
 
 function Effects({ names, runs }: { names: string[]; runs: number[][] }) {
-  const id = useId();
   const [text, setText] = useState("");
   const effects = useMutation({ ...experimentEffectsMutation() });
   const values = numbers(text);
   return (
     <div className="mt-8">
       <h3 className="mb-2 font-medium">After the trial</h3>
-      <label htmlFor={id} className="mb-1 block text-xs text-muted">
-        One response for each run, in the order above
-      </label>
-      <textarea
-        id={id}
+      <TextArea
+        mono
+        label="One response for each run, in the order above"
         rows={3}
         value={text}
-        onChange={(event) => {
-          setText(event.target.value);
-        }}
-        className={AREA}
+        onChange={setText}
+        problem={numbersProblem(text)}
       />
       <Button
         className="mt-3"
-        disabled={values.length !== runs.length || values.some(Number.isNaN)}
+        busy={effects.isPending}
+        needs={
+          values.length === runs.length
+            ? numbersProblem(text) !== undefined && "Correct the responses above first."
+            : `${count(values.length)} of ${count(runs.length)} given.`
+        }
         onClick={() => {
           effects.mutate({ body: { names, settings: runs, response: values } });
         }}
       >
         Work out the effects
       </Button>
-      <span className="ml-3 text-sm text-muted">
-        {count(values.length)} of {count(runs.length)} given
-      </span>
-      <p role="alert" className="mt-2 text-sm font-medium">
-        {effects.isError && problemIn(effects.error)}
-      </p>
+      <Problem>{effects.isError && problemIn(effects.error)}</Problem>
       {effects.data && (
         <SimpleTable
           head={["Factor", "From low to high", "95% interval"]}
@@ -225,6 +209,9 @@ function Effects({ names, runs }: { names: string[]; runs: number[][] }) {
   );
 }
 
+/** Fewer say too little about the spread to judge it. */
+const MIN_READINGS = 50;
+
 /** Ten parts, each measured three times by three people: a classic published study. */
 const GAUGE_EXAMPLE = `0.29 0.41 0.64 | 0.08 0.25 0.07 | 0.04 -0.11 -0.15
 -0.56 -0.68 -0.58 | -0.47 -1.22 -0.68 | -1.38 -1.13 -0.96
@@ -238,13 +225,9 @@ const GAUGE_EXAMPLE = `0.29 0.41 0.64 | 0.08 0.25 0.07 | 0.04 -0.11 -0.15
 -1.36 -1.25 -1.31 | -1.68 -1.62 -1.50 | -1.49 -1.77 -2.16`;
 
 export function GaugeStudy() {
-  const id = useId();
   const [text, setText] = useState("");
   const study = useMutation({ ...gaugeStudyMutation() });
-  const readings = text
-    .split("\n")
-    .filter((line) => line.trim())
-    .map((line) => line.split("|").map(numbers));
+  const { readings, problem } = readGauge(text);
   return (
     <>
       <PageHeader title="Gauge study">
@@ -252,28 +235,16 @@ export function GaugeStudy() {
         several times, and the spread is split between gauge, people and parts.
       </PageHeader>
       <Section title="Readings">
-        <label htmlFor={id} className="mb-1 block text-xs text-muted">
-          One part on each line. Each person&apos;s repeats separated by spaces, people by |
-        </label>
-        <textarea
-          id={id}
+        <TextArea
+          mono
+          label="One part on each line. Each person's repeats separated by spaces, people by |"
           rows={11}
           value={text}
-          onChange={(event) => {
-            setText(event.target.value);
-          }}
-          className={AREA}
+          onChange={setText}
+          problem={problem}
+          placeholder={"10.1 10.2 | 10.3 10.1\n9.8 9.9 | 9.9 10.0"}
         />
         <div className="mt-3 flex flex-wrap gap-3">
-          <Button
-            look="primary"
-            disabled={readings.length < 5 || study.isPending}
-            onClick={() => {
-              study.mutate({ body: { readings } });
-            }}
-          >
-            Split the spread
-          </Button>
           <Button
             onClick={() => {
               setText(GAUGE_EXAMPLE);
@@ -281,14 +252,27 @@ export function GaugeStudy() {
           >
             Use the published example
           </Button>
+          <Button
+            look="primary"
+            busy={study.isPending}
+            needs={
+              problem
+                ? "Correct the readings above first."
+                : readings.length < MIN_GAUGE_PARTS &&
+                  `${count(readings.length)} of at least ${MIN_GAUGE_PARTS} parts given.`
+            }
+            onClick={() => {
+              study.mutate({ body: { readings } });
+            }}
+          >
+            Split the spread
+          </Button>
         </div>
         <p className="mt-2 max-w-prose text-sm text-muted">
           The example is the study in the AIAG manual on measurement systems. SECOM has no repeated
           readings, so no study of its signals is possible.
         </p>
-        <p role="alert" className="mt-2 text-sm font-medium">
-          {study.isError && problemIn(study.error)}
-        </p>
+        <Problem>{study.isError && problemIn(study.error)}</Problem>
       </Section>
       {study.data && (
         <Section title="Where the spread comes from">
@@ -326,12 +310,12 @@ export function GaugeStudy() {
 }
 
 export function Capability() {
-  const id = useId();
   const [text, setText] = useState("");
   const [lower, setLower] = useState("");
   const [upper, setUpper] = useState("");
   const capability = useMutation({ ...processCapabilityMutation() });
   const values = numbers(text);
+  const wrongLimit = (s: string) => (Number.isFinite(Number(s)) ? undefined : "Use digits.");
   const limit = (s: string) => (s.trim() === "" ? null : Number(s));
   return (
     <>
@@ -340,54 +324,55 @@ export function Capability() {
         steady, because then the figure means nothing.
       </PageHeader>
       <Section title="Readings and limits">
-        <label htmlFor={id} className="mb-1 block text-xs text-muted">
-          Readings, in the order the parts were made
-        </label>
-        <textarea
-          id={id}
+        <TextArea
+          mono
+          label="Readings, in the order the parts were made"
           rows={5}
           value={text}
-          onChange={(event) => {
-            setText(event.target.value);
-          }}
-          className={AREA}
+          onChange={setText}
+          problem={numbersProblem(text)}
+          hint={`${count(values.length)} of at least ${MIN_READINGS} readings given.`}
         />
-        <div className="mt-4 flex flex-wrap items-end gap-4">
-          {(
-            [
-              ["Lower limit", lower, setLower],
-              ["Upper limit", upper, setUpper],
-            ] as const
-          ).map(([label, value, set]) => (
-            <label key={label} className="text-xs text-muted">
-              {label}
-              <input
-                inputMode="decimal"
-                value={value}
-                onChange={(event) => {
-                  set(event.target.value);
-                }}
-                className="mt-1 block h-8 w-32 rounded-sm border border-control bg-surface px-2 text-sm text-ink"
-              />
-            </label>
-          ))}
-          <Button
-            look="primary"
-            disabled={values.length < 50 || (limit(lower) === null && limit(upper) === null)}
-            onClick={() => {
-              capability.mutate({ body: { values, lower: limit(lower), upper: limit(upper) } });
-            }}
-          >
-            Judge it
-          </Button>
+        <div className="mt-4 flex flex-wrap items-start gap-4">
+          <TextField
+            label="Lower limit"
+            inputMode="decimal"
+            className="w-32"
+            value={lower}
+            onChange={setLower}
+            problem={wrongLimit(lower)}
+          />
+          <TextField
+            label="Upper limit"
+            inputMode="decimal"
+            className="w-32"
+            value={upper}
+            onChange={setUpper}
+            problem={wrongLimit(upper)}
+          />
         </div>
         <p className="mt-2 max-w-prose text-sm text-muted">
-          {count(values.length)} readings. At least 50 are needed. Limits come from the drawing or
-          the customer, never from this tool: SECOM has none, so none is offered.
+          One limit is enough. Limits come from the drawing or the customer, never from this tool:
+          SECOM has none, so none is offered.
         </p>
-        <p role="alert" className="mt-2 text-sm font-medium">
-          {capability.isError && problemIn(capability.error)}
-        </p>
+        <Button
+          className="mt-4"
+          look="primary"
+          busy={capability.isPending}
+          needs={
+            (numbersProblem(text) ?? wrongLimit(lower) ?? wrongLimit(upper))
+              ? "Correct the numbers above first."
+              : values.length < MIN_READINGS
+                ? `Give at least ${MIN_READINGS} readings.`
+                : limit(lower) === null && limit(upper) === null && "Give at least one limit."
+          }
+          onClick={() => {
+            capability.mutate({ body: { values, lower: limit(lower), upper: limit(upper) } });
+          }}
+        >
+          Judge it
+        </Button>
+        <Problem>{capability.isError && problemIn(capability.error)}</Problem>
       </Section>
       {capability.data && (
         <Section title="Result">
@@ -428,7 +413,7 @@ export function Fleet() {
         Several lines side by side: which differ, what they share, and what each could pass on
         without revealing a single part.
       </PageHeader>
-      <Result query={query} what="the lines" height={500}>
+      <Result query={query} what="the lines" height={[755, 855]}>
         {(fleet) =>
           fleet.lines.length === 0 ? (
             <Empty title="Only SECOM is here">
@@ -471,14 +456,29 @@ export function Fleet() {
                 </p>
               </Section>
               <Section title="Events on several lines">
-                <SimpleTable
-                  head={["Around", "Lines", "Shared"]}
-                  rows={fleet.events.map((e) => [
-                    day(e.date),
-                    e.lines.join(", "),
-                    e.shared ? "Yes" : "",
-                  ])}
-                />
+                {fleet.events.length === 0 ? (
+                  <Empty title="No date stands out on any line">
+                    A date appears here once more signals change around it than chance would gather.
+                  </Empty>
+                ) : (
+                  <SimpleTable
+                    head={["Around", "Lines", "Shared"]}
+                    rows={fleet.events.map((e) => [
+                      day(e.date),
+                      e.lines.join(", "),
+                      e.shared ? "Yes" : "Only here",
+                    ])}
+                  />
+                )}
+                {fleet.lines.length === 1 && (
+                  <p className="mt-3 max-w-prose text-sm text-muted">
+                    There is one line so far, so nothing can be shared. Add another under{" "}
+                    <Link to="/datasets" className={LINK}>
+                      Other data
+                    </Link>
+                    .
+                  </p>
+                )}
               </Section>
               <Section title="What each line could pass on">
                 <RangeField
@@ -495,7 +495,7 @@ export function Fleet() {
                     head={["Line", "Parts", "Failed", "Rate", "Noise, 95%"]}
                     rows={fleet.private.map((p) => [
                       p.name,
-                      fixed(p.parts, 0),
+                      count(Math.round(p.parts)),
                       fixed(p.failures, 1),
                       percent(p.rate),
                       `±${fixed(p.noise, 1)} parts`,
@@ -524,7 +524,7 @@ export function MeasureLess() {
         Measuring costs time. With 590 signals, many repeat each other. How many could go, and what
         would be lost?
       </PageHeader>
-      <Result query={query} what="the comparison" height={400}>
+      <Result query={query} what="the comparison" height={[800, 895]}>
         {(r) => (
           <Section title="Keeping one signal for each family">
             <p className="mb-4 max-w-prose">
@@ -601,7 +601,6 @@ export function Methods() {
     ...examineMethodMutation(),
     onSuccess: () => queries.invalidateQueries({ queryKey: methodsQueryKey() }),
   });
-  const rows = useMemo(() => query.data ?? [], [query.data]);
   return (
     <>
       <PageHeader title="Methods">
@@ -609,30 +608,46 @@ export function Methods() {
         must pass the same examination before anyone relies on it.
       </PageHeader>
       <Section title="Installed">
-        <SimpleTable
-          head={["Method", "From", "False alarms", "Faults found", "In use finds", "Examination"]}
-          rows={rows.map((m) => [
-            m.name,
-            m.source,
-            m.false_alarms === null ? "" : percent(m.false_alarms),
-            m.found === null ? "" : percent(m.found),
-            m.found_in_use === null ? "" : percent(m.found_in_use),
-            <Button
-              key="exam"
-              aria-label={`Examine ${m.name}`}
-              disabled={exam.isPending}
-              onClick={() => {
-                exam.mutate({ path: { name: m.name } });
-              }}
-            >
-              {exam.isPending && exam.variables.path.name === m.name ? "Examining…" : "Examine"}
-            </Button>,
-          ])}
-          save={{ title: "Methods and their examinations", summary: "At 5% false alarms." }}
-        />
-        <p role="alert" className="mt-2 text-sm font-medium">
-          {exam.isError && problemIn(exam.error)}
-        </p>
+        <Result query={query} what="the methods" height={[340, 360]}>
+          {(methods) => (
+            <SimpleTable
+              head={[
+                "Method",
+                "From",
+                "False alarms",
+                "Faults found",
+                "In use finds",
+                "Examination",
+              ]}
+              rows={methods.map((m) => [
+                m.name,
+                m.source,
+                m.false_alarms === null ? "not yet" : percent(m.false_alarms),
+                m.found === null ? "not yet" : percent(m.found),
+                m.found_in_use === null ? "not yet" : percent(m.found_in_use),
+                <Button
+                  key="exam"
+                  aria-label={`Examine ${m.name}`}
+                  // One at a time: each keeps the computer busy for about a minute.
+                  disabled={exam.isPending && exam.variables.path.name !== m.name}
+                  busy={exam.isPending && exam.variables.path.name === m.name}
+                  onClick={() => {
+                    exam.mutate({ path: { name: m.name } });
+                  }}
+                >
+                  Examine
+                </Button>,
+              ])}
+              save={{ title: "Methods and their examinations", summary: "At 5% false alarms." }}
+            />
+          )}
+        </Result>
+        {exam.isPending && (
+          <p role="status" className="mt-2 text-sm">
+            Examining {exam.variables.path.name}. The others wait until it is done.
+          </p>
+        )}
+        <Problem>{exam.isError && problemIn(exam.error)}</Problem>
         <p className="mt-3 max-w-prose text-sm text-muted">
           The examination plants four kinds of fault, at four sizes, in real signals, and allows
           each method the same 5% of false alarms. It takes about a minute, and is forgotten when

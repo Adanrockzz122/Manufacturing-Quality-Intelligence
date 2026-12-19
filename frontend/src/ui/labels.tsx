@@ -35,7 +35,7 @@ export function Term({ children, meaning }: { children: ReactNode; meaning: stri
           <Tooltip.Content
             sideOffset={6}
             collisionPadding={12}
-            className="z-30 max-w-72 rounded-sm bg-ink px-3 py-2 text-sm text-bg"
+            className="menu z-30 max-w-72 rounded-sm bg-ink px-3 py-2 text-sm text-bg"
           >
             {meaning}
           </Tooltip.Content>

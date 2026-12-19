@@ -1,19 +1,53 @@
-import { useId, type ReactNode } from "react";
+import { createLink } from "@tanstack/react-router";
+import { useEffect, useId, type ComponentProps, type ReactNode } from "react";
+
+import { goingBack, remember } from "../app/places";
+import { ChevronLeft } from "./icons";
+
+const PRODUCT = "Manufacturing Quality Intelligence";
+
+/** Above the title of any page that belongs to a list. The list opens where it was left. */
+export const BackLink = createLink(({ onClick, children, ...rest }: ComponentProps<"a">) => (
+  <a
+    {...rest}
+    onClick={(event) => {
+      goingBack();
+      onClick?.(event);
+    }}
+    className="-ml-1 inline-flex min-h-6 items-center gap-0.5 text-sm text-accent underline-offset-2 hover:underline"
+  >
+    <ChevronLeft />
+    {children}
+  </a>
+));
 
 export function PageHeader({
   title,
   badge,
+  back,
+  actions,
   children,
 }: {
   title: string;
   badge?: ReactNode;
+  back?: ReactNode;
+  /** What can be done with the whole page. Always in this corner. */
+  actions?: ReactNode;
   children: ReactNode;
 }) {
+  useEffect(() => {
+    document.title = `${title} · ${PRODUCT}`;
+    remember(title);
+  }, [title]);
   return (
     <header className="mb-8">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
-        {badge}
+      {back && <p className="mb-3 print:hidden">{back}</p>}
+      <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-3">
+          <h1 className="min-w-0 text-xl font-semibold tracking-tight wrap-anywhere">{title}</h1>
+          {badge}
+        </div>
+        {actions && <div className="flex flex-wrap items-center gap-2 print:hidden">{actions}</div>}
       </div>
       <div className="mt-1 max-w-prose text-muted">{children}</div>
     </header>

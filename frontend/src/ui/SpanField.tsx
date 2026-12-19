@@ -2,6 +2,7 @@ import { Slider } from "radix-ui";
 import { useId, useState } from "react";
 
 import { count } from "../lib/format";
+import { THUMB } from "./filters";
 
 interface Props {
   label: string;
@@ -43,17 +44,13 @@ export function SpanField({ label, value, onChange, min, max, least }: Props) {
           setMoving(null);
           onChange(pair(next));
         }}
-        className="relative flex h-8 touch-none items-center"
+        className="relative flex h-control touch-none items-center"
       >
         <Slider.Track className="relative h-1 grow rounded-full bg-line">
           <Slider.Range className="absolute h-full rounded-full bg-accent" />
         </Slider.Track>
         {["from", "to"].map((end) => (
-          <Slider.Thumb
-            key={end}
-            aria-label={`${label}, ${end}`}
-            className="block size-4 rounded-full border-2 border-accent bg-surface"
-          />
+          <Slider.Thumb key={end} aria-label={`${label}, ${end}`} className={THUMB} />
         ))}
       </Slider.Root>
     </div>

@@ -64,7 +64,7 @@ export function Compare() {
   });
   return (
     <>
-      <PageHeader title="Compare">
+      <PageHeader title="Compare stretches">
         Set any stretch of production against any other, instead of the eight fixed periods.
       </PageHeader>
       <Section title="What to compare">
@@ -105,7 +105,7 @@ export function Compare() {
         </div>
         <p className="mt-4 max-w-prose text-sm text-muted">{MEANING[search.reference]}</p>
       </Section>
-      <Result query={query} what="the comparison" height={600}>
+      <Result query={query} what="the comparison" height={[1470, 1700]}>
         {(data) => <Loaded data={data} looks={looks} />}
       </Result>
     </>

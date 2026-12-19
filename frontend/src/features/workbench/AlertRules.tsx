@@ -87,7 +87,7 @@ export function AlertRules() {
           />
         </div>
       </Section>
-      <Result query={query} what="the replay" height={400}>
+      <Result query={query} what="the replay" height={[930, 1270]}>
         {(replay) => <Replayed replay={replay} day={search.day} set={set} />}
       </Result>
     </>

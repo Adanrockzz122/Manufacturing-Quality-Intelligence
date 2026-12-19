@@ -1,4 +1,7 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useEffectEvent } from "react";
+
+import { signalDetailOptions } from "../../api/client/@tanstack/react-query.gen";
 
 import { count } from "../../lib/format";
 import { Button } from "../../ui/Button";
@@ -14,14 +17,25 @@ interface Props {
 export function Stepper({ signal, queue, onSelect }: Props) {
   const at = queue.indexOf(signal);
   const step = (by: number) => {
-    const next = queue[at === -1 ? 0 : at + by];
-    if (next) onSelect(next);
+    const chosen = queue[at === -1 ? 0 : at + by];
+    if (chosen) onSelect(chosen);
   };
+  const queries = useQueryClient();
+  const next = queue[at + 1];
+  const before = queue[at - 1];
+  useEffect(() => {
+    // Fetched ahead, so that stepping through hundreds of signals does not stop at each one.
+    for (const name of [next, before])
+      if (name && at !== -1)
+        queries.query(signalDetailOptions({ path: { signal: name } })).catch(() => {
+          // Nothing was asked for yet. If it is, the page itself says what went wrong.
+        });
+  }, [queries, next, before, at]);
   const onKey = useEffectEvent((event: KeyboardEvent) => {
     const by = { j: 1, k: -1 }[event.key.toLowerCase()];
     const typing =
       event.target instanceof HTMLElement &&
-      event.target.closest("input, select, textarea, [role=dialog]");
+      event.target.closest("input, select, textarea, [role=dialog], [role=alertdialog]");
     if (!by || typing || event.ctrlKey || event.metaKey || event.altKey) return;
     step(by);
   });

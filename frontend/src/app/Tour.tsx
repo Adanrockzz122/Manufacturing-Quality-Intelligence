@@ -2,6 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useSyncExternalStore } from "react";
 
 import { Button } from "../ui/Button";
+import { FOOT } from "./foot";
 
 /** docs/DEMO.md, inside the product. Steps quote no figures, so they cannot go stale. */
 export const STEPS = [
@@ -65,7 +66,7 @@ export function TourLink({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <button
       type="button"
-      className="block text-left text-sm text-muted hover:text-ink"
+      className={FOOT}
       onClick={() => {
         onNavigate?.();
         go(0);
@@ -84,7 +85,7 @@ export function Tour() {
   return (
     <aside
       aria-label="Tour"
-      className="fixed right-4 bottom-4 z-20 w-[min(22rem,calc(100vw-2rem))] rounded-md border border-control bg-surface p-4 shadow-lg print:hidden"
+      className="fixed right-4 bottom-4 z-20 animate-enter w-[min(22rem,calc(100vw-2rem))] rounded-md border border-control bg-surface p-4 shadow-lg print:hidden"
     >
       <div role="status">
         <p className="text-xs text-muted">

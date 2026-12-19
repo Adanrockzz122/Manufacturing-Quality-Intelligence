@@ -13,14 +13,17 @@ import {
 import { count, day, fixed, moment, percent, reading } from "../../lib/format";
 import { Button } from "../../ui/Button";
 import { LINK } from "../../ui/link";
-import { PageHeader, Section } from "../../ui/page";
+import { BackLink, PageHeader, Section } from "../../ui/page";
 import { problemIn } from "../../ui/Result";
 import { SimpleTable } from "../../ui/SimpleTable";
 import { Failed, Loading } from "../../ui/states";
 import { Notes, useRecords } from "../records/Notes";
 import { describeEvent } from "../words";
+import { Problem } from "../../ui/Problem";
 
 const route = getRouteApi("/changes/$event");
+
+const BACK = <BackLink to="/changes">Back to all changes</BackLink>;
 
 export function EventPage() {
   const { event } = route.useParams();
@@ -36,11 +39,7 @@ export function EventPage() {
   const failed = results.find((query) => query.isError);
   return (
     <>
-      <p className="mb-4 text-sm">
-        <Link to="/changes" className={LINK}>
-          Back to all changes
-        </Link>
-      </p>
+      {!found.data && <p className="mb-6">{BACK}</p>}
       {failed ? (
         <Failed title="Could not load this event">{problemIn(failed.error)}</Failed>
       ) : found.isSuccess && onsets.isSuccess && families.isSuccess && overview.isSuccess ? (
@@ -51,7 +50,7 @@ export function EventPage() {
           periods={overview.data.periods}
         />
       ) : (
-        <Loading label="Loading the event" height={700} />
+        <Loading label="Loading the event" height={[1500, 1750]} />
       )}
     </>
   );
@@ -80,7 +79,7 @@ function Memory({ event }: { event: Event }) {
         ))}
       </ul>
       <Button
-        disabled={write.isPending}
+        busy={write.isPending}
         onClick={() => {
           write.mutate(
             {
@@ -111,9 +110,7 @@ function Memory({ event }: { event: Event }) {
       >
         Open a case
       </Button>
-      <p role="alert" className="text-sm font-medium">
-        {problem}
-      </p>
+      <Problem className="">{problem}</Problem>
       <h3 className="mt-6 mb-2 font-medium">Has anything like it happened before?</h3>
       {similar.length === 0 ? (
         <p className="text-sm text-muted">There is no other event or case to compare it with.</p>
@@ -170,7 +167,9 @@ function Loaded({
   const period = periods.findIndex((p) => event.date >= p.start && event.date <= p.end);
   return (
     <>
-      <PageHeader title={`Around ${day(event.date)}`}>{describeEvent(event)}</PageHeader>
+      <PageHeader title={`Around ${day(event.date)}`} back={BACK}>
+        {describeEvent(event)}
+      </PageHeader>
       <Section title="What changed">
         <dl className="mb-6 grid gap-x-10 gap-y-3 text-sm sm:grid-cols-3">
           <div>

@@ -36,7 +36,7 @@ export function Landscape() {
         move together sit together.
       </PageHeader>
       <Section title="The record">
-        <Result query={query} what="the landscape" height={760}>
+        <Result query={query} what="the landscape" height={[820, 900]}>
           {(surface) => {
             const total = span ? span[1] - span[0] : (query.data?.end ?? 0);
             const zoom = (factor: number) => {

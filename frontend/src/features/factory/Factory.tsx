@@ -20,10 +20,12 @@ import { Button } from "../../ui/Button";
 import { RangeField, SelectField } from "../../ui/filters";
 import { NotReal } from "../../ui/labels";
 import { LINK } from "../../ui/link";
-import { PageHeader, Section } from "../../ui/page";
+import { BackLink, PageHeader, Section } from "../../ui/page";
 import { problemIn, Result } from "../../ui/Result";
 import { SimpleTable } from "../../ui/SimpleTable";
 import { Empty } from "../../ui/states";
+import { Problem } from "../../ui/Problem";
+import { tell } from "../../ui/notice";
 
 type Kind = FaultRequest["kind"];
 const KIND: Record<Kind, string> = {
@@ -33,6 +35,7 @@ const KIND: Record<Kind, string> = {
   batch: "Batch: one batch of material unlike the others",
 };
 const KINDS = Object.keys(KIND) as Kind[];
+const MAX_FAULTS = 4;
 const SIGNALS = Array.from({ length: 30 }, (_, i) => `V${String(i + 1).padStart(2, "0")}`);
 
 export function Factory() {
@@ -41,7 +44,10 @@ export function Factory() {
   const [faults, setFaults] = useState<FaultRequest[]>([{ kind: "heater", start: 900, size: 1 }]);
   const start = useMutation({
     ...startFactoryMutation(),
-    onSuccess: () => queries.invalidateQueries({ queryKey: factoryRunsQueryKey() }),
+    onSuccess: () => {
+      tell("The factory has run");
+      return queries.invalidateQueries({ queryKey: factoryRunsQueryKey() });
+    },
   });
   const made = (runs.data ?? []).filter((r) => r.kind === "factory");
   return (
@@ -97,7 +103,7 @@ export function Factory() {
         </ul>
         <div className="mt-5 flex flex-wrap gap-3">
           <Button
-            disabled={faults.length >= 4}
+            needs={faults.length >= MAX_FAULTS && "Four faults at most."}
             onClick={() => {
               setFaults([...faults, { kind: "batch", start: 600, size: 1 }]);
             }}
@@ -106,7 +112,7 @@ export function Factory() {
           </Button>
           <Button
             look="primary"
-            disabled={start.isPending}
+            busy={start.isPending}
             onClick={() => {
               start.mutate({ body: { faults } });
             }}
@@ -114,9 +120,7 @@ export function Factory() {
             {faults.length === 0 ? "Run it with nothing broken" : "Run the factory"}
           </Button>
         </div>
-        <p role="alert" className="mt-2 text-sm font-medium">
-          {start.isError && problemIn(start.error)}
-        </p>
+        <Problem>{start.isError && problemIn(start.error)}</Problem>
         <p className="mt-3 max-w-prose text-sm text-muted">
           1,500 parts, 30 signals in five families, two ovens and a batch of material every 150
           parts. Wear builds up and maintenance resets it every 400 parts, so the process changes
@@ -124,14 +128,16 @@ export function Factory() {
         </p>
       </Section>
       <Section title="Runs">
-        <Result query={runs} what="the runs" height={200}>
+        <Result query={runs} what="the runs" height={[75, 75]}>
           {() =>
             made.length === 0 ? (
-              <Empty title="No run yet">Run the factory above.</Empty>
+              <Empty title="No run yet">
+                Choose what to break above, then run the factory. Its parts appear under Other data.
+              </Empty>
             ) : (
-              <ul className="space-y-6">
+              <ul className="max-w-3xl space-y-6">
                 {made.map((run) => (
-                  <li key={run.id}>
+                  <li key={run.id} className="border-t border-line pt-4 first:border-0 first:pt-0">
                     <p>
                       Run {run.id},{" "}
                       {run.dataset ? (
@@ -163,14 +169,18 @@ function Reveal({ id }: { id: number }) {
   const reveal = useMutation({ ...revealMutation() });
   if (reveal.data) return <TruthTable truth={reveal.data} />;
   return (
-    <Button
-      className="mt-2"
-      onClick={() => {
-        reveal.mutate({ path: { run_id: id } });
-      }}
-    >
-      Reveal what was wrong
-    </Button>
+    <>
+      <Button
+        className="mt-2"
+        busy={reveal.isPending}
+        onClick={() => {
+          reveal.mutate({ path: { run_id: id } });
+        }}
+      >
+        Reveal what was wrong
+      </Button>
+      <Problem>{reveal.isError && problemIn(reveal.error)}</Problem>
+    </>
   );
 }
 
@@ -215,47 +225,50 @@ export function Gym() {
       <Section title="A new round">
         <Button
           look="primary"
-          disabled={start.isPending}
+          busy={start.isPending}
           onClick={() => {
             start.mutate({});
           }}
         >
           Start a round
         </Button>
-        <p role="alert" className="mt-2 text-sm font-medium">
-          {start.isError && problemIn(start.error)}
-        </p>
+        <Problem>{start.isError && problemIn(start.error)}</Problem>
       </Section>
-      {rounds.length > 0 && (
-        <Section title="Rounds">
-          <ul className="space-y-1">
-            {rounds.map((r) => (
-              <li key={r.id}>
-                <Link to="/gym/$round" params={{ round: r.id }} className={LINK}>
-                  Round {r.id}
-                </Link>
-                {r.revealed_at ? ", answered" : ""}
-              </li>
-            ))}
-          </ul>
-        </Section>
-      )}
+      <Section title="Rounds">
+        <Result query={runs} what="the rounds" height={[75, 75]}>
+          {() =>
+            rounds.length === 0 ? (
+              <Empty title="No round yet">
+                A round gives you 1,500 parts and 20 tests. It may hold a fault, or none at all.
+              </Empty>
+            ) : (
+              <SimpleTable
+                head={["Round", "State"]}
+                rows={rounds.map((r) => [
+                  <Link key="link" to="/gym/$round" params={{ round: r.id }} className={LINK}>
+                    Round {r.id}
+                  </Link>,
+                  r.revealed_at ? "Answered" : "Under way",
+                ])}
+              />
+            )
+          }
+        </Result>
+      </Section>
     </>
   );
 }
 
 const roundRoute = getRouteApi("/gym/$round");
 
+const BACK = <BackLink to="/gym">Back to the gym</BackLink>;
+
 export function GymRound() {
   const { round } = roundRoute.useParams();
   const query = useQuery(getRoundOptions({ path: { round_id: round } }));
   return (
     <>
-      <p className="mb-4 text-sm">
-        <Link to="/gym" className={LINK}>
-          Back to the gym
-        </Link>
-      </p>
+      {!query.data && <p className="mb-6">{BACK}</p>}
       <Result query={query} what="the round" height={600}>
         {(data) => <Playing round={data} />}
       </Result>
@@ -278,7 +291,7 @@ function Playing({ round }: { round: Round }) {
   const left = round.budget - round.tests.length;
   return (
     <>
-      <PageHeader title={`Round ${round.id}`} badge={<NotReal kind="Synthetic" />}>
+      <PageHeader title={`Round ${round.id}`} badge={<NotReal kind="Synthetic" />} back={BACK}>
         {round.brief}
       </PageHeader>
       <p className="mb-6 text-sm">
@@ -307,7 +320,8 @@ function Playing({ round }: { round: Round }) {
               format={count}
             />
             <Button
-              disabled={left === 0 || spend.isPending}
+              busy={spend.isPending}
+              needs={left === 0 && "No test is left."}
               onClick={() => {
                 spend.mutate({
                   path: { round_id: round.id },
@@ -329,7 +343,8 @@ function Playing({ round }: { round: Round }) {
               format={count}
             />
             <Button
-              disabled={left === 0 || spend.isPending}
+              busy={spend.isPending}
+              needs={left === 0 && "No test is left."}
               onClick={() => {
                 spend.mutate({
                   path: { round_id: round.id },
@@ -340,9 +355,7 @@ function Playing({ round }: { round: Round }) {
               Failure rate of the next 100 parts
             </Button>
           </div>
-          <p role="alert" className="mt-2 text-sm font-medium">
-            {spend.isError && problemIn(spend.error)}
-          </p>
+          <Problem>{spend.isError && problemIn(spend.error)}</Problem>
         </Section>
       )}
       {round.tests.length > 0 && (
@@ -438,13 +451,14 @@ function AnswerForm({ id }: { id: number }) {
       <Button
         className="mt-5"
         look="primary"
-        disabled={answer.isPending}
+        busy={answer.isPending}
         onClick={() => {
           answer.mutate({ path: { round_id: id }, body: { kind, start, signals, confidence } });
         }}
       >
         Give the answer and see the truth
       </Button>
+      <Problem>{answer.isError && problemIn(answer.error)}</Problem>
       <p className="mt-2 max-w-prose text-sm text-muted">
         Once given, the answer cannot be changed. Naming a signal that did not move counts as a
         false conclusion.

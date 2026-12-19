@@ -24,7 +24,7 @@ export function Refitting() {
         development parts only, and neither reads a result of the holdout parts.
       </PageHeader>
       <Section title="Would refitting have coped better?">
-        <Result query={adaptation} what="the study" height={300}>
+        <Result query={adaptation} what="the study" height={[250, 410]}>
           {(study) => (
             <>
               <p className="mb-4 max-w-prose">
@@ -67,7 +67,7 @@ export function Refitting() {
         </Result>
       </Section>
       <Section title="How sure is each rank?">
-        <Result query={uncertainty} what="the study" height={300}>
+        <Result query={uncertainty} what="the second study" height={[115, 180]}>
           {(study) => {
             const widths = study.parts.map((p) => p.rank_high - p.rank_low).sort((a, b) => a - b);
             const middle = widths[Math.floor(widths.length / 2)] ?? 0;

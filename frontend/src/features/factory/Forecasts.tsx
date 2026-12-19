@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useId, useState } from "react";
+import { useState } from "react";
 
 import type { Register } from "../../api/client";
 import {
@@ -15,9 +15,10 @@ import { PageHeader, Section } from "../../ui/page";
 import { problemIn, Result } from "../../ui/Result";
 import { SimpleTable } from "../../ui/SimpleTable";
 import { Empty } from "../../ui/states";
-
-const FIELD =
-  "mt-1 block h-8 w-full max-w-prose rounded-sm border border-control bg-surface px-2 text-sm text-ink";
+import { Problem } from "../../ui/Problem";
+import { Ask } from "../../ui/Confirm";
+import { TextField } from "../../ui/field";
+import { tell } from "../../ui/notice";
 
 export function Forecasts() {
   const query = useQuery(forecastsOptions());
@@ -30,7 +31,7 @@ export function Forecasts() {
       </PageHeader>
       <Seal />
       <Section title="Register">
-        <Result query={query} what="the register" height={300}>
+        <Result query={query} what="the register" height={[75, 75]}>
           {(register) => <Listed register={register} />}
         </Result>
       </Section>
@@ -39,7 +40,6 @@ export function Forecasts() {
 }
 
 function Seal() {
-  const id = useId();
   const queries = useQueryClient();
   const [about, setAbout] = useState("");
   const [statement, setStatement] = useState("");
@@ -50,30 +50,27 @@ function Seal() {
     ...sealForecastMutation(),
     onSuccess: () => {
       setStatement("");
+      tell("Forecast sealed");
       void queries.invalidateQueries({ queryKey: forecastsQueryKey() });
     },
   });
   const fields = [
-    ["about", "About", about, setAbout],
-    ["statement", "What will happen", statement, setStatement],
-    ["settles", "When it will be known", settles, setSettles],
+    ["about", "About", about, setAbout, "Line 2"],
+    ["statement", "What will happen", statement, setStatement, "The failure rate stays below 5%"],
+    ["settles", "When it will be known", settles, setSettles, "The end of March"],
   ] as const;
   return (
     <Section title="Seal a forecast">
       <div className="space-y-3">
-        {fields.map(([key, label, value, set]) => (
-          <label key={key} htmlFor={`${id}-${key}`} className="block text-xs text-muted">
-            {label}
-            <input
-              id={`${id}-${key}`}
-              value={value}
-              maxLength={key === "statement" ? 500 : 200}
-              onChange={(event) => {
-                set(event.target.value);
-              }}
-              className={FIELD}
-            />
-          </label>
+        {fields.map(([key, label, value, set, placeholder]) => (
+          <TextField
+            key={key}
+            label={label}
+            value={value}
+            onChange={set}
+            maxLength={key === "statement" ? 500 : 200}
+            placeholder={placeholder}
+          />
         ))}
       </div>
       <div className="mt-4 flex flex-wrap gap-x-8 gap-y-4">
@@ -99,16 +96,19 @@ function Seal() {
       <Button
         className="mt-4"
         look="primary"
-        disabled={!about.trim() || !statement.trim() || !settles.trim() || seal.isPending}
+        busy={seal.isPending}
+        needs={
+          (!about.trim() && "Say what it is about.") ||
+          (!statement.trim() && "Say what will happen.") ||
+          (!settles.trim() && "Say when it will be known.")
+        }
         onClick={() => {
           seal.mutate({ body: { about, statement, probability, baseline, settles_by: settles } });
         }}
       >
         Seal it
       </Button>
-      <p role="alert" className="mt-2 text-sm font-medium">
-        {seal.isError && problemIn(seal.error)}
-      </p>
+      <Problem>{seal.isError && problemIn(seal.error)}</Problem>
       <p className="mt-2 max-w-prose text-sm text-muted">
         Nothing on SECOM is forecast here: its outcomes are already known, so a forecast would be
         theatre. The seal proves the order only to someone who also holds the hashes, so copy them
@@ -120,6 +120,7 @@ function Seal() {
 
 function Listed({ register }: { register: Register }) {
   const queries = useQueryClient();
+  const [settling, setSettling] = useState<{ id: number; happened: boolean } | null>(null);
   const settle = useMutation({
     ...settleMutation(),
     onSuccess: (next) => {
@@ -127,7 +128,11 @@ function Listed({ register }: { register: Register }) {
     },
   });
   if (register.forecasts.length === 0)
-    return <Empty title="No forecast yet">Seal one above.</Empty>;
+    return (
+      <Empty title="No forecast yet">
+        Seal the first above. Its outcome is recorded here once it is known.
+      </Empty>
+    );
   return (
     <>
       <p className="mb-2 text-md" role="status">
@@ -140,7 +145,16 @@ function Listed({ register }: { register: Register }) {
           : `The seal of forecast ${(register.broken_at ?? 0) + 1} does not match: it was changed after it was sealed.`}
       </p>
       <SimpleTable
-        head={["", "About", "Forecast", "Chance", "Baseline", "Outcome", "Evidence after", "Seal"]}
+        head={[
+          "No.",
+          "About",
+          "Forecast",
+          "Chance",
+          "Baseline",
+          "Outcome",
+          "Evidence after",
+          "Seal",
+        ]}
         rows={register.forecasts.map((f) => [
           String(f.id),
           f.about,
@@ -152,7 +166,7 @@ function Listed({ register }: { register: Register }) {
               <Button
                 aria-label={`Forecast ${f.id} happened`}
                 onClick={() => {
-                  settle.mutate({ path: { forecast_id: f.id }, body: { happened: true } });
+                  setSettling({ id: f.id, happened: true });
                 }}
               >
                 Happened
@@ -160,7 +174,7 @@ function Listed({ register }: { register: Register }) {
               <Button
                 aria-label={`Forecast ${f.id} did not happen`}
                 onClick={() => {
-                  settle.mutate({ path: { forecast_id: f.id }, body: { happened: false } });
+                  setSettling({ id: f.id, happened: false });
                 }}
               >
                 Did not
@@ -178,9 +192,25 @@ function Listed({ register }: { register: Register }) {
         ])}
         save={{ title: "Sealed forecasts", summary: register.verdict }}
       />
-      <p role="alert" className="mt-2 text-sm font-medium">
-        {settle.isError && problemIn(settle.error)}
-      </p>
+      <Ask
+        open={settling !== null}
+        onOpenChange={(open) => {
+          if (!open) setSettling(null);
+        }}
+        title={`Record that forecast ${settling?.id ?? ""} ${settling?.happened ? "happened" : "did not happen"}?`}
+        action="Record it"
+        keep="Not yet"
+        onConfirm={() => {
+          if (settling)
+            settle.mutate({
+              path: { forecast_id: settling.id },
+              body: { happened: settling.happened },
+            });
+        }}
+      >
+        An outcome is sealed like its forecast, and can never be changed.
+      </Ask>
+      <Problem>{settle.isError && problemIn(settle.error)}</Problem>
       <p className="mt-3 max-w-prose text-sm text-muted">
         The evidence multiplies, forecast by forecast, how much likelier each outcome was under the
         forecast than under the baseline. If the forecasts are no better than the baseline, the

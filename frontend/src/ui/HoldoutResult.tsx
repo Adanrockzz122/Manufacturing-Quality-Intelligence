@@ -8,7 +8,7 @@ export function HoldoutResult({ caution }: { caution: Caution }) {
   return (
     <aside
       aria-label="How far to trust these scores"
-      className="grid gap-x-10 gap-y-4 border-y border-line py-4 md:grid-cols-[1fr_20rem]"
+      className="grid gap-x-10 gap-y-4 border-t border-line pt-4 pb-6 md:grid-cols-[1fr_20rem]"
     >
       <p className="max-w-prose self-center">{caution.message}</p>
       <figure>
