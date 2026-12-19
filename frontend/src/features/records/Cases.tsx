@@ -200,6 +200,12 @@ function Editor({ row, saved }: { row: Saved; saved: Draft }) {
         >
           Save
         </Button>
+        <span
+          className={`ml-auto text-sm md:order-last ${dirty ? "font-medium" : "text-muted"}`}
+          role="status"
+        >
+          {dirty ? "Not saved yet" : "Saved"}
+        </span>
         <Button
           needs={!closed && !decision.trim() && "Write down a decision to close the case."}
           onClick={() => {
@@ -208,9 +214,6 @@ function Editor({ row, saved }: { row: Saved; saved: Draft }) {
         >
           {closed ? "Reopen" : "Close case"}
         </Button>
-        <span className={`ml-auto text-sm ${dirty ? "font-medium" : "text-muted"}`} role="status">
-          {dirty ? "Not saved yet" : "Saved"}
-        </span>
         <Problem className="">{problem}</Problem>
       </div>
       <Ask
