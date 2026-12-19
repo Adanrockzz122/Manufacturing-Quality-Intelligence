@@ -12,7 +12,8 @@ export default defineConfig({
   // Firefox needs longer than the usual 5 s for its first page on a busy computer.
   expect: { timeout: 15_000 },
   reporter: process.env.CI ? "github" : "list",
-  use: { baseURL: product ?? local },
+  // Scans and screenshots must not catch a page half faded in. interaction.spec.ts covers motion.
+  use: { baseURL: product ?? local, contextOptions: { reducedMotion: "reduce" } },
   projects: [
     { name: "chromium", use: devices["Desktop Chrome"] },
     { name: "firefox", use: devices["Desktop Firefox"] },
