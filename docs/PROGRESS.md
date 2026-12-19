@@ -1,7 +1,7 @@
 # Progress
 
 **Current state:** [version 1.0.0](https://github.com/Adanrockzz122/Manufacturing-Quality-Intelligence/releases/tag/v1.0.0) is published. Batches 18 to 25 have built or founded all 75 proposed features (D-016): 65 built, 6 that work only on synthetic or user data because SECOM lacks what they need, and 4 foundations with what is missing named. [FEATURE_STATUS.md](FEATURE_STATUS.md) lists each one. No new release has been made.
-**Paused (2026-12-18):** all 25 batches are merged into `main`, with no open pull requests. Development is paused before a separate UI/UX audit. "Paused before the UI/UX audit" at the end has the next steps and how to resume.
+**Latest (2026-12-20):** Batch 26, the UI/UX audit and the polish that followed. Its entry at the end lists what was found, what changed and what comes next.
 
 ---
 
@@ -801,3 +801,48 @@ No result, model or evaluation changed.
 2. Bring the case study, the demo and the screenshots up to date with the screens added since 1.0.0.
 3. The four foundations still need what FEATURE_STATUS.md names: L15, L17, X08 and X10.
 4. A new release needs the owner's approval.
+
+## Batch 26: Interface audit and polish (2026-12-20)
+
+**Audited:** 49 screens at 52 addresses of the running product with the real data, at 1440, 820 and 390 px and in the dark theme. Every one was measured, and most were also looked at in each form. A case, a report edition and a gym round were looked at with test data. The code behind them was read too. The findings were settled before anything was changed.
+
+| Found | Changed |
+|---|---|
+| Content jumped as answers arrived: up to 1,133 px on a wide screen and 2,035 px on a phone, with a slow API | Placeholders have the measured height of their content. With the same slow API the jumps that remain are mostly under 30 px |
+| Because of that, a press on "Delete" could miss. CI caught it once, on pull request #33 | Saved scenarios stand above the slow block, and a test holds the answer back to check |
+| Workspaces and stretches were deleted at one click. Elsewhere the question replaced the button under the pointer | One dialog asks everywhere, names the thing, and puts the focus on "Keep" |
+| Leaving a case lost unsaved work. `Esc` while writing a note left the page | A question before leaving. `Esc` in a field stays |
+| A failed request locked Guided experiments for good. Several errors were never shown | Every request shows its error and can be repeated |
+| Part 1398 showed a score of 22.6% on its own page, and "Not scored" in the queue | Its page says that the queue gives it no score, and why |
+| The bars in "What decides it" each had a scale of their own, so their zero lines did not match | One scale and one zero line |
+| The sandbox said "barely varies" about every signal until its ranges had loaded | It waits, and says so |
+| Most disabled buttons gave no reason | Those that wait for something to be filled in say what |
+| "Back" opened a list at its top | It opens where it was left, on the same row |
+| Every page had the same browser title, and new pages were silent to screen readers | Own titles, and an announcement |
+| The fleet page was 228 px wider than a phone | Tables scroll in their own space, and fade where they go on |
+| The foot of the menu was cut off on low windows | It stays in view, or scrolls with the screens |
+| Chart tools, number columns, minus signs, dates and plurals varied | One look for each. Plain numbers line up on the right |
+
+Also: short motion where something changes, larger controls for fingers, search that starts with recent pages, the code of a screen fetched on hover, the next signal fetched ahead of `J`, and steps shown while a table is brought in. [DESIGN.md](DESIGN.md#interaction) holds the rules, including what was left out on purpose.
+
+**Unchanged:** every analysis, figure, criterion and published result, the API, the database, and the dependencies.
+
+### Tests performed
+
+| Test | Result |
+|---|---|
+| Interface: format, lint, types, unit tests | Pass, 114 unit tests |
+| Browser tests in Chromium, Firefox and WebKit | 390 passed, 18 skipped because they need the packaged product. After two last small edits, the 82 tests of the files they touch passed again in Chromium |
+| Simulator test against the real API | 36 of 36 runs, 12 in each engine. Before the last fix, 6 of 36 found an unnamed table column, which is now named |
+| `scripts/check.py` | Pass: 357 tests, 93% coverage |
+
+**Known limitations**
+
+- Heights are measured with today's results. Very different results would move content again, though never by as much.
+- Accessibility is scanned by machine in Chromium and checked by keyboard. Nobody has tried the product with a screen reader.
+
+### Next
+
+1. Bring the case study, the demo and the screenshots up to date. They still show version 1.0.0.
+2. The four foundations still need what FEATURE_STATUS.md names: L15, L17, X08 and X10.
+3. A new release needs the owner's approval.

@@ -72,11 +72,27 @@ Shift ramp, from usual to far from usual:
 
 ## Interaction
 
-- Full keyboard use: `Ctrl+K` search, `J` and `K` through the queue, `Enter` to open, `Esc` to return.
-- Tooltips define terms such as "calibrated risk" in one sentence.
-- Loading keeps the layout still. Empty states say why and offer the next step. Errors say what to do.
-- Motion lasts 120 to 200 ms, only to show change, and respects `prefers-reduced-motion`.
-- An About panel credits SECOM and states that it is semiconductor data.
+**Keyboard.** Everything can be reached. `Ctrl+K` searches, and starts with the pages someone was just on. `J` and `K` go through the queue and the signals, `Enter` opens, `Esc` returns. `Esc` in a text field never leaves the page.
+
+**Places.** A page's title and way back stand at its top left, and what can be done with the whole page at its top right. A list opens again where it was left, with the focus on the row that was opened. Each page has its own title in the browser, and a new page is announced to screen readers.
+
+**Selection** never rests on colour alone: a bar at the edge of the current screen, a line under the chosen option, a heavier weight.
+
+**Forms.** Labels stand above their fields and stay there. A mistake is named under its field once the field was left, with the line it is on and how to put it right. A button that cannot act yet says what it needs, beside it. While a request runs, its button keeps its size and the focus.
+
+**Deleting** always asks, in the same dialog, naming the thing and what is lost. The safe answer has the focus. The delete button is plain text, away from the main action. It has no colour of its own, because colour means distance from usual. Unsaved work in a case is asked about before leaving.
+
+**Feedback.** One line at the foot of the window says that something was saved, copied or deleted, when the page itself would not make that plain. It takes neither focus nor clicks.
+
+**Waiting.** A placeholder has the measured height of what replaces it, on a wide screen and on a phone, because content that moves makes people press the wrong thing. It appears only after 120 ms. Work of several steps shows them.
+
+**Empty places** say why, and lead to where the first entry is made. **Errors** say what to do.
+
+**Motion** shows what changed, and lasts 120 to 200 ms: a page settles 4 px into place, an answer fades in, a dialog opens, a group unfolds. Only waiting loops. `prefers-reduced-motion` removes it.
+
+**Touch.** Controls are 32 px high for a mouse and 40 px for a finger. Table columns that continue fade at the edge.
+
+Tooltips define terms such as "calibrated risk" in one sentence. An About panel credits SECOM and states that it is semiconductor data.
 
 ## Systems studied as references
 
@@ -84,4 +100,4 @@ Shift ramp, from usual to far from usual:
 
 ## Avoid
 
-Gradients, glass effects, decorative icons, gauge charts, 3D charts, red and green as the only signal, and any control that does nothing.
+Gradients, glass effects, decorative icons, gauge charts, 3D charts, red and green as the only signal, and any control that does nothing. Also tried against this product and left out: content that arrives piece by piece, numbers that count up, pages that slide, and notices that need closing. Each makes someone who reads figures wait for the figures.
