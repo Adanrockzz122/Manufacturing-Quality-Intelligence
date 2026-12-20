@@ -26,6 +26,13 @@ test.beforeEach(({ page, baseURL }) => {
       elsewhere.push(request.url());
     if (pathname.includes("/pyodide/")) python.push(pathname);
   });
+  // A preview server answers with a page where a file is missing. The public one says 404.
+  page.on("response", (response) => {
+    const { pathname } = new URL(response.url());
+    const type = response.headers()["content-type"] ?? "";
+    if (/\.\w+$/.test(pathname) && type.startsWith("text/html"))
+      complaints.push(`${pathname} is missing`);
+  });
 });
 test.afterEach(() => {
   expect(complaints).toEqual([]);
@@ -73,7 +80,6 @@ test("the page has its icon and its preview picture", async ({ page, request, ba
   const picture = await page.locator("meta[property='og:image']").getAttribute("content");
   for (const address of [icon, new URL(picture ?? "").pathname]) {
     const answer = await request.get(new URL(address ?? "", baseURL).href);
-    // A preview server answers with a page where a file is missing, so the status is not enough.
     expect(answer.headers()["content-type"], address ?? "").toMatch(/^image\//);
   }
 });
