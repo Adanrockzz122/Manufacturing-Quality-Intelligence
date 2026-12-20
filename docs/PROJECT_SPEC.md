@@ -23,6 +23,8 @@ The data is [SECOM](DATA_DICTIONARY.md): real semiconductor production data. The
 | Data scientist | Can I trust this model, and is it drifting? | Model |
 | Operations lead | What would an inspection policy need to achieve to pay off? | Policy simulator |
 
+The menu holds 41 screens in seven groups. The README lists them, and [FEATURE_STATUS.md](FEATURE_STATUS.md) says what each feature does and what is missing.
+
 ## In scope
 
 1. Quality trends over time, with uncertainty.
@@ -32,6 +34,8 @@ The data is [SECOM](DATA_DICTIONARY.md): real semiconductor production data. The
 5. SHAP explanations, global and per part.
 6. Model performance and drift monitoring, by replaying the time-ordered holdout.
 7. A financial simulator driven entirely by assumptions the user enters.
+8. Added after version 1.0.0 (D-016): dated changes, control charts, a claims ledger, records, other data from a file, and practice on simulated processes marked Synthetic.
+9. A public demo without a server (D-017).
 
 ## Out of scope
 
@@ -39,7 +43,7 @@ The data is [SECOM](DATA_DICTIONARY.md): real semiconductor production data. The
 - Defect type classification: the data holds only pass or fail.
 - Material wastage tracking: the data has no material quantities.
 - Root-cause claims: SHAP describes the model's behaviour, not physical causes.
-- Live machine integration, multi-tenant accounts and automatic retraining.
+- Connections to real machines, accounts for several companies, and automatic retraining. A live table and optional sign-in exist as foundations only.
 
 ## Wording rules
 

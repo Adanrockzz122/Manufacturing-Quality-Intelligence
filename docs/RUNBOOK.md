@@ -1,6 +1,6 @@
 # Runbook
 
-Times are from an i5-12450HX laptop.
+Times are from an i5-12450HX laptop. To look without installing anything, open the [online demo](https://adanrockzz122.github.io/Manufacturing-Quality-Intelligence/).
 
 ## Run the product
 
@@ -21,7 +21,7 @@ Then open <http://localhost:8080>. The first start downloads the images, librari
 
 **If UCI cannot be reached,** the first start stops and says so. Download `secom.zip` another way from the [SECOM page](https://archive.ics.uci.edu/dataset/179/secom), save it in `deploy/local/`, and start again. A file with the wrong checksum is refused.
 
-**There is no login,** so it answers only to `localhost`, on this computer. Do not expose it as it is.
+**Nobody is asked to sign in,** so it answers only to `localhost`, on this computer. Do not expose it as it is.
 
 It shares nothing with the development setup below, and both can run at once.
 
@@ -75,7 +75,7 @@ uv run python -m mqi.api serve
 
 It listens on `127.0.0.1:8000`, and the interface describes it at `/reference`, without loading anything from elsewhere. Scoring and simulating are limited to 240 requests a minute together.
 
-After changing a route or a response, run `uv run python -m mqi.api openapi`. Then run `pnpm api` in `frontend/` to regenerate the interface's client. Checks fail if either is out of date.
+After changing a route or a response, run `uv run python -m mqi.api openapi`. It also writes [API.md](API.md). Then run `pnpm api` in `frontend/` to regenerate the interface's client. Checks fail if any of them is out of date.
 
 ## Interface
 
@@ -101,6 +101,7 @@ Open <http://127.0.0.1:5173>. Every screen needs the database and the API, excep
 | The finished product, with the real data | Start it, set `MQI_URL` to `http://localhost:8080`, then `pnpm --dir frontend e2e` |
 | Facts about the real data | `uv run pytest -m secom` |
 | Database and API, using a temporary database | `uv run pytest -m database` |
+| The online demo | [HOSTING.md](HOSTING.md#publishing) |
 
 Browser tests need three browsers once: `pnpm --dir frontend exec playwright install chromium firefox webkit`. Add `--project chromium` to the test command for a quicker run. Set `PLAYWRIGHT_BROWSERS_PATH` first to choose where it goes. They leave screenshots of the gallery in `frontend/test-results/`.
 
@@ -136,10 +137,10 @@ It does not make the product safe to expose to a network: there is no encryption
 
 ## Changing the schema
 
-Edit `src/mqi/db/tables.py`, then:
+Edit `src/mqi/db/tables.py`, then give the next free number in `migrations/versions/`, such as `0008`:
 
 ```powershell
-uv run alembic revision --autogenerate --rev-id 0002 -m "describe the change"
+uv run alembic revision --autogenerate --rev-id 0008 -m "describe the change"
 ```
 
 Read the generated file before using it. A test fails if the migrations and the tables differ.
