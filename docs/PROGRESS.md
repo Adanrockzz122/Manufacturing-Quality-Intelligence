@@ -1,7 +1,7 @@
 # Progress
 
 **Current state:** [version 1.0.0](https://github.com/Adanrockzz122/Manufacturing-Quality-Intelligence/releases/tag/v1.0.0) is published. Batches 18 to 25 have built or founded all 75 proposed features (D-016): 65 built, 6 that work only on synthetic or user data because SECOM lacks what they need, and 4 foundations with what is missing named. [FEATURE_STATUS.md](FEATURE_STATUS.md) lists each one. No new release has been made.
-**Latest (2026-12-20):** Batch 27 brought the case study, the demo and the screenshots up to date after the interface polish of Batch 26. Its entry at the end lists what comes next.
+**Latest (2026-12-20):** Batch 28, a [public demo](https://adanrockzz122.github.io/Manufacturing-Quality-Intelligence/) without a server ([HOSTING.md](HOSTING.md)). Its entry at the end lists what comes next.
 
 ---
 
@@ -866,6 +866,32 @@ Also: short motion where something changes, larger controls for fingers, search 
 | `scripts/check.py` | Pass: 360 tests without the database. 93% coverage of features, models and analytics, where the target applies, and 75% overall |
 
 **Known limitation:** the screenshots are taken by hand, so they will age again when the interface changes.
+
+## Batch 28: Online demo (2026-12-20)
+
+**Implemented:** the whole product at a public address, at no cost and with nothing running anywhere else. Recorded answers for the usual views, and the product's own Python in the visitor's browser for the rest. [HOSTING.md](HOSTING.md) explains it and compares six ways of hosting. The decision is D-017.
+
+**Found on the way**
+
+| Found | Done |
+|---|---|
+| The browser's older scikit-learn loads the published model without complaint and gives wrong risks, near 49% in place of 4% | The calibration works on log-odds again. Every build compares scores with the real API |
+| Python took 45 seconds to start | About 20 to 25: libraries are compiled once when the demo is built, and the one for Parquet is left out |
+| Work on a new table began before the table was saved | It begins once the answer has been given |
+| Receipts about a signal in Ask led to a page that does not exist, in the product too | They open the signal |
+
+**Unchanged:** every analysis, figure, criterion and published result.
+
+### Tests performed here
+
+| Test | Result |
+|---|---|
+| 27 questions to the browser's Python against the real API, and ten steps that write | Pass, to one part in a billion |
+| Demo in Chromium: every screen from files, a calculation, a saved note after a reload, the virtual factory, the export, a phone, accessibility | 6 passed |
+
+CI repeats these from the public data, adds Firefox and WebKit, and publishes only what passed.
+
+**Known limitations:** listed in [HOSTING.md](HOSTING.md#limits).
 
 ### Next
 

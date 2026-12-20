@@ -3,6 +3,7 @@ import { Link, useRouter } from "@tanstack/react-router";
 import { Dialog } from "radix-ui";
 import { useState } from "react";
 
+import { inside } from "../../lib/address";
 import type { Record as Row, Workspace } from "../../api/client";
 import { recordsOptions } from "../../api/client/@tanstack/react-query.gen";
 import { count } from "../../lib/format";
@@ -77,7 +78,7 @@ export function SavedViews() {
                     <ol className="mt-2 list-decimal space-y-1 pl-5">
                       {viewsOf(row).map((view, index) => (
                         <li key={`${view.address}-${index}`}>
-                          <a href={view.address} className={LINK}>
+                          <a href={inside(view.address)} className={LINK}>
                             {view.title}
                           </a>{" "}
                           <button
@@ -133,13 +134,15 @@ export function SavedViews() {
                       </p>
                       <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
                         <a
-                          href={`/compare?reference=range&refFrom=${row.content.first}&refTo=${row.content.last}`}
+                          href={inside(
+                            `/compare?reference=range&refFrom=${row.content.first}&refTo=${row.content.last}`,
+                          )}
                           className={LINK}
                         >
                           Compare with it
                         </a>
                         <a
-                          href={`/charts?from=${row.content.first}&to=${row.content.last}`}
+                          href={inside(`/charts?from=${row.content.first}&to=${row.content.last}`)}
                           className={LINK}
                         >
                           Learn control limits from it

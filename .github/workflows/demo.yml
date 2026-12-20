@@ -1,0 +1,90 @@
+name: Online demo
+
+# Builds the public demo from the code and the public SECOM data, tests it, and publishes it from
+# main. No secret is used: the database exists only while the job runs. See docs/HOSTING.md.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-${{ github.ref }}
+  # A publication that has begun is left to finish.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: demo
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        # The same image as deploy/compose.yaml.
+        image: postgres:18.7-alpine@sha256:5a7b763f3942d5a6fb42d1d966db8b86de69dfb6ebe7a95670231bc110622a9d
+        env:
+          POSTGRES_USER: mqi
+          POSTGRES_DB: mqi
+          # Not a secret: this server exists only while the job runs.
+          POSTGRES_PASSWORD: ci-only
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U mqi" --health-interval 2s
+          --health-timeout 3s --health-retries 30
+    env:
+      MQI_DB_PASSWORD: ci-only
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.16"
+          enable-cache: true
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: data/raw
+          key: secom-${{ hashFiles('src/mqi/data/acquire.py') }}
+      - run: pnpm install --frozen-lockfile
+        working-directory: frontend
+      - name: Prepare the product from the public data
+        run: uv run --locked python -m mqi.start
+      - name: Record its answers, and pack it for the browser
+        run: uv run --locked python -m mqi.demo
+      - name: Compare the browser's Python with the real product
+        run: pnpm demo:check
+        working-directory: frontend
+      - run: pnpm demo:build
+        working-directory: frontend
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
+        working-directory: frontend
+      - run: pnpm demo:test
+        working-directory: frontend
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: frontend/dist-demo
+
+  publish:
+    name: publish
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Only this job may publish, and it runs none of the project's code.
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
 import { useId, useMemo, useState } from "react";
 
+import { HERE } from "../../demo/demo";
 import type { ColumnGuess, Dataset, DatasetResult, Preview } from "../../api/client";
 import {
   addDatasetMutation,
@@ -65,7 +66,7 @@ export function Datasets() {
     <>
       <PageHeader title="Other data">
         Bring in a table of parts from another line, and get the same monitoring as for SECOM. It
-        stays on this computer.
+        stays {HERE}.
       </PageHeader>
       <Upload
         onDone={() => {

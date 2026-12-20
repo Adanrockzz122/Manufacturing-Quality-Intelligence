@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef } from "react";
 
+import { ApiFile } from "../../ui/ApiFile";
 import type { CapacityPoint, Health, PartPage, RankRange } from "../../api/client";
 import {
   declineOptions,
@@ -278,9 +279,13 @@ function Ranking({
         <p className="max-w-prose text-sm text-muted">
           Select a part to see its score explained. <Keys /> The line marks your capacity.
         </p>
-        <a href={`/api/parts/export?${file.toString()}`} download className={buttonLook("quiet")}>
+        <ApiFile
+          address={`/api/parts/export?${file.toString()}`}
+          name="inspection-queue.csv"
+          className={buttonLook("quiet")}
+        >
           Export {count(inspected)} parts (CSV)
-        </a>
+        </ApiFile>
       </div>
       <Result query={query} what="the queue" height={[1886, 1886]}>
         {(page) => <Rows page={page} inspected={inspected} set={set} />}

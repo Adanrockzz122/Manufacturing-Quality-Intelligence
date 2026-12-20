@@ -17,9 +17,10 @@ One entry per decision. Newest last. Change a decision by adding an entry that s
 | D-011 | GitHub: public, `Manufacturing-Quality-Intelligence`, no-reply commit email | Accepted (owner); published 2026-12-17 |
 | D-012 | Adjust the evaluation for the falling failure rate | Accepted (owner, 2026-12-17) |
 | D-013 | How to position the product after the holdout result | Accepted (owner, 2026-12-17): option A, process monitoring |
-| D-014 | Run on one computer only, with no public demo | Accepted (owner, 2026-12-17) |
+| D-014 | Run on one computer only, with no public demo | Accepted (owner, 2026-12-17). The public demo is now D-017 |
 | D-015 | Differences in failed parts are shown as history, not as links | Accepted; follows from a check fixed beforehand |
 | D-016 | Build all 75 proposed features after 1.0.0 | Accepted (owner, 2026-12-18) |
+| D-017 | A public demo that runs in the visitor's browser | Accepted: the owner asked for one without cost (2026-12-20) |
 
 ## D-002: One package, one frontend
 
@@ -160,3 +161,14 @@ The owner asked for every feature in the [proposal](FEATURE_DISCOVERY_AND_PRODUC
 2. No costs, no public site and no new release. The assistant (X06) therefore uses no hosted language model, and sign-in (L17) stays off unless someone turns it on.
 3. A feature that needs data SECOM lacks is built as a foundation and shown on synthetic data, labelled as such. [FEATURE_STATUS.md](FEATURE_STATUS.md) records what is missing.
 4. Part pages now compare with what was known before a part's period. The old comparison with the whole record is one click away.
+
+## D-017: A public demo without a server
+
+The owner asked on 2026-12-20 for a public address that works without their laptop, at no cost, and without exposing secrets or data. [HOSTING.md](HOSTING.md) compares the options.
+
+1. The demo is plain files on GitHub Pages: recorded answers, and the product's own Python running in the visitor's browser.
+2. That settles what D-014 asked for before any public site. Nobody can write to anything shared, and there is no server to protect. D-014 still holds for the product itself, which answers only on its own computer.
+3. The browser has older versions of some libraries than the product. D-010 stands for the product. The demo may use them only because every build compares its answers with the real ones.
+4. It is published from `main` by a workflow. It is not a release.
+
+**Not chosen:** a free server, because those found either sleep, lack the memory, or need a paid plan or a card; and recorded pages alone, because the parts worth trying are the ones that calculate.

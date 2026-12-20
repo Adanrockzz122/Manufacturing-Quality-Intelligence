@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
 
+import { DEMO } from "../../demo/demo";
 import type { Claim, Reproduction } from "../../api/client";
 import {
   ledgerOptions,
@@ -172,8 +173,11 @@ function Reproductions() {
   return (
     <Section title="Work it out again, here">
       <p className="mb-5 max-w-prose text-sm text-muted">
-        Each of these starts from the parts and compares what comes out with the stored record. They
-        run one at a time on this computer. The final test is not among them: it is scored once.
+        Each of these starts from the parts and compares what comes out with the stored record.{" "}
+        {DEMO
+          ? "They take a whole computer several minutes, so this demo only lists them."
+          : "They run one at a time on this computer."}{" "}
+        The final test is not among them: it is scored once.
       </p>
       <Result query={query} what="the list" height={[310, 470]}>
         {(rows) => (
@@ -187,20 +191,22 @@ function Reproductions() {
                   <p className="font-medium">{row.title}</p>
                   <p className="text-sm text-muted">{row.about}</p>
                 </div>
-                <div className="flex items-center gap-3 text-sm">
-                  <span role="status">
-                    <strong className="font-medium">{STATES[row.state]}.</strong> {row.detail}
-                  </span>
-                  <Button
-                    aria-label={`Run ${row.title}`}
-                    disabled={row.state === "running" || row.state === "waiting"}
-                    onClick={() => {
-                      start.mutate({ path: { name: row.name } });
-                    }}
-                  >
-                    Run
-                  </Button>
-                </div>
+                {!DEMO && (
+                  <div className="flex items-center gap-3 text-sm">
+                    <span role="status">
+                      <strong className="font-medium">{STATES[row.state]}.</strong> {row.detail}
+                    </span>
+                    <Button
+                      aria-label={`Run ${row.title}`}
+                      disabled={row.state === "running" || row.state === "waiting"}
+                      onClick={() => {
+                        start.mutate({ path: { name: row.name } });
+                      }}
+                    >
+                      Run
+                    </Button>
+                  </div>
+                )}
               </li>
             ))}
           </ul>

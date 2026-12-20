@@ -3,11 +3,15 @@ import { RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
+import { client } from "./api/client/client.gen";
 import { createAppRouter } from "./app/router";
 import { startTheme } from "./app/theme";
+import { DEMO } from "./demo/demo";
 import "./styles.css";
 
 startTheme();
+
+if (DEMO) client.setConfig({ fetch: (await import("./demo/answers")).answer as typeof fetch });
 
 // Results change only when the pipeline is run again, so nothing needs refetching by itself.
 const queries = new QueryClient({

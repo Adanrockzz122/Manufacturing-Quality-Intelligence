@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Dialog } from "radix-ui";
 
+import { DEMO } from "../demo/demo";
 import { Close } from "../ui/icons";
 import { LINK } from "../ui/link";
 import { FOOT } from "./foot";
@@ -46,7 +47,9 @@ export function About() {
               <Link className={LINK} to="/reference">
                 API reference
               </Link>{" "}
-              for reading the results from other programs on this computer.
+              {DEMO
+                ? "describes how other programs read the results from a copy of your own."
+                : "for reading the results from other programs on this computer."}
             </p>
             <p className="text-sm text-muted">
               An independent portfolio project, not affiliated with or endorsed by the SECOM authors

@@ -11,6 +11,7 @@ import sys
 
 import numpy as np
 import pandas as pd
+from sqlalchemy import Engine
 from sqlalchemy.orm import Session
 
 from mqi.config import Settings
@@ -27,26 +28,30 @@ def main(arguments: list[str] | None = None) -> int:
     settings = Settings()
     engine = make_engine(settings)
     try:
-        with Session(engine) as db:
-            row = db.get(t.Dataset, int(given[0]))
-            if row is None:
-                print("There is no such table.")
-                return 2
-            row.status, row.detail = "working", "Working out the monitoring."
-            db.commit()
-            try:
-                parts = pd.read_parquet(io.BytesIO(row.table))
-                result = monitor_anything(parts, row.mapping["signals"], settings.random_seed)
-            except (TableError, ValueError, KeyError) as error:
-                row.status, row.detail = "failed", str(error)
-            else:
-                # JSON cannot hold NaN, and the database refuses it.
-                row.result = json.loads(json.dumps(_plain(result), allow_nan=False))
-                row.status, row.detail = "ready", ""
-            db.commit()
-            return 0 if row.status == "ready" else 1
+        return work_out(engine, int(given[0]), settings.random_seed)
     finally:
         engine.dispose()
+
+
+def work_out(engine: Engine, dataset: int, seed: int) -> int:
+    with Session(engine) as db:
+        row = db.get(t.Dataset, dataset)
+        if row is None:
+            print("There is no such table.")
+            return 2
+        row.status, row.detail = "working", "Working out the monitoring."
+        db.commit()
+        try:
+            parts = pd.read_parquet(io.BytesIO(row.table))
+            result = monitor_anything(parts, row.mapping["signals"], seed)
+        except (TableError, ValueError, KeyError) as error:
+            row.status, row.detail = "failed", str(error)
+        else:
+            # JSON cannot hold NaN, and the database refuses it.
+            row.result = json.loads(json.dumps(_plain(result), allow_nan=False))
+            row.status, row.detail = "ready", ""
+        db.commit()
+        return 0 if row.status == "ready" else 1
 
 
 def _plain(value: object) -> object:
