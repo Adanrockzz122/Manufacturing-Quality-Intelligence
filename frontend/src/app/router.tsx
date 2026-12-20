@@ -572,6 +572,7 @@ export function createAppRouter() {
       glossary,
       gallery,
     ]),
+    basepath: import.meta.env.BASE_URL,
     scrollRestoration: true,
     // The code of a screen is fetched while the pointer is still on its way to the click.
     defaultPreload: "intent",
