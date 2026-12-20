@@ -89,7 +89,7 @@ root_package = "mqi"
 name = "Modules only import downwards"
 type = "layers"
 containers = ["mqi"]
-layers = ["start", "api", "db", "factory", "plant", "analytics", "explain", "models", "features", "data", "config"]
+layers = ["demo", "start", "api", "db", "factory", "plant", "analytics", "explain", "models", "features", "data", "config"]
 
 [dependency-groups]
 dev = [
