@@ -2,6 +2,8 @@
 
 Shows how a production process changes over time, which signals shifted, and how far each finding can be trusted.
 
+**[Open the online demo](https://adanrockzz122.github.io/Manufacturing-Quality-Intelligence/)**. Nothing to install: it runs in your browser.
+
 ![The overview: failure rate by period, how many signals shifted, and the dates that stand out](docs/images/overview.png)
 
 ## In short
@@ -62,6 +64,7 @@ Simulated lines and the virtual factory are labelled Synthetic everywhere, and m
 | [Analytics](docs/ANALYTICS.md) | What the data shows about signals, shifts and failures |
 | [Model card](docs/MODEL_CARD.md) | Results, with their uncertainty and limits |
 | [Technology](docs/TECHNOLOGY.md) | Versions, compatibility and upgrade policy |
+| [Hosting](docs/HOSTING.md) | How the online demo works without a server, and its limits |
 | [Runbook](docs/RUNBOOK.md) | Rebuild the results and run the database |
 | [Workflow](docs/WORKFLOW.md) | Git, Trail-Code and Claude Code |
 

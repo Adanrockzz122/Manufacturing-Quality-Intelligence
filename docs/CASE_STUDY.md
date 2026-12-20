@@ -82,6 +82,7 @@ Of the 75 features proposed for this stage, 65 are built, six work only on synth
 | With reduced motion switched on, every chart was drawn in one wrong colour | Looking at screenshots. All tests had passed | A test that reads the colours actually drawn |
 | A browser test passed only because a real API happened to be running | CI, which had none | No browser test can reach a real API by accident |
 | The plan for comparing six detectors was not committed before its results were read | Noticing that a style check had refused the commit | The lapse is stated beside the result. A plan must now be in the log before a run starts |
+| Moved to an older scikit-learn for the online demo, the model loaded without complaint and gave risks near 49% where the real ones are near 4% | Comparing scores before building on them | Every build compares the browser's answers with the real ones, and stops if they differ |
 | Content loading above a button moved it, so a press on "Delete" could miss | One failed CI run, in one browser | Space is reserved at the measured height, and a test holds the answer back to check |
 
 ## How it is built
@@ -91,7 +92,7 @@ Of the 75 features proposed for this stage, 65 are built, six work only on synth
 | Data and models | Python 3.14, pandas, scikit-learn, LightGBM, SHAP |
 | Service | FastAPI and PostgreSQL 18 |
 | Interface | React 19, TypeScript, ECharts, with its own design |
-| Delivery | One Docker command, for one computer |
+| Delivery | One Docker command, for one computer, and an [online demo](HOSTING.md) that runs the same Python code in the visitor's browser |
 
 - The same feature code trains and serves. The API's answer for a part equals the stored one.
 - The container rebuilds the published model, and its answers equal the development ones to 14 digits.

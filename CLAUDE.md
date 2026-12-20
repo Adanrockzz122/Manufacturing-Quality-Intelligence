@@ -56,6 +56,7 @@ Open these on demand, not up front:
 - Test strategy and model evaluation: `docs/TESTING.md`
 - Git, Trail and context workflow: `docs/WORKFLOW.md`
 - Rebuilding results and running the database: `docs/RUNBOOK.md`
+- The online demo: `docs/HOSTING.md`
 
 ## Compact instructions
 

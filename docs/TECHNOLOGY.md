@@ -57,6 +57,10 @@ All were the latest stable release when locked. `uv.lock` is the authority for e
 
 `frontend/pnpm-lock.yaml` is the authority for exact versions.
 
+### Online demo only
+
+[Pyodide](https://pyodide.org/) **314.0.8**, the latest stable release on 2026-12-20, with Python 3.14.2. It brings its own builds of the libraries, some older than the product's: scikit-learn 1.8.0, LightGBM 4.6.0, pandas 3.0.2, numpy 2.4.6, FastAPI 0.136.1. They are never used by the product. Every build of the demo compares its answers with the real ones ([HOSTING.md](HOSTING.md)).
+
 ## Evidence so far
 
 | Check | Result |
