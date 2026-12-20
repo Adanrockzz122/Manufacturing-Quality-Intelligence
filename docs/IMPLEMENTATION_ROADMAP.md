@@ -454,3 +454,19 @@ The owner asked on 2026-12-18 for all 75 features in [FEATURE_DISCOVERY_AND_PROD
 - **Commits:** The interface, its tests, and the documents.
 - **Risks:** Decoration that slows reading. DESIGN.md names what was left out, and why.
 - **Done when:** All checks pass, and the screens were looked at in both themes and at three widths.
+
+## Batch 27: Case study, demo and screenshots
+
+- **Objective:** Make the public documents describe the product as it is now.
+- **Functionality:** No new feature.
+- **Implementation:** Read each statement against the running product, then take the pictures again.
+- **Files:** `README.md`, `docs/CASE_STUDY.md`, `docs/DEMO.md`, `docs/ANALYTICS.md`, `docs/images/`.
+- **Dependencies:** Batch 26.
+- **Database:** Unchanged.
+- **API:** Unchanged.
+- **Frontend:** Unchanged.
+- **Tests:** The claims tests also check the feature counts and the pictures.
+- **Acceptance:** Every demo link opens what the text describes, with the same figures.
+- **Commits:** The documents and pictures, the corrections, and the record.
+- **Risks:** Overclaiming: each result keeps its range and its limits.
+- **Done when:** All checks pass, and the pictures were looked at.

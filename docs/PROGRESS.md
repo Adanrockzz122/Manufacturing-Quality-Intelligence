@@ -1,7 +1,7 @@
 # Progress
 
 **Current state:** [version 1.0.0](https://github.com/Adanrockzz122/Manufacturing-Quality-Intelligence/releases/tag/v1.0.0) is published. Batches 18 to 25 have built or founded all 75 proposed features (D-016): 65 built, 6 that work only on synthetic or user data because SECOM lacks what they need, and 4 foundations with what is missing named. [FEATURE_STATUS.md](FEATURE_STATUS.md) lists each one. No new release has been made.
-**Latest (2026-12-20):** Batch 26, the UI/UX audit and the polish that followed. Its entry at the end lists what was found, what changed and what comes next.
+**Latest (2026-12-20):** Batch 27 brought the case study, the demo and the screenshots up to date after the interface polish of Batch 26. Its entry at the end lists what comes next.
 
 ---
 
@@ -834,15 +834,40 @@ Also: short motion where something changes, larger controls for fingers, search 
 | Interface: format, lint, types, unit tests | Pass, 114 unit tests |
 | Browser tests in Chromium, Firefox and WebKit | 390 passed, 18 skipped because they need the packaged product. After two last small edits, the 82 tests of the files they touch passed again in Chromium |
 | Simulator test against the real API | 36 of 36 runs, 12 in each engine. Before the last fix, 6 of 36 found an unnamed table column, which is now named |
-| `scripts/check.py` | Pass: 357 tests, 93% coverage |
+| `scripts/check.py` | Pass: 357 tests. 93% coverage of features, models and analytics, where the target applies |
 
 **Known limitations**
 
 - Heights are measured with today's results. Very different results would move content again, though never by as much.
 - Accessibility is scanned by machine in Chromium and checked by keyboard. Nobody has tried the product with a screen reader.
 
+## Batch 27: Case study, demo and screenshots (2026-12-20)
+
+**Changed**
+
+- The three product screenshots were taken again, and two were added: Changes and Claims. All show the real data.
+- The case study says what was added after version 1.0.0 and what it found, with two more mistakes in its table.
+- The demo keeps its five minutes. It now follows the current screens, and lists five detours for a longer one.
+
+**Corrected**
+
+| Document said | What is true |
+|---|---|
+| The whole-process chart's false alarms: 93% the textbook way, 0.8% here (ANALYTICS.md, and the entry for Batch 21 above) | 91.8% and 0.6%, as the product has shown. Recomputed from the data with the same seed. Where the first figures came from is not known. The method and the results did not change |
+| CI uses every screen of the finished product (case study) | It uses the main ones. The rest are tested with prepared answers |
+| The product has no login (demo) | Sign-in exists, is off, and does not make it safe to expose |
+
+### Tests performed
+
+| Test | Result |
+|---|---|
+| Every link in the demo, and the figures beside it, against the running product | 10 of 10 |
+| `tests/test_claims.py`, with new checks of the feature counts and the pictures | Pass, 15 tests |
+| `scripts/check.py` | Pass: 360 tests without the database. 93% coverage of features, models and analytics, where the target applies, and 75% overall |
+
+**Known limitation:** the screenshots are taken by hand, so they will age again when the interface changes.
+
 ### Next
 
-1. Bring the case study, the demo and the screenshots up to date. They still show version 1.0.0.
-2. The four foundations still need what FEATURE_STATUS.md names: L15, L17, X08 and X10.
-3. A new release needs the owner's approval.
+1. The four foundations still need what FEATURE_STATUS.md names: L15, L17, X08 and X10.
+2. A new release needs the owner's approval.

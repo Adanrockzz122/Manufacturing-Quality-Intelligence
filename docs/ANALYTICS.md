@@ -163,8 +163,8 @@ One signal stands for each family. The distance of a part from usual takes in ho
 
 | Limits set | False alarms on unseen parts of the same stretch |
 |---|---|
-| The textbook way: a residual chart, with its limit from the parts it learned from | 93% |
-| On parts left out while learning, in runs of 14 | 0.8%, where 1% is the aim |
+| The textbook way: a residual chart, with its limit from the parts it learned from | 91.8% |
+| On parts left out while learning, in runs of 14 | 0.6%, where 1% is the aim |
 
 Against the first 391 parts, a growing share of later ones lies beyond the limit: 11% overall. Against the parts just before, 1 to 3% do. So the process moves away slowly, and sudden odd parts are few.
 

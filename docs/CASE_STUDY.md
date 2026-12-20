@@ -51,7 +51,24 @@ What did not hold up was the hope of naming signals to watch. Eight signals read
 
 The product was repositioned around what the evidence supports: **monitoring the process**. Risk scores stayed, marked as an experiment. Every screen that shows one also shows the holdout result, on the page itself. The reasoning is in [D-013](DECISIONS.md).
 
-![The overview: failure rate by period, and which signals shifted](images/overview.png)
+![The overview: failure rate by period, how many signals shifted, and the dates that stand out](images/overview.png)
+
+## What was added after version 1.0.0
+
+With prediction settled as far as this data allows, the next question was how to make the monitoring more useful without claiming more. These answers hold for this record only.
+
+- **When did it change?** Two dates stand out, around 13 August and 4 September, because more groups of signals changed together than chance would gather. The first only just passes. The failure rate fell around 21 August, from 14.5% to 4.4%, though the date could lie anywhere from 5 to 29 August. Nothing here connects the dates to the failures.
+- **Is there a better detector?** Six methods looked for the same planted faults at the same false alarm rate. None beat the one in use in most of the cases that count, so it stayed.
+- **Would refitting the model have helped?** On later development parts, no way of refitting could be told apart from never refitting. There were 22 failures to judge by.
+- **Can the method be practised where the truth is known?** A virtual factory and a quality gym hide a fault, then reveal it. Both are marked Synthetic and resemble no real plant.
+
+![The changes screen: how many signals changed along the record, with two dates marked](images/changes.png)
+
+The project's own claims became a screen too. Ten are listed with the test that decided each: two held, four did not, one is not settled, and three are only observations. The ones that failed stay in the list.
+
+![The claims screen: each claim with its result, its test and what followed](images/claims.png)
+
+Of the 75 features proposed for this stage, 65 are built, six work only on synthetic or user data, and four are foundations with the missing part named. [FEATURE_STATUS.md](FEATURE_STATUS.md) lists them all. They have not been released as a new version.
 
 ## What went wrong on the way
 
@@ -64,6 +81,8 @@ The product was repositioned around what the evidence supports: **monitoring the
 | The largest shifts were presented as process changes, when many were changes in measuring | Looking at the finished screen with real data | The screen shows how often each signal was measured, before and now |
 | With reduced motion switched on, every chart was drawn in one wrong colour | Looking at screenshots. All tests had passed | A test that reads the colours actually drawn |
 | A browser test passed only because a real API happened to be running | CI, which had none | No browser test can reach a real API by accident |
+| The plan for comparing six detectors was not committed before its results were read | Noticing that a style check had refused the commit | The lapse is stated beside the result. A plan must now be in the log before a run starts |
+| Content loading above a button moved it, so a press on "Delete" could miss | One failed CI run, in one browser | Space is reserved at the measured height, and a test holds the answer back to check |
 
 ## How it is built
 
@@ -76,7 +95,7 @@ The product was repositioned around what the evidence supports: **monitoring the
 
 - The same feature code trains and serves. The API's answer for a part equals the stored one.
 - The container rebuilds the published model, and its answers equal the development ones to 14 digits.
-- CI starts the finished product from empty and uses every screen in a real browser, with the real data.
+- CI starts the finished product from empty and uses its main screens in three browser engines, with the real data. The other screens are tested with prepared answers.
 
 ## Limits
 
@@ -89,7 +108,7 @@ The product was repositioned around what the evidence supports: **monitoring the
 ## What would come next
 
 - **New data from a real line,** with named signals and more failures. Nothing else could settle whether prediction is possible.
-- **Retraining on a schedule,** since the process never settles. Its value could only be judged on data nobody has looked at.
+- **A fair test of refitting,** since the process never settles. The study above had too few failures to tell, and only data nobody has looked at could.
 
 ## Sources
 
@@ -98,6 +117,7 @@ The product was repositioned around what the evidence supports: **monitoring the
 | Model results | [results](results/), summarised in the [model card](MODEL_CARD.md) |
 | Links to time | [Exploratory findings](EDA_FINDINGS.md) |
 | Shifts, and differences that did not last | [Analytics](ANALYTICS.md#harder-questions) |
+| Dates, detectors and refitting | [Analytics](ANALYTICS.md#when-did-it-change), and the records of the [detectors](results/league.json) and of [refitting](results/adaptation.json) |
 | Mistakes and fixes | [Progress](PROGRESS.md) |
 
 `tests/test_claims.py` fails if a figure about the model or the links quoted here or in the README stops matching the stored results.
