@@ -7,6 +7,7 @@ import { score as scorePart } from "../../api/client";
 import {
   modelOptions,
   partDetailOptions,
+  partsOptions,
   rangesOptions,
 } from "../../api/client/@tanstack/react-query.gen";
 import { fixed, percent, reading } from "../../lib/format";
@@ -18,6 +19,8 @@ import { LINK } from "../../ui/link";
 import { PageHeader, Section } from "../../ui/page";
 import { Result } from "../../ui/Result";
 import { SimpleTable } from "../../ui/SimpleTable";
+import { RangeField } from "../../ui/filters";
+import { Empty, Loading } from "../../ui/states";
 
 const route = getRouteApi("/sandbox");
 /** At most this many signals can be moved at once, so that a change can still be followed. */
@@ -26,6 +29,10 @@ const MOVABLE = 6;
 export function Sandbox() {
   const model = useQuery(modelOptions());
   const { part } = route.useSearch();
+  const ranked = useQuery({
+    ...partsOptions({ query: { scored_by: "holdout", limit: 1 } }),
+    enabled: part === undefined,
+  });
   const navigate = route.useNavigate();
   return (
     <>
@@ -33,7 +40,7 @@ export function Sandbox() {
         Change a part&apos;s readings and watch the risk score respond. It shows what the model
         reacts to, which is not a rule about the process: a reading moved here was never made.
       </PageHeader>
-      <Result query={model} what="the model's result" height={140}>
+      <Result query={model} what="the model's result" height={[98, 158]}>
         {(data) => <HoldoutResult caution={data.caution} />}
       </Result>
       <Section title="Start from a part">
@@ -44,6 +51,26 @@ export function Sandbox() {
             void navigate({ search: { part: next }, replace: true });
           }}
         />
+        {part === undefined && (
+          <div className="mt-6">
+            <Empty
+              title="No part chosen"
+              action={
+                ranked.data?.items[0] && {
+                  label: `Take part ${ranked.data.items[0].part_id}`,
+                  run: () => {
+                    void navigate({
+                      search: { part: ranked.data.items[0]?.part_id },
+                      replace: true,
+                    });
+                  },
+                }
+              }
+            >
+              Type the number of a part, or start with the one the model ranks first.
+            </Empty>
+          </div>
+        )}
       </Section>
       {part !== undefined && <Loaded key={part} part={part} />}
     </>
@@ -53,7 +80,7 @@ export function Sandbox() {
 function Loaded({ part }: { part: number }) {
   const query = useQuery(partDetailOptions({ path: { part_id: part } }));
   return (
-    <Result query={query} what={`part ${part}`} height={500}>
+    <Result query={query} what={`part ${part}`} height={[1335, 1420]}>
       {(detail) => <Bench detail={detail} />}
     </Result>
   );
@@ -69,7 +96,11 @@ function Bench({ detail }: { detail: PartDetail }) {
     detail.reasons.slice(0, MOVABLE).map((r) => r.signal),
   );
   const [moved, setMoved] = useState<Record<string, number>>({});
-  const ranges = useQuery(rangesOptions({ query: { signals: chosen.join(",") } }));
+  const ranges = useQuery({
+    ...rangesOptions({ query: { signals: chosen.join(",") } }),
+    // Adding or removing one signal leaves the other sliders where they are.
+    placeholderData: keepPreviousData,
+  });
   const signals = useMemo(() => ({ ...original, ...moved }), [original, moved]);
   const scored = useQuery({
     queryKey: ["sandbox", detail.part_id, moved],
@@ -97,7 +128,7 @@ function Bench({ detail }: { detail: PartDetail }) {
             The part as it was
           </Link>
         </p>
-        <ul className="space-y-4">
+        <ul className="max-w-3xl space-y-5">
           {chosen.map((name) => (
             <Slider
               key={name}
@@ -105,6 +136,7 @@ function Bench({ detail }: { detail: PartDetail }) {
               original={original[name] ?? null}
               value={moved[name] ?? original[name] ?? null}
               range={byName.get(name)}
+              waiting={ranges.isPending || ranges.isPlaceholderData}
               onChange={(value) => {
                 setMoved({ ...moved, [name]: value });
               }}
@@ -124,7 +156,7 @@ function Bench({ detail }: { detail: PartDetail }) {
                 onChange={(event) => {
                   if (event.target.value) setChosen([...chosen, event.target.value]);
                 }}
-                className="mt-1 block h-8 rounded-sm border border-control bg-surface px-2 text-sm text-ink"
+                className="mt-1 block h-control rounded-sm border border-control bg-surface px-2 text-sm text-ink"
               >
                 <option value="">Choose</option>
                 {others.map((s) => (
@@ -136,7 +168,7 @@ function Bench({ detail }: { detail: PartDetail }) {
             </label>
           )}
           <Button
-            disabled={Object.keys(moved).length === 0}
+            needs={Object.keys(moved).length === 0 && "Every reading is as it was measured."}
             onClick={() => {
               setMoved({});
             }}
@@ -146,7 +178,7 @@ function Bench({ detail }: { detail: PartDetail }) {
         </div>
       </Section>
       <Section title="Score">
-        <Result query={scored} what="the score" height={300}>
+        <Result query={scored} what="the score" height={[480, 520]}>
           {(now) => <Outcome now={now} before={first.data} />}
         </Result>
       </Section>
@@ -159,6 +191,7 @@ function Slider({
   original,
   value,
   range,
+  waiting,
   onChange,
   onRemove,
 }: {
@@ -166,9 +199,16 @@ function Slider({
   original: number | null;
   value: number | null;
   range: Range | undefined;
+  waiting: boolean;
   onChange: (value: number) => void;
   onRemove: () => void;
 }) {
+  if (!range && waiting)
+    return (
+      <li>
+        <Loading label={`Loading the range of ${name}`} height={72} />
+      </li>
+    );
   if (!range) {
     return (
       <li className="text-sm">
@@ -179,32 +219,25 @@ function Slider({
   }
   const step = (range.high - range.low) / 200 || 1;
   return (
-    <li className="flex flex-wrap items-center gap-x-4 gap-y-1">
-      <label className="flex min-w-0 flex-1 basis-72 flex-col text-sm">
-        <span>
-          <span className="font-mono">{name}</span>{" "}
-          <span className="text-muted">
-            {value === null ? "no reading" : reading(value)}
-            {original !== null && value !== original && `, was ${reading(original)}`}
-          </span>
-        </span>
-        <input
-          type="range"
+    <li className="flex items-center gap-x-4">
+      <div className="min-w-0 flex-1">
+        <RangeField
+          wide
+          label={name}
           min={range.low}
           max={range.high}
           step={step}
           value={value ?? (range.low + range.high) / 2}
-          onChange={(event) => {
-            onChange(Number(event.target.value));
-          }}
-          className="mt-1 accent-accent"
+          onChange={onChange}
+          format={(v) =>
+            value === null
+              ? "no reading"
+              : `${reading(v)}${original !== null && value !== original ? `, was ${reading(original)}` : ""}`
+          }
+          ends={[reading(range.low), reading(range.high)]}
         />
-        <span className="flex justify-between text-xs text-muted">
-          <span>{reading(range.low)}</span>
-          <span>{reading(range.high)}</span>
-        </span>
-      </label>
-      <Button aria-label={`Remove ${name}`} onClick={onRemove}>
+      </div>
+      <Button look="plain" aria-label={`Remove ${name}`} onClick={onRemove}>
         Remove
       </Button>
     </li>

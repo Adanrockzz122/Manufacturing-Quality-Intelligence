@@ -16,7 +16,9 @@ import { CanvasRenderer, SVGRenderer } from "echarts/renderers";
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 
 import { readTokens, useAppearance, type Token } from "../app/theme";
+import { count } from "../lib/format";
 import { Button } from "../ui/Button";
+import { ChartIcon, TableIcon } from "../ui/icons";
 import { SaveMenu } from "../ui/SaveMenu";
 import { picture } from "./picture";
 
@@ -133,9 +135,9 @@ export function Chart({
 
   return (
     <figure>
-      <div className="mb-2 flex items-start justify-between gap-4">
+      <div className="mb-1 flex items-center justify-between gap-4">
         <figcaption className="font-medium">{title}</figcaption>
-        <div className="flex shrink-0 items-center gap-2 print:hidden">
+        <div className="-mr-3 flex shrink-0 items-center print:hidden">
           <SaveMenu
             title={title}
             summary={summary}
@@ -151,10 +153,12 @@ export function Chart({
             }
           />
           <Button
+            look="plain"
             onClick={() => {
               setAsTable(!asTable);
             }}
           >
+            {asTable ? <ChartIcon /> : <TableIcon />}
             {asTable ? "Show chart" : "Show table"}
           </Button>
         </div>
@@ -170,7 +174,7 @@ export function Chart({
         <div
           key="table"
           ref={numbers}
-          className="overflow-auto"
+          className="animate-arrive overflow-auto"
           style={{ height }}
           tabIndex={0}
           role="region"
@@ -204,7 +208,11 @@ function themeFrom(colours: Colours) {
     textStyle: { fontFamily: "IBM Plex Sans, system-ui, sans-serif", color: colours.ink },
     categoryAxis: { ...axis, splitLine: { show: false } },
     timeAxis: { ...axis, splitLine: { show: false } },
-    valueAxis: { ...axis, axisLine: { show: false } },
+    valueAxis: {
+      ...axis,
+      axisLine: { show: false },
+      axisLabel: { ...axis.axisLabel, formatter: (value: number) => count(value) },
+    },
     tooltip: {
       backgroundColor: colours.surface,
       borderColor: colours.muted,

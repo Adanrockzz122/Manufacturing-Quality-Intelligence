@@ -23,7 +23,7 @@ export function Data() {
             : "The table failed a check, and nothing built on it should be trusted."
           : "What was checked before anything else was worked out?"}
       </PageHeader>
-      <Result query={query} what="the data report" height={900}>
+      <Result query={query} what="the data report" height={[1230, 1430]}>
         {(data) => <Loaded data={data} />}
       </Result>
     </>
@@ -53,7 +53,7 @@ function Loaded({ data }: { data: DataQuality }) {
             <li key={finding.rule} className="border-l-2 border-line pl-4">
               <p className="font-medium">
                 {finding.severity === "error" ? "Error: " : ""}
-                {finding.message}
+                {plain(finding.message)}
               </p>
               <Affected finding={finding} />
             </li>
@@ -102,6 +102,13 @@ function Loaded({ data }: { data: DataQuality }) {
   );
 }
 
+/** The checks write "3 part(s)", because they run before anyone counts. */
+const plain = (message: string) =>
+  message.replace(
+    /(\d[\d,]*)( [a-z]+)\(s\)/g,
+    (_, many: string, what: string) => `${many}${what}${many === "1" ? "" : "s"}`,
+  );
+
 const SHOWN = 24;
 
 function Affected({ finding }: { finding: Finding }) {
@@ -120,7 +127,7 @@ function Affected({ finding }: { finding: Finding }) {
           {name}
         </Link>
       );
-    return name;
+    return /^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(name) ? moment(name.replace(" ", "T")) : name;
   };
   const list = (names: readonly string[]) => (
     <ul className="flex flex-wrap gap-x-3 gap-y-1 font-mono text-sm">

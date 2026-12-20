@@ -12,7 +12,9 @@ import {
 } from "../../api/client/@tanstack/react-query.gen";
 import { Chart } from "../../charts/Chart";
 import { count, fixed, moment, percent } from "../../lib/format";
-import { Button } from "../../ui/Button";
+import { buttonLook } from "../../ui/Button";
+import { Pager } from "../../ui/Pager";
+import { ScrollBox } from "../../ui/ScrollBox";
 import { ChoiceField, RangeField, SwitchField } from "../../ui/filters";
 import { HoldoutResult } from "../../ui/HoldoutResult";
 import { Experimental, Term } from "../../ui/labels";
@@ -34,7 +36,7 @@ export function Queue() {
         How would the model rank these parts? Each group was scored by a model that had seen only
         earlier parts.
       </PageHeader>
-      <Result query={model} what="the model" height={900}>
+      <Result query={model} what="the model" height={[2740, 3220]}>
         {(data) => (
           <>
             <HoldoutResult caution={data.caution} />
@@ -80,7 +82,7 @@ function Windows({ health }: { health: readonly Health[] }) {
           .
         </p>
       </div>
-      <Result query={query} what="the capacity curve" height={700}>
+      <Result query={query} what="the capacity curve" height={[2520, 2840]}>
         {(capacity) => <Loaded capacity={capacity} />}
       </Result>
     </>
@@ -276,15 +278,11 @@ function Ranking({
         <p className="max-w-prose text-sm text-muted">
           Select a part to see its score explained. <Keys /> The line marks your capacity.
         </p>
-        <a
-          href={`/api/parts/export?${file.toString()}`}
-          download
-          className="inline-flex h-8 items-center rounded-sm border border-control bg-surface px-3 text-sm font-medium hover:border-ink"
-        >
+        <a href={`/api/parts/export?${file.toString()}`} download className={buttonLook("quiet")}>
           Export {count(inspected)} parts (CSV)
         </a>
       </div>
-      <Result query={query} what="the queue" height={900}>
+      <Result query={query} what="the queue" height={[1886, 1886]}>
         {(page) => <Rows page={page} inspected={inspected} set={set} />}
       </Result>
     </Section>
@@ -316,7 +314,8 @@ function Rows({
     const move = (event: KeyboardEvent) => {
       const step = { j: 1, k: -1 }[event.key.toLowerCase()];
       const typing =
-        event.target instanceof HTMLElement && event.target.closest("input, select, [role=dialog]");
+        event.target instanceof HTMLElement &&
+        event.target.closest("input, select, textarea, [role=dialog]");
       if (!step || typing || event.ctrlKey || event.metaKey || event.altKey) return;
       const links = [...(body.current?.querySelectorAll("a") ?? [])];
       const at = links.findIndex((link) => link === document.activeElement);
@@ -341,12 +340,7 @@ function Rows({
   );
   return (
     <>
-      <div
-        className="overflow-x-auto border-y border-line"
-        tabIndex={0}
-        role="region"
-        aria-label="Table of ranked parts"
-      >
+      <ScrollBox label="Table of ranked parts" className="border-y border-line">
         <table className="w-full text-sm tabular-nums">
           <thead>
             <tr className="border-b border-line text-left">
@@ -387,7 +381,7 @@ function Rows({
             {page.items.map((part) => (
               <tr
                 key={part.part_id}
-                className={`hover:bg-surface ${part.risk_rank === inspected ? "border-b-2 border-accent" : "border-b border-line last:border-0"} ${part.risk_rank > inspected ? "text-muted" : ""}`}
+                className={`transition-colors duration-100 hover:bg-surface ${part.risk_rank === inspected ? "border-b-2 border-accent" : "border-b border-line last:border-0"} ${part.risk_rank > inspected ? "text-muted" : ""}`}
               >
                 <td className={cell}>{part.risk_rank}</td>
                 <td className={cell}>
@@ -432,30 +426,17 @@ function Rows({
             ))}
           </tbody>
         </table>
-      </div>
-      <nav aria-label="Pages of the queue" className="mt-4 flex items-center gap-3 text-sm">
-        <Button
-          disabled={search.page <= 1}
-          onClick={() => {
-            set({ page: search.page - 1 });
-          }}
-        >
-          Previous
-        </Button>
-        <Button
-          disabled={search.page >= pages}
-          onClick={() => {
-            set({ page: search.page + 1 });
-          }}
-        >
-          Next
-        </Button>
-        <p role="status" className="text-muted">
-          {page.items.length === 0
-            ? "This page is empty"
-            : `Page ${search.page} of ${pages}, ${count(page.total)} parts`}
-        </p>
-      </nav>
+      </ScrollBox>
+      <Pager
+        label="Pages of the queue"
+        page={search.page}
+        pages={pages}
+        onPage={(next) => {
+          set({ page: next });
+        }}
+      >
+        {count(page.total)} parts{page.items.length === 0 && ". This page is empty"}
+      </Pager>
     </>
   );
 }

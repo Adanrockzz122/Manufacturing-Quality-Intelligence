@@ -34,7 +34,7 @@ export function TimeMachine() {
         See the record as it stood on any of these days. Nothing that came later is used, not even
         to decide what is usual.
       </PageHeader>
-      <Result query={query} what="the timeline" height={800}>
+      <Result query={query} what="the timeline" height={[1235, 1730]}>
         {(moments) => <Loaded moments={moments} />}
       </Result>
     </>
@@ -114,7 +114,7 @@ function Loaded({ moments }: { moments: readonly Checkpoint[] }) {
           The delay is your assumption. SECOM does not say how long testing took to report.
         </p>
       </Section>
-      <Result query={query} what="this day" height={700}>
+      <Result query={query} what="this day" height={[760, 1165]}>
         {(data) => <Then data={data} before={moments[at - 1]} set={set} signal={search.signal} />}
       </Result>
       <Section title="What was seen, and when">

@@ -14,6 +14,7 @@ import { ChoiceField } from "../../ui/filters";
 import { LINK } from "../../ui/link";
 import { PageHeader, Section } from "../../ui/page";
 import { problemIn, Result } from "../../ui/Result";
+import { Problem } from "../../ui/Problem";
 
 const route = getRouteApi("/evidence");
 const REPOSITORY = "https://github.com/Adanrockzz122/Manufacturing-Quality-Intelligence";
@@ -29,11 +30,11 @@ export function Evidence() {
   const query = useQuery(ledgerOptions());
   return (
     <>
-      <PageHeader title="Evidence">
+      <PageHeader title="Claims">
         Every claim this project made, how it was tested, and whether it held. The ones that failed
         stay in the list.
       </PageHeader>
-      <Result query={query} what="the ledger" height={900}>
+      <Result query={query} what="the ledger" height={[2030, 2930]}>
         {({ claims }) => <Claims claims={claims} />}
       </Result>
       <Reproductions />
@@ -174,7 +175,7 @@ function Reproductions() {
         Each of these starts from the parts and compares what comes out with the stored record. They
         run one at a time on this computer. The final test is not among them: it is scored once.
       </p>
-      <Result query={query} what="the list" height={240}>
+      <Result query={query} what="the list" height={[310, 470]}>
         {(rows) => (
           <ul className="max-w-3xl">
             {rows.map((row) => (
@@ -205,9 +206,7 @@ function Reproductions() {
           </ul>
         )}
       </Result>
-      <div role="alert" className="mt-3 text-sm font-medium">
-        {start.isError && problemIn(start.error)}
-      </div>
+      <Problem>{start.isError && problemIn(start.error)}</Problem>
     </Section>
   );
 }

@@ -17,17 +17,22 @@ import {
 import { Chart } from "../../charts/Chart";
 import { barOption, linesOption } from "../../charts/lines";
 import { rateOption } from "../../charts/options";
-import { asDate, count, day, fixed, percent, periodName, reading } from "../../lib/format";
+import { asDate, count, day, fixed, percent, periodName, reading, stamp } from "../../lib/format";
 import { Button } from "../../ui/Button";
 import { SelectField } from "../../ui/filters";
 import { NotReal } from "../../ui/labels";
 import { LINK } from "../../ui/link";
-import { PageHeader, Section } from "../../ui/page";
+import { BackLink, PageHeader, Section } from "../../ui/page";
 import { problemIn, Result } from "../../ui/Result";
 import { SimpleTable } from "../../ui/SimpleTable";
-import { Empty } from "../../ui/states";
+import { Empty, Failed } from "../../ui/states";
 import { Heat } from "../drift/Heat";
 import { KIND_NAMES, shiftKind, shiftSteps } from "../words";
+import { Problem } from "../../ui/Problem";
+import { TextField } from "../../ui/field";
+import { tell } from "../../ui/notice";
+import { Remove } from "../../ui/Remove";
+import { Steps } from "../../ui/Steps";
 
 const STATUS: Record<Dataset["status"], string> = {
   waiting: "Waiting its turn",
@@ -51,7 +56,10 @@ export function Datasets() {
   const refresh = () => queries.invalidateQueries({ queryKey: datasetsQueryKey() });
   const simulate = useMutation({
     ...addSimulatedMutation(),
-    onSuccess: () => void refresh(),
+    onSuccess: () => {
+      tell("Three simulated lines are being worked out");
+      return refresh();
+    },
   });
   return (
     <>
@@ -65,7 +73,7 @@ export function Datasets() {
         }}
       />
       <Section title="Tables kept here">
-        <Result query={query} what="the tables" height={200}>
+        <Result query={query} what="the tables" height={[75, 75]}>
           {(rows) =>
             rows.length === 0 ? (
               <Empty title="No table yet">
@@ -98,7 +106,7 @@ export function Datasets() {
         </Result>
         <div className="mt-5 flex flex-wrap items-center gap-3">
           <Button
-            disabled={simulate.isPending}
+            busy={simulate.isPending}
             onClick={() => {
               simulate.mutate({ query: { lines: 3 } });
             }}
@@ -110,12 +118,14 @@ export function Datasets() {
             change, so that the fleet view has something to find.
           </p>
         </div>
+        <Problem>{simulate.isError && problemIn(simulate.error)}</Problem>
       </Section>
     </>
   );
 }
 
 const MAX_BYTES = 25_000_000;
+const STEPS = ["Choose a file", "Say what each column is", "See the monitoring"];
 
 function Upload({ onDone }: { onDone: () => void }) {
   const id = useId();
@@ -126,6 +136,7 @@ function Upload({ onDone }: { onDone: () => void }) {
   const preview = useMutation({ ...previewMutation() });
   return (
     <Section title="Bring in a table">
+      {preview.data && text !== null && <Steps steps={STEPS} at={1} />}
       <p className="mb-4 max-w-prose text-sm text-muted">
         A CSV file with one row for each part: when it was made, and numbers measured on it. A
         result and columns such as machine or batch are optional. Up to 20,000 parts and 1,000
@@ -138,27 +149,40 @@ function Upload({ onDone }: { onDone: () => void }) {
         id={id}
         type="file"
         accept=".csv,text/csv,text/plain"
-        className="text-sm file:mr-3 file:h-8 file:rounded-sm file:border file:border-control file:bg-surface file:px-3 file:text-sm"
+        className="text-sm file:mr-3 file:h-control file:cursor-pointer file:rounded-sm file:border file:border-control file:bg-surface file:px-3 file:text-sm file:font-medium file:text-ink file:transition-colors hover:file:border-ink"
         onChange={(event) => {
           const file = event.target.files?.[0];
           setProblem("");
           if (!file) return;
           if (file.size > MAX_BYTES) {
-            setProblem("The file is larger than 25 MB.");
+            setText(null);
+            setProblem(
+              "The file is larger than 25 MB. Split it, or leave out columns you do not need.",
+            );
             return;
           }
           setName(file.name.replace(/\.[^.]+$/, ""));
-          void file.text().then((content) => {
-            setText(content);
-            preview.mutate({ body: { csv: content } });
-          });
+          setText(null);
+          file.text().then(
+            (content) => {
+              setText(content);
+              preview.mutate({ body: { csv: content } });
+            },
+            () => {
+              setProblem("The browser could not read this file. Choose it again.");
+            },
+          );
         }}
       />
-      <p role="alert" className="mt-2 text-sm font-medium">
-        {problem || (preview.isError && problemIn(preview.error))}
-      </p>
+      <Problem>{problem || (preview.isError && problemIn(preview.error))}</Problem>
+      {preview.isPending && (
+        <p role="status" className="mt-3 text-sm text-muted">
+          Reading {name}…
+        </p>
+      )}
       {preview.data && text !== null && (
         <Mapper
+          key={name}
           preview={preview.data}
           text={text}
           name={name}
@@ -196,13 +220,19 @@ function Mapper({
   const results = columns.find((c) => c.name === result);
   const none = { value: "", label: "None" };
   const names = columns.map((c) => ({ value: c.name, label: c.name }));
-  const usable = name.trim() && time && signals.length > 0 && (!result || failed);
+  const needs = !name.trim()
+    ? "Name the table."
+    : !time
+      ? "Choose the column that says when each part was made."
+      : signals.length === 0
+        ? "Choose at least one signal."
+        : result !== "" && failed === "" && "Say which value means failed.";
   return (
     <form
       className="mt-6 space-y-5 border-t border-line pt-5"
       onSubmit={(event) => {
         event.preventDefault();
-        if (!usable) return;
+        if (needs) return;
         add.mutate(
           {
             body: {
@@ -226,20 +256,17 @@ function Mapper({
       }}
     >
       <p className="text-sm">
-        {count(preview.rows)} rows and {count(columns.length)} columns. Say what each one is.
+        {count(preview.rows)} rows and {count(columns.length)} columns. These are guesses from what
+        it holds. Correct any that are wrong.
       </p>
       <div className="flex flex-wrap items-end gap-x-6 gap-y-4">
-        <label className="text-xs text-muted">
-          Name of the table
-          <input
-            value={name}
-            maxLength={120}
-            onChange={(event) => {
-              setName(event.target.value);
-            }}
-            className="mt-1 block h-8 w-64 max-w-full rounded-sm border border-control bg-surface px-2 text-sm text-ink"
-          />
-        </label>
+        <TextField
+          label="Name of the table"
+          className="w-64"
+          maxLength={120}
+          value={name}
+          onChange={setName}
+        />
         <SelectField
           label="When each part was made"
           value={time}
@@ -278,10 +305,8 @@ function Mapper({
         chosen={traces}
         onChange={setTraces}
       />
-      <p role="alert" className="text-sm font-medium">
-        {add.isError && problemIn(add.error)}
-      </p>
-      <Button type="submit" look="primary" disabled={!usable || add.isPending}>
+      <Problem className="">{add.isError && problemIn(add.error)}</Problem>
+      <Button type="submit" look="primary" busy={add.isPending} needs={needs}>
         Keep and monitor it
       </Button>
       <p className="max-w-prose text-sm text-muted">
@@ -330,6 +355,8 @@ function Choose({
 
 const route = getRouteApi("/datasets/$dataset");
 
+const BACK = <BackLink to="/datasets">Back to other data</BackLink>;
+
 export function DatasetPage() {
   const { dataset } = route.useParams();
   const query = useQuery({
@@ -341,12 +368,8 @@ export function DatasetPage() {
   });
   return (
     <>
-      <p className="mb-4 text-sm">
-        <Link to="/datasets" className={LINK}>
-          Back to other data
-        </Link>
-      </p>
-      <Result query={query} what="the table" height={800}>
+      {!query.data && <p className="mb-6">{BACK}</p>}
+      <Result query={query} what="the table" height={[2630, 2750]}>
         {(data) => <Loaded data={data} />}
       </Result>
     </>
@@ -362,19 +385,47 @@ function Loaded({ data }: { data: DatasetResult }) {
   });
   const remove = useMutation({
     ...removeDatasetMutation(),
-    onSuccess: () => void navigate({ to: "/datasets" }),
+    onSuccess: () => {
+      tell(`${data.name} deleted`);
+      void queries.invalidateQueries({ queryKey: datasetsQueryKey() });
+      return navigate({ to: "/datasets" });
+    },
   });
-  const [removing, setRemoving] = useState(false);
   const { result } = data;
+  const working = data.status === "waiting" || data.status === "working";
   return (
     <>
       <PageHeader
         title={data.name}
+        back={BACK}
+        actions={
+          <>
+            <Remove
+              what={data.name}
+              busy={remove.isPending}
+              onConfirm={() => {
+                remove.mutate({ path: { dataset: data.id } });
+              }}
+            >
+              This copy and everything worked out from it are deleted for good. The file it came
+              from is not touched.
+            </Remove>
+            <Button
+              busy={again.isPending}
+              disabled={working}
+              onClick={() => {
+                again.mutate({ path: { dataset: data.id } });
+              }}
+            >
+              Work it out again
+            </Button>
+          </>
+        }
         badge={data.origin === "simulated" ? <NotReal kind="Simulated" /> : undefined}
       >
         {count(data.parts)} parts and {count(data.signals)} signals. {STATUS[data.status]}.
         {data.origin === "live" &&
-          ` Last part received ${data.received_at ? new Date(data.received_at).toLocaleString("en-GB") : "never"}. ${count(data.late)} came late and ${count(data.repeated)} were sent twice.`}
+          ` Last part received ${data.received_at ? stamp(data.received_at) : "never"}. ${count(data.late)} came late and ${count(data.repeated)} were sent twice.`}
       </PageHeader>
       {data.notes.length > 0 && (
         <ul className="mb-6 max-w-prose list-disc space-y-1 pl-5 text-sm">
@@ -383,44 +434,27 @@ function Loaded({ data }: { data: DatasetResult }) {
           ))}
         </ul>
       )}
-      {data.status === "failed" && <p className="mb-4 font-medium">{data.detail}</p>}
-      <div className="mb-6 flex flex-wrap gap-3 print:hidden">
-        <Button
-          disabled={again.isPending || data.status === "working"}
-          onClick={() => {
-            again.mutate({ path: { dataset: data.id } });
-          }}
-        >
-          Work it out again
-        </Button>
-        {removing ? (
-          <>
-            <span className="self-center text-sm">Delete this copy for good?</span>
-            <Button
-              onClick={() => {
-                remove.mutate({ path: { dataset: data.id } });
-              }}
-            >
-              Delete
-            </Button>
-            <Button
-              onClick={() => {
-                setRemoving(false);
-              }}
-            >
-              Keep
-            </Button>
-          </>
-        ) : (
-          <Button
-            onClick={() => {
-              setRemoving(true);
-            }}
-          >
-            Delete
-          </Button>
-        )}
-      </div>
+      {data.status === "failed" && (
+        <div className="mb-8">
+          <Failed title="This table could not be worked out">{data.detail}</Failed>
+        </div>
+      )}
+      <Problem className="mb-6">
+        {(again.isError && problemIn(again.error)) || (remove.isError && problemIn(remove.error))}
+      </Problem>
+      {working && (
+        <div role="status" className="max-w-prose">
+          <Steps steps={STEPS} at={2} />
+          <p>
+            {data.status === "waiting"
+              ? "Waiting for another table to finish."
+              : "Finding shifts, dates and families in this table."}
+          </p>
+          <p className="mt-2 text-sm text-muted">
+            The results appear here by themselves. You can leave this page in the meantime.
+          </p>
+        </div>
+      )}
       {result ? <Monitoring id={data.id} result={result as unknown as Monitored} /> : null}
     </>
   );

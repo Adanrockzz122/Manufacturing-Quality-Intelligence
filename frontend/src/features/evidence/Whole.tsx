@@ -23,7 +23,7 @@ export function Whole() {
         One chart for every signal at once. A part can read normally on each signal and still be an
         unusual combination.
       </PageHeader>
-      <Result query={query} what="the whole process" height={900}>
+      <Result query={query} what="the whole process" height={[1790, 2860]}>
         {(data) => <Loaded data={data} />}
       </Result>
     </>

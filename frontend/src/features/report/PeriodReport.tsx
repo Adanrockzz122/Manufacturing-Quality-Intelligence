@@ -1,5 +1,5 @@
 import { useQueries } from "@tanstack/react-query";
-import { getRouteApi, Link } from "@tanstack/react-router";
+import { getRouteApi } from "@tanstack/react-router";
 
 import type { Families, Overview, PeriodShifts } from "../../api/client";
 import {
@@ -9,13 +9,12 @@ import {
 } from "../../api/client/@tanstack/react-query.gen";
 import { useEvidence } from "../../app/evidence";
 import { count, fixed, percent, periodName, span } from "../../lib/format";
-import { Button } from "../../ui/Button";
-import { LINK } from "../../ui/link";
-import { PageHeader } from "../../ui/page";
+import { BackLink, PageHeader } from "../../ui/page";
 import { problemIn } from "../../ui/Result";
 import { SimpleTable } from "../../ui/SimpleTable";
 import { Empty, Failed, Loading } from "../../ui/states";
 import { KIND_NAMES, shiftKind, shiftsExpected } from "../words";
+import { PrintButton } from "../../ui/PrintButton";
 
 const route = getRouteApi("/report/$period");
 
@@ -33,7 +32,7 @@ export function PeriodReport() {
   const failed = results.find((query) => query.isError);
   if (failed) return <Failed title="Could not make the report">{problemIn(failed.error)}</Failed>;
   if (!overview.isSuccess || !shifts.isSuccess || !families.isSuccess)
-    return <Loading label="Loading the report" height={700} />;
+    return <Loading label="Loading the report" height={[1120, 1400]} />;
   return <Sheet overview={overview.data} shifts={shifts.data} families={families.data} />;
 }
 
@@ -58,20 +57,15 @@ function Sheet({
   );
   return (
     <article className="max-w-3xl">
-      <p className="mb-6 flex items-center gap-4 text-sm print:hidden">
-        <Link to="/overview" search={{ period: period.period + 1 }} className={LINK}>
-          Back to the overview
-        </Link>
-        <Button
-          look="primary"
-          onClick={() => {
-            window.print();
-          }}
-        >
-          Print
-        </Button>
-      </p>
-      <PageHeader title={`${periodName(period.period)} report`}>
+      <PageHeader
+        title={`${periodName(period.period)} report`}
+        back={
+          <BackLink to="/overview" search={{ period: period.period + 1 }}>
+            Back to the overview
+          </BackLink>
+        }
+        actions={<PrintButton />}
+      >
         {span(period.start, period.end)} {period.end.slice(0, 4)}
       </PageHeader>
       <dl className="mb-6 grid grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-4">

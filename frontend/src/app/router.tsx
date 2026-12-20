@@ -63,6 +63,7 @@ import {
 import { GALLERY_DEFAULTS, readGallerySearch } from "../gallery/search";
 import { PageHeader } from "../ui/page";
 import { AppShell } from "./AppShell";
+import { keepPlaces } from "./places";
 
 const root = createRootRoute({
   component: AppShell,
@@ -514,8 +515,8 @@ const gallery = createRoute({
   component: lazyRouteComponent(() => import("../gallery/Gallery"), "Gallery"),
 });
 
-export const createAppRouter = () =>
-  createRouter({
+export function createAppRouter() {
+  const router = createRouter({
     routeTree: root.addChildren([
       home,
       overview,
@@ -572,7 +573,12 @@ export const createAppRouter = () =>
       gallery,
     ]),
     scrollRestoration: true,
+    // The code of a screen is fetched while the pointer is still on its way to the click.
+    defaultPreload: "intent",
   });
+  keepPlaces(router);
+  return router;
+}
 
 declare module "@tanstack/react-router" {
   interface Register {

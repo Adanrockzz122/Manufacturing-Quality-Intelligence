@@ -1,11 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import { useRouter } from "@tanstack/react-router";
+import { Link, useRouter } from "@tanstack/react-router";
 import { Dialog } from "radix-ui";
-import { useId, useState } from "react";
+import { useState } from "react";
 
 import type { Record as Row, Workspace } from "../../api/client";
 import { recordsOptions } from "../../api/client/@tanstack/react-query.gen";
 import { count } from "../../lib/format";
+import { FOOT } from "../../app/foot";
 import { Button } from "../../ui/Button";
 import { SelectField } from "../../ui/filters";
 import { Close } from "../../ui/icons";
@@ -15,6 +16,10 @@ import { Result } from "../../ui/Result";
 import { Empty } from "../../ui/states";
 import { whenOf } from "./about";
 import { toChange, useRecords } from "./Notes";
+import { Problem } from "../../ui/Problem";
+import { TextField } from "../../ui/field";
+import { tell } from "../../ui/notice";
+import { Remove } from "../../ui/Remove";
 
 const viewsOf = (row: Row): Workspace["views"] =>
   row.content.kind === "workspace" ? row.content.views : [];
@@ -29,15 +34,18 @@ export function SavedViews() {
         Sets of screens to come back to, with their filters, and stretches of production that
         someone accepted as normal.
       </PageHeader>
-      <p role="alert" className="text-sm font-medium">
-        {problem}
-      </p>
+      <Problem className="">{problem}</Problem>
       <Section title="Workspaces">
-        <Result query={workspaces} what="the workspaces" height={240}>
+        <Result query={workspaces} what="the workspaces" height={[75, 95]}>
           {(rows) =>
             rows.length === 0 ? (
               <Empty title="Nothing saved yet">
-                Use &ldquo;Save this view&rdquo; in the side rail on any screen.
+                Open any screen, set its filters, and choose &ldquo;Save this view&rdquo; at the
+                foot of the menu.{" "}
+                <Link to="/signals" className={LINK}>
+                  Start with the signals
+                </Link>
+                .
               </Empty>
             ) : (
               <ul className="max-w-3xl">
@@ -45,17 +53,26 @@ export function SavedViews() {
                   <li key={row.id} className="border-t border-line py-4">
                     <div className="flex flex-wrap items-baseline justify-between gap-3">
                       <h3 className="font-medium">{row.title}</h3>
-                      <Button
-                        aria-label={`Remove ${row.title}`}
-                        onClick={() => {
-                          remove.mutate({ path: { record_id: row.id } });
+                      <Remove
+                        what={row.title}
+                        onConfirm={() => {
+                          remove.mutate(
+                            { path: { record_id: row.id } },
+                            {
+                              onSuccess: () => {
+                                tell(`${row.title} deleted`);
+                              },
+                            },
+                          );
                         }}
                       >
-                        Remove
-                      </Button>
+                        The workspace and its list of views go for good. The screens themselves
+                        stay.
+                      </Remove>
                     </div>
                     <p className="text-xs text-muted">
-                      {count(viewsOf(row).length)} views. {whenOf(row)}
+                      {count(viewsOf(row).length)} {viewsOf(row).length === 1 ? "view" : "views"}.{" "}
+                      {whenOf(row)}
                     </p>
                     <ol className="mt-2 list-decimal space-y-1 pl-5">
                       {viewsOf(row).map((view, index) => (
@@ -95,45 +112,60 @@ export function SavedViews() {
       </Section>
       <Section title="Stretches accepted as normal">
         <StretchForm />
-        <Result query={stretches} what="the stretches" height={120}>
-          {(rows) => (
-            <ul className="mt-4 max-w-3xl">
-              {rows.map((row) =>
-                row.content.kind === "stretch" ? (
-                  <li key={row.id} className="border-t border-line py-3">
-                    <p className="font-medium">
-                      {row.title}: parts {count(row.content.first)} to {count(row.content.last)}
-                    </p>
-                    <p className="max-w-prose text-sm text-muted">
-                      {row.content.reason} {whenOf(row)}
-                    </p>
-                    <p className="mt-1 flex items-center gap-3 text-sm">
-                      <a
-                        href={`/compare?reference=range&refFrom=${row.content.first}&refTo=${row.content.last}`}
-                        className={LINK}
-                      >
-                        Compare with it
-                      </a>
-                      <a
-                        href={`/charts?from=${row.content.first}&to=${row.content.last}`}
-                        className={LINK}
-                      >
-                        Learn control limits from it
-                      </a>
-                      <Button
-                        aria-label={`Remove ${row.title}`}
-                        onClick={() => {
-                          remove.mutate({ path: { record_id: row.id } });
-                        }}
-                      >
-                        Remove
-                      </Button>
-                    </p>
-                  </li>
-                ) : null,
-              )}
-            </ul>
-          )}
+        <Result query={stretches} what="the stretches" height={[75, 95]}>
+          {(rows) =>
+            rows.length === 0 ? (
+              <div className="mt-5">
+                <Empty title="No stretch accepted yet">
+                  A stretch named here can be compared with, or used to learn control limits.
+                </Empty>
+              </div>
+            ) : (
+              <ul className="mt-4 max-w-3xl">
+                {rows.map((row) =>
+                  row.content.kind === "stretch" ? (
+                    <li key={row.id} className="border-t border-line py-3">
+                      <p className="font-medium">
+                        {row.title}: parts {count(row.content.first)} to {count(row.content.last)}
+                      </p>
+                      <p className="max-w-prose text-sm text-muted">
+                        {row.content.reason} {whenOf(row)}
+                      </p>
+                      <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+                        <a
+                          href={`/compare?reference=range&refFrom=${row.content.first}&refTo=${row.content.last}`}
+                          className={LINK}
+                        >
+                          Compare with it
+                        </a>
+                        <a
+                          href={`/charts?from=${row.content.first}&to=${row.content.last}`}
+                          className={LINK}
+                        >
+                          Learn control limits from it
+                        </a>
+                        <Remove
+                          what={row.title}
+                          onConfirm={() => {
+                            remove.mutate(
+                              { path: { record_id: row.id } },
+                              {
+                                onSuccess: () => {
+                                  tell(`${row.title} deleted`);
+                                },
+                              },
+                            );
+                          }}
+                        >
+                          The stretch is no longer offered as normal. Nothing else changes.
+                        </Remove>
+                      </div>
+                    </li>
+                  ) : null,
+                )}
+              </ul>
+            )
+          }
         </Result>
       </Section>
     </>
@@ -141,29 +173,29 @@ export function SavedViews() {
 }
 
 function StretchForm() {
-  const id = useId();
   const { write, problem } = useRecords();
   const [title, setTitle] = useState("");
   const [first, setFirst] = useState("");
   const [last, setLast] = useState("");
   const [reason, setReason] = useState("");
-  const ready =
-    title.trim() !== "" &&
-    /^\d+$/.test(first) &&
-    /^\d+$/.test(last) &&
-    Number(last) > Number(first);
+  const whole = (text: string) => /^\d+$/.test(text) && Number(text) > 0;
+  const backwards = whole(first) && whole(last) && Number(last) <= Number(first);
+  const needs =
+    (!title.trim() && "Give it a name.") ||
+    (!(whole(first) && whole(last)) && "Say where it starts and ends.") ||
+    (backwards && "It must end after it starts.");
   const fields = [
-    { label: "Name", value: title, set: setTitle, wide: "w-56" },
-    { label: "From part", value: first, set: setFirst, wide: "w-24" },
-    { label: "To part", value: last, set: setLast, wide: "w-24" },
-    { label: "Why it counts as normal", value: reason, set: setReason, wide: "w-80" },
+    { label: "Name", value: title, set: setTitle, wide: "w-56", part: false },
+    { label: "From part", value: first, set: setFirst, wide: "w-32", part: true },
+    { label: "To part", value: last, set: setLast, wide: "w-32", part: true },
+    { label: "Why it counts as normal", value: reason, set: setReason, wide: "w-80", part: false },
   ];
   return (
     <form
-      className="flex flex-wrap items-end gap-3"
+      className="flex flex-wrap items-start gap-3"
       onSubmit={(event) => {
         event.preventDefault();
-        if (!ready) return;
+        if (needs) return;
         write.mutate(
           {
             body: {
@@ -175,33 +207,34 @@ function StretchForm() {
           {
             onSuccess: () => {
               for (const field of fields) field.set("");
+              tell("Stretch accepted as normal");
             },
           },
         );
       }}
     >
-      {fields.map(({ label, value, set, wide }) => (
-        <div key={label} className={`max-w-full ${wide}`}>
-          <label htmlFor={`${id}-${label}`} className="mb-1 block text-xs text-muted">
-            {label}
-          </label>
-          <input
-            id={`${id}-${label}`}
-            value={value}
-            maxLength={300}
-            onChange={(event) => {
-              set(event.target.value);
-            }}
-            className="h-8 w-full rounded-sm border border-control bg-surface px-2 text-sm"
-          />
-        </div>
+      {fields.map(({ label, value, set, wide, part }) => (
+        <TextField
+          key={label}
+          label={label}
+          className={wide}
+          maxLength={300}
+          inputMode={part ? "numeric" : undefined}
+          value={value}
+          onChange={set}
+          problem={
+            part && value !== "" && !whole(value)
+              ? "Use a part number."
+              : label === "To part" && backwards && "Before its start."
+          }
+        />
       ))}
-      <Button type="submit" disabled={!ready || write.isPending}>
-        Accept as normal
-      </Button>
-      <p role="alert" className="text-sm font-medium">
-        {problem}
-      </p>
+      <div className="w-full">
+        <Button type="submit" busy={write.isPending} needs={needs}>
+          Accept as normal
+        </Button>
+        <Problem>{problem}</Problem>
+      </div>
     </form>
   );
 }
@@ -213,14 +246,12 @@ export function SaveView({ onNavigate }: { onNavigate?: () => void }) {
   const [open, setOpen] = useState(false);
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger className="block text-left text-sm text-muted hover:text-ink">
-        Save this view
-      </Dialog.Trigger>
+      <Dialog.Trigger className={FOOT}>Save this view</Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/50" />
+        <Dialog.Overlay className="scrim z-40" />
         <Dialog.Content
           aria-describedby={undefined}
-          className="fixed top-1/4 left-1/2 z-50 w-[min(26rem,calc(100vw-2rem))] -translate-x-1/2 rounded-md border border-line bg-surface p-6"
+          className="dialog fixed top-1/4 left-1/2 z-50 w-[min(26rem,calc(100vw-2rem))] -translate-x-1/2 rounded-md border border-line bg-surface p-6"
         >
           <div className="mb-4 flex items-start justify-between">
             <Dialog.Title className="text-lg font-semibold">Save this view</Dialog.Title>
@@ -241,7 +272,6 @@ export function SaveView({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 function SaveForm({ onDone }: { onDone: () => void }) {
-  const id = useId();
   const router = useRouter();
   const rows = useQuery(recordsOptions({ query: { kind: "workspace" } })).data ?? [];
   const { write, change, problem } = useRecords();
@@ -252,7 +282,6 @@ function SaveForm({ onDone }: { onDone: () => void }) {
   const [name, setName] = useState("");
   const row = rows.find((r) => String(r.id) === target);
   const ready = title.trim() !== "" && (row !== undefined || name.trim() !== "");
-  const input = "h-8 w-full rounded-sm border border-control bg-bg px-2 text-sm";
   return (
     <form
       className="space-y-4"
@@ -264,7 +293,12 @@ function SaveForm({ onDone }: { onDone: () => void }) {
           title: title.trim(),
           address: pathname + searchStr + (hash ? `#${hash}` : ""),
         };
-        const done = { onSuccess: onDone };
+        const done = {
+          onSuccess: () => {
+            tell("View saved");
+            onDone();
+          },
+        };
         if (row) {
           const content = { kind: "workspace" as const, views: [...viewsOf(row), view] };
           change.mutate({ path: { record_id: row.id }, body: { ...toChange(row), content } }, done);
@@ -282,20 +316,13 @@ function SaveForm({ onDone }: { onDone: () => void }) {
         }
       }}
     >
-      <div>
-        <label htmlFor={`${id}-title`} className="mb-1 block text-xs text-muted">
-          Name of the view
-        </label>
-        <input
-          id={`${id}-title`}
-          value={title}
-          maxLength={300}
-          className={input}
-          onChange={(event) => {
-            setTitle(event.target.value);
-          }}
-        />
-      </div>
+      <TextField
+        label="Name of the view"
+        className="w-full"
+        maxLength={300}
+        value={title}
+        onChange={setTitle}
+      />
       {rows.length > 0 && (
         <SelectField
           label="Put it in"
@@ -308,25 +335,21 @@ function SaveForm({ onDone }: { onDone: () => void }) {
         />
       )}
       {!row && (
-        <div>
-          <label htmlFor={`${id}-name`} className="mb-1 block text-xs text-muted">
-            Name of the workspace
-          </label>
-          <input
-            id={`${id}-name`}
-            value={name}
-            maxLength={300}
-            className={input}
-            onChange={(event) => {
-              setName(event.target.value);
-            }}
-          />
-        </div>
+        <TextField
+          label="Name of the workspace"
+          className="w-full"
+          maxLength={300}
+          value={name}
+          onChange={setName}
+        />
       )}
-      <p role="alert" className="text-sm font-medium">
-        {problem}
-      </p>
-      <Button type="submit" look="primary" disabled={!ready || write.isPending || change.isPending}>
+      <Problem className="">{problem}</Problem>
+      <Button
+        type="submit"
+        look="primary"
+        busy={write.isPending || change.isPending}
+        needs={title.trim() ? !ready && "Name the workspace." : "Name the view."}
+      >
         Save
       </Button>
     </form>

@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
-import { useId, useState } from "react";
+import { useState } from "react";
 
 import type { CausalEdge, Dossier as DossierData } from "../../api/client";
 import {
@@ -8,12 +8,14 @@ import {
   causalReadinessMutation,
   dossierOptions,
 } from "../../api/client/@tanstack/react-query.gen";
-import { Button } from "../../ui/Button";
+import { Button, buttonLook } from "../../ui/Button";
 import { ChoiceField } from "../../ui/filters";
 import { LINK } from "../../ui/link";
 import { PageHeader, Section } from "../../ui/page";
 import { problemIn, Result } from "../../ui/Result";
 import { SimpleTable } from "../../ui/SimpleTable";
+import { Problem } from "../../ui/Problem";
+import { TextArea, TextField } from "../../ui/field";
 
 const EXAMPLES = [
   "What changed in early September?",
@@ -23,7 +25,6 @@ const EXAMPLES = [
 ];
 
 export function Ask() {
-  const id = useId();
   const [question, setQuestion] = useState("");
   const ask = useMutation({ ...askRouteMutation() });
   const send = (text: string) => {
@@ -44,23 +45,19 @@ export function Ask() {
             if (question.trim().length >= 2) send(question.trim());
           }}
         >
-          <label htmlFor={id} className="min-w-0 flex-1 basis-80 text-xs text-muted">
-            Ask about a date, a signal, failures or the model
-            <input
-              id={id}
-              value={question}
-              maxLength={300}
-              onChange={(event) => {
-                setQuestion(event.target.value);
-              }}
-              className="mt-1 block h-8 w-full rounded-sm border border-control bg-surface px-2 text-sm text-ink"
-            />
-          </label>
-          <Button type="submit" look="primary" disabled={ask.isPending}>
+          <TextField
+            label="Ask about a date, a signal, failures or the model"
+            className="min-w-0 max-w-3xl flex-1 basis-80"
+            maxLength={300}
+            value={question}
+            onChange={setQuestion}
+          />
+          <Button type="submit" look="primary" busy={ask.isPending} disabled={!question.trim()}>
             Ask
           </Button>
         </form>
-        <ul className="mt-3 flex flex-wrap gap-2">
+        <p className="mt-5 mb-2 text-xs text-muted">Or try one of these</p>
+        <ul className="flex flex-wrap gap-2">
           {EXAMPLES.map((e) => (
             <li key={e}>
               <Button
@@ -73,9 +70,7 @@ export function Ask() {
             </li>
           ))}
         </ul>
-        <p role="alert" className="mt-2 text-sm font-medium">
-          {ask.isError && problemIn(ask.error)}
-        </p>
+        <Problem>{ask.isError && problemIn(ask.error)}</Problem>
       </Section>
       {ask.data && (
         <Section title="Answer">
@@ -116,7 +111,6 @@ const EXAMPLE_DIAGRAM =
   "Batch -> Heat\nBatch -> Failure\nHeat -> Failure\nHeat -> Inspection\nFailure -> Inspection";
 
 export function Causal() {
-  const id = useId();
   const [text, setText] = useState(EXAMPLE_DIAGRAM);
   const [cause, setCause] = useState("Heat");
   const [effect, setEffect] = useState("Failure");
@@ -126,6 +120,8 @@ export function Causal() {
     .split("\n")
     .map((line) => line.split(/->|→/).map((s) => s.trim()))
     .flatMap(([source, target]) => (source && target ? [{ source, target }] : []));
+  const unread =
+    text.split("\n").findIndex((line) => line.trim() && !/\S\s*(->|→)\s*\S/.test(line)) + 1;
   const nodes = [...new Set(edges.flatMap((e) => [e.source, e.target]))];
   return (
     <>
@@ -135,17 +131,13 @@ export function Causal() {
         assumption, not a finding.
       </PageHeader>
       <Section title="Your diagram">
-        <label htmlFor={id} className="mb-1 block text-xs text-muted">
-          One arrow on each line, such as Heat -&gt; Failure
-        </label>
-        <textarea
-          id={id}
+        <TextArea
+          mono
+          label="One arrow on each line, such as Heat -> Failure"
           rows={6}
           value={text}
-          onChange={(event) => {
-            setText(event.target.value);
-          }}
-          className="w-full max-w-prose rounded-sm border border-control bg-surface px-2 py-1 font-mono text-sm"
+          onChange={setText}
+          problem={unread > 0 && `Line ${unread} has no arrow. Write it as Heat -> Failure.`}
         />
         <div className="mt-4 flex flex-wrap gap-x-8 gap-y-4">
           <ChoiceField
@@ -186,16 +178,21 @@ export function Causal() {
         <Button
           className="mt-4"
           look="primary"
-          disabled={edges.length === 0 || check.isPending}
+          busy={check.isPending}
+          needs={
+            (unread > 0 && "Correct the diagram above first.") ||
+            (edges.length === 0 && "Draw at least one arrow.") ||
+            (!nodes.includes(cause) && "Choose the suspected cause.") ||
+            (!nodes.includes(effect) && "Choose the effect.") ||
+            (cause === effect && "The cause and the effect must differ.")
+          }
           onClick={() => {
             check.mutate({ body: { edges, cause, effect, recorded } });
           }}
         >
           What would it take?
         </Button>
-        <p role="alert" className="mt-2 text-sm font-medium">
-          {check.isError && problemIn(check.error)}
-        </p>
+        <Problem>{check.isError && problemIn(check.error)}</Problem>
       </Section>
       {check.data && (
         <Section title="If your diagram is right">
@@ -248,13 +245,37 @@ const SUBJECTS = [
 type Subject = (typeof SUBJECTS)[number]["value"];
 const route = getRouteApi("/dossier");
 
+const asMarkdown = (dossier: DossierData) =>
+  [
+    `# ${dossier.title}`,
+    "",
+    "## Gaps",
+    ...dossier.gaps.map((g) => `- ${g}`),
+    ...dossier.sections.flatMap((s) => ["", `## ${s.heading}`, ...s.lines.map((l) => `- ${l}`)]),
+    "",
+    `Standard: ${dossier.standard}`,
+  ].join("\n");
+
 export function Dossier() {
   const { subject } = route.useSearch();
   const navigate = route.useNavigate();
   const query = useQuery(dossierOptions({ path: { subject } }));
   return (
     <>
-      <PageHeader title="Validation dossier">
+      <PageHeader
+        title="Validation dossier"
+        actions={
+          query.data && (
+            <a
+              href={`data:text/markdown;charset=utf-8,${encodeURIComponent(asMarkdown(query.data))}`}
+              download={`dossier-${query.data.subject}.md`}
+              className={buttonLook("quiet")}
+            >
+              Download as Markdown
+            </a>
+          )
+        }
+      >
         Everything known about a model or monitor, with what is missing first. It claims to meet no
         named standard: that needs someone qualified to check it.
       </PageHeader>
@@ -266,7 +287,7 @@ export function Dossier() {
         }}
         options={SUBJECTS}
       />
-      <Result query={query} what="the dossier" height={600}>
+      <Result query={query} what="the dossier" height={[1410, 1750]}>
         {(d) => <Written dossier={d} />}
       </Result>
     </>
@@ -274,15 +295,6 @@ export function Dossier() {
 }
 
 function Written({ dossier }: { dossier: DossierData }) {
-  const markdown = [
-    `# ${dossier.title}`,
-    "",
-    "## Gaps",
-    ...dossier.gaps.map((g) => `- ${g}`),
-    ...dossier.sections.flatMap((s) => ["", `## ${s.heading}`, ...s.lines.map((l) => `- ${l}`)]),
-    "",
-    `Standard: ${dossier.standard}`,
-  ].join("\n");
   return (
     <article className="mt-6 max-w-prose wrap-anywhere">
       <h2 className="text-lg font-semibold">{dossier.title}</h2>
@@ -305,13 +317,6 @@ function Written({ dossier }: { dossier: DossierData }) {
         </Section>
       ))}
       <p className="text-sm text-muted">{dossier.standard}</p>
-      <a
-        href={`data:text/markdown;charset=utf-8,${encodeURIComponent(markdown)}`}
-        download={`dossier-${dossier.subject}.md`}
-        className="mt-4 inline-flex h-8 items-center rounded-sm border border-control bg-surface px-3 text-sm font-medium hover:border-ink"
-      >
-        Download as Markdown
-      </a>
     </article>
   );
 }

@@ -112,7 +112,7 @@ export function Parts() {
             }}
           />
         </div>
-        <Result query={query} what="the parts" height={900}>
+        <Result query={query} what="the parts" height={[1765, 1785]}>
           {({ total, items }) =>
             items.length === 0 ? (
               <Empty
@@ -206,7 +206,7 @@ function GoTo() {
           onChange={(event) => {
             setText(event.target.value);
           }}
-          className="mt-1 block h-8 w-32 rounded-sm border border-control bg-surface px-2 text-sm text-ink tabular-nums"
+          className="mt-1 block h-control w-32 rounded-sm border border-control bg-surface px-2 text-sm text-ink tabular-nums"
         />
       </label>
       <Button type="submit" disabled={text === "" || !usable}>
