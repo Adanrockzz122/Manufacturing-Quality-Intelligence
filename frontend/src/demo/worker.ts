@@ -2,7 +2,7 @@
 import type { PyodideInterface } from "pyodide";
 
 import { inside } from "../lib/address";
-import { kept } from "./storage";
+import { currentContent, kept } from "./storage";
 import type { FromPython, Question } from "./python";
 
 /** Python with the product's own API, in a thread of its own so that the page stays quick. */
@@ -34,12 +34,11 @@ interface Proxied {
   destroy(): void;
 }
 
-const runtime = inside("/runtime/");
 const say = (message: FromPython, hand: Transferable[] = []) => {
   self.postMessage(message, { transfer: hand });
 };
 const get = async (file: string) => {
-  const answer = await fetch(runtime + file);
+  const answer = await fetch(file);
   if (!answer.ok) throw new Error(`${file}: ${answer.status}`);
   return new Uint8Array(await answer.arrayBuffer());
 };
@@ -48,15 +47,22 @@ async function start(): Promise<{ product: Product; build: string }> {
   say({
     step: "Fetching Python for your browser. It takes about half a minute, and 50 MB the first time",
   });
-  const content = (await (await fetch(`${runtime}content.json`)).json()) as Content;
+  const content = (await currentContent()) as Content;
+  const runtime = inside(`/runtime/${content.build}/`);
   const { loadPyodide } = (await import(
     /* @vite-ignore */ new URL(`${runtime}pyodide/pyodide.mjs`, self.location.origin).href
   )) as { loadPyodide: (options: object) => Promise<PyodideInterface> };
-  const python = await loadPyodide({ indexURL: `${runtime}pyodide/`, checkIntegrity: true });
+  const python = await loadPyodide({ indexURL: `${runtime}pyodide/` });
   const [, files, wheels] = await Promise.all([
-    python.loadPackage(content.packages, { messageCallback: () => undefined }),
-    Promise.all(content.data.map(async (name) => [name, await get(`data/${name}`)] as const)),
-    Promise.all(content.wheels.map((name) => get(`wheels/${name}`))),
+    python.loadPackage(content.packages, {
+      messageCallback: () => undefined,
+      // Checked when the demo was built. Safari fails this check on files it has kept.
+      checkIntegrity: false,
+    }),
+    Promise.all(
+      content.data.map(async (name) => [name, await get(`${runtime}data/${name}`)] as const),
+    ),
+    Promise.all(content.wheels.map((name) => get(`${runtime}wheels/${name}`))),
   ]);
   const disk = python.FS as Disk;
   say({ step: "Starting the product's own code" });

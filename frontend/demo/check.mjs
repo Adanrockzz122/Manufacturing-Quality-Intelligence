@@ -8,13 +8,14 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const runtime = join(here, "public/runtime");
-const read = async (file) => new Uint8Array(await readFile(join(runtime, file)));
 // Other versions of the same libraries add numbers up in another order.
 const CLOSE = 1e-9;
 
 const { loadPyodide } = await import("pyodide");
 const content = JSON.parse(await readFile(join(runtime, "content.json"), "utf8"));
-const python = await loadPyodide({ indexURL: `${join(runtime, "pyodide")}/` });
+const folder = join(runtime, content.build);
+const read = async (file) => new Uint8Array(await readFile(join(folder, file)));
+const python = await loadPyodide({ indexURL: `${join(folder, "pyodide")}/` });
 await python.loadPackage(content.packages, { messageCallback: () => undefined });
 const extractDir = python.runPython("import site; site.getsitepackages()[0]");
 for (const wheel of content.wheels)

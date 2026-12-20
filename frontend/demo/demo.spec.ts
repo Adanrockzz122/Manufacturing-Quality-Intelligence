@@ -22,7 +22,7 @@ test.beforeEach(({ page, baseURL }) => {
     const { origin, pathname } = new URL(request.url());
     if (request.url().startsWith("http") && origin !== new URL(baseURL ?? "").origin)
       elsewhere.push(request.url());
-    if (pathname.includes("/runtime/pyodide/")) python.push(pathname);
+    if (pathname.includes("/pyodide/")) python.push(pathname);
   });
 });
 test.afterEach(() => {

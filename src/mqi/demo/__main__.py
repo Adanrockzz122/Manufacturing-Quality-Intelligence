@@ -206,8 +206,9 @@ QUESTIONS = (
 )
 
 
-def files_for_python(settings: Settings, folder: Path) -> None:
+def files_for_python(settings: Settings, runtime: Path) -> None:
     """Everything the visitor's browser needs to run the API itself."""
+    folder = runtime / "new"
     home = folder / "pyodide"
     home.mkdir(parents=True)
     for name in PYODIDE_FILES:
@@ -257,13 +258,15 @@ def files_for_python(settings: Settings, folder: Path) -> None:
     digest = hashlib.sha256()
     for path in sorted(p for p in folder.rglob("*") if p.is_file()):
         digest.update(path.relative_to(folder).as_posix().encode() + path.read_bytes())
-    content = {
+    content: dict[str, Any] = {
         "build": digest.hexdigest()[:16],
         "packages": list(PACKAGES),
         "wheels": sorted(p.name for p in wheels.iterdir()),
         "data": sorted(p.relative_to(data).as_posix() for p in data.rglob("*") if p.is_file()),
     }
-    (folder / "content.json").write_text(canonical(content), encoding="utf-8")
+    (runtime / "content.json").write_text(canonical(content), encoding="utf-8")
+    # A folder for each version, so that no browser mixes files it kept with newer ones.
+    folder.rename(runtime / content["build"])
 
 
 def fetch(address: str, sha256: str) -> bytes:
