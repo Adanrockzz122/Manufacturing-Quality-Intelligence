@@ -45,8 +45,8 @@ def test_problem_is_caught(repo: Path, name: str, content: str, expected: str) -
 
 
 def test_missing_document_is_caught(repo: Path) -> None:
-    (repo / "CLAUDE.md").unlink()
-    assert problems() == ["missing required file: CLAUDE.md"]
+    (repo / "CONTRIBUTING.md").unlink()
+    assert problems() == ["missing required file: CONTRIBUTING.md"]
 
 
 def test_incomplete_roadmap_batch_is_caught() -> None:

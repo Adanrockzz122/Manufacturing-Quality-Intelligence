@@ -1,6 +1,6 @@
 # Working on this project
 
-For anyone who changes this repository, person or assistant. The project is finished and published, so the first duty of a change is to leave what works working.
+For anyone who changes this repository. The project is finished and published, so the first duty of a change is to leave what works working.
 
 ## What must not change without approval
 
@@ -29,6 +29,7 @@ Fixes, tests, clearer words, and additions that leave all of this intact need no
 - Never quote a metric without its interval.
 - Rangsons Aerospace is industry context only, with no involvement.
 - Never commit data files, models, secrets or `.env`.
+- Say plainly when something is not in the repository. Never fill a gap with a guess.
 
 ## Find your way
 
@@ -38,6 +39,7 @@ Fixes, tests, clearer words, and additions that leave all of this intact need no
 | Write about it | [PORTFOLIO_BRIEF.md](docs/PORTFOLIO_BRIEF.md) |
 | Know how it is built | [ARCHITECTURE.md](docs/ARCHITECTURE.md), [API.md](docs/API.md) |
 | Know why it is built so | [DECISIONS.md](docs/DECISIONS.md) |
+| Know the standing rules | [PROJECT_RULES.md](docs/PROJECT_RULES.md) |
 | Run or rebuild anything | [RUNBOOK.md](docs/RUNBOOK.md) |
 | Change the look | [DESIGN.md](docs/DESIGN.md) |
 | Know what is going on now | The top of [PROGRESS.md](docs/PROGRESS.md) |
@@ -68,9 +70,9 @@ CI runs every one of these on each pull request. A test counts as passed only if
 
 ## Extend it safely
 
-1. **Start from `main`** on a branch of your own, and read the part of the code you will change. `trail ask "<topic>"` finds it, if Trail is installed.
+1. **Start from `main`** on a branch of your own, and read the part of the code you will change. [LESSONS.md](docs/LESSONS.md) holds what was learned about it.
 2. **Put it where it belongs.** Calculations go in `analytics`, `plant` or `models`, and know nothing of the API. Routes go in `api`. A screen goes in `frontend/src/features`. The tools refuse an import in the wrong direction.
-3. **Use what is there.** The interface has shared fields, buttons, dialogs, notices and tables in `frontend/src/ui`. The rules are in `.claude/rules/`.
+3. **Use what is there.** The interface has shared fields, buttons, dialogs, notices and tables in `frontend/src/ui`. The rules are in [PROJECT_RULES.md](docs/PROJECT_RULES.md#interface).
 4. **A new method needs a check that could fail.** Show that it stays quiet on data without an effect and finds one that was planted, as the existing tests do. A study on SECOM needs its plan committed before it runs.
 5. **After a change to a route,** run `uv run python -m mqi.api openapi`, then `pnpm --dir frontend api`.
 6. **After a change to a table,** add a migration with the next number. Never edit an old one.
