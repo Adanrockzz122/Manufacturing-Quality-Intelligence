@@ -8,6 +8,11 @@
 | One test file | `uv run pytest tests/test_config.py` |
 | Facts about the real data | `uv run pytest -m secom`, after `uv run python -m mqi.data` |
 | Database | `uv run pytest -m database`, after starting it as in [RUNBOOK.md](RUNBOOK.md) |
+| Interface: format, lint, types, components | `pnpm --dir frontend check` |
+| Interface in three browsers | `pnpm --dir frontend e2e` |
+| Online demo | `pnpm --dir frontend demo:check` and `demo:test`, as in [HOSTING.md](HOSTING.md#publishing) |
+
+On 2026-12-20 there were 480 Python tests, of which 104 need the database and 6 the real data, and 119 component tests. The browser tests add 136 for the interface and 7 for the demo, each run in three browser engines where it applies. CI runs all of them on every pull request.
 
 The full run covers repository hygiene, lint, formatting, types, module boundaries and tests. Pre-commit runs all of these except boundaries and tests on each commit.
 
@@ -25,6 +30,7 @@ The hygiene check confirms the required documents exist, internal links resolve,
 | Database | pytest against PostgreSQL | Migrations, loader | Batch 10 |
 | Component | Vitest | Logic and states | Batch 12 |
 | Product | Playwright against the containers | The real API and data, starting from empty, restarting | Batch 16 |
+| Online demo | Pyodide and Playwright | The browser's answers against the real API, and the demo as a visitor meets it | Batch 28 |
 | End to end | Playwright in Chromium, Firefox and WebKit, with axe | Main journeys, accessibility, colours as drawn | Batch 12 |
 
 ## Leakage tests

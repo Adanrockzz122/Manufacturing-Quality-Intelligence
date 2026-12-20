@@ -486,3 +486,19 @@ The owner asked on 2026-12-18 for all 75 features in [FEATURE_DISCOVERY_AND_PROD
 - **Commits:** The demo, its workflow, and the documents.
 - **Risks:** Numbers that differ in the browser: the build compares them, and stops.
 - **Done when:** The tests pass against the public address.
+
+## Batch 29: Documents and handoff
+
+- **Objective:** Make the repository explain itself to a recruiter, a developer or an assistant who has nothing else.
+- **Functionality:** No change to the product.
+- **Implementation:** Compare each document with the code, correct it, then add what was missing.
+- **Files:** `README.md`, `CONTRIBUTING.md`, `AGENTS.md`, `CLAUDE.md`, `docs/`.
+- **Dependencies:** Batch 28. No new library.
+- **Database:** Unchanged.
+- **API:** Unchanged. Its overview is written from the code.
+- **Frontend:** Unchanged.
+- **Tests:** Figures and counts in the README and the brief are compared with their sources.
+- **Acceptance:** A resume or portfolio entry can be written from the repository alone, with no figure to guess.
+- **Commits:** The API overview, the documents, and the record.
+- **Risks:** Counts that age: the important ones are tested, the others carry a date.
+- **Done when:** All checks pass, and every link works.
