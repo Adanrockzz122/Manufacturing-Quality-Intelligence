@@ -889,7 +889,10 @@ Also: short motion where something changes, larger controls for fingers, search 
 | 27 questions to the browser's Python against the real API, and ten steps that write | Pass, to one part in a billion |
 | Demo in Chromium: every screen from files, a calculation, a saved note after a reload, the virtual factory, the export, a phone, accessibility | 6 passed |
 
-CI repeats these from the public data, adds Firefox and WebKit, and publishes only what passed.
+| The public address, in three browsers, with nothing running on this computer | 13 passed. One test failed in each browser: the icon of the tab was missing, which the local preview had hidden. Firefox also reported a font cut off by leaving a page. Both are settled, and a test now looks for the icon |
+| Time at the public address, from this computer | Pages 0.2 to 1.2 s. An answer that needs Python 27 s on the first visit, 23 s after |
+
+CI repeats the demo tests from the public data in three browsers, and publishes only what passed.
 
 **Known limitations:** listed in [HOSTING.md](HOSTING.md#limits).
 
