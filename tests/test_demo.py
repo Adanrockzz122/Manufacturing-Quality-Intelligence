@@ -35,6 +35,7 @@ def test_files_need_no_encoding_and_are_told_apart() -> None:
 def test_settings_are_put_in_one_order() -> None:
     assert tidy("parts?limit=1&a=2") == ("parts", "a=2&limit=1")
     assert file_name("parts", "a=2&limit=1") == "parts~a-2~limit-1"
+    assert file_name("openapi.json", "") == "openapi"
     assert shape("parts/1398/neighbours") == "parts/#/neighbours"
     assert shape("onsets/S060") == "onsets/#"
     assert canonical({"b": [1, None], "a": "é"}) == '{"a":"é","b":[1,null]}'
