@@ -12,7 +12,7 @@ What exists from [the proposal](FEATURE_DISCOVERY_AND_PRODUCT_EVOLUTION.md), and
 | ID | Feature | Status | Where, and what is missing |
 |---|---|---|---|
 | S01 | A usual range without hindsight | Built | Part pages, with a switch to the whole record |
-| S02 | Find and browse any part | Built | Parts screen. Ctrl+K for parts comes with M21 |
+| S02 | Find and browse any part | Built | Parts screen, and Ctrl+K |
 | S03 | Open a part from its dot | Built | Signals, by click or from the list under the chart |
 | S04 | Calendar view of failures | Built | Overview, Rate by: Weeks |
 | S05 | Signal family badge | Built | Signals, under the name |
@@ -37,7 +37,7 @@ What exists from [the proposal](FEATURE_DISCOVERY_AND_PRODUCT_EVOLUTION.md), and
 | M02 | Control chart workbench | Built | Control charts |
 | M03 | Alarm budget | Built | Control charts, under How many false alarms can you live with? |
 | M04 | Any period against any other | Built | Compare |
-| M05 | Reference manager | Built | Compare, Compared with. Approved stretches can be typed in; saving them comes with M21 |
+| M05 | Reference manager | Built | Compare, Compared with. Approved stretches can be typed in, or saved and chosen again from Saved views |
 | M06 | Signal family explorer | Built | Drift map by family, the badge on each signal, and families on each event |
 | M07 | Measurement coverage monitor | Built | Changes, What was measured |
 | M08 | Compare two parts | Built | Compare parts, also from any part's page |

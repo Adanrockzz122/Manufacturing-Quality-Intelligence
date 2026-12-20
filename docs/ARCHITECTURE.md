@@ -1,6 +1,6 @@
 # Architecture
 
-Status: direction approved on 2026-12-17. Everything is built.
+How the product is put together, and why. The direction was approved on 2026-12-17. A change to it needs the owner's approval first: see [CONTRIBUTING.md](../CONTRIBUTING.md#what-must-not-change-without-approval).
 
 ## Shape
 
@@ -14,7 +14,15 @@ raw files -> Parquet -> validation -> features -> train / evaluate -> model arti
                                                    PostgreSQL -> FastAPI -> React
 ```
 
-Parts are scored in batch because the dataset is historical. Precomputing predictions and explanations keeps the interface fast and the API simple. A single `POST /score` endpoint shows that the same feature code also works on a new record.
+There are three ways to run it, all from the same code:
+
+| Where | Interface | API | Database |
+|---|---|---|---|
+| Development | Vite, port 5173 | uvicorn, port 8000 | PostgreSQL in Docker, port 5433 |
+| Product, `deploy/product.yaml` | Served by the API, port 8080 | One container | PostgreSQL in a container, with no port outside Docker |
+| [Online demo](HOSTING.md) | Plain files on GitHub Pages | Recorded answers, and the same Python in the visitor's browser | SQLite in the browser |
+
+Parts are scored in batch because the dataset is historical. Precomputing predictions and explanations keeps the interface fast. What depends on the reader's own question is worked out on request, by the same functions: control charts, comparisons, alert rules, simulations, and `POST /api/score` for a new record. [API.md](API.md) lists every endpoint.
 
 ## Stack
 
@@ -30,7 +38,7 @@ Parts are scored in batch because the dataset is historical. Precomputing predic
 | Explanations | SHAP | Exact for linear and tree models | LIME |
 | Run tracking | JSON manifest per run | Reviewable, no server | MLflow (revisit if runs get hard to compare) |
 | API | FastAPI, Pydantic | Generates the OpenAPI contract | Django |
-| Database | PostgreSQL 18, SQLAlchemy, Alembic | Filtering, sorting and paging for the queue | SQLite |
+| Database | PostgreSQL 18, SQLAlchemy, Alembic | Filtering, sorting and paging for the queue | SQLite (used only in the online demo, where no server can run) |
 | Frontend | React, Vite, TypeScript | | Next.js (no server rendering needed) |
 | Data in UI | TanStack Query, Table and Router | Large tables; filters kept in the URL | Redux |
 | Styling | Tailwind with our own tokens, Radix primitives | Accessible behaviour without a template's look | MUI, Ant Design |
@@ -42,8 +50,6 @@ Exact versions, with reasons and evidence, are in [TECHNOLOGY.md](TECHNOLOGY.md)
 
 ## Layout
 
-Directories appear in the batch that first needs them.
-
 ```text
 src/mqi/
   data/        ingestion, Parquet, schema contract, synthetic generator   Batch 2-3
@@ -51,13 +57,18 @@ src/mqi/
   models/      training, calibration, evaluation, manifests                Batch 5, 7
   explain/     SHAP                                                        Batch 8
   analytics/   signal statistics, trends, drift, queue, simulator          Batch 9
-  db/          tables, migrations, loader                                  Batch 10
+  plant/       other data, fleets, gauges, capability, experiments         Batch 23
+  factory/     the virtual factory, the gym and sealed forecasts           Batch 25
+  db/          tables, loader, claims ledger                               Batch 10
   api/         FastAPI routes and response models, limits, static files    Batch 11, 16
   demo/        the online demo: recorded answers, and Python in a browser  Batch 28
   start/       prepares everything on the first start                      Batch 16
 tests/         mirrors src/mqi                                             Batch 1
 frontend/      React app                                                   Batch 12
 deploy/        Dockerfiles, Compose                                        Batch 10, 16
+migrations/    database schema, step by step                               Batch 10
+examples/      a detection method as a plug-in                             Batch 23
+notebooks/     the first exploration                                       Batch 4
 data/          local data, ignored by Git
 artifacts/     models and manifests, ignored by Git
 docs/  scripts/
@@ -71,11 +82,13 @@ ui/        components with no knowledge of the data
 strip/     signal strip
 features/  one folder per screen, plus the wording and address rules they share
 charts/    one theme, one option builder per chart
+demo/      the online demo: recorded answers, and the Python worker
+lib/       formats and addresses
 gallery/   every component on synthetic data
 api/client generated from docs/openapi.json, never edited
 ```
 
-Dependencies run one way: `api -> db, analytics, features, models`. The `data`, `features`, `models`, `explain` and `analytics` modules never import `api` or `db`. The order is enforced by import-linter in `pyproject.toml`: `demo`, `start`, `api`, `db`, `analytics`, `explain`, `models`, `features`, `data`, `config`, each importing only from those after it.
+Dependencies run one way: each module may import only from those after it in this list: `demo`, `start`, `api`, `db`, `factory`, `plant`, `analytics`, `explain`, `models`, `features`, `data`, `config`. So the analysis never depends on the API or the database. import-linter enforces it, from `pyproject.toml`.
 
 ## Database outline
 
@@ -90,6 +103,9 @@ Dependencies run one way: `api -> db, analytics, features, models`. The `data`, 
 | `model_run`, `model_health` | The model, its published results, and how its scores held up |
 | `analysis`, `capacity` | Results that are read whole, such as events and families, and the capacity curves |
 | `scenario`, `record`, `history` | What people write: assumptions, notes, cases, views and reports, with every change. Never cleared |
+| `dataset` | Tables brought in or simulated, with their monitoring. Never cleared |
+| `factory_run` | Runs of the virtual factory and rounds of the gym, with their hidden truth. Never cleared |
+| `forecast`, `forecast_outcome` | Sealed forecasts. The database refuses to change them |
 | `account`, `signed_in` | Only used with sign-in on |
 
 The schema is in `src/mqi/db/tables.py`.
