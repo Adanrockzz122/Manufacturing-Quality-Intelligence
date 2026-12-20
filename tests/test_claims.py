@@ -87,3 +87,24 @@ def test_every_proposed_feature_has_a_status() -> None:
     for feature, _, state, where in rows:
         assert state in {"Built", "Demonstration", "Foundation", "Planned"}, feature
         assert where or state == "Planned", feature
+
+
+def test_documents_count_the_features_as_the_status_list_does() -> None:
+    status = (ROOT / "docs/FEATURE_STATUS.md").read_text("utf-8")
+    states = re.findall(r"^\| [SMLX]\d\d \| .+? \| (.+?) \|", status, re.M)
+    words = {4: "four", 6: "six"}
+    built, shown, begun = (states.count(s) for s in ("Built", "Demonstration", "Foundation"))
+    text = (ROOT / CASE_STUDY).read_text("utf-8")
+    assert f"Of the {len(states)} features" in text
+    assert f"{built} are built, {words[shown]} work only on synthetic or user data" in text
+    assert f"{words[begun]} are foundations" in text
+
+
+@pytest.mark.parametrize("document", [README, CASE_STUDY])
+def test_every_picture_is_there_and_says_what_it_shows(document: str) -> None:
+    path = ROOT / document
+    pictures = re.findall(r"!\[(.*?)\]\((.+?)\)", path.read_text("utf-8"))
+    assert pictures
+    for words, target in pictures:
+        assert words, target
+        assert (path.parent / target).is_file(), target
