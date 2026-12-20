@@ -15,7 +15,9 @@ test.beforeEach(({ page, baseURL }) => {
   elsewhere = [];
   python = [];
   page.on("console", (message) => {
-    if (message.type() === "error") complaints.push(message.text());
+    // Firefox reports a font that was still on its way when the test opened the next page.
+    const left = message.text().includes("downloadable font: download failed");
+    if (message.type() === "error" && !left) complaints.push(message.text());
   });
   page.on("pageerror", (error) => complaints.push(String(error)));
   page.on("request", (request) => {
@@ -63,6 +65,17 @@ test("the published figures are shown, with their credit and limits", async ({ p
   await expect(page.getByRole("link", { name: "CC BY 4.0" })).toBeVisible();
   await page.goto("model");
   await expect(page.getByText(/0\.539/).first()).toBeVisible();
+});
+
+test("the page has its icon and its preview picture", async ({ page, request, baseURL }) => {
+  await page.goto("overview");
+  const icon = await page.locator("link[rel=icon]").getAttribute("href");
+  const picture = await page.locator("meta[property='og:image']").getAttribute("content");
+  for (const address of [icon, new URL(picture ?? "").pathname]) {
+    const answer = await request.get(new URL(address ?? "", baseURL).href);
+    // A preview server answers with a page where a file is missing, so the status is not enough.
+    expect(answer.headers()["content-type"], address ?? "").toMatch(/^image\//);
+  }
 });
 
 test("links and search stay inside the folder of the site", async ({ page, baseURL }) => {
