@@ -1,5 +1,4 @@
-import { inside } from "../lib/address";
-import { keep, kept } from "./storage";
+import { currentContent, keep, kept } from "./storage";
 
 /** Talks to the Python that runs in a thread of its own, and starts it when first needed. */
 
@@ -36,9 +35,8 @@ export const pythonAsked = () => stage.state === "starting" || stage.state === "
 let saved: Promise<boolean> | undefined;
 /** Whether this browser holds anything the visitor saved on an earlier visit. */
 export const savedHere = () => {
-  saved ??= Promise.all([kept(), fetch(inside("/runtime/content.json"))]).then(
-    async ([found, answer]) =>
-      found !== undefined && found.build === ((await answer.json()) as { build: string }).build,
+  saved ??= Promise.all([kept(), currentContent()]).then(
+    ([found, content]) => found?.build === content.build,
     () => false,
   );
   return saved;
