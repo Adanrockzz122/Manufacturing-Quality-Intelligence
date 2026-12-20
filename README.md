@@ -104,7 +104,7 @@ The [case study](docs/CASE_STUDY.md#limits) and the [model card](docs/MODEL_CARD
 | [Decisions](docs/DECISIONS.md) | What was chosen and why |
 | [Roadmap](docs/IMPLEMENTATION_ROADMAP.md), [progress](docs/PROGRESS.md) | What was planned and what happened, batch by batch |
 | [Feature proposals](docs/FEATURE_DISCOVERY_AND_PRODUCT_EVOLUTION.md) | The study from which the 75 features came |
-| [Workflow](docs/WORKFLOW.md) | Git, approvals, Trail-Code and Claude Code |
+| [Workflow](docs/WORKFLOW.md) | Git, approvals and tooling |
 
 ## Run it
 
