@@ -2,7 +2,7 @@
 
 Shows how a production process changes over time, which signals shifted, and how far each finding can be trusted.
 
-![The overview: failure rate by period, and which signals shifted](docs/images/overview.png)
+![The overview: failure rate by period, how many signals shifted, and the dates that stand out](docs/images/overview.png)
 
 ## In short
 
@@ -39,7 +39,7 @@ Since version 1.0.0, the screens are grouped in the rail. Each feature's status 
 
 Simulated lines and the virtual factory are labelled Synthetic everywhere, and money figures Simulated. Neither resembles a real plant.
 
-![One signal, part by part through time, with failed parts marked](docs/images/signals.png)
+![One signal, part by part through time, with failed parts and the dates it changed marked](docs/images/signals.png)
 
 ## Data
 
@@ -56,7 +56,7 @@ Simulated lines and the virtual factory are labelled Synthetic everywhere, and m
 | [Specification](docs/PROJECT_SPEC.md) | Scope, users, success criteria |
 | [Architecture](docs/ARCHITECTURE.md) | Stack and structure |
 | [Design](docs/DESIGN.md) | Visual identity and interaction |
-| [Roadmap](docs/IMPLEMENTATION_ROADMAP.md) | Batches 0 to 17 |
+| [Roadmap](docs/IMPLEMENTATION_ROADMAP.md) | What was planned, batch by batch |
 | [Decisions](docs/DECISIONS.md) | What was chosen and why |
 | [Testing](docs/TESTING.md) | Test strategy and model evaluation |
 | [Analytics](docs/ANALYTICS.md) | What the data shows about signals, shifts and failures |
