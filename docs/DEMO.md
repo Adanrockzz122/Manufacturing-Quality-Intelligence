@@ -2,6 +2,8 @@
 
 Start the product as the [runbook](RUNBOOK.md#run-the-product) describes, well before the demo: the first start takes minutes. The links below open each step directly.
 
+Without a copy of your own, use the [online demo](https://adanrockzz122.github.io/Manufacturing-Quality-Intelligence/): the five steps open there at once, under the same addresses after its own. Of the detours, the virtual factory first takes about half a minute to start.
+
 ## Before you begin
 
 Say three things, because the rest depends on them:
@@ -76,4 +78,4 @@ Each takes about a minute. Pick by who is watching.
 | Why show a failed result? | Anyone using the scores needs to know it, and hiding it would be worse than the result |
 | Would it work on our line? | Nobody can say without your data. The method would carry over, the model would not |
 | Can it read our data? | Yes, from a CSV file, for monitoring only. It gives no risk scores there |
-| Can others reach it? | No. It answers only on this computer. Sign-in exists but is off, and does not make it safe to expose |
+| Can others reach it? | The [online demo](HOSTING.md), yes: it runs in each visitor's own browser. A copy run with Docker answers only on its own computer |

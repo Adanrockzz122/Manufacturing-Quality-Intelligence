@@ -470,3 +470,19 @@ The owner asked on 2026-12-18 for all 75 features in [FEATURE_DISCOVERY_AND_PROD
 - **Commits:** The documents and pictures, the corrections, and the record.
 - **Risks:** Overclaiming: each result keeps its range and its limits.
 - **Done when:** All checks pass, and the pictures were looked at.
+
+## Batch 28: Online demo
+
+- **Objective:** Let anyone open the product from a link, without a server, a cost or an account.
+- **Functionality:** Every screen, with recorded answers. What has none is worked out in the visitor's browser.
+- **Implementation:** Record the real API's answers, run the same API under Pyodide, compare the two, publish on GitHub Pages.
+- **Files:** `src/mqi/demo`, `frontend/demo`, `frontend/src/demo`, `.github/workflows/demo.yml`, `docs/HOSTING.md`.
+- **Dependencies:** Batch 27. New library: Pyodide, for the demo only.
+- **Database:** Unchanged. The demo has a copy of the results in SQLite.
+- **API:** Unchanged, apart from two links in the answers of Ask.
+- **Frontend:** Addresses work inside a folder of a site.
+- **Tests:** `demo/check.mjs` against the real API, `demo/demo.spec.ts` in three browser engines.
+- **Acceptance:** The public address shows the published figures, contacts no other site, and needs nothing running anywhere else.
+- **Commits:** The demo, its workflow, and the documents.
+- **Risks:** Numbers that differ in the browser: the build compares them, and stops.
+- **Done when:** The tests pass against the public address.

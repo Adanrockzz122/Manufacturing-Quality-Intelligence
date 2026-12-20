@@ -53,6 +53,7 @@ src/mqi/
   analytics/   signal statistics, trends, drift, queue, simulator          Batch 9
   db/          tables, migrations, loader                                  Batch 10
   api/         FastAPI routes and response models, limits, static files    Batch 11, 16
+  demo/        the online demo: recorded answers, and Python in a browser  Batch 28
   start/       prepares everything on the first start                      Batch 16
 tests/         mirrors src/mqi                                             Batch 1
 frontend/      React app                                                   Batch 12
@@ -74,7 +75,7 @@ gallery/   every component on synthetic data
 api/client generated from docs/openapi.json, never edited
 ```
 
-Dependencies run one way: `api -> db, analytics, features, models`. The `data`, `features`, `models`, `explain` and `analytics` modules never import `api` or `db`. The order is enforced by import-linter in `pyproject.toml`: `start`, `api`, `db`, `analytics`, `explain`, `models`, `features`, `data`, `config`, each importing only from those after it.
+Dependencies run one way: `api -> db, analytics, features, models`. The `data`, `features`, `models`, `explain` and `analytics` modules never import `api` or `db`. The order is enforced by import-linter in `pyproject.toml`: `demo`, `start`, `api`, `db`, `analytics`, `explain`, `models`, `features`, `data`, `config`, each importing only from those after it.
 
 ## Database outline
 
