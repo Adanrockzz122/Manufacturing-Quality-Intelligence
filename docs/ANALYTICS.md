@@ -51,7 +51,7 @@ The simulator needs every cost from the user and has no defaults, because SECOM 
 
 ## Harder questions
 
-Two claims lead the product: signals shift in every period, and 14 signals are linked to failure. Both were found with tests that treat parts as independent, or on data already explored. The checks below were written and committed (`60e7289`) before they were first run. The record is [results/robustness.json](results/robustness.json).
+Two claims lead the product: signals shift in every period, and 14 signals are linked to failure. Both were found with tests that treat parts as independent, or on data already explored. The checks below were written and committed (`dce414e`) before they were first run. The record is [results/robustness.json](results/robustness.json).
 
 ### 1. Do the links hold in parts that were not used to find them?
 

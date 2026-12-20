@@ -134,3 +134,12 @@ def test_the_brief_quotes_the_stored_checks() -> None:
     record = json.loads((ROOT / "docs/results/robustness.json").read_text("utf-8"))
     expected = [row["expected"] for row in record["shifts"] if row["run"] == 28]
     assert f"about {min(expected):.0f} to {max(expected):.0f} would be expected" in text
+
+
+def test_every_commit_in_a_result_can_be_found() -> None:
+    results = ROOT / "docs/results"
+    table = (results / "COMMIT_IDS.md").read_text("utf-8")
+    for path in results.rglob("*.json"):
+        for commit in re.findall(r'"commit": "([0-9a-f]{40})"', path.read_text("utf-8")):
+            row = next(line for line in table.splitlines() if f"`{commit[:12]}`" in line)
+            assert path.relative_to(results).as_posix() in row, path.name
