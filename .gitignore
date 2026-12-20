@@ -39,7 +39,6 @@ playwright-report/
 test-results/
 
 # Local tools
-.claude/settings.local.json
 .DS_Store
 Thumbs.db
 
