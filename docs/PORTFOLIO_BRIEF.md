@@ -1,6 +1,6 @@
 # Portfolio brief
 
-Everything needed to describe this project in a resume, a portfolio or an interview, without any other context. It is written for the owner, and for an assistant that helps them and can only see this repository.
+Everything needed to describe this project in a resume, a portfolio or an interview, without any other context. It is written for the owner, and for anyone who helps them and can only see this repository.
 
 **Every figure here comes from a stored result.** Tests compare the main ones with those results (`tests/test_claims.py`). Counts of code and tests were taken on 2026-12-20.
 
@@ -84,7 +84,7 @@ Pick two or three, and shorten them to fit.
 
 The data's credit belongs wherever its results are shown at length: *McCann, M. & Johnston, A. (2008). SECOM. UCI Machine Learning Repository. https://doi.org/10.24432/C54305. CC BY 4.0.*
 
-## For an assistant helping with a resume or portfolio
+## For anyone helping with a resume or portfolio
 
 1. Read this page first. Then read [CASE_STUDY.md](CASE_STUDY.md), and others only if a question needs them.
 2. Take figures from the table above, with their intervals. If something is not in this repository, ask the owner. Do not estimate it.

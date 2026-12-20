@@ -7,7 +7,7 @@
 
 ## Batch 0: Environment and repository setup (2026-12-17)
 
-**Implemented:** environment audit, local repository, documentation, Trail wiring, hygiene check, CI workflow, roadmap. No application code.
+**Implemented:** environment audit, local repository, documentation, a local code map, hygiene check, CI workflow, roadmap. No application code.
 
 ### Environment
 
@@ -22,8 +22,7 @@
 | Python | 3.11.0 | Left alone; the project gets its own 3.14 |
 | Node.js, npm | 24.14.1, 11.11.0 | Left alone; the project gets its own Node.js 26 LTS |
 | Docker, Compose | 29.9.3, 5.7.0 | Installed, not running. Needed from Batch 10 |
-| VS Code | 1.150.0, with Python, Containers and Claude Code extensions | Ready |
-| Claude Code | 2.1.322 | Ready |
+| VS Code | 1.150.0, with Python and Containers extensions | Ready |
 | uv | Missing | Batch 1 |
 
 **Files changed:** everything in the repository is new.
@@ -35,10 +34,10 @@
 | Hygiene check on the repository | Pass, 0 problems |
 | Hygiene check against 7 planted problems | All 7 caught |
 | Ignore rules for data, secrets, models, local settings | Pass |
-| Installed Trail matches the published npm package | Identical |
-| Trail leaves user-level Claude settings unchanged | Pass, compared before and after |
-| Trail query, callers, status and 5 hooks on Windows | Pass |
-| Trail save and recall of a lesson | Pass, once the files were tracked by Git |
+| The installed code map tool matches its published package | Identical |
+| It leaves the user's own settings unchanged | Pass, compared before and after |
+| Its queries, status and hooks on Windows | Pass |
+| Saving and recalling a lesson | Pass, once the files were tracked by Git |
 | CI on GitHub | **Not run** |
 
 **Commits:** see `git log`. A commit cannot contain its own hash, so each batch's hashes are recorded by the next one.
@@ -51,9 +50,9 @@
 
 ### Revision: switch to SECOM (2026-12-17)
 
-**Changed:** data dictionary, specification, architecture, design, testing, roadmap batches 2 to 16, decisions D-003, D-008 and D-009, and agent rules. The hygiene check now also blocks `.data` files.
+**Changed:** data dictionary, specification, architecture, design, testing, roadmap batches 2 to 16, decisions D-003, D-008 and D-009, and the project rules. The hygiene check now also blocks `.data` files.
 
-**Environment:** the project moved to a permanent folder with a short path. Git history was restored, the long-path setting was removed, and Trail was set up again. Its hooks were then seen running by themselves.
+**Environment:** the project moved to a permanent folder with a short path. Git history was restored, the long-path setting was removed, and the code map was set up again. Its hooks were then seen running by themselves.
 
 **Batch 0 commits:** `19f45cc`, `5018591`, `9f4fc2e`.
 
@@ -61,7 +60,7 @@
 
 ### Revision: technology standard and evaluation protocol (2026-12-17)
 
-**Changed:** added TECHNOLOGY.md and the standing rules in `CLAUDE.md`; moved from Python 3.12 to 3.14, PostgreSQL 17 to 18, npm to pnpm, and TypeScript to a tested 6.0.3; made repeated stratified validation the basis for comparing models; fixed the go or no-go criteria in advance; recorded the GitHub decisions.
+**Changed:** added TECHNOLOGY.md and the standing project rules; moved from Python 3.12 to 3.14, PostgreSQL 17 to 18, npm to pnpm, and TypeScript to a tested 6.0.3; made repeated stratified validation the basis for comparing models; fixed the go or no-go criteria in advance; recorded the GitHub decisions.
 
 **Tested in a temporary folder:** dependency resolution on four Python versions and two platforms, and API client generation on TypeScript 6 (pass) and 7 (fail).
 
@@ -79,7 +78,7 @@
 
 - uv 0.13.16 and Python 3.14.11 for this user. The system Python 3.11.0 is unchanged.
 - Locked environment, settings module, one check command, pre-commit hooks, VS Code setup, CI on Windows and Linux, MIT licence.
-- Enforced module boundaries, and a block on `pip install` for Claude Code.
+- Enforced module boundaries, and a block on `pip install`.
 
 **Repository changes before the batch**
 
@@ -87,7 +86,7 @@
 - Rewrote four commit emails to the GitHub no-reply address. Files, dates, names and messages are identical. Commit IDs in this file were updated to match.
 - Merged `docs/switch-to-secom` into `main` and kept the branch. `a4cab18` is the technology standard commit, `6fa3660` the merge.
 
-**Files changed:** `pyproject.toml`, `uv.lock`, `.python-version`, `LICENSE`, `.env.example`, `.pre-commit-config.yaml`, `.vscode/`, `.claude/settings.json`, `.github/workflows/ci.yml`, `src/mqi/`, `tests/`, `scripts/`, and documentation.
+**Files changed:** `pyproject.toml`, `uv.lock`, `.python-version`, `LICENSE`, `.env.example`, `.pre-commit-config.yaml`, `.vscode/`, `.github/workflows/ci.yml`, `src/mqi/`, `tests/`, `scripts/`, and documentation.
 
 ### Tests performed
 
@@ -98,7 +97,7 @@
 | Planted lint, type, test and boundary errors | All caught |
 | Outdated lockfile | Rejected |
 | Project interpreter used from a normal terminal | Pass |
-| Trail hook kept in `.claude/settings.json` | Pass |
+| The code map's hook kept | Pass |
 | CI on GitHub, Windows and Linux ([pull request 1](https://github.com/Adanrockzz122/Manufacturing-Quality-Intelligence/pull/1)) | Pass, 36 tests on each |
 | Fresh clone of the public repository | Pass |
 | Publication audit of every commit: secrets, data, binaries, emails | Pass |
@@ -159,7 +158,7 @@ Details are in [DATA_DICTIONARY.md](DATA_DICTIONARY.md).
 
 - Every build is validated before the table is written. Errors stop the build with a non-zero exit code.
 - Four rules raise errors and five raise only warnings. They are listed in [DATA_DICTIONARY.md](DATA_DICTIONARY.md#validation).
-- Trail-Code was reviewed and kept (D-005).
+- The code map was reviewed and kept (D-005).
 
 **Finding:** SECOM passes with no errors and four warnings. The last few parts are less complete than the rest.
 
@@ -901,7 +900,7 @@ CI repeats the demo tests from the public data in three browsers, and publishes 
 **Added**
 
 - [PORTFOLIO_BRIEF.md](PORTFOLIO_BRIEF.md): checked figures, skills with evidence, wording and what must not be claimed, for someone who sees only this repository.
-- [CONTRIBUTING.md](../CONTRIBUTING.md): what is protected, how to run and test, and how to extend the project safely. [AGENTS.md](../AGENTS.md) points assistants to the right page, and `CLAUDE.md` holds the rule.
+- [CONTRIBUTING.md](../CONTRIBUTING.md): what is protected, how to run and test, and how to extend the project safely. [PROJECT_RULES.md](PROJECT_RULES.md) holds the standing rules.
 - [API.md](API.md): every endpoint in one page, written from the code. A test fails if it falls behind.
 - The README starts with the demo, what the project shows and its limits, and lists every document.
 
@@ -918,6 +917,10 @@ CI repeats the demo tests from the public data in three browsers, and publishes 
 **Checked:** all 570 links in 30 documents, including the section they point to.
 
 **Tidied on the owner's computer:** stopped containers of old rehearsals, an outdated image and this project's build cache. No volume, data, result, model or backup was removed.
+
+### Tidy-up after Batch 29 (2026-12-20)
+
+Settings of personal tools left the repository, because they belong to one computer. What was useful in them stayed: the standing rules are in [PROJECT_RULES.md](PROJECT_RULES.md) and what was learned is in [LESSONS.md](LESSONS.md). The product, its results and its tests did not change.
 
 ### Next
 

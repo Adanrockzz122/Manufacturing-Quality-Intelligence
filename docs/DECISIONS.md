@@ -8,8 +8,8 @@ One entry per decision. Newest last. Change a decision by adding an entry that s
 | D-002 | One modular Python package plus one React app | Accepted (owner, 2026-12-17) |
 | D-003 | Use SECOM as the dataset, instead of Bosch | Accepted (owner, 2026-12-17) |
 | D-004 | Python 3.14 managed by uv | Accepted (owner, 2026-12-17) |
-| D-005 | Trail-Code as code map and lessons store, wired to this repo only | Accepted |
-| D-006 | No Repomix or Graphify | Accepted |
+| D-005 | A local code map, on the developer's machine only | Accepted; settings left the repository on 2026-12-20 |
+| D-006 | No further indexing tools | Accepted |
 | D-007 | Trunk with short batch branches, merged without squashing | Accepted (owner, 2026-12-17) |
 | D-008 | Compare models with repeated stratified validation; check them on later production | Accepted (owner, 2026-12-17) |
 | D-009 | Simplify the stack for a small dataset | Accepted (owner, 2026-12-17) |
@@ -43,15 +43,15 @@ The line explorer becomes a signal explorer. The portfolio strength moves from s
 
 An earlier draft chose 3.12, the oldest version the libraries accept. That version now receives security fixes only. The full set resolves identically on 3.12 to 3.15, so there is no reason to settle for it. 3.14 is preferred over the ten-week-old 3.15 for its maturity. Details are in [TECHNOLOGY.md](TECHNOLOGY.md).
 
-## D-005: Trail-Code
+## D-005: A code map on the developer's machine
 
-Already installed (0.30.5, current) and used in two other projects. It is wired with `--no-global`, so nothing in `~/.claude` changes and other projects are unaffected. Measurements and limits are in [WORKFLOW.md](WORKFLOW.md#trail-code).
+A local tool that indexes the code and keeps short lessons was tried, with no account and no service. After Batch 3 it was kept: in three plain-language questions about the data code, it listed the right function among its top three results each time.
 
-**Review after Batch 3: keep it.** In three plain-language questions about the data code, Trail listed the right function among its top three results each time, for about 280 tokens per answer. Reading the data modules in full would cost about 3,900. With the session-start cost of about 1,560 tokens, it pays for itself after one or two lookups that avoid a full read. Its searches still do not cover documents.
+**Changed on 2026-12-20:** its settings belong to one person's machine, so they left the repository. The lessons stayed, in [LESSONS.md](LESSONS.md).
 
-## D-006: No Repomix or Graphify
+## D-006: No further indexing tools
 
-Repomix packs a repository into one file for tools that cannot read the disk; Claude Code can. Graphify builds a code graph and hooks file reads, which duplicates Trail. Running both would add overhead to every tool call.
+Two others were considered. One packs a repository into a single file, for tools that cannot read the disk. The other builds a second code graph. Both would have duplicated D-005.
 
 ## D-007: Git workflow
 

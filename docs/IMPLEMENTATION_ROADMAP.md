@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-Batches run in order, one at a time, without pausing for approval between them. The exceptions are the approval boundaries in [WORKFLOW.md](WORKFLOW.md#autonomy) and the decision points below. A batch that grows beyond its scope is split, not stretched.
+Batches run in order, one at a time, without pausing for approval between them. The exceptions are the approval boundaries in [WORKFLOW.md](WORKFLOW.md#approvals) and the decision points below. A batch that grows beyond its scope is split, not stretched.
 
 | Stage | Batches | Outcome |
 |---|---|---|
@@ -20,16 +20,16 @@ Batches run in order, one at a time, without pausing for approval between them. 
 ## Batch 0: Environment and repository setup
 
 - **Objective:** Prepare a professional workspace, with no application code.
-- **Functionality:** Environment audit, local Git repository, documentation, Trail wiring, this roadmap.
+- **Functionality:** Environment audit, local Git repository, documentation, a local code map, this roadmap.
 - **Implementation:** Standard-library hygiene check; CI workflow that runs it.
-- **Files:** `docs/`, `scripts/check_repo.py`, `.github/workflows/ci.yml`, `.claude/`, `.trail/`, `CLAUDE.md`, `README.md`.
+- **Files:** `docs/`, `scripts/check_repo.py`, `.github/workflows/ci.yml`, project rules, `README.md`.
 - **Dependencies:** Git, Python, Node.js (all present).
 - **Database:** None.
 - **API:** None.
 - **Frontend:** None.
 - **Tests:** `python scripts/check_repo.py`, including checks that it catches bad input.
-- **Acceptance:** Documents complete; nothing sensitive tracked; Trail responds to queries.
-- **Commits:** `chore: establish repository foundations` · `docs: add specification, architecture and roadmap` · `chore: wire Trail to this repository`
+- **Acceptance:** Documents complete; nothing sensitive tracked; the code map responds to queries.
+- **Commits:** `chore: establish repository foundations` · `docs: add specification, architecture and roadmap` · `chore:` set up the code map
 - **Risks:** CI is unproven until the first push.
 - **Done when:** The owner has reviewed Batch 0 and answered the open decisions.
 
@@ -44,7 +44,7 @@ Batches run in order, one at a time, without pausing for approval between them. 
 - **API:** None.
 - **Frontend:** None.
 - **Tests:** The interpreter is the project's own; every main library imports; a tiny model trains, saves, reloads and is explained by SHAP; import boundaries; a deliberately failing lint, type and test each caught.
-- **Acceptance:** A fresh clone passes with `uv sync --locked` and one check command; VS Code and Claude Code use `.venv`; the system Python is unchanged; CI is green on Windows and Linux.
+- **Acceptance:** A fresh clone passes with `uv sync --locked` and one check command; the editor uses `.venv`; the system Python is unchanged; CI is green on Windows and Linux.
 - **Commits:** `build: add uv project and lockfile` · `ci: add lint, type and test jobs`
 - **Risks:** A set that resolves but does not run: the tiny-model test covers it. If a library fails on 3.14, try the alternatives in TECHNOLOGY.md before changing Python.
 - **Done when:** CI is green on a real pull request, and TECHNOLOGY.md records the install results.
@@ -79,7 +79,7 @@ Batches run in order, one at a time, without pausing for approval between them. 
 - **Acceptance:** SECOM passes, or each exception is documented; a run ends with a non-zero exit code on error.
 - **Commits:** `feat: establish project data validation` · `docs: record measured dataset profile`
 - **Risks:** Over-strict rules on anonymised data: use warnings where the meaning is unknown.
-- **Done when:** The report is produced and reviewed. Trail's usefulness is reviewed (D-005).
+- **Done when:** The report is produced and reviewed. The usefulness of the code map is reviewed (D-005).
 
 ## Batch 4: Exploratory data analysis
 
@@ -216,7 +216,7 @@ Complete. Results are in [MODEL_CARD.md](MODEL_CARD.md).
 - **Objective:** Establish the visual identity before any screen.
 - **Functionality:** Tokens, typography, light and dark themes, navigation, tables, filters, chart theme, signal strip, all states.
 - **Implementation:** Recheck releases against TECHNOLOGY.md, including TypeScript 7; project-pinned Node.js LTS through pnpm; Vite, React and TypeScript; Tailwind tokens from DESIGN.md; Radix primitives; one ECharts theme; generated API client; a component gallery page.
-- **Files:** `frontend/`, `frontend/pnpm-lock.yaml`, `.claude/rules/frontend.md`, updated `docs/DESIGN.md` and `docs/TECHNOLOGY.md`.
+- **Files:** `frontend/`, `frontend/pnpm-lock.yaml`, interface rules, updated `docs/DESIGN.md` and `docs/TECHNOLOGY.md`.
 - **Dependencies:** Batch 11; Node.js 26 LTS and pnpm 12, both project-managed.
 - **Database:** None.
 - **API:** None, beyond fixes found while generating the client.
@@ -489,10 +489,10 @@ The owner asked on 2026-12-18 for all 75 features in [FEATURE_DISCOVERY_AND_PROD
 
 ## Batch 29: Documents and handoff
 
-- **Objective:** Make the repository explain itself to a recruiter, a developer or an assistant who has nothing else.
+- **Objective:** Make the repository explain itself to a recruiter, a developer or anyone else who has only this.
 - **Functionality:** No change to the product.
 - **Implementation:** Compare each document with the code, correct it, then add what was missing.
-- **Files:** `README.md`, `CONTRIBUTING.md`, `AGENTS.md`, `CLAUDE.md`, `docs/`.
+- **Files:** `README.md`, `CONTRIBUTING.md`, `docs/`.
 - **Dependencies:** Batch 28. No new library.
 - **Database:** Unchanged.
 - **API:** Unchanged. Its overview is written from the code.

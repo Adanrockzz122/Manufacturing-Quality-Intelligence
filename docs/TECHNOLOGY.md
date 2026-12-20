@@ -89,7 +89,7 @@ The resolution and TypeScript checks ran in a temporary folder.
 - **FastAPI, Uvicorn, SHAP, Pandera and Ruff are also below 1.0.** They are mature, but minor updates can break things, so they are upgraded deliberately.
 - **Radix UI 1.9.0** was eleven hours old when Batch 12 began. pnpm waits a day before accepting a release, because hijacked packages are usually caught quickly. By default it quietly exempted this one, so strict mode is now on and it refuses instead. Upgrade when convenient.
 - **Seven known vulnerabilities, one critical,** came with `@hey-api/openapi-ts` through old copies of `cross-spawn`, `js-yaml` and `semver`. It is a build tool that only reads our own file, and none of it reaches users. Overrides in `frontend/pnpm-workspace.yaml` use the fixed versions.
-- **TanStack packages offer instructions for AI agents** at install. They were declined: they are not needed, and they could change with any update.
+- **TanStack packages offer instructions for coding tools** at install. They were declined: they are not needed, and they could change with any update.
 - **`eslint-plugin-jsx-a11y`** does not support ESLint 10. axe checks the rendered pages instead.
 - **TanStack Table 9** replaced its version 8 interface. Most examples online are for version 8.
 - **The product image** still lists issues in Debian packages that Debian has not fixed, two of them critical, in Perl. Nothing in the product runs Perl. CI fails as soon as a fix exists for anything of high severity. Five medium issues in Python itself are fixed only in 3.16.
@@ -104,8 +104,7 @@ The resolution and TypeScript checks ran in a temporary folder.
 | Isolation | `.venv/` inside the project, and `python-preference = "only-managed"` so the system Python can never be picked up |
 | Reproducibility | `uv.lock` covers Windows and Linux. CI uses `uv sync --locked` |
 | VS Code | `.vscode/settings.json` points to `.venv/Scripts/python.exe` |
-| Claude Code | Runs Python only through `uv run`, as set in `CLAUDE.md` |
-| Claude Code guard | `.claude/settings.json` blocks `pip install`, so packages can only arrive through uv |
+| Developer's tools | Run Python only through `uv run`, and never `pip install`, as [PROJECT_RULES.md](PROJECT_RULES.md) asks |
 | Proof | A test fails if the running interpreter is not the project's pinned version |
 
 `scripts/check_repo.py` uses only the standard library, so it also runs before the environment exists.
