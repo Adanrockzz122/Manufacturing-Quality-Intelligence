@@ -2,6 +2,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useState } from "react";
 
+import { inside } from "../../lib/address";
 import type { CausalEdge, Dossier as DossierData } from "../../api/client";
 import {
   askRouteMutation,
@@ -84,7 +85,7 @@ export function Ask() {
               <SimpleTable
                 head={["Claim", "Value", "Source"]}
                 rows={ask.data.receipts.map((r) => [
-                  <a key="view" href={r.view} className={LINK}>
+                  <a key="view" href={inside(r.view)} className={LINK}>
                     {r.claim}
                   </a>,
                   r.value,

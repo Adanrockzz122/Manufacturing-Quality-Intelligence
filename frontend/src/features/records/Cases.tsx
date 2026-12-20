@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getRouteApi, Link, useBlocker, useNavigate } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 
+import { inside } from "../../lib/address";
 import type { Case, Change, Record as Saved } from "../../api/client";
 import {
   oneRecordOptions,
@@ -184,7 +185,7 @@ function Editor({ row, saved }: { row: Saved; saved: Draft }) {
       <PageHeader title={row.title} back={BACK} actions={<PrintButton />}>
         {closed ? "Closed" : "Open"}. {whenOf(row)}.{" "}
         {row.about && (
-          <a href={addressOf(row.about)} className={LINK}>
+          <a href={inside(addressOf(row.about))} className={LINK}>
             It began with {nameOf(row.about)}
           </a>
         )}
@@ -248,7 +249,7 @@ function Editor({ row, saved }: { row: Saved; saved: Draft }) {
           <ul className="max-w-3xl">
             {evidence.map((item, index) => (
               <li key={index} className="border-t border-line py-3">
-                <a href={item.address} className={LINK}>
+                <a href={inside(item.address)} className={LINK}>
                   {item.title}
                 </a>
                 <p className="mt-1 max-w-prose text-sm whitespace-pre-line">{item.summary}</p>
