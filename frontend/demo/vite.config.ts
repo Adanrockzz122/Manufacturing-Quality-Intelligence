@@ -24,26 +24,30 @@ const policy =
 
 const head: Plugin = {
   name: "demo-head",
-  transformIndexHtml: () => [
-    {
-      tag: "meta",
-      attrs: { "http-equiv": "Content-Security-Policy", content: policy },
-      injectTo: "head-prepend",
-    },
-    { tag: "meta", attrs: { name: "referrer", content: "no-referrer" }, injectTo: "head" },
-    ...Object.entries({
-      "og:type": "website",
-      "og:title": "Manufacturing Quality Intelligence",
-      "og:description": about,
-      "og:url": site + base,
-      "og:image": `${site}${base}preview.png`,
-      "twitter:card": "summary_large_image",
-    }).map(([property, content]) => ({
-      tag: "meta",
-      attrs: { property, content },
-      injectTo: "head" as const,
-    })),
-  ],
+  transformIndexHtml: (html) => ({
+    // Vite adds the folder only to files that it finds in its own public folder.
+    html: html.replace('href="/favicon.svg"', `href="${base}favicon.svg"`),
+    tags: [
+      {
+        tag: "meta",
+        attrs: { "http-equiv": "Content-Security-Policy", content: policy },
+        injectTo: "head-prepend",
+      },
+      { tag: "meta", attrs: { name: "referrer", content: "no-referrer" }, injectTo: "head" },
+      ...Object.entries({
+        "og:type": "website",
+        "og:title": "Manufacturing Quality Intelligence",
+        "og:description": about,
+        "og:url": site + base,
+        "og:image": `${site}${base}preview.png`,
+        "twitter:card": "summary_large_image",
+      }).map(([property, content]) => ({
+        tag: "meta",
+        attrs: { property, content },
+        injectTo: "head" as const,
+      })),
+    ],
+  }),
 };
 
 /** Without a server, every address needs a file of its own. Others get 404.html, which is the same
@@ -78,6 +82,7 @@ const pages: Plugin = {
       await copyFile(page, file);
     }
     await copyFile(join(root, "../docs/images/overview.png"), join(out, "preview.png"));
+    await copyFile(join(root, "public/favicon.svg"), join(out, "favicon.svg"));
   },
 };
 
