@@ -22,13 +22,45 @@ from mqi.api.app import create_app
 from mqi.config import Settings
 from mqi.db.engine import make_engine
 
-OPENAPI = Path(__file__).resolve().parents[3] / "docs" / "openapi.json"
+DOCS = Path(__file__).resolve().parents[3] / "docs"
+OPENAPI = DOCS / "openapi.json"
+OVERVIEW = DOCS / "API.md"
 
 
 def openapi_text() -> str:
     """The API's description. It does not depend on the database, so no password is needed."""
     app = create_app(Settings(db_password=SecretStr("unused")))
     return json.dumps(app.openapi(), indent=2) + "\n"
+
+
+def overview_text() -> str:
+    """Every address in one page, for people who read the repository and do not run it."""
+    description = json.loads(openapi_text())
+    groups: dict[str, list[str]] = {}
+    for path, methods in description["paths"].items():
+        for method, operation in methods.items():
+            about = " ".join(operation["description"].split()).partition(". ")[0].rstrip(".")
+            group = operation.get("tags", ["monitoring"])[0]
+            groups.setdefault(group, []).append(f"| {method.upper()} | `{path}` | {about} |")
+    lines = [
+        "# API",
+        "",
+        "<!-- Written by `uv run python -m mqi.api openapi`. Change the routes, not this file. -->",
+        "",
+        f"{sum(map(len, groups.values()))} endpoints, all under `/api`. The full contract, with "
+        "every field and limit, is in [openapi.json](openapi.json), and the product shows it at "
+        "`/reference`.",
+        "",
+        "- **Where it answers:** on `localhost` only. The [online demo](HOSTING.md) has no "
+        "server: the same code answers inside the visitor's browser.",
+        '- **Errors:** always `{"error": {"code", "message", "details"}}`.',
+        "- **Risk scores** come with a caution that carries the holdout result.",
+        "- **Limits:** sizes of pages and requests, and how often it computes.",
+    ]
+    for group, rows in sorted(groups.items()):
+        lines += ["", f"## {group.capitalize()}", "", "| Method | Address | What it gives |"]
+        lines += ["|---|---|---|", *rows]
+    return "\n".join(lines) + "\n"
 
 
 def main(arguments: list[str] | None = None) -> int:
@@ -41,7 +73,8 @@ def main(arguments: list[str] | None = None) -> int:
     options = parser.parse_args(arguments)
     if options.action == "openapi":
         OPENAPI.write_text(openapi_text(), encoding="utf-8", newline="\n")
-        print(f"wrote {OPENAPI.name}")
+        OVERVIEW.write_text(overview_text(), encoding="utf-8", newline="\n")
+        print(f"wrote {OPENAPI.name} and {OVERVIEW.name}")
         return 0
     if options.action == "account":
         return _account(options.name, options.role)
