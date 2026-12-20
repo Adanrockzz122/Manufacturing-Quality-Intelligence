@@ -39,7 +39,7 @@ interface Props {
 export function SignalDetail({ signal, ...rest }: Props) {
   const query = useQuery(signalDetailOptions({ path: { signal } }));
   return (
-    <Result query={query} what={signal} height={700}>
+    <Result query={query} what={signal} height={[1090, 1780]}>
       {(detail) =>
         detail.distinct <= 1 ? (
           <Empty title={`${signal} never changes`}>
@@ -203,7 +203,7 @@ function Loaded({
             ]}
           />
           <Button
-            disabled={!pinned && !canPin}
+            needs={!pinned && !canPin && "Unpin another first."}
             onClick={() => {
               set({ pins: pinned ? pins.filter((p) => p !== signal) : [...pins, signal] });
             }}

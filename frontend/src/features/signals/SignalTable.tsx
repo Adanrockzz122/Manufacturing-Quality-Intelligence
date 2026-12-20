@@ -166,7 +166,7 @@ export function SignalTable({ rows, shown, lasted, period, search, set }: Props)
             { value: "linked", label: "Differed in failed parts" },
           ]}
         />
-        <p className="flex h-8 items-center text-sm text-muted" role="status">
+        <p className="flex h-control items-center text-sm text-muted" role="status">
           {count(shown.length)} of {count(rows.length)} signals
         </p>
       </div>

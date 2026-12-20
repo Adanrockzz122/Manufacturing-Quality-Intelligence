@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 
 import { matchSignals } from "../features/search";
+import { INPUT } from "./field";
 
 /** A signal by name or number. It changes only once the text names one signal. */
 export function SignalField({
@@ -15,8 +16,9 @@ export function SignalField({
   const id = useId();
   const [text, setText] = useState<string | null>(null);
   const found = text === null ? [] : matchSignals(text.padStart(/^\d+$/.test(text) ? 3 : 0, "0"));
+  const unknown = text !== null && text !== "" && found.length === 0;
   return (
-    <div>
+    <div className="relative">
       <label htmlFor={id} className="mb-1 block text-xs text-muted">
         {label}
       </label>
@@ -25,7 +27,8 @@ export function SignalField({
         list={`${id}-list`}
         value={text ?? value}
         autoComplete="off"
-        aria-invalid={text !== null && text !== "" && found.length === 0}
+        aria-invalid={unknown}
+        aria-describedby={unknown ? `${id}-problem` : undefined}
         onChange={(event) => {
           const next = event.target.value.toUpperCase();
           setText(next);
@@ -41,13 +44,22 @@ export function SignalField({
         onBlur={() => {
           setText(null);
         }}
-        className="h-8 w-24 rounded-sm border border-control bg-surface px-2 font-mono text-sm aria-invalid:border-2 aria-invalid:border-ink"
+        className={`h-control w-24 font-mono ${INPUT}`}
       />
       <datalist id={`${id}-list`}>
         {found.slice(0, 8).map((name) => (
           <option key={name} value={name} />
         ))}
       </datalist>
+      {unknown && (
+        <p
+          id={`${id}-problem`}
+          role="alert"
+          className="absolute top-full mt-0.5 text-xs font-medium whitespace-nowrap"
+        >
+          Names run from S001 to S590.
+        </p>
+      )}
     </div>
   );
 }

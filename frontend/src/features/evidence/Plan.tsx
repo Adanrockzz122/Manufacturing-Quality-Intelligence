@@ -73,7 +73,7 @@ export function Plan() {
           />
         </div>
       </Section>
-      <Result query={query} what="the plan" height={480}>
+      <Result query={query} what="the plan" height={[705, 755]}>
         {(plan) => <Loaded plan={plan} />}
       </Result>
     </>

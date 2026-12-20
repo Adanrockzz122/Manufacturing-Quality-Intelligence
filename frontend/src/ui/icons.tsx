@@ -51,3 +51,24 @@ export const SortDown = () => (
     <path d="M8 3v9M5 9l3 3 3-3" />
   </Icon>
 );
+export const ChevronLeft = () => (
+  <Icon>
+    <path d="m10 4-4 4 4 4" />
+  </Icon>
+);
+export const Alert = () => (
+  <Icon>
+    <circle cx="8" cy="8" r="6" />
+    <path d="M8 4.8v4M8 10.4v1" />
+  </Icon>
+);
+export const TableIcon = () => (
+  <Icon>
+    <path d="M2.5 3.5h11v9h-11zM2.5 6.5h11M6.5 6.5v6" />
+  </Icon>
+);
+export const ChartIcon = () => (
+  <Icon>
+    <path d="M2.5 2.5v11h11M5 10.5l2.5-3 2 1.5 3.5-4.5" />
+  </Icon>
+);

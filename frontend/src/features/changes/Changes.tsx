@@ -28,7 +28,7 @@ export function Changes() {
       <PageHeader title="Changes">
         {events.data ? eventsHeadline(events.data.events) : "When did the process change?"}
       </PageHeader>
-      <Result query={events} what="the changes" height={900}>
+      <Result query={events} what="the changes" height={[990, 1100]}>
         {(data) => <EventSection data={data} />}
       </Result>
       <RateSection />
@@ -210,7 +210,7 @@ function RateSection() {
   const query = useQuery(failureMonitorOptions());
   return (
     <Section title="When did the failure rate change?">
-      <Result query={query} what="the failure rate" height={420}>
+      <Result query={query} what="the failure rate" height={[630, 900]}>
         {(monitor) => <Rate monitor={monitor} />}
       </Result>
     </Section>
@@ -319,7 +319,7 @@ function PlanSection() {
   const query = useQuery(onsetsOptions());
   return (
     <Section title="What was measured, and when that changed">
-      <Result query={query} what="the measuring plans" height={400}>
+      <Result query={query} what="the measuring plans" height={[600, 640]}>
         {({ plans }) => {
           const changed = plans.filter((p) => p.changes.length > 0);
           const shown = search.plans === "all" ? plans : changed;

@@ -45,7 +45,7 @@ export function Overview() {
           ? headline(overview.data.periods)
           : "When did failures rise, and what changed?"}
       </PageHeader>
-      <Result query={overview} what="the overview" height={900}>
+      <Result query={overview} what="the overview" height={[2620, 3630]}>
         {(data) => <Loaded data={data} />}
       </Result>
     </>
@@ -207,24 +207,29 @@ function Loaded({ data }: { data: OverviewData }) {
 
 /** Events say in a line what the counts below say in hundreds of signals. */
 function Dates() {
-  const { data } = useQuery(eventsOptions());
-  if (!data) return null;
+  const query = useQuery(eventsOptions());
   return (
     <Section title="Dates that stand out">
-      <p className="mb-3 max-w-prose">{eventsHeadline(data.events)}</p>
-      <ul className="mb-3 space-y-2">
-        {data.events.map((event) => (
-          <li key={event.event} className="max-w-prose text-sm">
-            <Link to="/changes/$event" params={{ event: event.event }} className={LINK}>
-              Around {day(event.date)}
+      <Result query={query} what="the dates that stand out" height={[140, 200]}>
+        {({ events }) => (
+          <>
+            <p className="mb-3 max-w-prose">{eventsHeadline(events)}</p>
+            <ul className="mb-3 space-y-2">
+              {events.map((event) => (
+                <li key={event.event} className="max-w-prose text-sm">
+                  <Link to="/changes/$event" params={{ event: event.event }} className={LINK}>
+                    Around {day(event.date)}
+                  </Link>
+                  : {describeEvent(event).toLowerCase()}
+                </li>
+              ))}
+            </ul>
+            <Link to="/changes" className={`text-sm ${LINK}`}>
+              See every dated change
             </Link>
-            : {describeEvent(event).toLowerCase()}
-          </li>
-        ))}
-      </ul>
-      <Link to="/changes" className={`text-sm ${LINK}`}>
-        See every dated change
-      </Link>
+          </>
+        )}
+      </Result>
     </Section>
   );
 }
@@ -287,7 +292,7 @@ function Shifts({ period }: { period: number }) {
   const search = route.useSearch();
   const navigate = route.useNavigate();
   return (
-    <Result query={query} what="the shifts of this period" height={420}>
+    <Result query={query} what="the shifts of this period" height={[910, 1400]}>
       {({ signals, threshold, expected }) => {
         const compared = signals.filter((s) => s.shift_index !== null);
         const shifted = compared.filter((s) => s.shifted);

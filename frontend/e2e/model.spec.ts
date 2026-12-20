@@ -136,9 +136,10 @@ test("a scenario is saved, refused twice, opened, and deleted only after asking"
   await expect(page.getByLabel("Parts that fail")).toHaveValue("6.6");
 
   await page.getByRole("button", { name: "Delete Baseline" }).click();
-  await page.getByRole("button", { name: "Keep" }).click();
+  const question = page.getByRole("alertdialog", { name: "Delete Baseline?" });
+  await question.getByRole("button", { name: "Keep" }).click();
   await expect(table.getByRole("cell", { name: "Baseline", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Delete Baseline" }).click();
-  await table.getByRole("button", { name: "Delete", exact: true }).click();
+  await question.getByRole("button", { name: "Delete" }).click();
   await expect(page.getByText("Nothing saved yet")).toBeVisible();
 });
