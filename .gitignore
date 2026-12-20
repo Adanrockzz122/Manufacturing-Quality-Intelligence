@@ -45,3 +45,9 @@ Thumbs.db
 
 # A copy of SECOM for starting without UCI
 /deploy/local/*.zip
+
+# The online demo, built by python -m mqi.demo
+/frontend/demo/public/
+/frontend/demo/cache/
+/frontend/demo/checks.json
+/frontend/dist-demo/

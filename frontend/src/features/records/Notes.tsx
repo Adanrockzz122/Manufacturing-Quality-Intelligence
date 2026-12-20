@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { inside } from "../../lib/address";
 import type { Record as Saved } from "../../api/client";
 import {
   changeRecordMutation,
@@ -161,7 +162,7 @@ function NoteList({ notes, showAbout = false }: { notes: readonly Saved[]; showA
             )}
             <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
               {showAbout && note.about && (
-                <a href={addressOf(note.about)} className={LINK}>
+                <a href={inside(addressOf(note.about))} className={LINK}>
                   About {nameOf(note.about)}
                 </a>
               )}

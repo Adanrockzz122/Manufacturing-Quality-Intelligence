@@ -1,5 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 
+import { DEMO } from "../../demo/demo";
+import { inside } from "../../lib/address";
 import { PageHeader, Section } from "../../ui/page";
 import { Result } from "../../ui/Result";
 
@@ -46,7 +48,9 @@ export function Reference() {
   const query = useQuery({
     queryKey: ["openapi"],
     queryFn: async ({ signal }) => {
-      const answer = await fetch("/api/openapi.json", { signal });
+      const answer = await (DEMO
+        ? fetch(inside("/answers/openapi.json"), { signal })
+        : fetch("/api/openapi.json", { signal }));
       if (!answer.ok) throw new Error(String(answer.status));
       return (await answer.json()) as Description;
     },
@@ -54,7 +58,10 @@ export function Reference() {
   return (
     <>
       <PageHeader title="API reference">
-        Every address the interface itself uses. They answer on this computer only.
+        Every address the interface itself uses.{" "}
+        {DEMO
+          ? "This demo has no server, so they answer only inside this page."
+          : "They answer on this computer only."}
       </PageHeader>
       <Result query={query} what="the description" height={900}>
         {(api) => <Loaded api={api} />}
@@ -72,7 +79,10 @@ function Loaded({ api }: { api: Description }) {
     <>
       <p className="mb-6 text-sm text-muted">
         Version {api.info.version}. The same description as a file:{" "}
-        <a className="text-accent underline" href="/api/openapi.json">
+        <a
+          className="text-accent underline"
+          href={DEMO ? inside("/answers/openapi.json") : "/api/openapi.json"}
+        >
           openapi.json
         </a>
         .

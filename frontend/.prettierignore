@@ -5,3 +5,7 @@ test-results
 src/api/client
 pnpm-lock.yaml
 e2e/recorded.json
+dist-demo
+demo/public
+demo/cache
+demo/checks.json

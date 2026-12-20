@@ -44,7 +44,7 @@ def test_why_is_answered_with_what_the_records_cannot_say(client: TestClient) ->
 def test_a_signal_is_described_with_its_receipts(client: TestClient) -> None:
     body = client.post("/api/ask", json={"question": "tell me about s060"}).json()
     assert body["kind"] == "signal"
-    assert all(r["view"] == "/signals/S060" for r in body["receipts"])
+    assert all(r["view"] == "/signals?signal=S060#signal" for r in body["receipts"])
 
 
 @pytest.mark.database

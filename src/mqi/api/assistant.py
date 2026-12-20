@@ -160,7 +160,7 @@ def _signal(db: Db, question: str, signal: str) -> Answer:
             value=f"around {_short(o['date'])}, between {_short(o['date_low'])} and "
             f"{_short(o['date_high'])}",
             source=f"/api/onsets/{signal}",
-            view=f"/signals/{signal}",
+            view=f"/signals?signal={signal}#signal",
         )
         for o in onsets
     ]
@@ -180,7 +180,7 @@ def _signal(db: Db, question: str, signal: str) -> Answer:
                 claim=f"{signal} differed in failed parts",
                 value=f"adjusted p {stat.effect_q:.3g}",
                 source=f"/api/signals/{signal}",
-                view=f"/signals/{signal}",
+                view=f"/signals?signal={signal}#signal",
             )
         )
     return Answer(

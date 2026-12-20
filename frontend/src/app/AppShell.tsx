@@ -2,6 +2,8 @@ import { Link, Outlet, useLocation, useMatches } from "@tanstack/react-router";
 import { Dialog } from "radix-ui";
 import { useEffect, useId, useRef, useState } from "react";
 
+import { DEMO } from "../demo/demo";
+import { DemoNote, Starting } from "../demo/DemoNote";
 import { SaveView } from "../features/records/Saved";
 import { ChevronDown, Close, Menu } from "../ui/icons";
 import { Notice } from "../ui/notice";
@@ -77,6 +79,7 @@ export function AppShell() {
       </main>
       <PageName page={page} />
       <Notice />
+      {DEMO && <Starting />}
     </div>
   );
 }
@@ -156,7 +159,7 @@ function Rail({ onNavigate }: { onNavigate?: () => void }) {
             Design gallery
           </FootLink>
           <ThemeSelect />
-          <ApiStatus />
+          {DEMO ? <DemoNote /> : <ApiStatus />}
           <WhoAmI />
         </div>
       </div>

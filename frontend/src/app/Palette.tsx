@@ -3,6 +3,7 @@ import { useRouter } from "@tanstack/react-router";
 import { Dialog } from "radix-ui";
 import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 
+import { inside } from "../lib/address";
 import { recordsOptions } from "../api/client/@tanstack/react-query.gen";
 import { SearchIcon } from "../ui/icons";
 import { lookUp, type Found } from "./lookup";
@@ -62,7 +63,7 @@ export function Palette({ onNavigate }: { onNavigate?: () => void }) {
     if (!chosen) return;
     change(false);
     onNavigate?.();
-    router.history.push(chosen.address);
+    router.history.push(inside(chosen.address));
   };
 
   let status = `${all.length} found`;
