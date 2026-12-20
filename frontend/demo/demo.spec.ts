@@ -92,6 +92,8 @@ test("links and search stay inside the folder of the site", async ({ page, baseU
   await page.getByRole("combobox").fill("S060");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(new RegExp(`${baseURL ?? ""}signals\\?signal=S060`));
+  // The address changes before the page does, and a reload in between interrupts it.
+  await expect(page.getByRole("heading", { name: "S060" })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("heading", { name: "S060" })).toBeVisible();
 });
