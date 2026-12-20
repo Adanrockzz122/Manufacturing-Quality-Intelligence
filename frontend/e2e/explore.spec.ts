@@ -151,7 +151,7 @@ test("claims that failed stay in the list", async ({ page }) => {
     }),
   ).toBeVisible();
   await expect(page).toHaveURL(/status=failed/);
-  await expect(page.getByRole("link", { name: "60e7289" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "dce414e" })).toBeVisible();
 });
 
 test("a claim is asked every question, and tries are counted", async ({ page }) => {

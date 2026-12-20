@@ -1,6 +1,6 @@
 # Feature discovery and product evolution
 
-Status: **proposal only**. Nothing here is approved or built. Written against v1.0.0, at commit `623324c`, on 2026-12-17.
+Status: **proposal only**. Nothing here is approved or built. Written against v1.0.0, at commit `8245cd8`, on 2026-12-17.
 
 ## Executive summary
 

@@ -55,7 +55,7 @@ def published_claims() -> list[dict[str, Any]]:
             "result": f"Average AUC {_interval(effect)}, where 0.5 is no difference. "
             f"p = {links['p']:.2f}",
             "status": "held" if links["p"] < 0.05 else "failed",
-            "planned": "60e7289",
+            "planned": "dce414e",
             "record": "docs/results/robustness.json",
             "consequence": "The product had said the opposite. Every screen now says that such "
             "differences did not last (D-015)",
@@ -71,7 +71,7 @@ def published_claims() -> list[dict[str, Any]]:
             "status": "held"
             if all(r["over_threshold"] > r["expected_high"] for r in robust["shifts"])
             else "failed",
-            "planned": "60e7289",
+            "planned": "dce414e",
             "record": "docs/results/robustness.json",
             "consequence": "Monitoring leads the product (D-013)",
             "screen": "/overview",
@@ -85,7 +85,7 @@ def published_claims() -> list[dict[str, Any]]:
             f"{_interval(chosen['stratified']['roc_auc_within_periods'])}, shuffle test "
             f"p = {chosen['permutation_p']:.3f}. Both before calibration",
             "status": "held",
-            "planned": "04ff4b7",
+            "planned": "c8a2393",
             "record": "docs/results/selection/candidate_lightgbm.json",
             "consequence": "The model went on to the final test",
             "screen": "/model",
@@ -96,7 +96,7 @@ def published_claims() -> list[dict[str, Any]]:
             "test": f"The latest {held_back} parts, set aside at the start and scored once",
             "result": f"ROC-AUC {_interval(final)}, where 0.5 is chance",
             "status": "held" if final["low"] > 0.5 else "unclear",
-            "planned": "04ff4b7",
+            "planned": "c8a2393",
             "record": "docs/results/selection/holdout.json",
             "consequence": "Risk scores are an experiment and always carry this result. No new "
             "model can be confirmed on SECOM",

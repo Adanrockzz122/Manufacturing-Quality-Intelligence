@@ -54,7 +54,7 @@
 
 **Environment:** the project moved to a permanent folder with a short path. Git history was restored, the long-path setting was removed, and the code map was set up again. Its hooks were then seen running by themselves.
 
-**Batch 0 commits:** `19f45cc`, `5018591`, `9f4fc2e`.
+**Batch 0 commits:** `d115b3b`, `a54016e`, `d10c4c2`.
 
 **Not done:** SECOM has not been downloaded.
 
@@ -66,7 +66,7 @@
 
 **Git:** this repository now commits with the GitHub no-reply address. The first four commits still carry the personal address. A trial rewrite on a copy kept every file, date, author name and message the same.
 
-**Previous revision's commit:** `516422e`.
+**Previous revision's commit:** `cbc665c`.
 
 **Not done:** Batch 1 has not started. Nothing is installed, downloaded or pushed.
 
@@ -84,7 +84,7 @@
 
 - Backed up everything to a bundle outside the project, and proved it restores.
 - Rewrote four commit emails to the GitHub no-reply address. Files, dates, names and messages are identical. Commit IDs in this file were updated to match.
-- Merged `docs/switch-to-secom` into `main` and kept the branch. `a4cab18` is the technology standard commit, `6fa3660` the merge.
+- Merged `docs/switch-to-secom` into `main` and kept the branch. `3a4ef19` is the technology standard commit, `487a5cd` the merge.
 
 **Files changed:** `pyproject.toml`, `uv.lock`, `.python-version`, `LICENSE`, `.env.example`, `.pre-commit-config.yaml`, `.vscode/`, `.github/workflows/ci.yml`, `src/mqi/`, `tests/`, `scripts/`, and documentation.
 
@@ -103,7 +103,7 @@
 | Publication audit of every commit: secrets, data, binaries, emails | Pass |
 | VS Code showing the project interpreter | **Not checked by eye**; the setting and file are in place |
 
-**Commits:** `300a314`, `ec64a8f`, `9334f29`, `df4625b`, `95a8703`, and the publication update after them.
+**Commits:** `3e64c54`, `308caf1`, `519ab35`, `00cb754`, `740bde5`, and the publication update after them.
 
 **Known limitations**
 
@@ -143,7 +143,7 @@ Details are in [DATA_DICTIONARY.md](DATA_DICTIONARY.md).
 | Data files ignored by Git | Pass |
 | CI | See the pull request for `batch/02-data-acquisition` |
 
-**Commits:** `7dfd635`, `bfc23af`, `3ee5c1d`, `696c1c4`, and the documentation commit after them. Batch 1 ended with `5c8b0f3`, merged as `b2aa7ce`.
+**Commits:** `77257fd`, `37081d0`, `6dc628a`, `8a6cf05`, and the documentation commit after them. Batch 1 ended with `0f478e2`, merged as `740afc6`.
 
 **Known limitations**
 
@@ -254,7 +254,7 @@ The rehearsal also confirmed that a run reproduces exactly from its manifest.
 | Full check, 134 tests | Pass |
 | Real-data suite, 6 tests | Pass |
 | A model that only recognises dates | Good overall score, no skill within periods, as intended |
-| Results came from a committed, unmodified version of the code | Pass, `2602658` |
+| Results came from a committed, unmodified version of the code | Pass, `e73b2d7` |
 | Time-only result rerun from its manifest | Identical |
 | CI | See the pull request for `batch/05b-baselines` |
 
@@ -264,7 +264,7 @@ The rehearsal also confirmed that a run reproduces exactly from its manifest.
 
 ## Batch 6: Feature engineering (2026-12-17)
 
-**Implemented:** preparation steps shared by training and scoring, and an ablation that measures each one. The rule for keeping a step was committed (`292b079`) before any result was seen.
+**Implemented:** preparation steps shared by training and scoring, and an ablation that measures each one. The rule for keeping a step was committed (`3f25cbc`) before any result was seen.
 
 **Results:** in [FEATURES.md](FEATURES.md). Dropping mostly empty and redundant signals costs nothing and roughly halves their number. Keeping only 20 or 40 signals, missing-value flags and ranks were rejected for the random forest.
 
@@ -288,10 +288,10 @@ The rehearsal also confirmed that a run reproduces exactly from its manifest.
 
 | Stage | Result | Commit that produced it |
 |---|---|---|
-| Rare failures | No method helped enough to adopt | `04ff4b7` |
-| Candidates | LightGBM is the only one to meet every criterion, two of them by less than 0.01 | `04ff4b7` |
-| Calibration | Adopted by its rule | `59197c7` |
-| Holdout | ROC-AUC 0.539 (0.425 to 0.650). Read as inconclusive; no skill seen | `b4c4c16` |
+| Rare failures | No method helped enough to adopt | `c8a2393` |
+| Candidates | LightGBM is the only one to meet every criterion, two of them by less than 0.01 | `c8a2393` |
+| Calibration | Adopted by its rule | `64ff46b` |
+| Holdout | ROC-AUC 0.539 (0.425 to 0.650). Read as inconclusive; no skill seen | `1c48a15` |
 
 **Go or no-go:** *go* by the letter of the criteria. The holdout casts doubt on leading with failure prediction, so the positioning is put to the owner as D-013.
 
@@ -740,7 +740,7 @@ No result, model or evaluation changed.
 
 **Implemented:** M13, M14, M18, L09, L10. The published model, its evaluation and its results are unchanged.
 
-- **The plans came first.** Both studies were planned in `docs/ANALYTICS.md` and committed (a1b4e26) before either was run. Both fit models on development parts only, and neither reads a holdout result.
+- **The plans came first.** Both studies were planned in `docs/ANALYTICS.md` and committed (5490f49) before either was run. Both fit models on development parts only, and neither reads a holdout result.
 - **How sure is each rank (M14)?** Over 40 refits, half of the 392 holdout parts moved across more than 225 places. Of the 54 parts usually in the riskiest fifth, 2 stayed within 40 places. The model's ranking of single parts carries very little.
 - **Would refitting have coped better (L09)?** On the later 705 development parts, with 22 failures, ROC-AUC within blocks was:
   - never refitting: 0.66 (0.54 to 0.77);
@@ -921,6 +921,8 @@ CI repeats the demo tests from the public data in three browsers, and publishes 
 ### Tidy-up after Batch 29 (2026-12-20)
 
 Settings of personal tools left the repository, because they belong to one computer. What was useful in them stayed: the standing rules are in [PROJECT_RULES.md](PROJECT_RULES.md) and what was learned is in [LESSONS.md](LESSONS.md). The product, its results and its tests did not change.
+
+A co-author line was also removed from older commit messages, which changed every commit id. Files, authors, dates and order are the same. [COMMIT_IDS.md](results/COMMIT_IDS.md) leads from the ids in the stored results to the commits of today.
 
 ### Next
 

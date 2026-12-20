@@ -71,7 +71,7 @@ The rule was to stop if no baseline could be told apart from shuffled signals. T
 
 ## Candidates
 
-Chosen by the rule in [TESTING.md](TESTING.md#choosing-a-model), which was committed (`04ff4b7`) before any candidate was run.
+Chosen by the rule in [TESTING.md](TESTING.md#choosing-a-model), which was committed (`c8a2393`) before any candidate was run.
 
 | Model | PR-AUC | ROC-AUC within periods | Failures found at a 20% budget | Shuffle test | PR-AUC above time alone | Criteria missed |
 |---|---|---|---|---|---|---|
@@ -128,7 +128,7 @@ Sigmoid calibration was adopted by its rule. The Brier score is 0.0597 against 0
 
 ## Holdout
 
-The latest 392 parts with 24 failures, scored once at commit `b4c4c16`.
+The latest 392 parts with 24 failures, scored once at commit `1c48a15`, which the record calls `b4c4c16` ([why](results/COMMIT_IDS.md)).
 
 | Model | ROC-AUC | PR-AUC | Failures found at a 20% budget | Brier score |
 |---|---|---|---|---|
