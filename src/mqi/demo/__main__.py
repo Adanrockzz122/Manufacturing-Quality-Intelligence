@@ -130,6 +130,8 @@ def tidy(request: str) -> tuple[str, str]:
 
 def file_name(path: str, query: str) -> str:
     """Only characters that need no encoding in an address, because servers differ in that."""
+    # The API's own description already ends in the ending that every file gets.
+    path = path.removesuffix(".json")
     return f"{path}~{query.replace('=', '-').replace('&', '~')}" if query else path
 
 
