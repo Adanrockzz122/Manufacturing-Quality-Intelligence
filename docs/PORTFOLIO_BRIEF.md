@@ -84,8 +84,6 @@ Pick two or three, and shorten them to fit.
 
 The data's credit belongs wherever its results are shown at length: *McCann, M. & Johnston, A. (2008). SECOM. UCI Machine Learning Repository. https://doi.org/10.24432/C54305. CC BY 4.0.*
 
-**How it was made.** The owner set the goals, the limits and the approvals. Much of the code and text was written with Claude Code, as the commit history says. Describe the owner's part truthfully, and let them say in their own words what they did and can explain.
-
 ## For an assistant helping with a resume or portfolio
 
 1. Read this page first. Then read [CASE_STUDY.md](CASE_STUDY.md), and others only if a question needs them.
