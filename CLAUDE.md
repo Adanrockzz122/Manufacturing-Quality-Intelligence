@@ -18,6 +18,7 @@ Status and next batch: the top of `docs/PROGRESS.md`.
 - Rangsons Aerospace is industry context only. Never imply endorsement, or access to its data.
 - Never commit data files, models, secrets or `.env`.
 - Report a test as passed only if it ran. Report incomplete work as incomplete.
+- The project is finished and published. Never remove or weaken a feature, the scientific method, a published result, the online demo or the architecture without the owner's explicit approval. `CONTRIBUTING.md` lists what is protected.
 - Ask before rewriting published commits, changing remotes or visibility, or installing anything system-wide.
 - Commit with the GitHub no-reply address set in this repository's Git config, never a personal email.
 
@@ -48,8 +49,10 @@ Status and next batch: the top of `docs/PROGRESS.md`.
 
 Open these on demand, not up front:
 
+- What is protected, and how to extend the project: `CONTRIBUTING.md`
+- Facts for a resume or portfolio: `docs/PORTFOLIO_BRIEF.md`
 - Scope: `docs/PROJECT_SPEC.md`
-- Stack and module boundaries: `docs/ARCHITECTURE.md`
+- Stack and module boundaries: `docs/ARCHITECTURE.md`. Endpoints: `docs/API.md`
 - Versions, compatibility, hardware and upgrade policy: `docs/TECHNOLOGY.md`
 - Dataset facts, limits and credit: `docs/DATA_DICTIONARY.md`
 - Visual design: `docs/DESIGN.md`

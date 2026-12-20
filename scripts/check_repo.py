@@ -15,8 +15,13 @@ ROOT = Path(__file__).resolve().parent.parent
 MAX_BYTES = 2_000_000
 
 REQUIRED = [
+    "AGENTS.md",
     "CLAUDE.md",
+    "CONTRIBUTING.md",
     "README.md",
+    "docs/API.md",
+    "docs/HOSTING.md",
+    "docs/PORTFOLIO_BRIEF.md",
     "docs/PROJECT_SPEC.md",
     "docs/ARCHITECTURE.md",
     "docs/DESIGN.md",

@@ -1,7 +1,7 @@
 # Progress
 
 **Current state:** [version 1.0.0](https://github.com/Adanrockzz122/Manufacturing-Quality-Intelligence/releases/tag/v1.0.0) is published. Batches 18 to 25 have built or founded all 75 proposed features (D-016): 65 built, 6 that work only on synthetic or user data because SECOM lacks what they need, and 4 foundations with what is missing named. [FEATURE_STATUS.md](FEATURE_STATUS.md) lists each one. No new release has been made.
-**Latest (2026-12-20):** Batch 28, a [public demo](https://adanrockzz122.github.io/Manufacturing-Quality-Intelligence/) without a server ([HOSTING.md](HOSTING.md)). Its entry at the end lists what comes next.
+**Latest (2026-12-20):** Batch 29, a check of every document and a handoff for whoever comes next. The project is finished: [CONTRIBUTING.md](../CONTRIBUTING.md) says what must not change without approval.
 
 ---
 
@@ -895,6 +895,29 @@ Also: short motion where something changes, larger controls for fingers, search 
 CI repeats the demo tests from the public data in three browsers, and publishes only what passed.
 
 **Known limitations:** listed in [HOSTING.md](HOSTING.md#limits).
+
+## Batch 29: Documents and handoff (2026-12-20)
+
+**Added**
+
+- [PORTFOLIO_BRIEF.md](PORTFOLIO_BRIEF.md): checked figures, skills with evidence, wording and what must not be claimed, for someone who sees only this repository.
+- [CONTRIBUTING.md](../CONTRIBUTING.md): what is protected, how to run and test, and how to extend the project safely. [AGENTS.md](../AGENTS.md) points assistants to the right page, and `CLAUDE.md` holds the rule.
+- [API.md](API.md): every endpoint in one page, written from the code. A test fails if it falls behind.
+- The README starts with the demo, what the project shows and its limits, and lists every document.
+
+**Corrected**
+
+| Document | Was | Now |
+|---|---|---|
+| ARCHITECTURE.md | Left out `plant`, `factory`, four tables and the online demo, and called the API a single scoring endpoint beside stored results | Complete |
+| RUNBOOK.md | Told the reader to number a new migration 0002, which exists | The next free number |
+| FEATURE_STATUS.md | Said of two features that a part "comes with" a later one, which is long built | Says where it is |
+| PROJECT_SPEC.md | Ended at version 1.0.0 | Includes what D-016 and D-017 added |
+| TESTING.md | Left out the interface and the demo in its first table, and gave no counts | Both added |
+
+**Checked:** all 570 links in 30 documents, including the section they point to.
+
+**Tidied on the owner's computer:** stopped containers of old rehearsals, an outdated image and this project's build cache. No volume, data, result, model or backup was removed.
 
 ### Next
 
